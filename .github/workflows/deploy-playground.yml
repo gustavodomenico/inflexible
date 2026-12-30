@@ -1,0 +1,54 @@
+# Tests the workspace, builds the playground (WebAssembly + Vite) and publishes it to Firebase
+# Hosting on every push to main.
+name: Deploy playground
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A newer push replaces a deploy that has not finished yet.
+concurrency:
+  group: deploy-playground
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      # Must match the wasm-bindgen crate in Cargo.lock (scripts/build-wasm.sh checks it).
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.131
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: playground/package-lock.json
+      - run: npm ci
+        working-directory: playground
+      # Builds the WebAssembly module, type checks and bundles into playground/dist.
+      - run: npm run build
+        working-directory: playground
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: project-1a10fe9c-31e3-41b7-bfa
+          channelId: live
