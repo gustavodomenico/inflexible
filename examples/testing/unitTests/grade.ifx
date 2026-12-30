@@ -1,0 +1,10 @@
+// Turns a score from 0 to 100 into a letter grade.
+pub fn letter(score: Int) -> Result(String, String) {
+  match score < 0 or score > 100, score >= 90, score >= 70, score >= 50 {
+    True, _, _, _ -> Err("score out of range: {score.toString()}")
+    False, True, _, _ -> Ok("A")
+    False, False, True, _ -> Ok("B")
+    False, False, False, True -> Ok("C")
+    False, False, False, False -> Ok("F")
+  }
+}

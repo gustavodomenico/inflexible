@@ -1,0 +1,133 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/methods/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("circle")
+  1:14  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("float")
+  2:13  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("io")
+  3:10  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  RightParen
+  5:15  Arrow
+  5:18  UpperIdent("Unit")
+  5:23  LeftBrace
+  5:24  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("small")
+  6:13  Equals
+  6:15  LowerIdent("circle")
+  6:21  ColonColon
+  6:23  LowerIdent("new")
+  6:26  LeftParen
+  6:27  Float("1.0")
+  6:30  RightParen
+  6:31  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("big")
+  7:11  Equals
+  7:13  LowerIdent("small")
+  7:18  Dot
+  7:19  LowerIdent("scale")
+  7:24  LeftParen
+  7:25  Float("3.0")
+  7:28  RightParen
+  7:29  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  LowerIdent("small")
+  8:18  Dot
+  8:19  LowerIdent("describe")
+  8:27  LeftParen
+  8:28  RightParen
+  8:29  RightParen
+  8:30  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  LowerIdent("big")
+  9:16  Dot
+  9:17  LowerIdent("describe")
+  9:25  LeftParen
+  9:26  RightParen
+  9:27  RightParen
+  9:28  Newline { blank_line_after: false }
+ 10:3   LowerIdent("io")
+ 10:5   ColonColon
+ 10:7   LowerIdent("print")
+ 10:12  LeftParen
+ 10:13  StringStart
+ 10:14  StringText("big area: ")
+ 10:24  InterpolationStart
+ 10:25  LowerIdent("big")
+ 10:28  Dot
+ 10:29  LowerIdent("area")
+ 10:33  LeftParen
+ 10:34  RightParen
+ 10:35  Dot
+ 10:36  LowerIdent("round")
+ 10:41  LeftParen
+ 10:42  RightParen
+ 10:43  Dot
+ 10:44  LowerIdent("toString")
+ 10:52  LeftParen
+ 10:53  RightParen
+ 10:54  InterpolationEnd
+ 10:55  StringEnd
+ 10:56  RightParen
+ 10:57  Newline { blank_line_after: false }
+ 11:3   Let
+ 11:7   LowerIdent("areas")
+ 11:13  Equals
+ 11:15  LeftBracket
+ 11:16  LowerIdent("small")
+ 11:21  Comma
+ 11:23  LowerIdent("big")
+ 11:26  RightBracket
+ 11:27  Dot
+ 11:28  LowerIdent("map")
+ 11:31  LeftParen
+ 11:32  LowerIdent("circle")
+ 11:38  ColonColon
+ 11:40  LowerIdent("area")
+ 11:44  RightParen
+ 11:45  Newline { blank_line_after: false }
+ 12:3   LowerIdent("io")
+ 12:5   ColonColon
+ 12:7   LowerIdent("print")
+ 12:12  LeftParen
+ 12:13  StringStart
+ 12:14  StringText("areas: ")
+ 12:21  InterpolationStart
+ 12:22  LowerIdent("areas")
+ 12:27  Dot
+ 12:28  LowerIdent("map")
+ 12:31  LeftParen
+ 12:32  LowerIdent("float")
+ 12:37  ColonColon
+ 12:39  LowerIdent("toString")
+ 12:47  RightParen
+ 12:48  Dot
+ 12:49  LowerIdent("join")
+ 12:53  LeftParen
+ 12:54  StringStart
+ 12:55  StringText(", ")
+ 12:57  StringEnd
+ 12:58  RightParen
+ 12:59  InterpolationEnd
+ 12:60  StringEnd
+ 12:61  RightParen
+ 12:62  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

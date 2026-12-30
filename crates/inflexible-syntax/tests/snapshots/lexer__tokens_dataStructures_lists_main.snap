@@ -1,0 +1,334 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: dataStructures/lists/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("int")
+  1:11  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("scores")
+  5:14  Equals
+  5:16  LeftBracket
+  5:17  Int("42")
+  5:19  Comma
+  5:21  Int("7")
+  5:22  Comma
+  5:24  Int("19")
+  5:26  RightBracket
+  5:27  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("more")
+  6:12  Equals
+  6:14  LeftBracket
+  6:15  Int("100")
+  6:18  Comma
+  6:20  DotDot
+  6:22  LowerIdent("scores")
+  6:28  RightBracket
+  6:29  Newline { blank_line_after: false }
+  7:3   LowerIdent("io")
+  7:5   ColonColon
+  7:7   LowerIdent("print")
+  7:12  LeftParen
+  7:13  StringStart
+  7:14  StringText("scores: ")
+  7:22  InterpolationStart
+  7:23  LowerIdent("show")
+  7:27  LeftParen
+  7:28  LowerIdent("scores")
+  7:34  RightParen
+  7:35  InterpolationEnd
+  7:36  StringEnd
+  7:37  RightParen
+  7:38  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  StringText("more: ")
+  8:20  InterpolationStart
+  8:21  LowerIdent("show")
+  8:25  LeftParen
+  8:26  LowerIdent("more")
+  8:30  RightParen
+  8:31  InterpolationEnd
+  8:32  StringEnd
+  8:33  RightParen
+  8:34  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  StringStart
+  9:14  StringText("sorted: ")
+  9:22  InterpolationStart
+  9:23  LowerIdent("show")
+  9:27  LeftParen
+  9:28  LowerIdent("more")
+  9:32  Dot
+  9:33  LowerIdent("sort")
+  9:37  LeftParen
+  9:38  LowerIdent("int")
+  9:41  ColonColon
+  9:43  LowerIdent("compare")
+  9:50  RightParen
+  9:51  RightParen
+  9:52  InterpolationEnd
+  9:53  StringEnd
+  9:54  RightParen
+  9:55  Newline { blank_line_after: false }
+ 10:3   LowerIdent("io")
+ 10:5   ColonColon
+ 10:7   LowerIdent("print")
+ 10:12  LeftParen
+ 10:13  StringStart
+ 10:14  StringText("slice(1, 3): ")
+ 10:27  InterpolationStart
+ 10:28  LowerIdent("show")
+ 10:32  LeftParen
+ 10:33  LowerIdent("more")
+ 10:37  Dot
+ 10:38  LowerIdent("slice")
+ 10:43  LeftParen
+ 10:44  Int("1")
+ 10:45  Comma
+ 10:47  Int("3")
+ 10:48  RightParen
+ 10:49  RightParen
+ 10:50  InterpolationEnd
+ 10:51  StringEnd
+ 10:52  RightParen
+ 10:53  Newline { blank_line_after: false }
+ 11:3   LowerIdent("io")
+ 11:5   ColonColon
+ 11:7   LowerIdent("print")
+ 11:12  LeftParen
+ 11:13  StringStart
+ 11:14  StringText("at(0): ")
+ 11:21  InterpolationStart
+ 11:22  LowerIdent("describe")
+ 11:30  LeftParen
+ 11:31  LowerIdent("more")
+ 11:35  Dot
+ 11:36  LowerIdent("at")
+ 11:38  LeftParen
+ 11:39  Int("0")
+ 11:40  RightParen
+ 11:41  RightParen
+ 11:42  InterpolationEnd
+ 11:43  StringEnd
+ 11:44  RightParen
+ 11:45  Newline { blank_line_after: false }
+ 12:3   LowerIdent("io")
+ 12:5   ColonColon
+ 12:7   LowerIdent("print")
+ 12:12  LeftParen
+ 12:13  StringStart
+ 12:14  StringText("at(9): ")
+ 12:21  InterpolationStart
+ 12:22  LowerIdent("describe")
+ 12:30  LeftParen
+ 12:31  LowerIdent("more")
+ 12:35  Dot
+ 12:36  LowerIdent("at")
+ 12:38  LeftParen
+ 12:39  Int("9")
+ 12:40  RightParen
+ 12:41  RightParen
+ 12:42  InterpolationEnd
+ 12:43  StringEnd
+ 12:44  RightParen
+ 12:45  Newline { blank_line_after: false }
+ 13:3   LowerIdent("io")
+ 13:5   ColonColon
+ 13:7   LowerIdent("print")
+ 13:12  LeftParen
+ 13:13  StringStart
+ 13:14  StringText("takeApart: ")
+ 13:25  InterpolationStart
+ 13:26  LowerIdent("takeApart")
+ 13:35  LeftParen
+ 13:36  LowerIdent("more")
+ 13:40  RightParen
+ 13:41  InterpolationEnd
+ 13:42  StringEnd
+ 13:43  RightParen
+ 13:44  Newline { blank_line_after: false }
+ 14:3   LowerIdent("io")
+ 14:5   ColonColon
+ 14:7   LowerIdent("print")
+ 14:12  LeftParen
+ 14:13  StringStart
+ 14:14  StringText("takeApart: ")
+ 14:25  InterpolationStart
+ 14:26  LowerIdent("takeApart")
+ 14:35  LeftParen
+ 14:36  LeftBracket
+ 14:37  RightBracket
+ 14:38  RightParen
+ 14:39  InterpolationEnd
+ 14:40  StringEnd
+ 14:41  RightParen
+ 14:42  Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Fn
+ 17:4   LowerIdent("show")
+ 17:8   LeftParen
+ 17:9   LowerIdent("xs")
+ 17:11  Colon
+ 17:13  UpperIdent("List")
+ 17:17  LeftParen
+ 17:18  UpperIdent("Int")
+ 17:21  RightParen
+ 17:22  RightParen
+ 17:24  Arrow
+ 17:27  UpperIdent("String")
+ 17:34  LeftBrace
+ 17:35  Newline { blank_line_after: false }
+ 18:3   StringStart
+ 18:4   StringText("[")
+ 18:5   InterpolationStart
+ 18:6   LowerIdent("xs")
+ 18:8   Dot
+ 18:9   LowerIdent("map")
+ 18:12  LeftParen
+ 18:13  LowerIdent("int")
+ 18:16  ColonColon
+ 18:18  LowerIdent("toString")
+ 18:26  RightParen
+ 18:27  Dot
+ 18:28  LowerIdent("join")
+ 18:32  LeftParen
+ 18:33  StringStart
+ 18:34  StringText(", ")
+ 18:36  StringEnd
+ 18:37  RightParen
+ 18:38  InterpolationEnd
+ 18:39  StringText("]")
+ 18:40  StringEnd
+ 18:41  Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: true }
+ 21:1   Comment("A list index may not exist, so at returns an Option.")
+ 21:56  Newline { blank_line_after: false }
+ 22:1   Fn
+ 22:4   LowerIdent("describe")
+ 22:12  LeftParen
+ 22:13  LowerIdent("found")
+ 22:18  Colon
+ 22:20  UpperIdent("Option")
+ 22:26  LeftParen
+ 22:27  UpperIdent("Int")
+ 22:30  RightParen
+ 22:31  RightParen
+ 22:33  Arrow
+ 22:36  UpperIdent("String")
+ 22:43  LeftBrace
+ 22:44  Newline { blank_line_after: false }
+ 23:3   Match
+ 23:9   LowerIdent("found")
+ 23:15  LeftBrace
+ 23:16  Newline { blank_line_after: false }
+ 24:5   UpperIdent("Some")
+ 24:9   LeftParen
+ 24:10  LowerIdent("n")
+ 24:11  RightParen
+ 24:13  Arrow
+ 24:16  StringStart
+ 24:17  StringText("Some(")
+ 24:22  InterpolationStart
+ 24:23  LowerIdent("n")
+ 24:24  Dot
+ 24:25  LowerIdent("toString")
+ 24:33  LeftParen
+ 24:34  RightParen
+ 24:35  InterpolationEnd
+ 24:36  StringText(")")
+ 24:37  StringEnd
+ 24:38  Newline { blank_line_after: false }
+ 25:5   UpperIdent("None")
+ 25:10  Arrow
+ 25:13  StringStart
+ 25:14  StringText("None")
+ 25:18  StringEnd
+ 25:19  Newline { blank_line_after: false }
+ 26:3   RightBrace
+ 26:4   Newline { blank_line_after: false }
+ 27:1   RightBrace
+ 27:2   Newline { blank_line_after: true }
+ 29:1   Comment("A list pattern takes the list apart: the first element and the rest.")
+ 29:72  Newline { blank_line_after: false }
+ 30:1   Fn
+ 30:4   LowerIdent("takeApart")
+ 30:13  LeftParen
+ 30:14  LowerIdent("xs")
+ 30:16  Colon
+ 30:18  UpperIdent("List")
+ 30:22  LeftParen
+ 30:23  UpperIdent("Int")
+ 30:26  RightParen
+ 30:27  RightParen
+ 30:29  Arrow
+ 30:32  UpperIdent("String")
+ 30:39  LeftBrace
+ 30:40  Newline { blank_line_after: false }
+ 31:3   Match
+ 31:9   LowerIdent("xs")
+ 31:12  LeftBrace
+ 31:13  Newline { blank_line_after: false }
+ 32:5   LeftBracket
+ 32:6   RightBracket
+ 32:8   Arrow
+ 32:11  StringStart
+ 32:12  StringText("the list is empty")
+ 32:29  StringEnd
+ 32:30  Newline { blank_line_after: false }
+ 33:5   LeftBracket
+ 33:6   LowerIdent("head")
+ 33:10  Comma
+ 33:12  DotDot
+ 33:14  LowerIdent("rest")
+ 33:18  RightBracket
+ 33:20  Arrow
+ 33:23  StringStart
+ 33:24  InterpolationStart
+ 33:25  LowerIdent("head")
+ 33:29  Dot
+ 33:30  LowerIdent("toString")
+ 33:38  LeftParen
+ 33:39  RightParen
+ 33:40  InterpolationEnd
+ 33:41  StringText(", followed by ")
+ 33:55  InterpolationStart
+ 33:56  LowerIdent("rest")
+ 33:60  Dot
+ 33:61  LowerIdent("length")
+ 33:67  LeftParen
+ 33:68  RightParen
+ 33:69  Dot
+ 33:70  LowerIdent("toString")
+ 33:78  LeftParen
+ 33:79  RightParen
+ 33:80  InterpolationEnd
+ 33:81  StringText(" more")
+ 33:86  StringEnd
+ 33:87  Newline { blank_line_after: false }
+ 34:3   RightBrace
+ 34:4   Newline { blank_line_after: false }
+ 35:1   RightBrace
+ 35:2   Newline { blank_line_after: false }
+ 36:1   Eof

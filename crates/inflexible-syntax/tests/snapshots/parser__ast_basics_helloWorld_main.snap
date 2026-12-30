@@ -1,0 +1,26 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: basics/helloWorld/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-8:2
+  block @3:23-8:2
+    let name @4:3-4:21
+      string @4:14-4:21
+        text "world"
+    let year @5:3-5:18
+      int 2026 @5:14-5:18
+    call @6:3-6:30
+      name io::print @6:3-6:12
+      string @6:13-6:29
+        text "Hello, "
+        name name @6:22-6:26
+        text "!"
+    call @7:3-7:59
+      name io::print @7:3-7:12
+      string @7:13-7:58
+        text "Welcome to inflexible in "
+        call @7:40-7:55
+          field .toString @7:40-7:53
+            name year @7:40-7:44
+        text "."

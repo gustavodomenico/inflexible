@@ -1,0 +1,5 @@
+3x4: area 12
+10x25: area 250
+7: error: missing height
+ax4: error: bad width: "a" is not an integer
+3x-: error: bad height: "-" is not an integer

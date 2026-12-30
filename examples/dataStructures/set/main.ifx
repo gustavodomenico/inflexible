@@ -1,0 +1,25 @@
+import io
+import set
+
+pub fn main() -> Unit {
+  let alice = set::fromList(["rust", "go", "elm", "go"])
+  let bob = set::fromList(["elm", "haskell", "rust"])
+  io::print("alice knows {alice.length().toString()} languages")
+  io::print("alice knows elm: {yesNo(alice.has("elm"))}")
+  io::print("alice knows haskell: {yesNo(alice.has("haskell"))}")
+  io::print("together: {show(alice.union(bob))}")
+  io::print("both: {show(alice.intersection(bob))}")
+  io::print("only alice: {show(alice.difference(bob))}")
+}
+
+fn show(languages: Set(String)) -> String {
+  languages.toList().join(", ")
+}
+
+// Bool has no methods, so it becomes a String through match.
+fn yesNo(answer: Bool) -> String {
+  match answer {
+    True -> "yes"
+    False -> "no"
+  }
+}

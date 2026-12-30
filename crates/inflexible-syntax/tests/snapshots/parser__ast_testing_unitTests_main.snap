@@ -1,0 +1,41 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: testing/unitTests/main.ifx
+---
+import grade @1:1-1:13
+import io @2:1-2:10
+pub fn main() -> Unit @4:1-6:2
+  block @4:23-6:2
+    call @5:3-5:41
+      field .each @5:3-5:29
+        list @5:3-5:24
+          int 95 @5:4-5:6
+          int 72 @5:8-5:10
+          int 50 @5:12-5:14
+          int 12 @5:16-5:18
+          int 101 @5:20-5:23
+      name printGrade @5:30-5:40
+fn printGrade(score: Int) -> Unit @8:1-13:2
+  block @8:35-13:2
+    match @9:3-12:4
+      call @9:9-9:29
+        name grade::letter @9:9-9:22
+        name score @9:23-9:28
+      arm Ok(letter) -> @10:5-10:60
+        call @10:19-10:60
+          name io::print @10:19-10:28
+          string @10:29-10:59
+            call @10:31-10:47
+              field .toString @10:31-10:45
+                name score @10:31-10:36
+            text ": "
+            name letter @10:51-10:57
+      arm Err(reason) -> @11:5-11:61
+        call @11:20-11:61
+          name io::print @11:20-11:29
+          string @11:30-11:60
+            call @11:32-11:48
+              field .toString @11:32-11:46
+                name score @11:32-11:37
+            text ": "
+            name reason @11:52-11:58

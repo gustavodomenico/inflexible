@@ -1,0 +1,13 @@
+import grade
+import io
+
+pub fn main() -> Unit {
+  [95, 72, 50, 12, 101].each(printGrade)
+}
+
+fn printGrade(score: Int) -> Unit {
+  match grade::letter(score) {
+    Ok(letter) -> io::print("{score.toString()}: {letter}")
+    Err(reason) -> io::print("{score.toString()}: {reason}")
+  }
+}

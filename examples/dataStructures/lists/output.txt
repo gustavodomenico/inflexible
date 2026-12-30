@@ -1,0 +1,8 @@
+scores: [42, 7, 19]
+more: [100, 42, 7, 19]
+sorted: [7, 19, 42, 100]
+slice(1, 3): [42, 7]
+at(0): Some(100)
+at(9): None
+takeApart: 100, followed by 3 more
+takeApart: the list is empty

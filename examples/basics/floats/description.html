@@ -1,0 +1,7 @@
+<p>Compute a price total and round it in different ways, then take two square roots.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>Int</code> and <code>Float</code> never mix: <code>price * quantity</code> needs <code>quantity.toFloat()</code>.</li>
+  <li><code>round</code>, <code>floor</code> and <code>truncate</code> are operations that return an <code>Int</code>; there is no <code>toInt</code>.</li>
+  <li>There is no <code>NaN</code> or <code>Infinity</code>: the square root of a negative number is an <code>Err</code>.</li>
+</ul>

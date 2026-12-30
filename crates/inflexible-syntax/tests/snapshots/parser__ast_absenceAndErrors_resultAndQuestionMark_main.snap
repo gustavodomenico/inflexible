@@ -1,0 +1,100 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: absenceAndErrors/resultAndQuestionMark/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-6:2
+  block @3:23-6:2
+    let inputs @4:3-4:51
+      list @4:16-4:51
+        string @4:17-4:22
+          text "3x4"
+        string @4:24-4:31
+          text "10x25"
+        string @4:33-4:36
+          text "7"
+        string @4:38-4:43
+          text "ax4"
+        string @4:45-4:50
+          text "3x-"
+    call @5:3-5:22
+      field .each @5:3-5:14
+        name inputs @5:3-5:9
+      name report @5:15-5:21
+fn report(text: String) -> Unit @8:1-13:2
+  block @8:33-13:2
+    match @9:3-12:4
+      call @9:9-9:19
+        name area @9:9-9:13
+        name text @9:14-9:18
+      arm Ok(n) -> @10:5-10:54
+        call @10:14-10:54
+          name io::print @10:14-10:23
+          string @10:24-10:53
+            name text @10:26-10:30
+            text ": area "
+            call @10:39-10:51
+              field .toString @10:39-10:49
+                name n @10:39-10:40
+      arm Err(reason) -> @11:5-11:56
+        call @11:20-11:56
+          name io::print @11:20-11:29
+          string @11:30-11:55
+            name text @11:32-11:36
+            text ": error: "
+            name reason @11:47-11:53
+fn area(text: String) -> Result(Int, String) @16:1-21:2
+  doc "Each ? either unwraps an Ok or returns the Err from area right away."
+  block @16:46-21:2
+    let sides @17:3-17:30
+      call @17:15-17:30
+        field .split @17:15-17:25
+          name text @17:15-17:19
+        string @17:26-17:29
+          text "x"
+    let width @18:3-18:39
+      try ? @18:15-18:39
+        call @18:15-18:38
+          name side @18:15-18:19
+          name sides @18:20-18:25
+          int 0 @18:27-18:28
+          string @18:30-18:37
+            text "width"
+    let height @19:3-19:41
+      try ? @19:16-19:41
+        call @19:16-19:40
+          name side @19:16-19:20
+          name sides @19:21-19:26
+          int 1 @19:28-19:29
+          string @19:31-19:39
+            text "height"
+    constructor Ok @20:3-20:21
+      binary * @20:6-20:20
+        name width @20:6-20:11
+        name height @20:14-20:20
+fn side(sides: List(String), index: Int, label: String) -> Result(Int, String) @24:1-27:2
+  doc "toResult turns a missing value into an error; mapError adds context to an error."
+  block @24:80-27:2
+    let digits @25:3-25:60
+      try ? @25:16-25:60
+        call @25:16-25:59
+          field .toResult @25:16-25:40
+            call @25:16-25:31
+              field .at @25:16-25:24
+                name sides @25:16-25:21
+              name index @25:25-25:30
+          string @25:41-25:58
+            text "missing "
+            name label @25:51-25:56
+    call @26:3-26:66
+      field .mapError @26:3-26:26
+        call @26:3-26:17
+          field .toInt @26:3-26:15
+            name digits @26:3-26:9
+      lambda(reason) @26:27-26:65
+        block @26:38-26:65
+          string @26:40-26:63
+            text "bad "
+            name label @26:46-26:51
+            text ": "
+            name reason @26:55-26:61

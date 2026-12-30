@@ -1,25 +1,66 @@
 //! Runs the programs in `examples/` with an in-memory host.
+//!
+//! The examples are data: `examples/index.json` lists them, each one is a project folder
+//! `examples/<category>/<example>/` with `main.ifx`, its expected stdout in `output.txt` and
+//! optionally a `tests/` folder. Adding an example needs no change here.
 
-use std::collections::BTreeMap;
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
 use inflexible_eval::{
     BufferedHost, Program, RunOptions, SourceProvider, Value, call_function, entry_module, load,
     public_functions, run_main,
 };
 
-/// Reads files from the `examples/` folder of the repository.
-struct Examples;
+fn examples_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples")
+}
 
-impl SourceProvider for Examples {
+/// Reads files from one example folder, which is the root of its project.
+struct Example {
+    root: PathBuf,
+}
+
+impl SourceProvider for Example {
     fn read(&self, path: &str) -> Option<String> {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-        std::fs::read_to_string(root.join(path)).ok()
+        std::fs::read_to_string(self.root.join(path)).ok()
     }
 }
 
-fn load_example(entry: &str) -> Program {
-    load(entry, &Examples).unwrap_or_else(|errors| {
+/// The ids (`<category>/<example>`) listed in `examples/index.json`, in order.
+fn listed_examples() -> Vec<String> {
+    let path = examples_root().join("index.json");
+    let text = std::fs::read_to_string(&path).expect("examples/index.json");
+    let index: serde_json::Value = serde_json::from_str(&text).expect("index.json is JSON");
+    let field = |value: &serde_json::Value, name: &str| -> String {
+        value[name]
+            .as_str()
+            .unwrap_or_else(|| panic!("index.json: missing string `{name}` in {value}"))
+            .to_string()
+    };
+    let categories = index["categories"]
+        .as_array()
+        .expect("index.json: `categories` is an array");
+    let mut ids = Vec::new();
+    for category in categories {
+        let category_id = field(category, "id");
+        field(category, "title");
+        let examples = category["examples"]
+            .as_array()
+            .unwrap_or_else(|| panic!("index.json: `examples` of {category_id} is an array"));
+        for example in examples {
+            field(example, "title");
+            ids.push(format!("{category_id}/{}", field(example, "id")));
+        }
+    }
+    ids
+}
+
+fn load_file(id: &str, entry: &str) -> Program {
+    let provider = Example {
+        root: examples_root().join(id),
+    };
+    load(entry, &provider).unwrap_or_else(|errors| {
         let messages: Vec<String> = errors
             .iter()
             .flat_map(|file| {
@@ -28,95 +69,126 @@ fn load_example(entry: &str) -> Program {
                     .map(move |d| format!("{}: {}", file.source.name(), d.message))
             })
             .collect();
-        panic!("{entry} has errors:\n{}", messages.join("\n"))
+        panic!("{id}/{entry} has errors:\n{}", messages.join("\n"))
     })
 }
 
-/// Runs `main` of an example and returns what it printed.
-fn run(entry: &str) -> String {
-    let program = load_example(entry);
-    let mut host = BufferedHost::default();
-    if let Err(fatal) = run_main(&program, &mut host, &RunOptions::default()) {
-        panic!("{entry} failed: {fatal:?}");
-    }
-    host.output
-}
-
-#[test]
-fn fib() {
-    assert_eq!(run("fib.ifx"), "55\n");
-}
-
-#[test]
-fn fizz_buzz() {
-    let expected: String = (1..16)
-        .map(|n| match (n % 3, n % 5) {
-            (0, 0) => "FizzBuzz\n".to_string(),
-            (0, _) => "Fizz\n".to_string(),
-            (_, 0) => "Buzz\n".to_string(),
-            _ => format!("{n}\n"),
-        })
-        .collect();
-    assert_eq!(run("fizzBuzz.ifx"), expected);
-}
-
-#[test]
-fn shapes() {
-    assert_eq!(
-        run("shapes.ifx"),
-        "circle\nrectangle\ntotal area: 9.141592653589793\n"
-    );
-}
-
-#[test]
-fn users() {
-    assert_eq!(
-        run("main.ifx"),
-        "ana@email.com\n\
-         Bia has no email\n\
-         error: invalid age: \"abc\" is not an integer\n\
-         error: empty name\n"
-    );
-}
-
-#[test]
-fn user_tests_pass() {
-    let program = load_example("tests/userTest.ifx");
-    let module = entry_module(&program);
-    assert_eq!(module, "tests::userTest");
-    let tests = public_functions(&program, &module);
-    assert_eq!(tests, ["createsValidUser", "rejectsNegativeAge"]);
-    for test in tests {
-        let mut host = BufferedHost::default();
-        let result = call_function(
-            &program,
-            &module,
-            &test,
-            Vec::new(),
-            &mut host,
-            &RunOptions::default(),
-        );
-        assert_eq!(result, Ok(Value::ok(Value::unit())), "{test}");
-    }
-}
-
-#[test]
-fn every_example_loads() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
-    let mut entries = BTreeMap::new();
-    for entry in std::fs::read_dir(&root).expect("examples folder") {
+/// Every `.ifx` file under `folder`, relative to `root`, with `/` separators.
+fn ifx_files(root: &Path, folder: &Path, found: &mut Vec<String>) {
+    for entry in std::fs::read_dir(folder).expect("readable folder") {
         let path = entry.expect("entry").path();
-        if path.extension().is_some_and(|ext| ext == "ifx") {
-            let name = path
-                .file_name()
-                .expect("name")
-                .to_string_lossy()
-                .to_string();
-            entries.insert(name, ());
+        if path.is_dir() {
+            ifx_files(root, &path, found);
+        } else if path.extension().is_some_and(|ext| ext == "ifx") {
+            let relative = path.strip_prefix(root).expect("under root");
+            let parts: Vec<_> = relative
+                .components()
+                .map(|part| part.as_os_str().to_string_lossy())
+                .collect();
+            found.push(parts.join("/"));
         }
     }
-    assert!(entries.len() >= 6);
-    for name in entries.keys() {
-        load_example(name);
+}
+
+#[test]
+fn index_lists_exactly_the_example_folders() {
+    let listed = listed_examples();
+    let unique: BTreeSet<&String> = listed.iter().collect();
+    assert_eq!(unique.len(), listed.len(), "duplicate ids in index.json");
+
+    let mut on_disk = BTreeSet::new();
+    for category in std::fs::read_dir(examples_root()).expect("examples folder") {
+        let category = category.expect("entry").path();
+        if !category.is_dir() {
+            continue;
+        }
+        for example in std::fs::read_dir(&category).expect("category folder") {
+            let example = example.expect("entry").path();
+            if example.is_dir() {
+                let name = |path: &Path| {
+                    path.file_name()
+                        .expect("name")
+                        .to_string_lossy()
+                        .into_owned()
+                };
+                on_disk.insert(format!("{}/{}", name(&category), name(&example)));
+            }
+        }
     }
+    let listed: BTreeSet<String> = listed.into_iter().collect();
+    let unlisted: Vec<_> = on_disk.difference(&listed).collect();
+    let missing: Vec<_> = listed.difference(&on_disk).collect();
+    assert!(
+        unlisted.is_empty(),
+        "folders missing from index.json: {unlisted:?}"
+    );
+    assert!(
+        missing.is_empty(),
+        "listed in index.json but not on disk: {missing:?}"
+    );
+}
+
+#[test]
+fn every_example_prints_its_expected_output() {
+    let listed = listed_examples();
+    assert!(listed.len() >= 19, "only {} examples listed", listed.len());
+    for id in &listed {
+        let folder = examples_root().join(id);
+        // The playground shows the description; make sure it is there for every example.
+        assert!(
+            folder.join("description.html").is_file(),
+            "{id} has no description.html"
+        );
+        let expected = std::fs::read_to_string(folder.join("output.txt"))
+            .unwrap_or_else(|_| panic!("{id} has no output.txt"));
+        let program = load_file(id, "main.ifx");
+        let mut host = BufferedHost::default();
+        if let Err(fatal) = run_main(&program, &mut host, &RunOptions::default()) {
+            panic!("{id} failed: {fatal:?}");
+        }
+        assert_eq!(host.output, expected, "stdout of {id}");
+    }
+}
+
+#[test]
+fn every_example_test_passes() {
+    let mut examples_with_tests = 0;
+    let mut test_count = 0;
+    for id in listed_examples() {
+        let root = examples_root().join(&id);
+        let tests = root.join("tests");
+        if !tests.is_dir() {
+            continue;
+        }
+        examples_with_tests += 1;
+        let mut files = Vec::new();
+        ifx_files(&root, &tests, &mut files);
+        files.sort();
+        assert!(!files.is_empty(), "{id}/tests has no .ifx file");
+        for file in files {
+            let program = load_file(&id, &file);
+            let module = entry_module(&program);
+            let names = public_functions(&program, &module);
+            assert!(!names.is_empty(), "{id}/{file} has no test");
+            for name in names {
+                let mut host = BufferedHost::default();
+                let result = call_function(
+                    &program,
+                    &module,
+                    &name,
+                    Vec::new(),
+                    &mut host,
+                    &RunOptions::default(),
+                );
+                assert_eq!(result, Ok(Value::ok(Value::unit())), "{id}/{file} {name}");
+                test_count += 1;
+            }
+        }
+    }
+    // types/records (2 tests) and testing/unitTests (4 tests) at the time of writing.
+    assert!(
+        examples_with_tests >= 2,
+        "{examples_with_tests} examples with tests"
+    );
+    assert!(test_count >= 6, "only {test_count} tests ran");
 }

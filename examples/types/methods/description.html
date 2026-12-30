@@ -1,0 +1,8 @@
+<p>Create circles, scale them and compute their areas.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>A function whose first parameter is the module's type is a method, called only as <code>c.area()</code>, even inside its own module.</li>
+  <li>A function without that receiver keeps the prefix: <code>circle::new(1.0)</code>.</li>
+  <li>A method passed as a value keeps the prefix too: <code>map(circle::area)</code>.</li>
+  <li>Method calls need no import: the type of the value decides the module.</li>
+</ul>

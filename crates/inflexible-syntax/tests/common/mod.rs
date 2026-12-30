@@ -29,7 +29,7 @@ pub fn ifx_files(dir: &Path) -> Vec<PathBuf> {
     files
 }
 
-/// `examples/tests/userTest.ifx` -> `tests_userTest`.
+/// `examples/types/records/tests/userTest.ifx` -> `types_records_tests_userTest`.
 pub fn snapshot_name(root: &Path, file: &Path) -> (String, String) {
     let relative = file.strip_prefix(root).expect("file under root");
     let display = relative.to_string_lossy().replace('\\', "/");

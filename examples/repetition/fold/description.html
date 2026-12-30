@@ -1,0 +1,7 @@
+<p>Sum prices, find the highest one, count letters and find the longest word, all with <code>fold</code>.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>fold</code> always takes an explicit initial value; there is no <code>reduce</code> and no <code>sum</code>.</li>
+  <li>The accumulator can be any type: an <code>Int</code> or a <code>String</code>.</li>
+  <li>An existing function can be the step: <code>prices.fold(0, int::max)</code>.</li>
+</ul>

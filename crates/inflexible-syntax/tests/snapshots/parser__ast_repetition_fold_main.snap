@@ -1,0 +1,99 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: repetition/fold/main.ifx
+---
+import int @1:1-1:11
+import io @2:1-2:10
+pub fn main() -> Unit @4:1-15:2
+  block @4:23-15:2
+    let prices @5:3-5:30
+      list @5:16-5:30
+        int 12 @5:17-5:19
+        int 5 @5:21-5:22
+        int 30 @5:24-5:26
+        int 8 @5:28-5:29
+    let words @6:3-6:53
+      list @6:15-6:53
+        string @6:16-6:22
+          text "fold"
+        string @6:24-6:37
+          text "accumulates"
+        string @6:39-6:42
+          text "a"
+        string @6:44-6:52
+          text "result"
+    let total @7:3-7:61
+      call @7:15-7:61
+        field .fold @7:15-7:26
+          name prices @7:15-7:21
+        int 0 @7:27-7:28
+        lambda(sum, price) @7:30-7:60
+          block @7:45-7:60
+            binary + @7:47-7:58
+              name sum @7:47-7:50
+              name price @7:53-7:58
+    let highest @8:3-8:41
+      call @8:17-8:41
+        field .fold @8:17-8:28
+          name prices @8:17-8:23
+        int 0 @8:29-8:30
+        name int::max @8:32-8:40
+    let letters @9:3-9:73
+      call @9:17-9:73
+        field .fold @9:17-9:27
+          name words @9:17-9:22
+        int 0 @9:28-9:29
+        lambda(count, word) @9:31-9:72
+          block @9:47-9:72
+            binary + @9:49-9:70
+              name count @9:49-9:54
+              call @9:57-9:70
+                field .length @9:57-9:68
+                  name word @9:57-9:61
+    let longest @10:3-10:39
+      call @10:17-10:39
+        field .fold @10:17-10:27
+          name words @10:17-10:22
+        string @10:28-10:30
+        name longer @10:32-10:38
+    call @11:3-11:41
+      name io::print @11:3-11:12
+      string @11:13-11:40
+        text "total: "
+        call @11:22-11:38
+          field .toString @11:22-11:36
+            name total @11:22-11:27
+    call @12:3-12:45
+      name io::print @12:3-12:12
+      string @12:13-12:44
+        text "highest: "
+        call @12:24-12:42
+          field .toString @12:24-12:40
+            name highest @12:24-12:31
+    call @13:3-13:45
+      name io::print @13:3-13:12
+      string @13:13-13:44
+        text "letters: "
+        call @13:24-13:42
+          field .toString @13:24-13:40
+            name letters @13:24-13:31
+    call @14:3-14:34
+      name io::print @14:3-14:12
+      string @14:13-14:33
+        text "longest: "
+        name longest @14:24-14:31
+fn longer(best: String, word: String) -> String @18:1-23:2
+  doc "Keeps the longest word seen so far; on a tie, the first one wins."
+  block @18:49-23:2
+    match @19:3-22:4
+      binary > @19:9-19:38
+        call @19:9-19:22
+          field .length @19:9-19:20
+            name word @19:9-19:13
+        call @19:25-19:38
+          field .length @19:25-19:36
+            name best @19:25-19:29
+      arm True -> @20:5-20:17
+        name word @20:13-20:17
+      arm False -> @21:5-21:18
+        name best @21:14-21:18

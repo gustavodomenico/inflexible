@@ -29,7 +29,7 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 | [SPEC.md](SPEC.md) | the full language definition |
 | [decisions/](decisions/) | why each design decision was made |
 | [ROADMAP.md](ROADMAP.md) | milestones and open questions |
-| [examples/](../examples/) | example programs |
+| [examples/](../examples/) | example programs, one project per folder, grouped by category |
 
 ## Status
 
@@ -101,14 +101,14 @@ cargo install --path crates/inflexible-cli   # installs to ~/.cargo/bin
 ### Running programs and tests
 
 ```sh
-cargo run -p inflexible-cli -- run examples/fib.ifx            # prints 55
-cargo run -p inflexible-cli -- run examples/main.ifx            # loads user.ifx too
-cargo run -p inflexible-cli -- run app.ifx one two             # the program reads them with env::args()
-cargo run -p inflexible-cli -- test examples                   # runs examples/tests/
-cargo run -p inflexible-cli -- check examples                  # every file of the project
-cargo run -p inflexible-cli -- check examples/main.ifx         # main.ifx and what it imports
-cargo run -p inflexible-cli -- debug tokens examples/fib.ifx
-cargo run -p inflexible-cli -- debug ast examples/fib.ifx
+cargo run -p inflexible-cli -- run examples/repetition/fibonacci/main.ifx   # prints 55
+cargo run -p inflexible-cli -- run examples/types/records/main.ifx         # loads user.ifx too
+cargo run -p inflexible-cli -- run app.ifx one two                         # the program reads them with env::args()
+cargo run -p inflexible-cli -- test examples/types/records                 # runs examples/types/records/tests/
+cargo run -p inflexible-cli -- check examples/types/records                # every file of the project
+cargo run -p inflexible-cli -- check examples/types/records/main.ifx       # main.ifx and what it imports
+cargo run -p inflexible-cli -- debug tokens examples/repetition/fibonacci/main.ifx
+cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
 ```
 
 - `inflexible run <file.ifx> [args...]` compiles the project whose root is the folder of the file
@@ -153,6 +153,11 @@ the interpreter's recursion.
 A browser editor (Monaco) with syntax highlighting, stdlib autocompletion and examples. The front
 end and the interpreter run in the browser as WebAssembly:
 
+- the sidebar lists the examples grouped by category (categories fold with a click, or with the
+  arrow keys); the panel next to it shows the selected example's description and its expected
+  output, and the editor opens its files with the entry, `main.ifx`, first. Edits are kept in the
+  browser per file until **Reset**, or until the example itself changes;
+
 - errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next):
   syntax errors and resolution errors across the files of the example (unknown names, missing
   imports, a method called with a prefix...), checked together as you type;
@@ -182,4 +187,26 @@ npm run build    # builds the WebAssembly module, type checks and bundles into p
 npm run wasm     # rebuilds only the WebAssembly module
 ```
 
-`?example=<id>` in the URL opens a specific example (`fib`, `fizzBuzz`, `user`, `shapes`).
+`?example=<category>/<example>` in the URL opens a specific example, e.g.
+`?example=basics/helloWorld` (the default), `?example=repetition/fizzBuzz` or
+`?example=types/records`; selecting an example updates the URL, so it can be shared.
+
+### Examples
+
+Every example is a small project of its own in `examples/<category>/<example>/`:
+
+- `main.ifx`, the entry, with `pub fn main() -> Unit`; other modules next to it, and tests in
+  `tests/` (SPEC 12.2) if the example has any;
+- `description.html`, a trusted HTML fragment shown in the playground: a `<p>` saying what the
+  program does, then `<h2>What to notice</h2>` and a `<ul>`;
+- `output.txt`, exactly what `main` prints.
+
+`examples/index.json` lists the categories and their examples, in sidebar order, with their
+titles. To add an example, create its folder with those three files and add it to `index.json`:
+the playground finds the files by glob, so no TypeScript changes. `cargo test` checks that
+`index.json` and the folders match, runs every example's `main.ifx` comparing stdout with
+`output.txt`, runs every example's tests, and snapshots the tokens and syntax tree of every
+`.ifx` file (new snapshots are created with `INSTA_UPDATE=always cargo test`; review them). Each
+example folder is a separate project, so check them one at a time
+(`inflexible check examples/<category>/<example>`); type names only need to be unique within an
+example.

@@ -1,0 +1,107 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/records/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("user")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("inputs")
+  5:14  Equals
+  5:16  LeftBracket
+  5:17  StringStart
+  5:18  StringText("Ana;30;ana@email.com")
+  5:38  StringEnd
+  5:39  Comma
+  5:41  StringStart
+  5:42  StringText("Bia;25")
+  5:48  StringEnd
+  5:49  Comma
+  5:51  StringStart
+  5:52  StringText("Caio;abc")
+  5:60  StringEnd
+  5:61  Comma
+  5:63  StringStart
+  5:64  StringText(";40")
+  5:67  StringEnd
+  5:68  RightBracket
+  5:69  Newline { blank_line_after: false }
+  6:3   LowerIdent("inputs")
+  6:9   Dot
+  6:10  LowerIdent("each")
+  6:14  LeftParen
+  6:15  LowerIdent("handle")
+  6:21  RightParen
+  6:22  Newline { blank_line_after: false }
+  7:1   RightBrace
+  7:2   Newline { blank_line_after: true }
+  9:1   Fn
+  9:4   LowerIdent("handle")
+  9:10  LeftParen
+  9:11  LowerIdent("line")
+  9:15  Colon
+  9:17  UpperIdent("String")
+  9:23  RightParen
+  9:25  Arrow
+  9:28  UpperIdent("Unit")
+  9:33  LeftBrace
+  9:34  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("user")
+ 10:13  ColonColon
+ 10:15  LowerIdent("fromString")
+ 10:25  LeftParen
+ 10:26  LowerIdent("line")
+ 10:30  RightParen
+ 10:32  LeftBrace
+ 10:33  Newline { blank_line_after: false }
+ 11:5   UpperIdent("Ok")
+ 11:7   LeftParen
+ 11:8   LowerIdent("u")
+ 11:9   RightParen
+ 11:11  Arrow
+ 11:14  LowerIdent("io")
+ 11:16  ColonColon
+ 11:18  LowerIdent("print")
+ 11:23  LeftParen
+ 11:24  LowerIdent("u")
+ 11:25  Dot
+ 11:26  LowerIdent("contact")
+ 11:33  LeftParen
+ 11:34  RightParen
+ 11:35  RightParen
+ 11:36  Newline { blank_line_after: false }
+ 12:5   UpperIdent("Err")
+ 12:8   LeftParen
+ 12:9   LowerIdent("reason")
+ 12:15  RightParen
+ 12:17  Arrow
+ 12:20  LowerIdent("io")
+ 12:22  ColonColon
+ 12:24  LowerIdent("print")
+ 12:29  LeftParen
+ 12:30  StringStart
+ 12:31  StringText("error: ")
+ 12:38  InterpolationStart
+ 12:39  LowerIdent("reason")
+ 12:45  InterpolationEnd
+ 12:46  StringEnd
+ 12:47  RightParen
+ 12:48  Newline { blank_line_after: false }
+ 13:3   RightBrace
+ 13:4   Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: false }
+ 15:1   Eof

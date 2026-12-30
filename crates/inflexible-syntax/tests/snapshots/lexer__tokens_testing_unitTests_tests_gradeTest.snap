@@ -1,0 +1,175 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: testing/unitTests/tests/gradeTest.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("grade")
+  1:13  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("test")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("ninetyIsAnA")
+  4:19  LeftParen
+  4:20  RightParen
+  4:22  Arrow
+  4:25  UpperIdent("Result")
+  4:31  LeftParen
+  4:32  UpperIdent("Unit")
+  4:36  Comma
+  4:38  UpperIdent("String")
+  4:44  RightParen
+  4:46  LeftBrace
+  4:47  Newline { blank_line_after: false }
+  5:3   LowerIdent("test")
+  5:7   ColonColon
+  5:9   LowerIdent("equal")
+  5:14  LeftParen
+  5:15  LowerIdent("grade")
+  5:20  ColonColon
+  5:22  LowerIdent("letter")
+  5:28  LeftParen
+  5:29  Int("90")
+  5:31  RightParen
+  5:32  Comma
+  5:34  UpperIdent("Ok")
+  5:36  LeftParen
+  5:37  StringStart
+  5:38  StringText("A")
+  5:39  StringEnd
+  5:40  RightParen
+  5:41  RightParen
+  5:42  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Pub
+  8:5   Fn
+  8:8   LowerIdent("boundariesBetweenLetters")
+  8:32  LeftParen
+  8:33  RightParen
+  8:35  Arrow
+  8:38  UpperIdent("Result")
+  8:44  LeftParen
+  8:45  UpperIdent("Unit")
+  8:49  Comma
+  8:51  UpperIdent("String")
+  8:57  RightParen
+  8:59  LeftBrace
+  8:60  Newline { blank_line_after: false }
+  9:3   Let
+  9:7   LowerIdent("b")
+  9:9   Equals
+  9:11  LowerIdent("grade")
+  9:16  ColonColon
+  9:18  LowerIdent("letter")
+  9:24  LeftParen
+  9:25  Int("70")
+  9:27  RightParen
+  9:28  Question
+  9:29  Newline { blank_line_after: false }
+ 10:3   Let
+ 10:7   LowerIdent("c")
+ 10:9   Equals
+ 10:11  LowerIdent("grade")
+ 10:16  ColonColon
+ 10:18  LowerIdent("letter")
+ 10:24  LeftParen
+ 10:25  Int("69")
+ 10:27  RightParen
+ 10:28  Question
+ 10:29  Newline { blank_line_after: false }
+ 11:3   LowerIdent("test")
+ 11:7   ColonColon
+ 11:9   LowerIdent("equal")
+ 11:14  LeftParen
+ 11:15  LeftBracket
+ 11:16  LowerIdent("b")
+ 11:17  Comma
+ 11:19  LowerIdent("c")
+ 11:20  RightBracket
+ 11:21  Comma
+ 11:23  LeftBracket
+ 11:24  StringStart
+ 11:25  StringText("B")
+ 11:26  StringEnd
+ 11:27  Comma
+ 11:29  StringStart
+ 11:30  StringText("C")
+ 11:31  StringEnd
+ 11:32  RightBracket
+ 11:33  RightParen
+ 11:34  Newline { blank_line_after: false }
+ 12:1   RightBrace
+ 12:2   Newline { blank_line_after: true }
+ 14:1   Pub
+ 14:5   Fn
+ 14:8   LowerIdent("belowFiftyFails")
+ 14:23  LeftParen
+ 14:24  RightParen
+ 14:26  Arrow
+ 14:29  UpperIdent("Result")
+ 14:35  LeftParen
+ 14:36  UpperIdent("Unit")
+ 14:40  Comma
+ 14:42  UpperIdent("String")
+ 14:48  RightParen
+ 14:50  LeftBrace
+ 14:51  Newline { blank_line_after: false }
+ 15:3   LowerIdent("test")
+ 15:7   ColonColon
+ 15:9   LowerIdent("equal")
+ 15:14  LeftParen
+ 15:15  LowerIdent("grade")
+ 15:20  ColonColon
+ 15:22  LowerIdent("letter")
+ 15:28  LeftParen
+ 15:29  Int("49")
+ 15:31  RightParen
+ 15:32  Comma
+ 15:34  UpperIdent("Ok")
+ 15:36  LeftParen
+ 15:37  StringStart
+ 15:38  StringText("F")
+ 15:39  StringEnd
+ 15:40  RightParen
+ 15:41  RightParen
+ 15:42  Newline { blank_line_after: false }
+ 16:1   RightBrace
+ 16:2   Newline { blank_line_after: true }
+ 18:1   Pub
+ 18:5   Fn
+ 18:8   LowerIdent("rejectsScoresAboveOneHundred")
+ 18:36  LeftParen
+ 18:37  RightParen
+ 18:39  Arrow
+ 18:42  UpperIdent("Result")
+ 18:48  LeftParen
+ 18:49  UpperIdent("Unit")
+ 18:53  Comma
+ 18:55  UpperIdent("String")
+ 18:61  RightParen
+ 18:63  LeftBrace
+ 18:64  Newline { blank_line_after: false }
+ 19:3   LowerIdent("test")
+ 19:7   ColonColon
+ 19:9   LowerIdent("equal")
+ 19:14  LeftParen
+ 19:15  LowerIdent("grade")
+ 19:20  ColonColon
+ 19:22  LowerIdent("letter")
+ 19:28  LeftParen
+ 19:29  Int("101")
+ 19:32  RightParen
+ 19:33  Comma
+ 19:35  UpperIdent("Err")
+ 19:38  LeftParen
+ 19:39  StringStart
+ 19:40  StringText("score out of range: 101")
+ 19:63  StringEnd
+ 19:64  RightParen
+ 19:65  RightParen
+ 19:66  Newline { blank_line_after: false }
+ 20:1   RightBrace
+ 20:2   Newline { blank_line_after: false }
+ 21:1   Eof

@@ -1,0 +1,4 @@
+total: 55
+highest: 30
+letters: 22
+longest: accumulates

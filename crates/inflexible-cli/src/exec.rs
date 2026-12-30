@@ -52,7 +52,7 @@ impl Project {
     }
 
     /// How a root-relative path is shown to the user: relative to the current folder, as it
-    /// was typed (`examples/user.ifx`).
+    /// was typed (`examples/types/records/user.ifx`).
     fn display(&self, path: &str) -> String {
         if self.root.as_os_str().is_empty() || self.root == Path::new(".") {
             path.to_string()
@@ -345,8 +345,8 @@ mod tests {
         assert_eq!(Project::new(Path::new("")).display("user.ifx"), "user.ifx");
         assert_eq!(Project::new(Path::new(".")).display("user.ifx"), "user.ifx");
         assert_eq!(
-            Project::new(Path::new("examples")).display("tests/userTest.ifx"),
-            "examples/tests/userTest.ifx"
+            Project::new(Path::new("examples/types/records")).display("tests/userTest.ifx"),
+            "examples/types/records/tests/userTest.ifx"
         );
     }
 

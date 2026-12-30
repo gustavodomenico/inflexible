@@ -1,0 +1,97 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: basics/floats/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-14:2
+  block @3:23-14:2
+    let price @4:3-4:20
+      float 19.99 @4:15-4:20
+    let quantity @5:3-5:19
+      int 3 @5:18-5:19
+    let total @6:3-6:41
+      binary * @6:15-6:41
+        name price @6:15-6:20
+        call @6:23-6:41
+          field .toFloat @6:23-6:39
+            name quantity @6:23-6:31
+    call @7:3-7:41
+      name io::print @7:3-7:12
+      string @7:13-7:40
+        text "total: "
+        call @7:22-7:38
+          field .toString @7:22-7:36
+            name total @7:22-7:27
+    call @8:3-8:57
+      name io::print @8:3-8:12
+      string @8:13-8:56
+        text "total.round(): "
+        call @8:30-8:54
+          field .toString @8:30-8:52
+            call @8:30-8:43
+              field .round @8:30-8:41
+                name total @8:30-8:35
+    call @9:3-9:57
+      name io::print @9:3-9:12
+      string @9:13-9:56
+        text "total.floor(): "
+        call @9:30-9:54
+          field .toString @9:30-9:52
+            call @9:30-9:43
+              field .floor @9:30-9:41
+                name total @9:30-9:35
+    call @10:3-10:65
+      name io::print @10:3-10:12
+      string @10:13-10:64
+        text "(-2.7).truncate(): "
+        call @10:34-10:62
+          field .toString @10:34-10:60
+            call @10:34-10:51
+              field .truncate @10:34-10:49
+                group @10:34-10:40
+                  negate - @10:35-10:39
+                    float 2.7 @10:36-10:39
+    call @11:3-11:59
+      name io::print @11:3-11:12
+      string @11:13-11:58
+        text "(-2.7).floor(): "
+        call @11:31-11:56
+          field .toString @11:31-11:54
+            call @11:31-11:45
+              field .floor @11:31-11:43
+                group @11:31-11:37
+                  negate - @11:32-11:36
+                    float 2.7 @11:33-11:36
+    call @12:3-12:55
+      name io::print @12:3-12:12
+      string @12:13-12:54
+        text "sqrt of 2: "
+        call @12:26-12:52
+          name describe @12:26-12:34
+          call @12:35-12:51
+            field .squareRoot @12:35-12:49
+              float 2.0 @12:35-12:38
+    call @13:3-13:59
+      name io::print @13:3-13:12
+      string @13:13-13:58
+        text "sqrt of -1: "
+        call @13:27-13:56
+          name describe @13:27-13:35
+          call @13:36-13:55
+            field .squareRoot @13:36-13:53
+              group @13:36-13:42
+                negate - @13:37-13:41
+                  float 1.0 @13:38-13:41
+fn describe(root: Result(Float, String)) -> String @17:1-22:2
+  doc "A negative square root is an Err, not NaN."
+  block @17:52-22:2
+    match @18:3-21:4
+      name root @18:9-18:13
+      arm Ok(x) -> @19:5-19:26
+        call @19:14-19:26
+          field .toString @19:14-19:24
+            name x @19:14-19:15
+      arm Err(reason) -> @20:5-20:37
+        string @20:20-20:37
+          text "error: "
+          name reason @20:29-20:35

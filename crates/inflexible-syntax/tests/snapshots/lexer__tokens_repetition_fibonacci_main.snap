@@ -1,0 +1,104 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: repetition/fibonacci/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  RightParen
+  3:15  Arrow
+  3:18  UpperIdent("Unit")
+  3:23  LeftBrace
+  3:24  Newline { blank_line_after: false }
+  4:3   LowerIdent("io")
+  4:5   ColonColon
+  4:7   LowerIdent("print")
+  4:12  LeftParen
+  4:13  LowerIdent("fib")
+  4:16  LeftParen
+  4:17  Int("10")
+  4:19  RightParen
+  4:20  Dot
+  4:21  LowerIdent("toString")
+  4:29  LeftParen
+  4:30  RightParen
+  4:31  RightParen
+  4:32  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Comment("Computes the n-th Fibonacci number.")
+  7:39  Newline { blank_line_after: false }
+  8:1   Pub
+  8:5   Fn
+  8:8   LowerIdent("fib")
+  8:11  LeftParen
+  8:12  LowerIdent("n")
+  8:13  Colon
+  8:15  UpperIdent("Int")
+  8:18  RightParen
+  8:20  Arrow
+  8:23  UpperIdent("Int")
+  8:27  LeftBrace
+  8:28  Newline { blank_line_after: false }
+  9:3   LowerIdent("fibStep")
+  9:10  LeftParen
+  9:11  LowerIdent("n")
+  9:12  Comma
+  9:14  Int("0")
+  9:15  Comma
+  9:17  Int("1")
+  9:18  RightParen
+  9:19  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Fn
+ 12:4   LowerIdent("fibStep")
+ 12:11  LeftParen
+ 12:12  LowerIdent("n")
+ 12:13  Colon
+ 12:15  UpperIdent("Int")
+ 12:18  Comma
+ 12:20  LowerIdent("a")
+ 12:21  Colon
+ 12:23  UpperIdent("Int")
+ 12:26  Comma
+ 12:28  LowerIdent("b")
+ 12:29  Colon
+ 12:31  UpperIdent("Int")
+ 12:34  RightParen
+ 12:36  Arrow
+ 12:39  UpperIdent("Int")
+ 12:43  LeftBrace
+ 12:44  Newline { blank_line_after: false }
+ 13:3   Match
+ 13:9   LowerIdent("n")
+ 13:11  LeftBrace
+ 13:12  Newline { blank_line_after: false }
+ 14:5   Int("0")
+ 14:7   Arrow
+ 14:10  LowerIdent("a")
+ 14:11  Newline { blank_line_after: false }
+ 15:5   Underscore
+ 15:7   Arrow
+ 15:10  LowerIdent("fibStep")
+ 15:17  LeftParen
+ 15:18  LowerIdent("n")
+ 15:20  Minus
+ 15:22  Int("1")
+ 15:23  Comma
+ 15:25  LowerIdent("b")
+ 15:26  Comma
+ 15:28  LowerIdent("a")
+ 15:30  Plus
+ 15:32  LowerIdent("b")
+ 15:33  RightParen
+ 15:34  Newline { blank_line_after: false }
+ 16:3   RightBrace
+ 16:4   Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: false }
+ 18:1   Eof

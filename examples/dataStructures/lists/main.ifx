@@ -1,0 +1,35 @@
+import int
+import io
+
+pub fn main() -> Unit {
+  let scores = [42, 7, 19]
+  let more = [100, ..scores]
+  io::print("scores: {show(scores)}")
+  io::print("more: {show(more)}")
+  io::print("sorted: {show(more.sort(int::compare))}")
+  io::print("slice(1, 3): {show(more.slice(1, 3))}")
+  io::print("at(0): {describe(more.at(0))}")
+  io::print("at(9): {describe(more.at(9))}")
+  io::print("takeApart: {takeApart(more)}")
+  io::print("takeApart: {takeApart([])}")
+}
+
+fn show(xs: List(Int)) -> String {
+  "[{xs.map(int::toString).join(", ")}]"
+}
+
+// A list index may not exist, so at returns an Option.
+fn describe(found: Option(Int)) -> String {
+  match found {
+    Some(n) -> "Some({n.toString()})"
+    None -> "None"
+  }
+}
+
+// A list pattern takes the list apart: the first element and the rest.
+fn takeApart(xs: List(Int)) -> String {
+  match xs {
+    [] -> "the list is empty"
+    [head, ..rest] -> "{head.toString()}, followed by {rest.length().toString()} more"
+  }
+}

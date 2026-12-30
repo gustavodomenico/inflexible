@@ -211,6 +211,7 @@ dependencies = [
  "num-bigint",
  "num-integer",
  "num-traits",
+ "serde_json",
  "unicode-segmentation",
 ]
 

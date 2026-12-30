@@ -1,0 +1,8 @@
+<p>Print the 10th number of the Fibonacci sequence.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>The loop state is two numbers, so the tail-recursive helper <code>fibStep</code> carries two accumulators, <code>a</code> and <code>b</code>.</li>
+  <li><code>fib</code> is public and hides the helper's extra parameters; <code>fibStep</code> stays private to the module.</li>
+  <li><code>match</code> on an <code>Int</code>, with <code>_</code> for "any other value".</li>
+  <li>A function that takes a value first is called on it: <code>fib(10).toString()</code>.</li>
+</ul>

@@ -1,0 +1,103 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: dataStructures/dict/main.ifx
+---
+import dict @1:1-1:12
+import entry @2:1-2:13
+import io @3:1-3:10
+pub fn main() -> Unit @5:1-17:2
+  block @5:23-17:2
+    let capitals @6:3-9:5
+      call @6:18-9:5
+        name dict::fromList @6:18-6:32
+        list @6:33-9:4
+          call @7:5-7:34
+            name entry::new @7:5-7:15
+            string @7:16-7:24
+              text "France"
+            string @7:26-7:33
+              text "Paris"
+          call @8:5-8:33
+            name entry::new @8:5-8:15
+            string @8:16-8:23
+              text "Japan"
+            string @8:25-8:32
+              text "Tokyo"
+    let more @10:3-10:51
+      call @10:14-10:51
+        field .insert @10:14-10:29
+          name capitals @10:14-10:22
+        string @10:30-10:38
+          text "Brazil"
+        string @10:40-10:50
+          text "Brasília"
+    call @11:3-11:38
+      name io::print @11:3-11:12
+      call @11:13-11:37
+        name capitalOf @11:13-11:22
+        name more @11:23-11:27
+        string @11:29-11:36
+          text "Japan"
+    call @12:3-12:39
+      name io::print @12:3-12:12
+      call @12:13-12:38
+        name capitalOf @12:13-12:22
+        name more @12:23-12:27
+        string @12:29-12:37
+          text "Brazil"
+    call @13:3-13:43
+      name io::print @13:3-13:12
+      call @13:13-13:42
+        name capitalOf @13:13-13:22
+        name capitals @13:23-13:31
+        string @13:33-13:41
+          text "Brazil"
+    call @14:3-14:71
+      name io::print @14:3-14:12
+      string @14:13-14:70
+        text "before insert: "
+        call @14:30-14:58
+          field .toString @14:30-14:56
+            call @14:30-14:47
+              field .length @14:30-14:45
+                name capitals @14:30-14:38
+        text " countries"
+    call @15:3-15:66
+      name io::print @15:3-15:12
+      string @15:13-15:65
+        text "after insert: "
+        call @15:29-15:53
+          field .toString @15:29-15:51
+            call @15:29-15:42
+              field .length @15:29-15:40
+                name more @15:29-15:33
+        text " countries"
+    call @16:3-16:46
+      name io::print @16:3-16:12
+      string @16:13-16:45
+        text "keys: "
+        call @16:21-16:43
+          field .join @16:21-16:37
+            call @16:21-16:32
+              field .keys @16:21-16:30
+                name more @16:21-16:25
+          string @16:38-16:42
+            text ", "
+fn capitalOf(capitals: Dict(String, String), country: String) -> String @20:1-25:2
+  doc "get returns an Option: the key may be missing."
+  block @20:73-25:2
+    match @21:3-24:4
+      call @21:9-21:30
+        field .get @21:9-21:21
+          name capitals @21:9-21:17
+        name country @21:22-21:29
+      arm Some(city) -> @22:5-22:55
+        string @22:19-22:55
+          text "the capital of "
+          name country @22:36-22:43
+          text " is "
+          name city @22:49-22:53
+      arm None -> @23:5-23:45
+        string @23:13-23:45
+          text "no capital known for "
+          name country @23:36-23:43

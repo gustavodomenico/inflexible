@@ -1,0 +1,8 @@
+import io
+
+pub fn main() -> Unit {
+  let name = "world"
+  let year = 2026
+  io::print("Hello, {name}!")
+  io::print("Welcome to inflexible in {year.toString()}.")
+}

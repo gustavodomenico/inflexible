@@ -1,0 +1,211 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: repetition/eachMapFilter/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("int")
+  1:11  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("numbers")
+  5:15  Equals
+  5:17  LeftBracket
+  5:18  Int("1")
+  5:19  Comma
+  5:21  Int("2")
+  5:22  Comma
+  5:24  Int("3")
+  5:25  Comma
+  5:27  Int("4")
+  5:28  Comma
+  5:30  Int("5")
+  5:31  Comma
+  5:33  Int("6")
+  5:34  RightBracket
+  5:35  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("evens")
+  6:13  Equals
+  6:15  LowerIdent("numbers")
+  6:22  Dot
+  6:23  LowerIdent("filter")
+  6:29  LeftParen
+  6:30  LowerIdent("isEven")
+  6:36  RightParen
+  6:37  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("squares")
+  7:15  Equals
+  7:17  LowerIdent("numbers")
+  7:24  Dot
+  7:25  LowerIdent("map")
+  7:28  LeftParen
+  7:29  Fn
+  7:31  LeftParen
+  7:32  LowerIdent("n")
+  7:33  RightParen
+  7:35  LeftBrace
+  7:37  LowerIdent("n")
+  7:39  Star
+  7:41  LowerIdent("n")
+  7:43  RightBrace
+  7:44  RightParen
+  7:45  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  StringText("evens: ")
+  8:21  InterpolationStart
+  8:22  LowerIdent("evens")
+  8:27  Dot
+  8:28  LowerIdent("map")
+  8:31  LeftParen
+  8:32  LowerIdent("int")
+  8:35  ColonColon
+  8:37  LowerIdent("toString")
+  8:45  RightParen
+  8:46  Dot
+  8:47  LowerIdent("join")
+  8:51  LeftParen
+  8:52  StringStart
+  8:53  StringText(", ")
+  8:55  StringEnd
+  8:56  RightParen
+  8:57  InterpolationEnd
+  8:58  StringEnd
+  8:59  RightParen
+  8:60  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  StringStart
+  9:14  StringText("squares: ")
+  9:23  InterpolationStart
+  9:24  LowerIdent("squares")
+  9:31  Dot
+  9:32  LowerIdent("map")
+  9:35  LeftParen
+  9:36  LowerIdent("int")
+  9:39  ColonColon
+  9:41  LowerIdent("toString")
+  9:49  RightParen
+  9:50  Dot
+  9:51  LowerIdent("join")
+  9:55  LeftParen
+  9:56  StringStart
+  9:57  StringText(", ")
+  9:59  StringEnd
+  9:60  RightParen
+  9:61  InterpolationEnd
+  9:62  StringEnd
+  9:63  RightParen
+  9:64  Newline { blank_line_after: false }
+ 10:3   LowerIdent("numbers")
+ 10:10  Dot
+ 10:11  LowerIdent("filter")
+ 10:17  LeftParen
+ 10:18  LowerIdent("isOdd")
+ 10:23  RightParen
+ 10:24  Dot
+ 10:25  LowerIdent("each")
+ 10:29  LeftParen
+ 10:30  LowerIdent("printTriple")
+ 10:41  RightParen
+ 10:42  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Fn
+ 13:4   LowerIdent("isEven")
+ 13:10  LeftParen
+ 13:11  LowerIdent("n")
+ 13:12  Colon
+ 13:14  UpperIdent("Int")
+ 13:17  RightParen
+ 13:19  Arrow
+ 13:22  UpperIdent("Bool")
+ 13:27  LeftBrace
+ 13:28  Newline { blank_line_after: false }
+ 14:3   LowerIdent("n")
+ 14:5   Percent
+ 14:7   Int("2")
+ 14:9   EqualEqual
+ 14:12  Int("0")
+ 14:13  Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Fn
+ 17:4   LowerIdent("isOdd")
+ 17:9   LeftParen
+ 17:10  LowerIdent("n")
+ 17:11  Colon
+ 17:13  UpperIdent("Int")
+ 17:16  RightParen
+ 17:18  Arrow
+ 17:21  UpperIdent("Bool")
+ 17:26  LeftBrace
+ 17:27  Newline { blank_line_after: false }
+ 18:3   LowerIdent("n")
+ 18:5   Percent
+ 18:7   Int("2")
+ 18:9   NotEqual
+ 18:12  Int("0")
+ 18:13  Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: true }
+ 21:1   Comment("each runs an effect and returns Unit; map always builds a new list.")
+ 21:71  Newline { blank_line_after: false }
+ 22:1   Fn
+ 22:4   LowerIdent("printTriple")
+ 22:15  LeftParen
+ 22:16  LowerIdent("n")
+ 22:17  Colon
+ 22:19  UpperIdent("Int")
+ 22:22  RightParen
+ 22:24  Arrow
+ 22:27  UpperIdent("Unit")
+ 22:32  LeftBrace
+ 22:33  Newline { blank_line_after: false }
+ 23:3   LowerIdent("io")
+ 23:5   ColonColon
+ 23:7   LowerIdent("print")
+ 23:12  LeftParen
+ 23:13  StringStart
+ 23:14  InterpolationStart
+ 23:15  LowerIdent("n")
+ 23:16  Dot
+ 23:17  LowerIdent("toString")
+ 23:25  LeftParen
+ 23:26  RightParen
+ 23:27  InterpolationEnd
+ 23:28  StringText(" times 3 is ")
+ 23:40  InterpolationStart
+ 23:41  LeftParen
+ 23:42  LowerIdent("n")
+ 23:44  Star
+ 23:46  Int("3")
+ 23:47  RightParen
+ 23:48  Dot
+ 23:49  LowerIdent("toString")
+ 23:57  LeftParen
+ 23:58  RightParen
+ 23:59  InterpolationEnd
+ 23:60  StringEnd
+ 23:61  RightParen
+ 23:62  Newline { blank_line_after: false }
+ 24:1   RightBrace
+ 24:2   Newline { blank_line_after: false }
+ 25:1   Eof

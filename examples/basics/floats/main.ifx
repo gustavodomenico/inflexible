@@ -1,0 +1,22 @@
+import io
+
+pub fn main() -> Unit {
+  let price = 19.99
+  let quantity = 3
+  let total = price * quantity.toFloat()
+  io::print("total: {total.toString()}")
+  io::print("total.round(): {total.round().toString()}")
+  io::print("total.floor(): {total.floor().toString()}")
+  io::print("(-2.7).truncate(): {(-2.7).truncate().toString()}")
+  io::print("(-2.7).floor(): {(-2.7).floor().toString()}")
+  io::print("sqrt of 2: {describe(2.0.squareRoot())}")
+  io::print("sqrt of -1: {describe((-1.0).squareRoot())}")
+}
+
+// A negative square root is an Err, not NaN.
+fn describe(root: Result(Float, String)) -> String {
+  match root {
+    Ok(x) -> x.toString()
+    Err(reason) -> "error: {reason}"
+  }
+}

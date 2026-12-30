@@ -1,0 +1,6 @@
+the capital of Japan is Tokyo
+the capital of Brazil is Brasília
+no capital known for Brazil
+before insert: 2 countries
+after insert: 3 countries
+keys: Brazil, France, Japan

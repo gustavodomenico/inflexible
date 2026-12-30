@@ -1,0 +1,132 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: testing/unitTests/grade.ifx
+---
+  1:1   Comment("Turns a score from 0 to 100 into a letter grade.")
+  1:52  Newline { blank_line_after: false }
+  2:1   Pub
+  2:5   Fn
+  2:8   LowerIdent("letter")
+  2:14  LeftParen
+  2:15  LowerIdent("score")
+  2:20  Colon
+  2:22  UpperIdent("Int")
+  2:25  RightParen
+  2:27  Arrow
+  2:30  UpperIdent("Result")
+  2:36  LeftParen
+  2:37  UpperIdent("String")
+  2:43  Comma
+  2:45  UpperIdent("String")
+  2:51  RightParen
+  2:53  LeftBrace
+  2:54  Newline { blank_line_after: false }
+  3:3   Match
+  3:9   LowerIdent("score")
+  3:15  Less
+  3:17  Int("0")
+  3:19  Or
+  3:22  LowerIdent("score")
+  3:28  Greater
+  3:30  Int("100")
+  3:33  Comma
+  3:35  LowerIdent("score")
+  3:41  GreaterEqual
+  3:44  Int("90")
+  3:46  Comma
+  3:48  LowerIdent("score")
+  3:54  GreaterEqual
+  3:57  Int("70")
+  3:59  Comma
+  3:61  LowerIdent("score")
+  3:67  GreaterEqual
+  3:70  Int("50")
+  3:73  LeftBrace
+  3:74  Newline { blank_line_after: false }
+  4:5   UpperIdent("True")
+  4:9   Comma
+  4:11  Underscore
+  4:12  Comma
+  4:14  Underscore
+  4:15  Comma
+  4:17  Underscore
+  4:19  Arrow
+  4:22  UpperIdent("Err")
+  4:25  LeftParen
+  4:26  StringStart
+  4:27  StringText("score out of range: ")
+  4:47  InterpolationStart
+  4:48  LowerIdent("score")
+  4:53  Dot
+  4:54  LowerIdent("toString")
+  4:62  LeftParen
+  4:63  RightParen
+  4:64  InterpolationEnd
+  4:65  StringEnd
+  4:66  RightParen
+  4:67  Newline { blank_line_after: false }
+  5:5   UpperIdent("False")
+  5:10  Comma
+  5:12  UpperIdent("True")
+  5:16  Comma
+  5:18  Underscore
+  5:19  Comma
+  5:21  Underscore
+  5:23  Arrow
+  5:26  UpperIdent("Ok")
+  5:28  LeftParen
+  5:29  StringStart
+  5:30  StringText("A")
+  5:31  StringEnd
+  5:32  RightParen
+  5:33  Newline { blank_line_after: false }
+  6:5   UpperIdent("False")
+  6:10  Comma
+  6:12  UpperIdent("False")
+  6:17  Comma
+  6:19  UpperIdent("True")
+  6:23  Comma
+  6:25  Underscore
+  6:27  Arrow
+  6:30  UpperIdent("Ok")
+  6:32  LeftParen
+  6:33  StringStart
+  6:34  StringText("B")
+  6:35  StringEnd
+  6:36  RightParen
+  6:37  Newline { blank_line_after: false }
+  7:5   UpperIdent("False")
+  7:10  Comma
+  7:12  UpperIdent("False")
+  7:17  Comma
+  7:19  UpperIdent("False")
+  7:24  Comma
+  7:26  UpperIdent("True")
+  7:31  Arrow
+  7:34  UpperIdent("Ok")
+  7:36  LeftParen
+  7:37  StringStart
+  7:38  StringText("C")
+  7:39  StringEnd
+  7:40  RightParen
+  7:41  Newline { blank_line_after: false }
+  8:5   UpperIdent("False")
+  8:10  Comma
+  8:12  UpperIdent("False")
+  8:17  Comma
+  8:19  UpperIdent("False")
+  8:24  Comma
+  8:26  UpperIdent("False")
+  8:32  Arrow
+  8:35  UpperIdent("Ok")
+  8:37  LeftParen
+  8:38  StringStart
+  8:39  StringText("F")
+  8:40  StringEnd
+  8:41  RightParen
+  8:42  Newline { blank_line_after: false }
+  9:3   RightBrace
+  9:4   Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: false }
+ 11:1   Eof

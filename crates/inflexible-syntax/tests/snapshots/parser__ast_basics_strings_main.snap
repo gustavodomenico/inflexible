@@ -1,0 +1,102 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: basics/strings/main.ifx
+---
+import io @1:1-1:10
+import string @2:1-2:14
+pub fn main() -> Unit @4:1-14:2
+  block @4:23-14:2
+    let word @5:3-5:22
+      string @5:14-5:22
+        text "café👍🏽"
+    let csv @6:3-6:35
+      string @6:13-6:35
+        text "  red, green ,blue  "
+    let colors @7:3-7:48
+      call @7:16-7:48
+        field .map @7:16-7:34
+          call @7:16-7:30
+            field .split @7:16-7:25
+              name csv @7:16-7:19
+            string @7:26-7:29
+              text ","
+        name string::trim @7:35-7:47
+    call @8:3-8:63
+      name io::print @8:3-8:12
+      string @8:13-8:62
+        name word @8:15-8:19
+        text " has "
+        call @8:26-8:50
+          field .toString @8:26-8:48
+            call @8:26-8:39
+              field .length @8:26-8:37
+                name word @8:26-8:30
+        text " graphemes"
+    call @9:3-9:57
+      name io::print @9:3-9:12
+      string @9:13-9:56
+        text "graphemes: "
+        call @9:26-9:54
+          field .join @9:26-9:47
+            call @9:26-9:42
+              field .graphemes @9:26-9:40
+                name word @9:26-9:30
+          string @9:48-9:53
+            text " | "
+    call @10:3-10:43
+      name io::print @10:3-10:12
+      string @10:13-10:42
+        text "colors: "
+        call @10:23-10:40
+          field .join @10:23-10:34
+            name colors @10:23-10:29
+          string @10:35-10:39
+            text ", "
+    call @11:3-11:53
+      name io::print @11:3-11:12
+      string @11:13-11:52
+        text "shout: "
+        call @11:22-11:50
+          field .uppercase @11:22-11:48
+            call @11:22-11:38
+              field .join @11:22-11:33
+                name colors @11:22-11:28
+              string @11:34-11:37
+                text " "
+    call @12:3-12:50
+      name io::print @12:3-12:12
+      string @12:13-12:49
+        text "\"42\" -> "
+        call @12:25-12:47
+          name describe @12:25-12:33
+          call @12:34-12:46
+            field .toInt @12:34-12:44
+              string @12:34-12:38
+                text "42"
+    call @13:3-13:52
+      name io::print @13:3-13:12
+      string @13:13-13:51
+        text "\"4x2\" -> "
+        call @13:26-13:49
+          name describe @13:26-13:34
+          call @13:35-13:48
+            field .toInt @13:35-13:46
+              string @13:35-13:40
+                text "4x2"
+fn describe(parsed: Result(Int, String)) -> String @17:1-22:2
+  doc "toInt can fail, so it returns a Result instead of a number."
+  block @17:52-22:2
+    match @18:3-21:4
+      name parsed @18:9-18:15
+      arm Ok(n) -> @19:5-19:34
+        string @19:14-19:34
+          text "Ok("
+          call @19:19-19:31
+            field .toString @19:19-19:29
+              name n @19:19-19:20
+          text ")"
+      arm Err(reason) -> @20:5-20:35
+        string @20:20-20:35
+          text "Err("
+          name reason @20:26-20:32
+          text ")"

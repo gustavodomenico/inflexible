@@ -7,3 +7,6 @@ playground/src/wasm/
 # Firebase CLI
 firebase-debug.log*
 .firebase/
+
+# Local Claude Code state; never committed.
+.claude/

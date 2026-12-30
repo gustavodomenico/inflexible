@@ -1,0 +1,7 @@
+<p>Look up capitals in a dictionary, before and after inserting a new country.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>There are no dictionary literals: <code>dict::fromList([entry::new(k, v), ...])</code>.</li>
+  <li><code>get</code> returns an <code>Option</code>, since the key may be missing.</li>
+  <li><code>insert</code> returns a new dictionary; the original <code>capitals</code> still has two countries.</li>
+</ul>

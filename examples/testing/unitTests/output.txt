@@ -1,0 +1,5 @@
+95: A
+72: B
+50: C
+12: F
+101: score out of range: 101

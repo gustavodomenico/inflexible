@@ -1,0 +1,8 @@
+<p>Build, sort, slice and index a list of scores, and take it apart with a pattern.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>[100, ..scores]</code> creates a new list; <code>scores</code> itself never changes.</li>
+  <li>There is no <code>xs[i]</code>: <code>at</code> returns an <code>Option</code>, because the index may not exist.</li>
+  <li><code>sort</code> receives the comparison: <code>more.sort(int::compare)</code>.</li>
+  <li>The pattern <code>[head, ..rest]</code> matches a list with at least one element.</li>
+</ul>

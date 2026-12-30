@@ -1,0 +1,28 @@
+import io
+
+pub fn main() -> Unit {
+  io::print("age 8: {ticket(8, False)}")
+  io::print("age 30: {ticket(30, False)}")
+  io::print("age 30, student: {ticket(30, True)}")
+  io::print("age 70, student: {ticket(70, True)}")
+  io::print("age 17: {driving(17, False)}")
+  io::print("age 40: {driving(40, False)}")
+  io::print("age 40, suspended: {driving(40, True)}")
+}
+
+// Two subjects at once replace nested ifs. Arms are tried from top to bottom.
+fn ticket(age: Int, isStudent: Bool) -> String {
+  match age < 12 or age >= 65, isStudent {
+    True, _ -> "discount ticket"
+    False, True -> "student ticket"
+    False, False -> "full ticket"
+  }
+}
+
+// and, or and not are words; a Bool is branched with match.
+fn driving(age: Int, isSuspended: Bool) -> String {
+  match age >= 18 and not isSuspended {
+    True -> "may drive"
+    False -> "may not drive"
+  }
+}

@@ -1,0 +1,24 @@
+import io
+
+pub fn main() -> Unit {
+  let billion = 1_000_000_000
+  io::print("30! = {factorial(30).toString()}")
+  io::print("billion^3 = {(billion * billion * billion).toString()}")
+  io::print("7 / 2 = {(7 / 2).toString()}")
+  io::print("-7 / 2 = {(-7 / 2).toString()}")
+  io::print("7 % 3 = {(7 % 3).toString()}")
+  io::print("-7 % 3 = {(-7 % 3).toString()}")
+  io::print("7 % -3 = {(7 % -3).toString()}")
+}
+
+// Multiplies 1 * 2 * ... * n. The result never overflows.
+fn factorial(n: Int) -> Int {
+  factorialStep(n, 1)
+}
+
+fn factorialStep(n: Int, acc: Int) -> Int {
+  match n {
+    0 -> acc
+    _ -> factorialStep(n - 1, acc * n)
+  }
+}

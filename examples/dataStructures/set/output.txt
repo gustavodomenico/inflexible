@@ -1,0 +1,6 @@
+alice knows 3 languages
+alice knows elm: yes
+alice knows haskell: no
+together: elm, go, haskell, rust
+both: elm, rust
+only alice: go

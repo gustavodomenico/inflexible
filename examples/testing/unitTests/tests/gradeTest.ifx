@@ -1,0 +1,20 @@
+import grade
+import test
+
+pub fn ninetyIsAnA() -> Result(Unit, String) {
+  test::equal(grade::letter(90), Ok("A"))
+}
+
+pub fn boundariesBetweenLetters() -> Result(Unit, String) {
+  let b = grade::letter(70)?
+  let c = grade::letter(69)?
+  test::equal([b, c], ["B", "C"])
+}
+
+pub fn belowFiftyFails() -> Result(Unit, String) {
+  test::equal(grade::letter(49), Ok("F"))
+}
+
+pub fn rejectsScoresAboveOneHundred() -> Result(Unit, String) {
+  test::equal(grade::letter(101), Err("score out of range: 101"))
+}

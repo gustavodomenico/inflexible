@@ -1,0 +1,7 @@
+<p>Turn scores into letter grades, with tests for the <code>grade</code> module.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>Tests live in <code>tests/</code>, mirroring the project: <code>grade.ifx</code> is tested by <code>tests/gradeTest.ifx</code>.</li>
+  <li>Every <code>pub fn</code> of a test file is a test with the signature <code>() -&gt; Result(Unit, String)</code>.</li>
+  <li>The only assertion is <code>test::equal(actual, expected)</code>; <code>?</code> stops a test early on an <code>Err</code>.</li>
+</ul>

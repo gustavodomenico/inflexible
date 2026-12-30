@@ -1,0 +1,40 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: types/records/main.ifx
+---
+import io @1:1-1:10
+import user @2:1-2:12
+pub fn main() -> Unit @4:1-7:2
+  block @4:23-7:2
+    let inputs @5:3-5:69
+      list @5:16-5:69
+        string @5:17-5:39
+          text "Ana;30;ana@email.com"
+        string @5:41-5:49
+          text "Bia;25"
+        string @5:51-5:61
+          text "Caio;abc"
+        string @5:63-5:68
+          text ";40"
+    call @6:3-6:22
+      field .each @6:3-6:14
+        name inputs @6:3-6:9
+      name handle @6:15-6:21
+fn handle(line: String) -> Unit @9:1-14:2
+  block @9:33-14:2
+    match @10:3-13:4
+      call @10:9-10:31
+        name user::fromString @10:9-10:25
+        name line @10:26-10:30
+      arm Ok(u) -> @11:5-11:36
+        call @11:14-11:36
+          name io::print @11:14-11:23
+          call @11:24-11:35
+            field .contact @11:24-11:33
+              name u @11:24-11:25
+      arm Err(reason) -> @12:5-12:48
+        call @12:20-12:48
+          name io::print @12:20-12:29
+          string @12:30-12:47
+            text "error: "
+            name reason @12:39-12:45

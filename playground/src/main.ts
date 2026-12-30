@@ -2,7 +2,7 @@ import "./style.css";
 import * as monaco from "./monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { loadChecker, type Checker, type Label } from "./checker";
-import { EXAMPLES, type Example, type SourceFile } from "./examples";
+import { CATEGORIES, EXAMPLES, type Example, type SourceFile } from "./examples";
 import { LANGUAGE_ID, THEME_ID, registerInflexible } from "./inflexibleLanguage";
 import { TIME_LIMIT_MS, createRunner, type Diagnostic, type Location, type RunResult } from "./runner";
 
@@ -24,12 +24,14 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
-const exampleSelect = element<HTMLSelectElement>("example-select");
+const exampleTree = element<HTMLUListElement>("example-tree");
 const runButton = element<HTMLButtonElement>("run-button");
 const resetButton = element<HTMLButtonElement>("reset-button");
 const fileTabs = element<HTMLElement>("file-tabs");
 const problemTitle = element<HTMLElement>("problem-title");
 const problemBody = element<HTMLElement>("problem-body");
+const problemOutput = element<HTMLElement>("problem-output");
+const problemOutputTitle = element<HTMLElement>("problem-output-title");
 const statusFile = element<HTMLElement>("status-file");
 const statusProblems = element<HTMLButtonElement>("status-problems");
 const statusCursor = element<HTMLElement>("status-cursor");
@@ -155,24 +157,33 @@ function renderTabs(): void {
   );
 }
 
-function openFile(file: SourceFile): void {
+/** `focus` is false when the example was picked from the sidebar, so keyboard users stay there. */
+function openFile(file: SourceFile, focus = true): void {
   currentFile = file;
   editor.setModel(modelFor(currentExample, file));
   statusFile.textContent = file.name;
   renderTabs();
   renderProblems();
   renderAst();
-  editor.focus();
+  if (focus) {
+    editor.focus();
+  }
 }
 
-function openExample(example: Example): void {
+function openExample(example: Example, focus = true): void {
   currentExample = example;
   problemTitle.textContent = example.title;
-  // Descriptions are static, trusted strings defined in examples.ts.
+  // Descriptions are static, trusted HTML fragments from examples/<id>/description.html.
   problemBody.innerHTML = example.description;
+  // The expected output is program text: set as text so `<` and `&` show as written. The final
+  // line break would show as an empty last line.
+  problemOutput.textContent = example.expectedOutput.replace(/\n$/, "");
+  problemOutput.hidden = example.expectedOutput === "";
+  problemOutputTitle.hidden = problemOutput.hidden;
+  markCurrentInTree(example);
   showConsole("idle", "Click Run (or press Ctrl/Cmd + Enter).");
   checkExample(example);
-  openFile(example.files[0] as SourceFile);
+  openFile(example.files[0] as SourceFile, focus);
 }
 
 function resetExample(): void {
@@ -588,24 +599,183 @@ async function run(): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Wiring
+// Sidebar: examples grouped by category
 
-for (const example of EXAMPLES) {
-  const option = document.createElement("option");
-  option.value = example.id;
-  option.textContent = example.title;
-  exampleSelect.append(option);
+/**
+ * The page URL for an example. The `/` of the id is kept as is (instead of `%2F`) so shared
+ * links stay readable; ids are folder names, so they need no other escaping.
+ */
+function exampleHref(example: Example): string {
+  const params = new URLSearchParams(window.location.search);
+  params.set("example", example.id);
+  return `?${params.toString().replaceAll("%2F", "/")}${window.location.hash}`;
 }
 
-exampleSelect.addEventListener("change", () => {
-  const selected = EXAMPLES.find((example) => example.id === exampleSelect.value);
-  if (selected) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("example", selected.id);
-    window.history.replaceState(null, "", url);
-    openExample(selected);
+function selectExample(example: Example): void {
+  if (example === currentExample) {
+    return;
   }
-});
+  window.history.replaceState(null, "", exampleHref(example));
+  openExample(example, false);
+}
+
+function setExpanded(toggle: HTMLElement, expanded: boolean): void {
+  toggle.setAttribute("aria-expanded", String(expanded));
+  const list = document.getElementById(toggle.getAttribute("aria-controls") ?? "");
+  if (list) {
+    list.hidden = !expanded;
+  }
+}
+
+/**
+ * Categories are disclosure buttons and examples are links (`?example=<id>`), so the tree works
+ * with Tab, Enter and Space, and an example can be opened in a new tab. Plain clicks switch the
+ * example in place instead of reloading the page.
+ */
+function renderTree(): void {
+  exampleTree.replaceChildren(
+    ...CATEGORIES.map((category) => {
+      const item = document.createElement("li");
+      item.className = "tree-category";
+
+      const listId = `tree-${category.id}`;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "tree-toggle";
+      toggle.textContent = category.title;
+      toggle.setAttribute("aria-controls", listId);
+      toggle.addEventListener("click", () =>
+        setExpanded(toggle, toggle.getAttribute("aria-expanded") !== "true"),
+      );
+
+      const list = document.createElement("ul");
+      list.id = listId;
+      list.className = "tree-examples";
+      list.append(
+        ...category.examples.map((example) => {
+          const entry = document.createElement("li");
+          const link = document.createElement("a");
+          link.className = "tree-example";
+          link.href = exampleHref(example);
+          link.textContent = example.title;
+          link.dataset.example = example.id;
+          link.addEventListener("click", (event) => {
+            // Modified clicks keep their browser meaning (open in a new tab or window).
+            const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+            if (event.button !== 0 || modified) {
+              return;
+            }
+            event.preventDefault();
+            selectExample(example);
+          });
+          entry.append(link);
+          return entry;
+        }),
+      );
+
+      item.append(toggle, list);
+      setExpanded(toggle, true);
+      return item;
+    }),
+  );
+}
+
+/** Highlights the current example, expanding its category so it is visible. */
+function markCurrentInTree(example: Example): void {
+  for (const link of exampleTree.querySelectorAll<HTMLAnchorElement>(".tree-example")) {
+    const current = link.dataset.example === example.id;
+    if (current) {
+      link.setAttribute("aria-current", "page");
+      const toggle = link.closest(".tree-category")?.querySelector<HTMLElement>(".tree-toggle");
+      if (toggle) {
+        setExpanded(toggle, true);
+      }
+      link.scrollIntoView({ block: "nearest" });
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+}
+
+/** Arrow keys move between the visible items, as in a file tree; Left and Right fold. */
+function onTreeKeydown(event: KeyboardEvent): void {
+  // Leave shortcuts such as Alt + Left (browser back) alone.
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    return;
+  }
+  const items = [
+    ...exampleTree.querySelectorAll<HTMLElement>(".tree-toggle, .tree-example"),
+  ].filter((item) => item.closest("[hidden]") === null);
+  const active = items.find((item) => item === document.activeElement);
+  if (!active) {
+    return;
+  }
+  const index = items.indexOf(active);
+  const isToggle = active.classList.contains("tree-toggle");
+  const expanded = active.getAttribute("aria-expanded") === "true";
+  let target: HTMLElement | null | undefined;
+  switch (event.key) {
+    case "ArrowDown":
+      target = items[index + 1];
+      break;
+    case "ArrowUp":
+      target = items[index - 1];
+      break;
+    case "Home":
+      target = items[0];
+      break;
+    case "End":
+      target = items[items.length - 1];
+      break;
+    case "ArrowRight":
+      if (isToggle && !expanded) {
+        setExpanded(active, true);
+      } else if (isToggle) {
+        target = items[index + 1];
+      }
+      break;
+    case "ArrowLeft":
+      if (isToggle && expanded) {
+        setExpanded(active, false);
+      } else if (!isToggle) {
+        target = active.closest(".tree-category")?.querySelector<HTMLElement>(".tree-toggle");
+      }
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  target?.focus();
+}
+
+// ---------------------------------------------------------------------------------------------
+// Storage housekeeping
+
+/**
+ * Removes saved edits of files that no longer exist (examples renamed or removed, such as the
+ * flat examples of earlier versions), so they do not stay in localStorage forever.
+ */
+function removeStaleEdits(): void {
+  const known = new Set(
+    EXAMPLES.flatMap((example) => example.files.map((file) => storageKey(example, file))),
+  );
+  const stale: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key?.startsWith(`${STORAGE_PREFIX}:`) && !known.has(key)) {
+      stale.push(key);
+    }
+  }
+  for (const key of stale) {
+    localStorage.removeItem(key);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Wiring
+
+renderTree();
+exampleTree.addEventListener("keydown", onTreeKeydown);
 runButton.addEventListener("click", () => void run());
 resetButton.addEventListener("click", resetExample);
 statusProblems.addEventListener("click", () => showView("problems"));
@@ -617,12 +787,16 @@ editor.onDidChangeCursorPosition((event) => {
   statusCursor.textContent = `Ln ${event.position.lineNumber}, Col ${event.position.column}`;
 });
 
-// `?example=<id>` opens a specific example, so links can be shared.
+removeStaleEdits();
+
+// `?example=<category>/<example>` opens a specific example, so links can be shared. An unknown
+// id (e.g. from an older version of the playground) falls back to the first example.
 const requestedId = new URLSearchParams(window.location.search).get("example");
 const requested = EXAMPLES.find((example) => example.id === requestedId);
 if (requested) {
   currentExample = requested;
-  exampleSelect.value = requested.id;
+} else if (requestedId !== null) {
+  window.history.replaceState(null, "", exampleHref(currentExample));
 }
 openExample(currentExample);
 

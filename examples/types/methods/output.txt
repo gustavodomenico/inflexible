@@ -1,0 +1,4 @@
+circle of radius 1.0
+circle of radius 3.0
+big area: 28
+areas: 3.141592653589793, 28.274333882308138

@@ -1,0 +1,58 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: testing/unitTests/tests/gradeTest.ifx
+---
+import grade @1:1-1:13
+import test @2:1-2:12
+pub fn ninetyIsAnA() -> Result(Unit, String) @4:1-6:2
+  block @4:46-6:2
+    call @5:3-5:42
+      name test::equal @5:3-5:14
+      call @5:15-5:32
+        name grade::letter @5:15-5:28
+        int 90 @5:29-5:31
+      constructor Ok @5:34-5:41
+        string @5:37-5:40
+          text "A"
+pub fn boundariesBetweenLetters() -> Result(Unit, String) @8:1-12:2
+  block @8:59-12:2
+    let b @9:3-9:29
+      try ? @9:11-9:29
+        call @9:11-9:28
+          name grade::letter @9:11-9:24
+          int 70 @9:25-9:27
+    let c @10:3-10:29
+      try ? @10:11-10:29
+        call @10:11-10:28
+          name grade::letter @10:11-10:24
+          int 69 @10:25-10:27
+    call @11:3-11:34
+      name test::equal @11:3-11:14
+      list @11:15-11:21
+        name b @11:16-11:17
+        name c @11:19-11:20
+      list @11:23-11:33
+        string @11:24-11:27
+          text "B"
+        string @11:29-11:32
+          text "C"
+pub fn belowFiftyFails() -> Result(Unit, String) @14:1-16:2
+  block @14:50-16:2
+    call @15:3-15:42
+      name test::equal @15:3-15:14
+      call @15:15-15:32
+        name grade::letter @15:15-15:28
+        int 49 @15:29-15:31
+      constructor Ok @15:34-15:41
+        string @15:37-15:40
+          text "F"
+pub fn rejectsScoresAboveOneHundred() -> Result(Unit, String) @18:1-20:2
+  block @18:63-20:2
+    call @19:3-19:66
+      name test::equal @19:3-19:14
+      call @19:15-19:33
+        name grade::letter @19:15-19:28
+        int 101 @19:29-19:32
+      constructor Err @19:35-19:65
+        string @19:39-19:64
+          text "score out of range: 101"

@@ -1,0 +1,22 @@
+import io
+import string
+
+pub fn main() -> Unit {
+  let word = "café👍🏽"
+  let csv = "  red, green ,blue  "
+  let colors = csv.split(",").map(string::trim)
+  io::print("{word} has {word.length().toString()} graphemes")
+  io::print("graphemes: {word.graphemes().join(" | ")}")
+  io::print("colors: {colors.join(", ")}")
+  io::print("shout: {colors.join(" ").uppercase()}")
+  io::print("\"42\" -> {describe("42".toInt())}")
+  io::print("\"4x2\" -> {describe("4x2".toInt())}")
+}
+
+// toInt can fail, so it returns a Result instead of a number.
+fn describe(parsed: Result(Int, String)) -> String {
+  match parsed {
+    Ok(n) -> "Ok({n.toString()})"
+    Err(reason) -> "Err({reason})"
+  }
+}

@@ -1,0 +1,8 @@
+<p>Count the graphemes of a word, clean up a list of colors and convert text to numbers.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>The unit of text is the grapheme: <code>é</code> and the emoji with a skin tone count as one each.</li>
+  <li>Text is built with interpolation and <code>parts.join(", ")</code>; there is no concatenation operator.</li>
+  <li><code>string::trim</code> is passed to <code>map</code> as a value, so it keeps its prefix.</li>
+  <li><code>toInt</code> can fail, so it returns a <code>Result</code>, never a number directly.</li>
+</ul>

@@ -1,0 +1,111 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: testing/unitTests/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("grade")
+  1:13  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   LeftBracket
+  5:4   Int("95")
+  5:6   Comma
+  5:8   Int("72")
+  5:10  Comma
+  5:12  Int("50")
+  5:14  Comma
+  5:16  Int("12")
+  5:18  Comma
+  5:20  Int("101")
+  5:23  RightBracket
+  5:24  Dot
+  5:25  LowerIdent("each")
+  5:29  LeftParen
+  5:30  LowerIdent("printGrade")
+  5:40  RightParen
+  5:41  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Fn
+  8:4   LowerIdent("printGrade")
+  8:14  LeftParen
+  8:15  LowerIdent("score")
+  8:20  Colon
+  8:22  UpperIdent("Int")
+  8:25  RightParen
+  8:27  Arrow
+  8:30  UpperIdent("Unit")
+  8:35  LeftBrace
+  8:36  Newline { blank_line_after: false }
+  9:3   Match
+  9:9   LowerIdent("grade")
+  9:14  ColonColon
+  9:16  LowerIdent("letter")
+  9:22  LeftParen
+  9:23  LowerIdent("score")
+  9:28  RightParen
+  9:30  LeftBrace
+  9:31  Newline { blank_line_after: false }
+ 10:5   UpperIdent("Ok")
+ 10:7   LeftParen
+ 10:8   LowerIdent("letter")
+ 10:14  RightParen
+ 10:16  Arrow
+ 10:19  LowerIdent("io")
+ 10:21  ColonColon
+ 10:23  LowerIdent("print")
+ 10:28  LeftParen
+ 10:29  StringStart
+ 10:30  InterpolationStart
+ 10:31  LowerIdent("score")
+ 10:36  Dot
+ 10:37  LowerIdent("toString")
+ 10:45  LeftParen
+ 10:46  RightParen
+ 10:47  InterpolationEnd
+ 10:48  StringText(": ")
+ 10:50  InterpolationStart
+ 10:51  LowerIdent("letter")
+ 10:57  InterpolationEnd
+ 10:58  StringEnd
+ 10:59  RightParen
+ 10:60  Newline { blank_line_after: false }
+ 11:5   UpperIdent("Err")
+ 11:8   LeftParen
+ 11:9   LowerIdent("reason")
+ 11:15  RightParen
+ 11:17  Arrow
+ 11:20  LowerIdent("io")
+ 11:22  ColonColon
+ 11:24  LowerIdent("print")
+ 11:29  LeftParen
+ 11:30  StringStart
+ 11:31  InterpolationStart
+ 11:32  LowerIdent("score")
+ 11:37  Dot
+ 11:38  LowerIdent("toString")
+ 11:46  LeftParen
+ 11:47  RightParen
+ 11:48  InterpolationEnd
+ 11:49  StringText(": ")
+ 11:51  InterpolationStart
+ 11:52  LowerIdent("reason")
+ 11:58  InterpolationEnd
+ 11:59  StringEnd
+ 11:60  RightParen
+ 11:61  Newline { blank_line_after: false }
+ 12:3   RightBrace
+ 12:4   Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

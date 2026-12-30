@@ -1,0 +1,59 @@
+{
+  "categories": [
+    {
+      "id": "basics",
+      "title": "Basics",
+      "examples": [
+        { "id": "helloWorld", "title": "Hello, world" },
+        { "id": "integers", "title": "Integers" },
+        { "id": "floats", "title": "Floats" },
+        { "id": "strings", "title": "Strings" },
+        { "id": "boolAndMatch", "title": "Bool and match" }
+      ]
+    },
+    {
+      "id": "repetition",
+      "title": "Repetition",
+      "examples": [
+        { "id": "tailRecursion", "title": "Tail recursion" },
+        { "id": "fibonacci", "title": "Fibonacci" },
+        { "id": "eachMapFilter", "title": "each, map and filter" },
+        { "id": "fold", "title": "fold" },
+        { "id": "fizzBuzz", "title": "FizzBuzz" }
+      ]
+    },
+    {
+      "id": "dataStructures",
+      "title": "Data structures",
+      "examples": [
+        { "id": "lists", "title": "Lists" },
+        { "id": "dict", "title": "Dict" },
+        { "id": "set", "title": "Set" }
+      ]
+    },
+    {
+      "id": "absenceAndErrors",
+      "title": "Absence and errors",
+      "examples": [
+        { "id": "option", "title": "Option" },
+        { "id": "resultAndQuestionMark", "title": "Result and ?" }
+      ]
+    },
+    {
+      "id": "types",
+      "title": "Types",
+      "examples": [
+        { "id": "records", "title": "Records and invariants" },
+        { "id": "sumTypes", "title": "Sum types" },
+        { "id": "methods", "title": "Methods" }
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Tests",
+      "examples": [
+        { "id": "unitTests", "title": "Unit tests" }
+      ]
+    }
+  ]
+}

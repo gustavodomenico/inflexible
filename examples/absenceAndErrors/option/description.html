@@ -1,0 +1,7 @@
+<p>Search a list of names and read positions that may not exist.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>There is no <code>null</code>: a value that may be missing is <code>Some(value)</code> or <code>None</code>.</li>
+  <li><code>match</code> must handle both cases, so a missing value can never be used by accident.</li>
+  <li><code>withDefault</code> gives a fallback; <code>map</code> transforms the value only when there is one.</li>
+</ul>

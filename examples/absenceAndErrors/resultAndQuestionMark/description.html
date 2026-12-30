@@ -1,0 +1,7 @@
+<p>Read rectangle sizes like <code>3x4</code> and print their area or the reason they are invalid.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>A failure with a reason is a <code>Result</code>: <code>Ok(value)</code> or <code>Err(reason)</code>. There are no exceptions.</li>
+  <li><code>?</code> unwraps an <code>Ok</code>, or returns the <code>Err</code> from the current function right away.</li>
+  <li><code>toResult</code> turns an <code>Option</code> into a <code>Result</code>; <code>mapError</code> adds context to an error.</li>
+</ul>

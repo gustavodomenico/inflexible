@@ -1,0 +1,24 @@
+import float
+
+pub type Circle {
+  Circle(radius: Float)
+}
+
+// No receiver (the first parameter is not a Circle): called as circle::new(2.0).
+pub fn new(radius: Float) -> Circle {
+  Circle(radius: radius.absolute())
+}
+
+// The first parameter is a Circle, so this is a method: c.area().
+pub fn area(c: Circle) -> Float {
+  float::pi * c.radius * c.radius
+}
+
+// A method inside its own module is also called on the value: c.scale(2.0).
+pub fn scale(c: Circle, factor: Float) -> Circle {
+  new(c.radius * factor)
+}
+
+pub fn describe(c: Circle) -> String {
+  "circle of radius {c.radius.toString()}"
+}

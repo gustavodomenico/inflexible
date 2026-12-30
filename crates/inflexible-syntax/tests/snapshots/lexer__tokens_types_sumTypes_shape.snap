@@ -1,0 +1,133 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/sumTypes/shape.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("float")
+  1:13  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("Shape")
+  3:16  LeftBrace
+  3:17  Newline { blank_line_after: false }
+  4:3   UpperIdent("Circle")
+  4:9   LeftParen
+  4:10  LowerIdent("radius")
+  4:16  Colon
+  4:18  UpperIdent("Float")
+  4:23  RightParen
+  4:24  Newline { blank_line_after: false }
+  5:3   UpperIdent("Rect")
+  5:7   LeftParen
+  5:8   LowerIdent("width")
+  5:13  Colon
+  5:15  UpperIdent("Float")
+  5:20  Comma
+  5:22  LowerIdent("height")
+  5:28  Colon
+  5:30  UpperIdent("Float")
+  5:35  RightParen
+  5:36  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Pub
+  8:5   Fn
+  8:8   LowerIdent("circle")
+  8:14  LeftParen
+  8:15  LowerIdent("radius")
+  8:21  Colon
+  8:23  UpperIdent("Float")
+  8:28  RightParen
+  8:30  Arrow
+  8:33  UpperIdent("Shape")
+  8:39  LeftBrace
+  8:40  Newline { blank_line_after: false }
+  9:3   UpperIdent("Circle")
+  9:9   LeftParen
+  9:10  LowerIdent("radius")
+  9:16  Colon
+  9:18  LowerIdent("radius")
+  9:24  RightParen
+  9:25  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Pub
+ 12:5   Fn
+ 12:8   LowerIdent("rect")
+ 12:12  LeftParen
+ 12:13  LowerIdent("width")
+ 12:18  Colon
+ 12:20  UpperIdent("Float")
+ 12:25  Comma
+ 12:27  LowerIdent("height")
+ 12:33  Colon
+ 12:35  UpperIdent("Float")
+ 12:40  RightParen
+ 12:42  Arrow
+ 12:45  UpperIdent("Shape")
+ 12:51  LeftBrace
+ 12:52  Newline { blank_line_after: false }
+ 13:3   UpperIdent("Rect")
+ 13:7   LeftParen
+ 13:8   LowerIdent("width")
+ 13:13  Colon
+ 13:15  LowerIdent("width")
+ 13:20  Comma
+ 13:22  LowerIdent("height")
+ 13:28  Colon
+ 13:30  LowerIdent("height")
+ 13:36  RightParen
+ 13:37  Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Pub
+ 16:5   Fn
+ 16:8   LowerIdent("area")
+ 16:12  LeftParen
+ 16:13  LowerIdent("s")
+ 16:14  Colon
+ 16:16  UpperIdent("Shape")
+ 16:21  RightParen
+ 16:23  Arrow
+ 16:26  UpperIdent("Float")
+ 16:32  LeftBrace
+ 16:33  Newline { blank_line_after: false }
+ 17:3   Match
+ 17:9   LowerIdent("s")
+ 17:11  LeftBrace
+ 17:12  Newline { blank_line_after: false }
+ 18:5   UpperIdent("Circle")
+ 18:11  LeftParen
+ 18:12  LowerIdent("radius")
+ 18:18  Colon
+ 18:20  LowerIdent("r")
+ 18:21  RightParen
+ 18:23  Arrow
+ 18:26  LowerIdent("float")
+ 18:31  ColonColon
+ 18:33  LowerIdent("pi")
+ 18:36  Star
+ 18:38  LowerIdent("r")
+ 18:40  Star
+ 18:42  LowerIdent("r")
+ 18:43  Newline { blank_line_after: false }
+ 19:5   UpperIdent("Rect")
+ 19:9   LeftParen
+ 19:10  LowerIdent("width")
+ 19:15  Colon
+ 19:17  LowerIdent("w")
+ 19:18  Comma
+ 19:20  LowerIdent("height")
+ 19:26  Colon
+ 19:28  LowerIdent("h")
+ 19:29  RightParen
+ 19:31  Arrow
+ 19:34  LowerIdent("w")
+ 19:36  Star
+ 19:38  LowerIdent("h")
+ 19:39  Newline { blank_line_after: false }
+ 20:3   RightBrace
+ 20:4   Newline { blank_line_after: false }
+ 21:1   RightBrace
+ 21:2   Newline { blank_line_after: false }
+ 22:1   Eof

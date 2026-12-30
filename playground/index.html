@@ -13,8 +13,6 @@
         <span class="brand-tag">playground</span>
       </div>
       <div class="toolbar">
-        <label class="select-label" for="example-select">Example</label>
-        <select id="example-select"></select>
         <button id="reset-button" class="button secondary" type="button" title="Discard your edits to this example">
           Reset
         </button>
@@ -25,9 +23,16 @@
     </header>
 
     <main class="layout">
+      <nav class="sidebar" aria-labelledby="sidebar-title">
+        <h2 id="sidebar-title" class="sidebar-title">Examples</h2>
+        <ul id="example-tree" class="tree"></ul>
+      </nav>
+
       <section class="problem" aria-label="Description">
         <h1 id="problem-title"></h1>
         <div id="problem-body"></div>
+        <h2 id="problem-output-title">Expected output</h2>
+        <pre id="problem-output"></pre>
         <details class="cheatsheet">
           <summary>Quick reference</summary>
           <ul>

@@ -1,0 +1,71 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: repetition/tailRecursion/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-7:2
+  block @3:23-7:2
+    call @4:3-4:61
+      name io::print @4:3-4:12
+      string @4:13-4:60
+        text "sum from 1 to 10: "
+        call @4:33-4:58
+          field .toString @4:33-4:56
+            call @4:33-4:47
+              name sumUpTo @4:33-4:40
+              int 10 @4:41-4:43
+              int 0 @4:45-4:46
+    call @5:3-5:73
+      name io::print @5:3-5:12
+      string @5:13-5:72
+        text "sum from 1 to 1000000: "
+        call @5:38-5:70
+          field .toString @5:38-5:68
+            call @5:38-5:59
+              name sumUpTo @5:38-5:45
+              int 1000000 @5:46-5:55
+              int 0 @5:57-5:58
+    call @6:3-6:45
+      name io::print @6:3-6:12
+      string @6:13-6:44
+        text "countdown: "
+        call @6:26-6:42
+          name countdown @6:26-6:35
+          int 5 @6:36-6:37
+          string @6:39-6:41
+fn sumUpTo(n: Int, acc: Int) -> Int @11:1-16:2
+  doc "The recursive call is the last thing the function does, so it uses no stack.\nThe running total travels in the accumulator `acc`."
+  block @11:37-16:2
+    match @12:3-15:4
+      name n @12:9-12:10
+      arm 0 -> @13:5-13:13
+        name acc @13:10-13:13
+      arm _ -> @14:5-14:33
+        call @14:10-14:33
+          name sumUpTo @14:10-14:17
+          binary - @14:18-14:23
+            name n @14:18-14:19
+            int 1 @14:22-14:23
+          binary + @14:25-14:32
+            name acc @14:25-14:28
+            name n @14:31-14:32
+fn countdown(n: Int, text: String) -> String @18:1-23:2
+  block @18:46-23:2
+    match @19:3-22:4
+      name n @19:9-19:10
+      arm 0 -> @20:5-20:26
+        string @20:10-20:26
+          name text @20:12-20:16
+          text "liftoff!"
+      arm _ -> @21:5-21:51
+        call @21:10-21:51
+          name countdown @21:10-21:19
+          binary - @21:20-21:25
+            name n @21:20-21:21
+            int 1 @21:24-21:25
+          string @21:27-21:50
+            name text @21:29-21:33
+            call @21:35-21:47
+              field .toString @21:35-21:45
+                name n @21:35-21:36
+            text " "

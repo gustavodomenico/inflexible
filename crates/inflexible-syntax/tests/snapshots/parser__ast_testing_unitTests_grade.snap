@@ -1,0 +1,47 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: testing/unitTests/grade.ifx
+---
+pub fn letter(score: Int) -> Result(String, String) @2:1-10:2
+  doc "Turns a score from 0 to 100 into a letter grade."
+  block @2:53-10:2
+    match @3:3-9:4
+      binary or @3:9-3:33
+        binary < @3:9-3:18
+          name score @3:9-3:14
+          int 0 @3:17-3:18
+        binary > @3:22-3:33
+          name score @3:22-3:27
+          int 100 @3:30-3:33
+      binary >= @3:35-3:46
+        name score @3:35-3:40
+        int 90 @3:44-3:46
+      binary >= @3:48-3:59
+        name score @3:48-3:53
+        int 70 @3:57-3:59
+      binary >= @3:61-3:72
+        name score @3:61-3:66
+        int 50 @3:70-3:72
+      arm True, _, _, _ -> @4:5-4:67
+        constructor Err @4:22-4:67
+          string @4:26-4:66
+            text "score out of range: "
+            call @4:48-4:64
+              field .toString @4:48-4:62
+                name score @4:48-4:53
+      arm False, True, _, _ -> @5:5-5:33
+        constructor Ok @5:26-5:33
+          string @5:29-5:32
+            text "A"
+      arm False, False, True, _ -> @6:5-6:37
+        constructor Ok @6:30-6:37
+          string @6:33-6:36
+            text "B"
+      arm False, False, False, True -> @7:5-7:41
+        constructor Ok @7:34-7:41
+          string @7:37-7:40
+            text "C"
+      arm False, False, False, False -> @8:5-8:42
+        constructor Ok @8:35-8:42
+          string @8:38-8:41
+            text "F"

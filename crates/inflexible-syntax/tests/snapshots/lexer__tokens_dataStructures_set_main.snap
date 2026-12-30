@@ -1,0 +1,257 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: dataStructures/set/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("set")
+  2:11  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("alice")
+  5:13  Equals
+  5:15  LowerIdent("set")
+  5:18  ColonColon
+  5:20  LowerIdent("fromList")
+  5:28  LeftParen
+  5:29  LeftBracket
+  5:30  StringStart
+  5:31  StringText("rust")
+  5:35  StringEnd
+  5:36  Comma
+  5:38  StringStart
+  5:39  StringText("go")
+  5:41  StringEnd
+  5:42  Comma
+  5:44  StringStart
+  5:45  StringText("elm")
+  5:48  StringEnd
+  5:49  Comma
+  5:51  StringStart
+  5:52  StringText("go")
+  5:54  StringEnd
+  5:55  RightBracket
+  5:56  RightParen
+  5:57  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("bob")
+  6:11  Equals
+  6:13  LowerIdent("set")
+  6:16  ColonColon
+  6:18  LowerIdent("fromList")
+  6:26  LeftParen
+  6:27  LeftBracket
+  6:28  StringStart
+  6:29  StringText("elm")
+  6:32  StringEnd
+  6:33  Comma
+  6:35  StringStart
+  6:36  StringText("haskell")
+  6:43  StringEnd
+  6:44  Comma
+  6:46  StringStart
+  6:47  StringText("rust")
+  6:51  StringEnd
+  6:52  RightBracket
+  6:53  RightParen
+  6:54  Newline { blank_line_after: false }
+  7:3   LowerIdent("io")
+  7:5   ColonColon
+  7:7   LowerIdent("print")
+  7:12  LeftParen
+  7:13  StringStart
+  7:14  StringText("alice knows ")
+  7:26  InterpolationStart
+  7:27  LowerIdent("alice")
+  7:32  Dot
+  7:33  LowerIdent("length")
+  7:39  LeftParen
+  7:40  RightParen
+  7:41  Dot
+  7:42  LowerIdent("toString")
+  7:50  LeftParen
+  7:51  RightParen
+  7:52  InterpolationEnd
+  7:53  StringText(" languages")
+  7:63  StringEnd
+  7:64  RightParen
+  7:65  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  StringText("alice knows elm: ")
+  8:31  InterpolationStart
+  8:32  LowerIdent("yesNo")
+  8:37  LeftParen
+  8:38  LowerIdent("alice")
+  8:43  Dot
+  8:44  LowerIdent("has")
+  8:47  LeftParen
+  8:48  StringStart
+  8:49  StringText("elm")
+  8:52  StringEnd
+  8:53  RightParen
+  8:54  RightParen
+  8:55  InterpolationEnd
+  8:56  StringEnd
+  8:57  RightParen
+  8:58  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  StringStart
+  9:14  StringText("alice knows haskell: ")
+  9:35  InterpolationStart
+  9:36  LowerIdent("yesNo")
+  9:41  LeftParen
+  9:42  LowerIdent("alice")
+  9:47  Dot
+  9:48  LowerIdent("has")
+  9:51  LeftParen
+  9:52  StringStart
+  9:53  StringText("haskell")
+  9:60  StringEnd
+  9:61  RightParen
+  9:62  RightParen
+  9:63  InterpolationEnd
+  9:64  StringEnd
+  9:65  RightParen
+  9:66  Newline { blank_line_after: false }
+ 10:3   LowerIdent("io")
+ 10:5   ColonColon
+ 10:7   LowerIdent("print")
+ 10:12  LeftParen
+ 10:13  StringStart
+ 10:14  StringText("together: ")
+ 10:24  InterpolationStart
+ 10:25  LowerIdent("show")
+ 10:29  LeftParen
+ 10:30  LowerIdent("alice")
+ 10:35  Dot
+ 10:36  LowerIdent("union")
+ 10:41  LeftParen
+ 10:42  LowerIdent("bob")
+ 10:45  RightParen
+ 10:46  RightParen
+ 10:47  InterpolationEnd
+ 10:48  StringEnd
+ 10:49  RightParen
+ 10:50  Newline { blank_line_after: false }
+ 11:3   LowerIdent("io")
+ 11:5   ColonColon
+ 11:7   LowerIdent("print")
+ 11:12  LeftParen
+ 11:13  StringStart
+ 11:14  StringText("both: ")
+ 11:20  InterpolationStart
+ 11:21  LowerIdent("show")
+ 11:25  LeftParen
+ 11:26  LowerIdent("alice")
+ 11:31  Dot
+ 11:32  LowerIdent("intersection")
+ 11:44  LeftParen
+ 11:45  LowerIdent("bob")
+ 11:48  RightParen
+ 11:49  RightParen
+ 11:50  InterpolationEnd
+ 11:51  StringEnd
+ 11:52  RightParen
+ 11:53  Newline { blank_line_after: false }
+ 12:3   LowerIdent("io")
+ 12:5   ColonColon
+ 12:7   LowerIdent("print")
+ 12:12  LeftParen
+ 12:13  StringStart
+ 12:14  StringText("only alice: ")
+ 12:26  InterpolationStart
+ 12:27  LowerIdent("show")
+ 12:31  LeftParen
+ 12:32  LowerIdent("alice")
+ 12:37  Dot
+ 12:38  LowerIdent("difference")
+ 12:48  LeftParen
+ 12:49  LowerIdent("bob")
+ 12:52  RightParen
+ 12:53  RightParen
+ 12:54  InterpolationEnd
+ 12:55  StringEnd
+ 12:56  RightParen
+ 12:57  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Fn
+ 15:4   LowerIdent("show")
+ 15:8   LeftParen
+ 15:9   LowerIdent("languages")
+ 15:18  Colon
+ 15:20  UpperIdent("Set")
+ 15:23  LeftParen
+ 15:24  UpperIdent("String")
+ 15:30  RightParen
+ 15:31  RightParen
+ 15:33  Arrow
+ 15:36  UpperIdent("String")
+ 15:43  LeftBrace
+ 15:44  Newline { blank_line_after: false }
+ 16:3   LowerIdent("languages")
+ 16:12  Dot
+ 16:13  LowerIdent("toList")
+ 16:19  LeftParen
+ 16:20  RightParen
+ 16:21  Dot
+ 16:22  LowerIdent("join")
+ 16:26  LeftParen
+ 16:27  StringStart
+ 16:28  StringText(", ")
+ 16:30  StringEnd
+ 16:31  RightParen
+ 16:32  Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: true }
+ 19:1   Comment("Bool has no methods, so it becomes a String through match.")
+ 19:62  Newline { blank_line_after: false }
+ 20:1   Fn
+ 20:4   LowerIdent("yesNo")
+ 20:9   LeftParen
+ 20:10  LowerIdent("answer")
+ 20:16  Colon
+ 20:18  UpperIdent("Bool")
+ 20:22  RightParen
+ 20:24  Arrow
+ 20:27  UpperIdent("String")
+ 20:34  LeftBrace
+ 20:35  Newline { blank_line_after: false }
+ 21:3   Match
+ 21:9   LowerIdent("answer")
+ 21:16  LeftBrace
+ 21:17  Newline { blank_line_after: false }
+ 22:5   UpperIdent("True")
+ 22:10  Arrow
+ 22:13  StringStart
+ 22:14  StringText("yes")
+ 22:17  StringEnd
+ 22:18  Newline { blank_line_after: false }
+ 23:5   UpperIdent("False")
+ 23:11  Arrow
+ 23:14  StringStart
+ 23:15  StringText("no")
+ 23:17  StringEnd
+ 23:18  Newline { blank_line_after: false }
+ 24:3   RightBrace
+ 24:4   Newline { blank_line_after: false }
+ 25:1   RightBrace
+ 25:2   Newline { blank_line_after: false }
+ 26:1   Eof

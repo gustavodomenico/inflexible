@@ -1,0 +1,112 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: dataStructures/set/main.ifx
+---
+import io @1:1-1:10
+import set @2:1-2:11
+pub fn main() -> Unit @4:1-13:2
+  block @4:23-13:2
+    let alice @5:3-5:57
+      call @5:15-5:57
+        name set::fromList @5:15-5:28
+        list @5:29-5:56
+          string @5:30-5:36
+            text "rust"
+          string @5:38-5:42
+            text "go"
+          string @5:44-5:49
+            text "elm"
+          string @5:51-5:55
+            text "go"
+    let bob @6:3-6:54
+      call @6:13-6:54
+        name set::fromList @6:13-6:26
+        list @6:27-6:53
+          string @6:28-6:33
+            text "elm"
+          string @6:35-6:44
+            text "haskell"
+          string @6:46-6:52
+            text "rust"
+    call @7:3-7:65
+      name io::print @7:3-7:12
+      string @7:13-7:64
+        text "alice knows "
+        call @7:27-7:52
+          field .toString @7:27-7:50
+            call @7:27-7:41
+              field .length @7:27-7:39
+                name alice @7:27-7:32
+        text " languages"
+    call @8:3-8:58
+      name io::print @8:3-8:12
+      string @8:13-8:57
+        text "alice knows elm: "
+        call @8:32-8:55
+          name yesNo @8:32-8:37
+          call @8:38-8:54
+            field .has @8:38-8:47
+              name alice @8:38-8:43
+            string @8:48-8:53
+              text "elm"
+    call @9:3-9:66
+      name io::print @9:3-9:12
+      string @9:13-9:65
+        text "alice knows haskell: "
+        call @9:36-9:63
+          name yesNo @9:36-9:41
+          call @9:42-9:62
+            field .has @9:42-9:51
+              name alice @9:42-9:47
+            string @9:52-9:61
+              text "haskell"
+    call @10:3-10:50
+      name io::print @10:3-10:12
+      string @10:13-10:49
+        text "together: "
+        call @10:25-10:47
+          name show @10:25-10:29
+          call @10:30-10:46
+            field .union @10:30-10:41
+              name alice @10:30-10:35
+            name bob @10:42-10:45
+    call @11:3-11:53
+      name io::print @11:3-11:12
+      string @11:13-11:52
+        text "both: "
+        call @11:21-11:50
+          name show @11:21-11:25
+          call @11:26-11:49
+            field .intersection @11:26-11:44
+              name alice @11:26-11:31
+            name bob @11:45-11:48
+    call @12:3-12:57
+      name io::print @12:3-12:12
+      string @12:13-12:56
+        text "only alice: "
+        call @12:27-12:54
+          name show @12:27-12:31
+          call @12:32-12:53
+            field .difference @12:32-12:48
+              name alice @12:32-12:37
+            name bob @12:49-12:52
+fn show(languages: Set(String)) -> String @15:1-17:2
+  block @15:43-17:2
+    call @16:3-16:32
+      field .join @16:3-16:26
+        call @16:3-16:21
+          field .toList @16:3-16:19
+            name languages @16:3-16:12
+      string @16:27-16:31
+        text ", "
+fn yesNo(answer: Bool) -> String @20:1-25:2
+  doc "Bool has no methods, so it becomes a String through match."
+  block @20:34-25:2
+    match @21:3-24:4
+      name answer @21:9-21:15
+      arm True -> @22:5-22:18
+        string @22:13-22:18
+          text "yes"
+      arm False -> @23:5-23:18
+        string @23:14-23:18
+          text "no"

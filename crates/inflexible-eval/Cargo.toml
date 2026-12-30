@@ -16,3 +16,7 @@ num-bigint = "0.5.1"
 num-integer = "0.1.47"
 num-traits = "0.2.19"
 unicode-segmentation = "1.14.0"
+
+[dev-dependencies]
+# Reads `examples/index.json` in tests/examples.rs.
+serde_json = "1.0.157"

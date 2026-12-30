@@ -1,0 +1,24 @@
+import io
+
+pub fn main() -> Unit {
+  let names = ["Ana", "Bia", "Caio"]
+  io::print(greet(names.find(fn(name) { name.hasPrefix("B") })))
+  io::print(greet(names.find(fn(candidate) { candidate.hasPrefix("Z") })))
+  io::print("third: {names.at(2).withDefault("nobody")}")
+  io::print("tenth: {names.at(9).withDefault("nobody")}")
+  io::print("length of the first: {lengthOfFirst(names)}")
+  io::print("length of the first: {lengthOfFirst([])}")
+}
+
+// There is no null: a value that may be missing is an Option, and match covers both cases.
+fn greet(found: Option(String)) -> String {
+  match found {
+    Some(name) -> "found {name}"
+    None -> "nobody found"
+  }
+}
+
+// map transforms the value inside a Some and leaves None untouched.
+fn lengthOfFirst(names: List(String)) -> String {
+  names.at(0).map(fn(first) { first.length().toString() }).withDefault("none")
+}

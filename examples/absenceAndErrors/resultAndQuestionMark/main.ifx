@@ -1,0 +1,27 @@
+import io
+
+pub fn main() -> Unit {
+  let inputs = ["3x4", "10x25", "7", "ax4", "3x-"]
+  inputs.each(report)
+}
+
+fn report(text: String) -> Unit {
+  match area(text) {
+    Ok(n) -> io::print("{text}: area {n.toString()}")
+    Err(reason) -> io::print("{text}: error: {reason}")
+  }
+}
+
+// Each ? either unwraps an Ok or returns the Err from area right away.
+fn area(text: String) -> Result(Int, String) {
+  let sides = text.split("x")
+  let width = side(sides, 0, "width")?
+  let height = side(sides, 1, "height")?
+  Ok(width * height)
+}
+
+// toResult turns a missing value into an error; mapError adds context to an error.
+fn side(sides: List(String), index: Int, label: String) -> Result(Int, String) {
+  let digits = sides.at(index).toResult("missing {label}")?
+  digits.toInt().mapError(fn(reason) { "bad {label}: {reason}" })
+}

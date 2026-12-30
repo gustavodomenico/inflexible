@@ -1,0 +1,25 @@
+import dict
+import entry
+import io
+
+pub fn main() -> Unit {
+  let capitals = dict::fromList([
+    entry::new("France", "Paris"),
+    entry::new("Japan", "Tokyo"),
+  ])
+  let more = capitals.insert("Brazil", "Brasília")
+  io::print(capitalOf(more, "Japan"))
+  io::print(capitalOf(more, "Brazil"))
+  io::print(capitalOf(capitals, "Brazil"))
+  io::print("before insert: {capitals.length().toString()} countries")
+  io::print("after insert: {more.length().toString()} countries")
+  io::print("keys: {more.keys().join(", ")}")
+}
+
+// get returns an Option: the key may be missing.
+fn capitalOf(capitals: Dict(String, String), country: String) -> String {
+  match capitals.get(country) {
+    Some(city) -> "the capital of {country} is {city}"
+    None -> "no capital known for {country}"
+  }
+}

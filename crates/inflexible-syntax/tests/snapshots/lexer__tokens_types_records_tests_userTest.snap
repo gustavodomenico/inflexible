@@ -1,0 +1,101 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/records/tests/userTest.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("test")
+  1:12  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("user")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("createsValidUser")
+  4:24  LeftParen
+  4:25  RightParen
+  4:27  Arrow
+  4:30  UpperIdent("Result")
+  4:36  LeftParen
+  4:37  UpperIdent("Unit")
+  4:41  Comma
+  4:43  UpperIdent("String")
+  4:49  RightParen
+  4:51  LeftBrace
+  4:52  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("u")
+  5:9   Equals
+  5:11  LowerIdent("user")
+  5:15  ColonColon
+  5:17  LowerIdent("new")
+  5:20  LeftParen
+  5:21  StringStart
+  5:22  StringText("Ana")
+  5:25  StringEnd
+  5:26  Comma
+  5:28  Int("30")
+  5:30  Comma
+  5:32  UpperIdent("None")
+  5:36  RightParen
+  5:37  Question
+  5:38  Newline { blank_line_after: false }
+  6:3   LowerIdent("test")
+  6:7   ColonColon
+  6:9   LowerIdent("equal")
+  6:14  LeftParen
+  6:15  LowerIdent("u")
+  6:16  Dot
+  6:17  LowerIdent("contact")
+  6:24  LeftParen
+  6:25  RightParen
+  6:26  Comma
+  6:28  StringStart
+  6:29  StringText("Ana has no email")
+  6:45  StringEnd
+  6:46  RightParen
+  6:47  Newline { blank_line_after: false }
+  7:1   RightBrace
+  7:2   Newline { blank_line_after: true }
+  9:1   Pub
+  9:5   Fn
+  9:8   LowerIdent("rejectsNegativeAge")
+  9:26  LeftParen
+  9:27  RightParen
+  9:29  Arrow
+  9:32  UpperIdent("Result")
+  9:38  LeftParen
+  9:39  UpperIdent("Unit")
+  9:43  Comma
+  9:45  UpperIdent("String")
+  9:51  RightParen
+  9:53  LeftBrace
+  9:54  Newline { blank_line_after: false }
+ 10:3   LowerIdent("test")
+ 10:7   ColonColon
+ 10:9   LowerIdent("equal")
+ 10:14  LeftParen
+ 10:15  LowerIdent("user")
+ 10:19  ColonColon
+ 10:21  LowerIdent("new")
+ 10:24  LeftParen
+ 10:25  StringStart
+ 10:26  StringText("Ana")
+ 10:29  StringEnd
+ 10:30  Comma
+ 10:32  Minus
+ 10:33  Int("1")
+ 10:34  Comma
+ 10:36  UpperIdent("None")
+ 10:40  RightParen
+ 10:41  Comma
+ 10:43  UpperIdent("Err")
+ 10:46  LeftParen
+ 10:47  StringStart
+ 10:48  StringText("negative age")
+ 10:60  StringEnd
+ 10:61  RightParen
+ 10:62  RightParen
+ 10:63  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: false }
+ 12:1   Eof

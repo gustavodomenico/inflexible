@@ -1,0 +1,61 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: basics/helloWorld/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  RightParen
+  3:15  Arrow
+  3:18  UpperIdent("Unit")
+  3:23  LeftBrace
+  3:24  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("name")
+  4:12  Equals
+  4:14  StringStart
+  4:15  StringText("world")
+  4:20  StringEnd
+  4:21  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("year")
+  5:12  Equals
+  5:14  Int("2026")
+  5:18  Newline { blank_line_after: false }
+  6:3   LowerIdent("io")
+  6:5   ColonColon
+  6:7   LowerIdent("print")
+  6:12  LeftParen
+  6:13  StringStart
+  6:14  StringText("Hello, ")
+  6:21  InterpolationStart
+  6:22  LowerIdent("name")
+  6:26  InterpolationEnd
+  6:27  StringText("!")
+  6:28  StringEnd
+  6:29  RightParen
+  6:30  Newline { blank_line_after: false }
+  7:3   LowerIdent("io")
+  7:5   ColonColon
+  7:7   LowerIdent("print")
+  7:12  LeftParen
+  7:13  StringStart
+  7:14  StringText("Welcome to inflexible in ")
+  7:39  InterpolationStart
+  7:40  LowerIdent("year")
+  7:44  Dot
+  7:45  LowerIdent("toString")
+  7:53  LeftParen
+  7:54  RightParen
+  7:55  InterpolationEnd
+  7:56  StringText(".")
+  7:57  StringEnd
+  7:58  RightParen
+  7:59  Newline { blank_line_after: false }
+  8:1   RightBrace
+  8:2   Newline { blank_line_after: false }
+  9:1   Eof

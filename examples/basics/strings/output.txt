@@ -1,0 +1,6 @@
+café👍🏽 has 5 graphemes
+graphemes: c | a | f | é | 👍🏽
+colors: red, green, blue
+shout: RED GREEN BLUE
+"42" -> Ok(42)
+"4x2" -> Err("4x2" is not an integer)

@@ -240,7 +240,11 @@ mod tests {
         let examples = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples"));
         let mut files = Vec::new();
         collect_from_folder(examples, &mut files).expect("examples folder");
-        assert!(files.iter().any(|f| f.ends_with("fib.ifx")));
+        assert!(
+            files
+                .iter()
+                .any(|f| f.ends_with("repetition/fibonacci/main.ifx"))
+        );
         assert!(files.iter().any(|f| f.ends_with("tests/userTest.ifx")));
         assert!(files.iter().all(|f| is_source_file(f)));
         assert!(collect_from_folder(Path::new("does/not/exist"), &mut files).is_err());

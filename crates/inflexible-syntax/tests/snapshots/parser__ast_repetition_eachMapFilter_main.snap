@@ -1,0 +1,91 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: repetition/eachMapFilter/main.ifx
+---
+import int @1:1-1:11
+import io @2:1-2:10
+pub fn main() -> Unit @4:1-11:2
+  block @4:23-11:2
+    let numbers @5:3-5:35
+      list @5:17-5:35
+        int 1 @5:18-5:19
+        int 2 @5:21-5:22
+        int 3 @5:24-5:25
+        int 4 @5:27-5:28
+        int 5 @5:30-5:31
+        int 6 @5:33-5:34
+    let evens @6:3-6:37
+      call @6:15-6:37
+        field .filter @6:15-6:29
+          name numbers @6:15-6:22
+        name isEven @6:30-6:36
+    let squares @7:3-7:45
+      call @7:17-7:45
+        field .map @7:17-7:28
+          name numbers @7:17-7:24
+        lambda(n) @7:29-7:44
+          block @7:35-7:44
+            binary * @7:37-7:42
+              name n @7:37-7:38
+              name n @7:41-7:42
+    call @8:3-8:60
+      name io::print @8:3-8:12
+      string @8:13-8:59
+        text "evens: "
+        call @8:22-8:57
+          field .join @8:22-8:51
+            call @8:22-8:46
+              field .map @8:22-8:31
+                name evens @8:22-8:27
+              name int::toString @8:32-8:45
+          string @8:52-8:56
+            text ", "
+    call @9:3-9:64
+      name io::print @9:3-9:12
+      string @9:13-9:63
+        text "squares: "
+        call @9:24-9:61
+          field .join @9:24-9:55
+            call @9:24-9:50
+              field .map @9:24-9:35
+                name squares @9:24-9:31
+              name int::toString @9:36-9:49
+          string @9:56-9:60
+            text ", "
+    call @10:3-10:42
+      field .each @10:3-10:29
+        call @10:3-10:24
+          field .filter @10:3-10:17
+            name numbers @10:3-10:10
+          name isOdd @10:18-10:23
+      name printTriple @10:30-10:41
+fn isEven(n: Int) -> Bool @13:1-15:2
+  block @13:27-15:2
+    binary == @14:3-14:13
+      binary % @14:3-14:8
+        name n @14:3-14:4
+        int 2 @14:7-14:8
+      int 0 @14:12-14:13
+fn isOdd(n: Int) -> Bool @17:1-19:2
+  block @17:26-19:2
+    binary != @18:3-18:13
+      binary % @18:3-18:8
+        name n @18:3-18:4
+        int 2 @18:7-18:8
+      int 0 @18:12-18:13
+fn printTriple(n: Int) -> Unit @22:1-24:2
+  doc "each runs an effect and returns Unit; map always builds a new list."
+  block @22:32-24:2
+    call @23:3-23:62
+      name io::print @23:3-23:12
+      string @23:13-23:61
+        call @23:15-23:27
+          field .toString @23:15-23:25
+            name n @23:15-23:16
+        text " times 3 is "
+        call @23:41-23:59
+          field .toString @23:41-23:57
+            group @23:41-23:48
+              binary * @23:42-23:47
+                name n @23:42-23:43
+                int 3 @23:46-23:47

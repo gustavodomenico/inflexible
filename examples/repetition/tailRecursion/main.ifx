@@ -1,0 +1,23 @@
+import io
+
+pub fn main() -> Unit {
+  io::print("sum from 1 to 10: {sumUpTo(10, 0).toString()}")
+  io::print("sum from 1 to 1000000: {sumUpTo(1_000_000, 0).toString()}")
+  io::print("countdown: {countdown(5, "")}")
+}
+
+// The recursive call is the last thing the function does, so it uses no stack.
+// The running total travels in the accumulator `acc`.
+fn sumUpTo(n: Int, acc: Int) -> Int {
+  match n {
+    0 -> acc
+    _ -> sumUpTo(n - 1, acc + n)
+  }
+}
+
+fn countdown(n: Int, text: String) -> String {
+  match n {
+    0 -> "{text}liftoff!"
+    _ -> countdown(n - 1, "{text}{n.toString()} ")
+  }
+}

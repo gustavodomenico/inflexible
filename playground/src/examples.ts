@@ -1,101 +1,97 @@
-// The sources live in ../examples so the playground and the SPEC share a single copy.
-import fib from "../../examples/fib.ifx?raw";
-import fizzBuzz from "../../examples/fizzBuzz.ifx?raw";
-import main from "../../examples/main.ifx?raw";
-import shape from "../../examples/shape.ifx?raw";
-import shapes from "../../examples/shapes.ifx?raw";
-import user from "../../examples/user.ifx?raw";
-import userTest from "../../examples/tests/userTest.ifx?raw";
+// The examples live in ../examples, one project folder per example
+// (`examples/<category>/<example>/`), shared with the Rust tests and the docs. They are found
+// here by glob, so adding an example only takes its folder and an entry in index.json.
+import indexJson from "../../examples/index.json";
 
 export interface SourceFile {
+  /** Path relative to the example's root, with `/` separators (`main.ifx`, `tests/a.ifx`). */
   readonly name: string;
   readonly content: string;
 }
 
 export interface Example {
+  /** `<category>/<example>`: the folder under examples/, used in `?example=` and storage keys. */
   readonly id: string;
   readonly title: string;
-  /** HTML shown in the problem panel. Static, trusted content. */
+  /** HTML shown in the description panel: static, trusted content from description.html. */
   readonly description: string;
+  /** Exact stdout of `main`, from output.txt; plain text, not HTML. */
+  readonly expectedOutput: string;
+  /** Always `main.ifx`, which is also the first of `files`. */
   readonly entry: string;
   readonly files: readonly SourceFile[];
 }
 
-export const EXAMPLES: readonly Example[] = [
-  {
-    id: "fib",
-    title: "Fibonacci",
-    description: `
-      <p>Print the 10th number of the Fibonacci sequence.</p>
-      <h2>What to notice</h2>
-      <ul>
-        <li>No loops: repetition is a tail-recursive call (<code>fibStep</code>), which uses no stack.</li>
-        <li><code>match</code> on an <code>Int</code>, with <code>_</code> for "any other value".</li>
-        <li>A function that takes a value first is called on it: <code>fib(10).toString()</code>.</li>
-        <li>Other functions of other modules take a prefix: <code>io::print</code>.</li>
-      </ul>
-      <h2>Expected output</h2>
-      <pre>55</pre>`,
-    entry: "fib.ifx",
-    files: [{ name: "fib.ifx", content: fib }],
-  },
-  {
-    id: "fizzBuzz",
-    title: "FizzBuzz",
-    description: `
-      <p>For the numbers 1 to 15, print <code>Fizz</code> for multiples of 3,
-      <code>Buzz</code> for multiples of 5, <code>FizzBuzz</code> for multiples of both,
-      and the number itself otherwise.</p>
-      <h2>What to notice</h2>
-      <ul>
-        <li><code>match</code> with multiple subjects instead of nested <code>if</code>s.</li>
-        <li><code>list::range(1, 16)</code> has an exclusive end.</li>
-        <li>The function is passed directly to <code>each</code>, with no lambda.</li>
-      </ul>
-      <h2>Expected output</h2>
-      <pre>1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz</pre>`,
-    entry: "fizzBuzz.ifx",
-    files: [{ name: "fizzBuzz.ifx", content: fizzBuzz }],
-  },
-  {
-    id: "user",
-    title: "Users: Option and errors",
-    description: `
-      <p>Read users in the format <code>name;age;email</code> (email is optional), validate
-      them, and print each user's contact or the error found.</p>
-      <h2>What to notice</h2>
-      <ul>
-        <li><code>email: Option(String)</code>: there is no <code>null</code>.</li>
-        <li><code>?</code> propagates errors; <code>toResult</code> and <code>mapError</code> add context.</li>
-        <li><code>u.contact()</code> calls <code>contact</code> of <code>user.ifx</code>, the module of <code>u</code>'s type. Functions without a receiver take the prefix: <code>user::fromString</code>.</li>
-        <li><code>User</code> values can only be constructed inside <code>user.ifx</code>.</li>
-      </ul>
-      <h2>Expected output</h2>
-      <pre>ana@email.com\nBia has no email\nerror: invalid age: ...\nerror: empty name</pre>`,
-    entry: "main.ifx",
-    files: [
-      { name: "main.ifx", content: main },
-      { name: "user.ifx", content: user },
-      { name: "tests/userTest.ifx", content: userTest },
-    ],
-  },
-  {
-    id: "shapes",
-    title: "Shapes: sum types",
-    description: `
-      <p>Compute the total area of a list of shapes and print the name of each one.</p>
-      <h2>What to notice</h2>
-      <ul>
-        <li>A sum type with two constructors, each with named fields.</li>
-        <li>Inside the module, <code>Circle(radius: r)</code>; outside, <code>shape::Circle(radius: _)</code>.</li>
-        <li><code>fold</code> to accumulate, with an explicit initial value; <code>s.area()</code> calls the function of <code>shape.ifx</code>.</li>
-      </ul>
-      <h2>Expected output</h2>
-      <pre>circle\nrectangle\ntotal area: 9.141592653589793</pre>`,
-    entry: "shapes.ifx",
-    files: [
-      { name: "shapes.ifx", content: shapes },
-      { name: "shape.ifx", content: shape },
-    ],
-  },
-];
+export interface Category {
+  readonly id: string;
+  readonly title: string;
+  readonly examples: readonly Example[];
+}
+
+/** Shape of examples/index.json; `tsc` rejects an index.json that does not match it. */
+interface ExampleIndex {
+  readonly categories: readonly {
+    readonly id: string;
+    readonly title: string;
+    readonly examples: readonly { readonly id: string; readonly title: string }[];
+  }[];
+}
+
+const ENTRY = "main.ifx";
+const EXAMPLES_DIR = "../../examples/";
+
+// Eager raw imports: every example is small and the whole set is needed to build the sidebar.
+// `**` also matches no folder, so this covers `main.ifx`, other modules and `tests/`.
+const sources = import.meta.glob<string>("../../examples/*/*/**/*.ifx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const descriptions = import.meta.glob<string>("../../examples/*/*/description.html", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+const outputs = import.meta.glob<string>("../../examples/*/*/output.txt", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
+
+/** The entry first, then the example's own modules, then nested files such as `tests/`. */
+function fileOrder(name: string): number {
+  return name === ENTRY ? 0 : name.includes("/") ? 2 : 1;
+}
+
+function filesOf(id: string): SourceFile[] {
+  const prefix = `${EXAMPLES_DIR}${id}/`;
+  const files = Object.entries(sources)
+    .filter(([path]) => path.startsWith(prefix))
+    .map(([path, content]) => ({ name: path.slice(prefix.length), content }));
+  files.sort((a, b) => fileOrder(a.name) - fileOrder(b.name) || a.name.localeCompare(b.name));
+  if (files[0]?.name !== ENTRY) {
+    throw new Error(`examples/${id} has no ${ENTRY}`);
+  }
+  return files;
+}
+
+const index: ExampleIndex = indexJson;
+
+export const CATEGORIES: readonly Category[] = index.categories.map((category) => ({
+  id: category.id,
+  title: category.title,
+  examples: category.examples.map((example) => {
+    const id = `${category.id}/${example.id}`;
+    return {
+      id,
+      title: example.title,
+      description: descriptions[`${EXAMPLES_DIR}${id}/description.html`] ?? "",
+      expectedOutput: outputs[`${EXAMPLES_DIR}${id}/output.txt`] ?? "",
+      entry: ENTRY,
+      files: filesOf(id),
+    };
+  }),
+}));
+
+/** Every example, in sidebar order. */
+export const EXAMPLES: readonly Example[] = CATEGORIES.flatMap((category) => category.examples);

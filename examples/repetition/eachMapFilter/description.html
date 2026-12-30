@@ -1,0 +1,7 @@
+<p>Keep the even numbers, square every number and print the triple of each odd one.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>A named function is passed directly: <code>numbers.filter(isEven)</code>, with no forwarding lambda.</li>
+  <li><code>map</code> builds a new list and never returns <code>Unit</code>; to run an effect for each element, use <code>each</code>.</li>
+  <li>A method passed as a value keeps its prefix: <code>map(int::toString)</code>.</li>
+</ul>

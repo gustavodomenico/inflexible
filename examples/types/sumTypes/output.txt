@@ -1,0 +1,3 @@
+circle
+rectangle
+total area: 9.141592653589793

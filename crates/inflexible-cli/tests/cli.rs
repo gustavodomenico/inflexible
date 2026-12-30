@@ -19,10 +19,39 @@ fn stderr(output: &Output) -> String {
 }
 
 #[test]
-fn check_accepts_every_example() {
-    let output = inflexible(&["check", "../../examples"]);
+fn check_accepts_an_example_project() {
+    // Each example folder is a project of its own (decision 0016); `examples/` as a whole is
+    // not one, so the examples are checked one by one (see `check_accepts_every_example`).
+    let output = inflexible(&["check", "../../examples/types/records"]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
-    assert!(stdout(&output).contains("no errors"));
+    assert_eq!(stdout(&output), "checked 3 files: no errors\n");
+}
+
+#[test]
+fn check_accepts_every_example() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples");
+    let mut checked = 0;
+    for category in std::fs::read_dir(&root).expect("examples folder") {
+        let category = category.expect("entry").path();
+        if !category.is_dir() {
+            continue;
+        }
+        for example in std::fs::read_dir(&category).expect("category folder") {
+            let example = example.expect("entry").path();
+            if !example.is_dir() {
+                continue;
+            }
+            let output = inflexible(&["check", &example.to_string_lossy()]);
+            assert!(
+                output.status.success(),
+                "{}:\n{}",
+                example.display(),
+                stderr(&output)
+            );
+            checked += 1;
+        }
+    }
+    assert!(checked >= 19, "only {checked} examples checked");
 }
 
 #[test]
@@ -97,7 +126,11 @@ fn check_of_a_file_covers_the_file_and_its_imports() {
 
 #[test]
 fn check_takes_one_path() {
-    let output = inflexible(&["check", "tests/fixtures/check/clean", "../../examples"]);
+    let output = inflexible(&[
+        "check",
+        "tests/fixtures/check/clean",
+        "../../examples/types/records",
+    ]);
     assert_eq!(exit_code(&output), Some(1));
     assert!(stderr(&output).contains("invalid arguments"));
 }
@@ -111,7 +144,11 @@ fn check_rejects_missing_paths() {
 
 #[test]
 fn debug_tokens_prints_one_token_per_line() {
-    let output = inflexible(&["debug", "tokens", "../../examples/fib.ifx"]);
+    let output = inflexible(&[
+        "debug",
+        "tokens",
+        "../../examples/repetition/fibonacci/main.ifx",
+    ]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let tokens = stdout(&output);
     assert!(tokens.starts_with("   1:1    Import\n"));
@@ -134,7 +171,11 @@ fn check_reports_syntax_errors() {
 
 #[test]
 fn debug_ast_prints_the_tree() {
-    let output = inflexible(&["debug", "ast", "../../examples/fib.ifx"]);
+    let output = inflexible(&[
+        "debug",
+        "ast",
+        "../../examples/repetition/fibonacci/main.ifx",
+    ]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let tree = stdout(&output);
     assert!(tree.starts_with("import io @1:1-1:10\n"));
@@ -148,14 +189,14 @@ fn exit_code(output: &Output) -> Option<i32> {
 
 #[test]
 fn run_prints_the_output_of_main() {
-    let output = inflexible(&["run", "../../examples/fib.ifx"]);
+    let output = inflexible(&["run", "../../examples/repetition/fibonacci/main.ifx"]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     assert_eq!(stdout(&output), "55\n");
 }
 
 #[test]
 fn run_loads_the_imported_modules() {
-    let output = inflexible(&["run", "../../examples/main.ifx"]);
+    let output = inflexible(&["run", "../../examples/types/records/main.ifx"]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let text = stdout(&output);
     let lines: Vec<&str> = text.lines().collect();
@@ -234,13 +275,21 @@ fn run_rejects_missing_files() {
 
 #[test]
 fn test_runs_every_public_function_of_the_tests_folder() {
-    let output = inflexible(&["test", "../../examples"]);
+    let output = inflexible(&["test", "../../examples/types/records"]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     assert_eq!(
         stdout(&output),
         "PASS tests/userTest.ifx createsValidUser\n\
          PASS tests/userTest.ifx rejectsNegativeAge\n\
          2 passed, 0 failed\n"
+    );
+
+    let output = inflexible(&["test", "../../examples/testing/unitTests"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert!(
+        stdout(&output).ends_with("4 passed, 0 failed\n"),
+        "{}",
+        stdout(&output)
     );
 }
 
