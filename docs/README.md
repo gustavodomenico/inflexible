@@ -56,11 +56,11 @@ source -> lexer -> parser -> AST -> resolver/type checker -> typed AST -> backen
 | `crates/inflexible-syntax` | tokens, lexer, parser, AST with spans |
 | `crates/inflexible-types` | module and name resolution, type checker, "one way only" rules |
 | `crates/inflexible-eval` | interpreter; `Backend` trait shared with the future VM |
-| `crates/inflexible-cli` | `inflexible` binary (`run`, `check`, `fmt`, `test`) |
+| `crates/inflexible-cli` | `inflexible` binary (`run`, `test`, `check`, `debug`; `fmt` later) |
 | `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `run`, `dumpAst`, `version`) |
 
-The typed AST resolves variables to slots, so the future bytecode compiler can reuse the same
-structure.
+The interpreter runs a resolved IR in which local values are frame slots and top-level names are
+table indices (decision 0014); the future bytecode compiler can start from the same resolution.
 
 ## Development
 
@@ -74,6 +74,26 @@ cargo fmt --all --check
 cargo run -p inflexible-cli -- --version
 ```
 
+### CLI
+
+| Command | What it does |
+|---|---|
+| `inflexible run <file.ifx> [args...]` | runs `main`; the project root is the folder of the file |
+| `inflexible test [project]` | runs the tests in `<project>/tests/` (default: the current folder) |
+| `inflexible check [paths...]` | checks the syntax of `.ifx` files, recursively (default: `.`) |
+| `inflexible debug tokens <file>` | prints the tokens of a file |
+| `inflexible debug ast <file>` | prints the syntax tree of a file |
+| `inflexible --version`, `--help` | version and usage |
+
+Exit codes: `0` success, `1` compile errors or failed tests, `2` a fatal runtime error.
+`inflexible fmt` (SPEC 12.1) arrives with the "one way" rules (M6).
+
+To have `inflexible` on the `PATH` instead of `cargo run -p inflexible-cli --`:
+
+```sh
+cargo install --path crates/inflexible-cli   # installs to ~/.cargo/bin
+```
+
 ### Running programs and tests
 
 ```sh
@@ -82,6 +102,8 @@ cargo run -p inflexible-cli -- run examples/main.ifx            # loads user.ifx
 cargo run -p inflexible-cli -- run app.ifx one two             # the program reads them with env::args()
 cargo run -p inflexible-cli -- test examples                   # runs examples/tests/
 cargo run -p inflexible-cli -- check examples                  # syntax only, for now
+cargo run -p inflexible-cli -- debug tokens examples/fib.ifx
+cargo run -p inflexible-cli -- debug ast examples/fib.ifx
 ```
 
 - `inflexible run <file.ifx> [args...]` compiles the project whose root is the folder of the file
