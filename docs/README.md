@@ -39,6 +39,8 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 - [x] Live errors in the playground (WebAssembly)
 - [x] Tree-walking interpreter (`inflexible run`, `inflexible test`, Run in the playground)
 - [x] Method calls for functions that take the module's type first (decision 0015)
+- [x] Name resolution without running: `inflexible check` and live errors across modules
+  (decision 0016)
 - [ ] Type checker (next)
 
 The full list of milestones is in [ROADMAP.md](ROADMAP.md).
@@ -54,13 +56,15 @@ source -> lexer -> parser -> AST -> resolver/type checker -> typed AST -> backen
 | Crate | Responsibility |
 |---|---|
 | `crates/inflexible-syntax` | tokens, lexer, parser, AST with spans |
-| `crates/inflexible-types` | module and name resolution, type checker, "one way only" rules |
-| `crates/inflexible-eval` | interpreter; `Backend` trait shared with the future VM |
+| `crates/inflexible-types` | loading, module and name resolution into the IR, stdlib declarations; later the type checker and "one way only" rules |
+| `crates/inflexible-eval` | interpreter and stdlib implementations; `Backend` trait shared with the future VM |
 | `crates/inflexible-cli` | `inflexible` binary (`run`, `test`, `check`, `debug`; `fmt` later) |
-| `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `run`, `dumpAst`, `version`) |
+| `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `checkProject`, `run`, `dumpAst`, `version`) |
 
-The interpreter runs a resolved IR in which local values are frame slots and top-level names are
-table indices (decision 0014); the future bytecode compiler can start from the same resolution.
+The resolver (`inflexible-types`) produces an IR in which local values are frame slots and
+top-level names are table indices; the interpreter runs it (decision 0014), and the future
+bytecode compiler can start from it. `check` and `run` share the same loader and resolver
+(decision 0016), so they report the same errors.
 
 ## Development
 
@@ -80,7 +84,7 @@ cargo run -p inflexible-cli -- --version
 |---|---|
 | `inflexible run <file.ifx> [args...]` | runs `main`; the project root is the folder of the file |
 | `inflexible test [project]` | runs the tests in `<project>/tests/` (default: the current folder) |
-| `inflexible check [paths...]` | checks the syntax of `.ifx` files, recursively (default: `.`) |
+| `inflexible check [path]` | reports every compile error without running anything (default: `.`) |
 | `inflexible debug tokens <file>` | prints the tokens of a file |
 | `inflexible debug ast <file>` | prints the syntax tree of a file |
 | `inflexible --version`, `--help` | version and usage |
@@ -101,7 +105,8 @@ cargo run -p inflexible-cli -- run examples/fib.ifx            # prints 55
 cargo run -p inflexible-cli -- run examples/main.ifx            # loads user.ifx too
 cargo run -p inflexible-cli -- run app.ifx one two             # the program reads them with env::args()
 cargo run -p inflexible-cli -- test examples                   # runs examples/tests/
-cargo run -p inflexible-cli -- check examples                  # syntax only, for now
+cargo run -p inflexible-cli -- check examples                  # every file of the project
+cargo run -p inflexible-cli -- check examples/main.ifx         # main.ifx and what it imports
 cargo run -p inflexible-cli -- debug tokens examples/fib.ifx
 cargo run -p inflexible-cli -- debug ast examples/fib.ifx
 ```
@@ -117,8 +122,13 @@ cargo run -p inflexible-cli -- debug ast examples/fib.ifx
   a fresh host (SPEC 12.2). It prints `PASS`/`FAIL <file> <function>` per test, with the reason
   (and what the test printed) under each failure, then `N passed, M failed`; it exits with `1`
   if a test failed or a test file does not compile.
-- Name resolution errors (unknown names, missing modules) are reported by `run` and `test`;
-  `check` only checks syntax until the resolver/type checker (M5) exists.
+- `inflexible check [path]` reports syntax, import and name resolution errors (unknown names,
+  modules that are not imported, private members, `user::contact(u)` instead of `u.contact()`,
+  ...) without running anything, then `found N errors in M files` (exit code `1`) or
+  `checked N files: no errors`. A folder (default: the current one) is a project root: every
+  `.ifx` file under it is checked, `tests/` included, even files no `main` imports. A file is
+  checked with the modules it imports; its folder is the project root (for a test file, the
+  folder that contains `tests/`). `run` and `test` report the same errors, from the same resolver.
 - The interpreter runs on a thread with a 1 GiB stack (address space; memory is used only as
   the stack grows) and allows 50,000 nested non-tail calls; deeper recursion ends in the
   `stack overflow` fatal error. Tail calls do not count.
@@ -143,7 +153,9 @@ the interpreter's recursion.
 A browser editor (Monaco) with syntax highlighting, stdlib autocompletion and examples. The front
 end and the interpreter run in the browser as WebAssembly:
 
-- errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next);
+- errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next):
+  syntax errors and resolution errors across the files of the example (unknown names, missing
+  imports, a method called with a prefix...), checked together as you type;
 - the **Problems** tab lists the errors of every file of the example and jumps to them on click;
 - the **Syntax tree** tab shows the parsed tree of the current file;
 - **Run** (`Ctrl/Cmd + Enter`) sends every file of the example to the interpreter and runs `main`
@@ -157,7 +169,10 @@ uses a fresh worker. It has no input, no files and no arguments, and allows 200 
 calls (the browser's stack is small and cannot be enlarged); deeper recursion ends in the
 `stack overflow` fatal error, while tail calls are unlimited.
 
-Live checking looks at each file on its own: errors across modules appear when you click Run.
+Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
+last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It
+reports the same errors as `inflexible check`; mistakes only the type checker will catch still
+show up when you click Run.
 
 ```sh
 cd playground

@@ -1,7 +1,8 @@
 //! Execution of inflexible programs: a tree-walking interpreter.
 //!
-//! - [`load`] reads the entry file and every module it imports, parses them and prepares a
-//!   [`Program`], reporting compile errors per file.
+//! - [`load`] reads the entry file and every module it imports, parses and resolves them
+//!   (both done by `inflexible-types`) and returns a [`Program`], or the compile errors per
+//!   file.
 //! - [`run_main`] runs `pub fn main() -> Unit`; [`call_function`] runs any function (used by the
 //!   test runner).
 //! - The outside world is reached through a [`Host`]; the standard library is implemented in
@@ -14,16 +15,13 @@ pub mod fatal;
 pub mod host;
 mod interp;
 pub mod ir;
-mod loader;
-mod lower;
 pub mod native;
 pub mod stdlib;
 pub mod value;
 
-use inflexible_syntax::{Diagnostic, SourceFile};
-
 pub use fatal::Fatal;
 pub use host::{BufferedHost, Host, SystemHost};
+pub use inflexible_types::{FileErrors, SourceProvider, load};
 pub use ir::Program;
 pub use value::Value;
 
@@ -38,26 +36,6 @@ pub trait Backend {
     fn run(&mut self, program: &Self::Program) -> Result<(), Self::Error>;
 }
 
-/// Where module sources come from. Paths are relative to the project root and use `/`:
-/// `main.ifx`, `geometry/shape.ifx`, `tests/userTest.ifx`.
-pub trait SourceProvider {
-    fn read(&self, path: &str) -> Option<String>;
-}
-
-/// An in-memory project: file path to source text.
-impl SourceProvider for std::collections::BTreeMap<String, String> {
-    fn read(&self, path: &str) -> Option<String> {
-        self.get(path).cloned()
-    }
-}
-
-/// The compile errors of one file.
-#[derive(Debug)]
-pub struct FileErrors {
-    pub source: SourceFile,
-    pub diagnostics: Vec<Diagnostic>,
-}
-
 /// Limits for a run.
 #[derive(Debug, Clone)]
 pub struct RunOptions {
@@ -70,12 +48,6 @@ impl Default for RunOptions {
     fn default() -> Self {
         Self { max_depth: 10_000 }
     }
-}
-
-/// Loads the program whose entry file is `entry` (a path relative to the project root), with
-/// every module it imports.
-pub fn load(entry: &str, sources: &dyn SourceProvider) -> Result<Program, Vec<FileErrors>> {
-    lower::lower(loader::load(entry, sources))
 }
 
 /// Runs `pub fn main() -> Unit` of the entry module.

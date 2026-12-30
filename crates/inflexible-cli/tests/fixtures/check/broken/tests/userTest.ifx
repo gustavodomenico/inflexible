@@ -1,0 +1,7 @@
+import test
+import user
+
+pub fn createsUsers() -> Result(Unit, String) {
+  let u = user::new("Ana", "ana@email.com")
+  test::equal(u.contact(), "Ana <ana@email.com>")
+}

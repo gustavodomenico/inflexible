@@ -198,6 +198,7 @@ dependencies = [
  "codespan-reporting",
  "inflexible-eval",
  "inflexible-syntax",
+ "inflexible-types",
 ]
 
 [[package]]
@@ -206,6 +207,7 @@ version = "0.1.0"
 dependencies = [
  "imbl",
  "inflexible-syntax",
+ "inflexible-types",
  "num-bigint",
  "num-integer",
  "num-traits",
@@ -223,6 +225,10 @@ dependencies = [
 [[package]]
 name = "inflexible-types"
 version = "0.1.0"
+dependencies = [
+ "inflexible-syntax",
+ "num-bigint",
+]
 
 [[package]]
 name = "inflexible-wasm"
@@ -230,6 +236,7 @@ version = "0.1.0"
 dependencies = [
  "inflexible-eval",
  "inflexible-syntax",
+ "inflexible-types",
  "serde",
  "serde_json",
  "wasm-bindgen",

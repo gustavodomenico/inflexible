@@ -1,11 +1,12 @@
-//! Loading: reads the entry file and, recursively, every module it imports, parses them and
-//! checks the import graph (SPEC 4.2).
+//! Loading: reads the root files (the entry file of a run, or every file of a project for a
+//! check) and, recursively, every module they import, parses them and checks the import graph
+//! (SPEC 4.2).
 
 use std::collections::BTreeMap;
 
 use inflexible_syntax::{Diagnostic, SourceFile, Span, ast, parse_file};
 
-use crate::native::NativeModule;
+use crate::stdlib::Module as NativeModule;
 use crate::{SourceProvider, stdlib};
 
 /// What an `import` refers to.
@@ -50,7 +51,7 @@ impl ParsedModule {
     }
 }
 
-/// Every module reachable from the entry file. The entry is `modules[0]`.
+/// Every module reachable from the root files. The first root is `modules[0]`.
 #[derive(Debug)]
 pub(crate) struct Loaded {
     pub modules: Vec<ParsedModule>,
@@ -66,42 +67,55 @@ fn file_path(module: &str) -> String {
     format!("{}.ifx", module.replace("::", "/"))
 }
 
-pub(crate) fn load(entry: &str, sources: &dyn SourceProvider) -> Loaded {
+/// Loads every root file (paths relative to the project root, such as `main.ifx`) and the
+/// modules they import. A root already loaded as the import of an earlier one is not loaded
+/// twice.
+pub(crate) fn load(roots: &[&str], sources: &dyn SourceProvider) -> Loaded {
     let mut loader = Loader {
         sources,
         modules: Vec::new(),
         index: BTreeMap::new(),
         in_progress: Vec::new(),
     };
-    let path = module_path(entry);
-    match sources.read(entry) {
-        Some(text) => {
-            let index = loader.visit(&path, entry, text);
-            let module = &mut loader.modules[index];
-            let name = module.name().to_string();
-            if stdlib::module(&name).is_some() {
-                module.diagnostics.push(
-                    Diagnostic::new(
-                        format!(
-                            "a project module cannot have the name of the stdlib module `{name}`"
-                        ),
+    for &root in roots {
+        let path = module_path(root);
+        if loader.index.contains_key(&path) {
+            continue;
+        }
+        match sources.read(root) {
+            Some(text) => {
+                let index = loader.visit(&path, root, text);
+                let module = &mut loader.modules[index];
+                let name = module.name().to_string();
+                // An import of this name would reach the stdlib module, so the file could
+                // never be used.
+                if stdlib::module(&name).is_some() {
+                    module.diagnostics.push(
+                        Diagnostic::new(
+                            format!(
+                                "a project module cannot have the name of the stdlib module `{name}`"
+                            ),
+                            Span::empty(0),
+                        )
+                        .with_help(format!("rename `{root}`")),
+                    );
+                }
+            }
+            None => {
+                loader.index.insert(path.clone(), loader.modules.len());
+                loader.modules.push(ParsedModule {
+                    path,
+                    source: SourceFile::new(root, ""),
+                    ast: ast::Module::default(),
+                    diagnostics: vec![Diagnostic::new(
+                        format!("cannot read `{root}`"),
                         Span::empty(0),
-                    )
-                    .with_help(format!("rename `{entry}`")),
-                );
+                    )],
+                    has_syntax_errors: true,
+                    imports: Vec::new(),
+                });
             }
         }
-        None => loader.modules.push(ParsedModule {
-            path,
-            source: SourceFile::new(entry, ""),
-            ast: ast::Module::default(),
-            diagnostics: vec![Diagnostic::new(
-                format!("cannot read `{entry}`"),
-                Span::empty(0),
-            )],
-            has_syntax_errors: true,
-            imports: Vec::new(),
-        }),
     }
     Loaded {
         modules: loader.modules,
@@ -185,7 +199,7 @@ impl Loader<'_> {
     ) -> (ImportTarget, Option<Diagnostic>) {
         let text = import.path_text();
         if import.path.len() == 1
-            && let Some(native) = stdlib::module(&text)
+            && let Some((_, native)) = stdlib::module(&text)
         {
             if native.tests_only && !self.modules[importer].is_test() {
                 return (

@@ -1,23 +1,61 @@
 //! Semantic analysis of the inflexible language.
 //!
-//! Planned responsibilities (not implemented yet):
-//! - module graph resolution (no cycles, no name collisions);
-//! - name resolution, turning variables into slots so later backends can reuse the typed AST;
-//! - type checking with mandatory top-level annotations and local inference;
-//! - the "one way only" rules enforced as errors (naming, exhaustiveness, redundant match,
-//!   forwarding lambdas, unused bindings and imports).
+//! - [`check`] loads every file of a project and reports its compile errors: syntax, imports
+//!   and name resolution. It needs no interpreter, so `inflexible check` and the playground's
+//!   live errors report the same errors as a run, without running anything.
+//! - [`load`] loads the program whose entry file is given and resolves it into the [`ir`],
+//!   which backends run (the tree-walking interpreter in `inflexible-eval`).
 //!
-//! The output is a typed AST consumed by any backend (tree-walk now, bytecode VM later).
+//! Both go through the same loader and the same resolver (decision 0016), so a rule is written
+//! once. [`stdlib`] declares what the standard library contains; the interpreter implements it.
+//!
+//! Planned (M5): type checking with mandatory top-level annotations and local inference, which
+//! will also resolve method calls from the receiver's type (decision 0015).
 
-/// Name of the stage, used in diagnostics.
-pub const STAGE: &str = "types";
+pub mod ir;
+mod loader;
+mod resolve;
+pub mod stdlib;
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+use inflexible_syntax::{Diagnostic, SourceFile};
 
-    #[test]
-    fn stage_name() {
-        assert_eq!(STAGE, "types");
+pub use ir::Program;
+
+/// Where module sources come from. Paths are relative to the project root and use `/`:
+/// `main.ifx`, `geometry/shape.ifx`, `tests/userTest.ifx`.
+pub trait SourceProvider {
+    fn read(&self, path: &str) -> Option<String>;
+}
+
+/// An in-memory project: file path to source text.
+impl SourceProvider for std::collections::BTreeMap<String, String> {
+    fn read(&self, path: &str) -> Option<String> {
+        self.get(path).cloned()
     }
 }
+
+/// The compile errors of one file.
+#[derive(Debug)]
+pub struct FileErrors {
+    pub source: SourceFile,
+    pub diagnostics: Vec<Diagnostic>,
+}
+
+/// Loads the program whose entry file is `entry` (a path relative to the project root), with
+/// every module it imports, and resolves it.
+pub fn load(entry: &str, sources: &dyn SourceProvider) -> Result<Program, Vec<FileErrors>> {
+    resolve::resolve(loader::load(&[entry], sources))
+}
+
+/// Checks a whole project: every file in `files` (paths relative to the project root) and every
+/// module they import, whether or not a `main` reaches them. Returns the errors of each file
+/// that has any, sorted by file name; an empty list means the project compiles.
+pub fn check(files: &[&str], sources: &dyn SourceProvider) -> Vec<FileErrors> {
+    match resolve::resolve(loader::load(files, sources)) {
+        Ok(_) => Vec::new(),
+        Err(errors) => errors,
+    }
+}
+
+#[cfg(test)]
+mod tests;

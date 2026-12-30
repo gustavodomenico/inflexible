@@ -40,6 +40,69 @@ fn check_reports_errors_with_source_and_help() {
 }
 
 #[test]
+fn check_reports_resolution_errors_across_files() {
+    let output = inflexible(&["check", "tests/fixtures/check/broken"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "");
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: `user::contact` is a method: call it on its first argument"),
+        "{errors}"
+    );
+    assert!(errors.contains("help: write `u.contact()`"), "{errors}");
+    assert!(
+        errors.contains("tests/fixtures/check/broken/main.ifx:6:13"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("error: unknown name `greeting`"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("tests/fixtures/check/broken/main.ifx:7:13"),
+        "{errors}"
+    );
+    // `report.ifx` is not imported by any other file: a check covers it anyway.
+    assert!(
+        errors.contains("error: module `list` is not imported"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("tests/fixtures/check/broken/report.ifx:3:3"),
+        "{errors}"
+    );
+    assert!(errors.contains("found 3 errors in 2 files"), "{errors}");
+}
+
+#[test]
+fn check_accepts_a_project_with_tests() {
+    let output = inflexible(&["check", "tests/fixtures/check/clean"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "checked 3 files: no errors\n");
+}
+
+#[test]
+fn check_of_a_file_covers_the_file_and_its_imports() {
+    let output = inflexible(&["check", "tests/fixtures/check/broken/main.ifx"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(errors.contains("unknown name `greeting`"), "{errors}");
+    assert!(!errors.contains("report.ifx"), "{errors}");
+    assert!(errors.contains("found 2 errors in 1 file"), "{errors}");
+
+    let output = inflexible(&["check", "tests/fixtures/check/broken/tests/userTest.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "checked 1 file: no errors\n");
+}
+
+#[test]
+fn check_takes_one_path() {
+    let output = inflexible(&["check", "tests/fixtures/check/clean", "../../examples"]);
+    assert_eq!(exit_code(&output), Some(1));
+    assert!(stderr(&output).contains("invalid arguments"));
+}
+
+#[test]
 fn check_rejects_missing_paths() {
     let output = inflexible(&["check", "nope.ifx"]);
     assert!(!output.status.success());

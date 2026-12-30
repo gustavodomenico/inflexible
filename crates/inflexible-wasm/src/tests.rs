@@ -140,6 +140,133 @@ fn version_matches_the_crate() {
     assert_eq!(version(), env!("CARGO_PKG_VERSION"));
 }
 
+// ----- checkProject ----------------------------------------------------------------------
+
+fn files_json(files: &[(&str, &str)]) -> String {
+    let files: Vec<Value> = files
+        .iter()
+        .map(|(name, source)| json!({ "name": name, "source": source }))
+        .collect();
+    Value::Array(files).to_string()
+}
+
+fn check_project_value(files: &[(&str, &str)]) -> Value {
+    serde_json::from_str(&check_project_json(&files_json(files)))
+        .expect("check_project_json returns valid JSON")
+}
+
+const USER: &str = "pub type User {\n  User(name: String)\n}\n\npub fn new(name: String) -> User {\n  User(name: name)\n}\n\npub fn greet(u: User) -> String {\n  \"hi, {u.name}\"\n}\n";
+
+#[test]
+fn check_project_lists_every_file_in_order() {
+    let main = "import io\nimport user\n\npub fn main() -> Unit {\n  io::print(user::new(\"Ana\").greet())\n}\n";
+    assert_eq!(
+        check_project_value(&[("main.ifx", main), ("user.ifx", USER)]),
+        json!({
+            "files": [
+                { "file": "main.ifx", "diagnostics": [] },
+                { "file": "user.ifx", "diagnostics": [] },
+            ],
+            "error": null,
+        })
+    );
+}
+
+#[test]
+fn check_project_reports_resolution_errors_across_files() {
+    let main = "import user\n\npub fn main() -> Unit {\n  let u = user::new(\"Ana\")\n  io::print(user::greet(u))\n  io::print(nobody)\n}\n";
+    let value = check_project_value(&[("main.ifx", main), ("user.ifx", USER)]);
+    assert_eq!(value["error"], Value::Null, "{value}");
+    assert_eq!(
+        value["files"][1],
+        json!({ "file": "user.ifx", "diagnostics": [] })
+    );
+    let diagnostics = &value["files"][0]["diagnostics"];
+    let summary: Vec<(String, u64, u64)> = diagnostics
+        .as_array()
+        .expect("diagnostics array")
+        .iter()
+        .map(|d| {
+            (
+                d["message"].as_str().unwrap_or_default().to_string(),
+                d["primary"]["startLine"].as_u64().unwrap_or_default(),
+                d["primary"]["startColumn"].as_u64().unwrap_or_default(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        summary,
+        [
+            ("module `io` is not imported".to_string(), 5, 3),
+            (
+                "`user::greet` is a method: call it on its first argument".to_string(),
+                5,
+                13
+            ),
+            ("module `io` is not imported".to_string(), 6, 3),
+            ("unknown name `nobody`".to_string(), 6, 13),
+        ]
+    );
+    assert_eq!(diagnostics[1]["help"], "write `u.greet()`");
+    assert_eq!(diagnostics[1]["primary"]["endColumn"], 24);
+    assert_eq!(
+        diagnostics[0]["help"],
+        "add `import io` at the top of the file"
+    );
+}
+
+#[test]
+fn check_project_reports_syntax_errors_and_unimported_files() {
+    let value = check_project_value(&[
+        ("main.ifx", "pub fn main() -> Unit {\n  'a'\n}\n"),
+        (
+            "tests/mainTest.ifx",
+            "import test\n\npub fn works() -> Result(Unit, String) {\n  test::equal(1, missing)\n}\n",
+        ),
+    ]);
+    assert_eq!(value["files"][0]["file"], "main.ifx");
+    assert_eq!(
+        value["files"][0]["diagnostics"][0]["message"],
+        "strings use double quotes"
+    );
+    assert_eq!(value["files"][1]["file"], "tests/mainTest.ifx");
+    assert_eq!(
+        value["files"][1]["diagnostics"][0]["message"],
+        "unknown name `missing`"
+    );
+    assert_eq!(
+        value["files"][1]["diagnostics"][0]["primary"]["startLine"],
+        4
+    );
+}
+
+#[test]
+fn check_project_columns_count_utf16_code_units() {
+    let main = "pub fn main() -> Unit {\n  let s = \"🎉\"\n  oops\n}\n";
+    let value = check_project_value(&[("main.ifx", main)]);
+    let primary = &value["files"][0]["diagnostics"][0]["primary"];
+    assert_eq!(primary["startLine"], 3, "{value}");
+    assert_eq!(primary["startColumn"], 3, "{value}");
+    let main = "pub fn main() -> Unit {\n  \"🎉{oops}\"\n}\n";
+    let value = check_project_value(&[("main.ifx", main)]);
+    let primary = &value["files"][0]["diagnostics"][0]["primary"];
+    // `  "` is 3 units and the emoji is 2 more, then `{`.
+    assert_eq!(primary["startColumn"], 7, "{value}");
+    assert_eq!(primary["endColumn"], 11, "{value}");
+}
+
+#[test]
+fn check_project_rejects_malformed_requests() {
+    let value: Value = serde_json::from_str(&check_project_json("{}")).expect("valid JSON");
+    assert_eq!(value["files"], json!([]));
+    assert!(
+        value["error"]
+            .as_str()
+            .is_some_and(|e| e.starts_with("invalid request from the playground")),
+        "{value}"
+    );
+}
+
 // ----- run -------------------------------------------------------------------------------
 
 fn run_value(files: &[(&str, &str)], entry: &str) -> Value {

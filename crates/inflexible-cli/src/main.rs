@@ -9,6 +9,7 @@ use std::process::ExitCode;
 
 use inflexible_syntax::{FILE_EXTENSION, SourceFile, ast, lex, parse_file};
 
+use crate::exec::Project;
 use crate::report::Reporter;
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -20,7 +21,9 @@ fn usage() -> String {
          inflexible --version\n  \
          inflexible run <file.ifx> [args...]  run `main`; the project root is the file's folder\n  \
          inflexible test [project]            run the tests in <project>/tests (default: .)\n  \
-         inflexible check [paths...]          check the syntax of .ifx files (default: .)\n  \
+         inflexible check [path]              report compile errors without running anything:\n                                       \
+         a folder (default: .) is a whole project, a file is\n                                       \
+         checked with its imports\n  \
          inflexible debug tokens <file>       print the tokens of a file\n  \
          inflexible debug ast <file>          print the syntax tree of a file\n  \
          inflexible fmt                       (not implemented yet)\n\n\
@@ -43,7 +46,8 @@ fn main() -> ExitCode {
         ["run", file, program_args @ ..] => exec::run(file, program_args),
         ["test"] => exec::test("."),
         ["test", project] => exec::test(project),
-        ["check", paths @ ..] => check(paths),
+        ["check"] => check("."),
+        ["check", path] => check(path),
         ["debug", "tokens", file] => debug_tokens(Path::new(file)),
         ["debug", "ast", file] => debug_ast(Path::new(file)),
         ["fmt", ..] => {
@@ -57,55 +61,71 @@ fn main() -> ExitCode {
     }
 }
 
-/// `inflexible check [paths...]`: reports every error in the given files and folders.
-fn check(paths: &[&str]) -> ExitCode {
-    let paths: Vec<&str> = if paths.is_empty() {
-        vec!["."]
-    } else {
-        paths.to_vec()
-    };
-    let files = match collect_files(&paths) {
-        Ok(files) => files,
-        Err(message) => {
+/// `inflexible check [path]`: reports the syntax, import and name resolution errors of a
+/// project without running it. A folder is a project root and every `.ifx` file under it is
+/// checked, `tests/` included, whether or not a `main` imports it. A file is checked with the
+/// modules it imports, taking its folder as the project root (as `run` does), or the folder
+/// that contains `tests/` for a test file.
+fn check(path: &str) -> ExitCode {
+    let path = Path::new(path);
+    let (root, files) = if path.is_dir() {
+        let mut found = Vec::new();
+        if let Err(message) = collect_from_folder(path, &mut found) {
             eprintln!("inflexible: {message}");
             return ExitCode::FAILURE;
         }
-    };
-
-    let reporter = Reporter::stderr();
-    let mut error_count = 0;
-    let mut files_with_errors = 0;
-    for file in &files {
-        let source = match load(file) {
-            Ok(source) => source,
-            Err(message) => {
-                eprintln!("inflexible: {message}");
-                return ExitCode::FAILURE;
-            }
-        };
-        let (_, diagnostics) = parse_file(&source);
-        if diagnostics.is_empty() {
-            continue;
-        }
-        error_count += diagnostics.len();
-        files_with_errors += 1;
-        if let Err(error) = reporter.emit(&source, &diagnostics) {
-            eprintln!("inflexible: could not print diagnostics: {error}");
+        let mut files: Vec<String> = found
+            .iter()
+            .filter_map(|file| relative_path(path, file))
+            .collect();
+        files.sort();
+        (path, files)
+    } else if path.is_file() {
+        if !is_source_file(path) {
+            eprintln!(
+                "inflexible: {} is not a .{FILE_EXTENSION} file",
+                path.display()
+            );
             return ExitCode::FAILURE;
         }
-    }
+        let folder = path.parent().unwrap_or(Path::new(""));
+        // `tests/` sits at the project root (SPEC 12.2), possibly with subfolders, and its
+        // files import the project's modules from there.
+        let tests = folder
+            .ancestors()
+            .find(|ancestor| ancestor.file_name().is_some_and(|name| name == "tests"));
+        let root = tests.and_then(Path::parent).unwrap_or(folder);
+        let Some(name) = relative_path(root, path) else {
+            eprintln!("inflexible: cannot check {}", path.display());
+            return ExitCode::FAILURE;
+        };
+        (root, vec![name])
+    } else {
+        eprintln!("inflexible: {} does not exist", path.display());
+        return ExitCode::FAILURE;
+    };
 
-    if error_count == 0 {
+    let project = Project::new(root);
+    let files: Vec<&str> = files.iter().map(String::as_str).collect();
+    let errors = inflexible_types::check(&files, &project);
+    if errors.is_empty() {
         println!("checked {}: no errors", plural(files.len(), "file"));
         ExitCode::SUCCESS
     } else {
-        eprintln!(
-            "found {} in {}",
-            plural(error_count, "error"),
-            plural(files_with_errors, "file")
-        );
+        let shown = path.display().to_string();
+        exec::report_compile_errors(&Reporter::stderr(), &project, &shown, &errors);
         ExitCode::FAILURE
     }
+}
+
+/// `file` relative to `root`, with `/` separators: the form module paths are derived from.
+fn relative_path(root: &Path, file: &Path) -> Option<String> {
+    let relative = file.strip_prefix(root).ok()?;
+    let parts: Vec<_> = relative
+        .components()
+        .map(|part| part.as_os_str().to_string_lossy())
+        .collect();
+    Some(parts.join("/"))
 }
 
 /// `inflexible debug tokens <file>`: prints one token per line, then any errors.
@@ -157,32 +177,9 @@ fn load(file: &Path) -> Result<SourceFile, String> {
     Ok(SourceFile::new(file.display().to_string(), text))
 }
 
-/// Expands folders into their `.ifx` files (recursively, skipping hidden folders, `target`
-/// and `node_modules`), in a stable order.
-fn collect_files(paths: &[&str]) -> Result<Vec<PathBuf>, String> {
-    let mut files = Vec::new();
-    for path in paths {
-        let path = Path::new(path);
-        if path.is_dir() {
-            collect_from_folder(path, &mut files)?;
-        } else if path.is_file() {
-            if !is_source_file(path) {
-                return Err(format!(
-                    "{} is not a .{FILE_EXTENSION} file",
-                    path.display()
-                ));
-            }
-            files.push(path.to_path_buf());
-        } else {
-            return Err(format!("{} does not exist", path.display()));
-        }
-    }
-    files.sort();
-    files.dedup();
-    Ok(files)
-}
-
-fn collect_from_folder(folder: &Path, files: &mut Vec<PathBuf>) -> Result<(), String> {
+/// Adds the `.ifx` files of `folder` to `files`, recursively, skipping hidden folders,
+/// `target` and `node_modules`.
+pub(crate) fn collect_from_folder(folder: &Path, files: &mut Vec<PathBuf>) -> Result<(), String> {
     let entries = fs::read_dir(folder)
         .map_err(|error| format!("cannot read {}: {error}", folder.display()))?;
     for entry in entries {
@@ -224,7 +221,7 @@ mod tests {
     fn usage_mentions_version_and_commands() {
         let text = usage();
         assert!(text.contains(VERSION));
-        assert!(text.contains("check [paths...]"));
+        assert!(text.contains("check [path]"));
         assert!(text.contains("run <file.ifx> [args...]"));
         assert!(text.contains("test [project]"));
         assert!(text.contains("debug tokens <file>"));
@@ -240,17 +237,22 @@ mod tests {
 
     #[test]
     fn collects_ifx_files_recursively() {
-        let examples = concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples");
-        let files = collect_files(&[examples]).expect("examples folder");
+        let examples = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples"));
+        let mut files = Vec::new();
+        collect_from_folder(examples, &mut files).expect("examples folder");
         assert!(files.iter().any(|f| f.ends_with("fib.ifx")));
         assert!(files.iter().any(|f| f.ends_with("tests/userTest.ifx")));
         assert!(files.iter().all(|f| is_source_file(f)));
+        assert!(collect_from_folder(Path::new("does/not/exist"), &mut files).is_err());
     }
 
     #[test]
-    fn rejects_missing_paths_and_other_extensions() {
-        assert!(collect_files(&["does/not/exist"]).is_err());
-        let manifest = concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml");
-        assert!(collect_files(&[manifest]).is_err());
+    fn relative_paths_use_slashes() {
+        let root = Path::new("examples");
+        assert_eq!(
+            relative_path(root, &root.join("tests").join("userTest.ifx")).as_deref(),
+            Some("tests/userTest.ifx")
+        );
+        assert_eq!(relative_path(root, Path::new("other/x.ifx")), None);
     }
 }

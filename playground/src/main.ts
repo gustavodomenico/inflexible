@@ -13,7 +13,7 @@ registerInflexible();
 const STORAGE_PREFIX = "inflexible-playground";
 /** Owner of the editor markers set from checker diagnostics. */
 const MARKER_OWNER = "inflexible";
-/** Delay between the last keystroke and the live check. */
+/** Delay between the last keystroke in any file of the example and the live check. */
 const CHECK_DELAY_MS = 250;
 
 function element<T extends HTMLElement>(id: string): T {
@@ -68,7 +68,10 @@ let checkerError: string | undefined;
 
 /** Latest diagnostics of each model, keyed by model URI. */
 const diagnosticsByModel = new Map<string, readonly Diagnostic[]>();
-/** Pending debounced checks, keyed by model URI. */
+/**
+ * Pending debounced check, keyed by example id. A check covers every file of the example,
+ * since an edit in one file can fix or cause errors in the files that import it.
+ */
 const pendingChecks = new Map<string, number>();
 
 // ---------------------------------------------------------------------------------------------
@@ -92,7 +95,7 @@ function modelFor(example: Example, file: SourceFile): monaco.editor.ITextModel 
   model.onDidChangeContent(() => {
     const saved: SavedFile = { base: file.content, text: model.getValue() };
     localStorage.setItem(storageKey(example, file), JSON.stringify(saved));
-    scheduleCheck(model, file.name);
+    scheduleCheck(example);
   });
   return model;
 }
@@ -183,49 +186,55 @@ function resetExample(): void {
 // ---------------------------------------------------------------------------------------------
 // Live checking: markers in the editor
 
-function scheduleCheck(model: monaco.editor.ITextModel, fileName: string): void {
-  const key = model.uri.toString();
-  window.clearTimeout(pendingChecks.get(key));
+function scheduleCheck(example: Example): void {
+  window.clearTimeout(pendingChecks.get(example.id));
   pendingChecks.set(
-    key,
+    example.id,
     window.setTimeout(() => {
-      pendingChecks.delete(key);
-      checkModel(model, fileName);
+      pendingChecks.delete(example.id);
+      checkExample(example);
     }, CHECK_DELAY_MS),
   );
 }
 
-/** Checks every file of the example right away, so all tabs have markers and problems. */
+/**
+ * Checks every file of the example together, right away: syntax errors, and resolution errors
+ * across modules (unknown names, missing imports, methods called with a prefix...).
+ */
 function checkExample(example: Example): void {
-  for (const file of example.files) {
-    const model = modelFor(example, file);
-    window.clearTimeout(pendingChecks.get(model.uri.toString()));
-    pendingChecks.delete(model.uri.toString());
-    checkModel(model, file.name);
-  }
-}
-
-function checkModel(model: monaco.editor.ITextModel, fileName: string): void {
-  if (!checker || model.isDisposed()) {
+  window.clearTimeout(pendingChecks.get(example.id));
+  pendingChecks.delete(example.id);
+  if (!checker) {
     return;
   }
-  let diagnostics: Diagnostic[];
+  const models = example.files.map((file) => ({ file, model: modelFor(example, file) }));
+  let byFile: Map<string, readonly Diagnostic[]>;
   try {
-    diagnostics = checker
-      .check(model.getValue())
-      .map((diagnostic) => ({ ...diagnostic, file: fileName }));
+    const checked = checker.checkProject(
+      models.map(({ file, model }) => ({ name: file.name, source: model.getValue() })),
+    );
+    byFile = new Map(
+      checked.map(({ file, diagnostics }) => [
+        file,
+        diagnostics.map((diagnostic) => ({ ...diagnostic, file })),
+      ]),
+    );
   } catch (error) {
-    diagnostics = [internalError(fileName, error)];
+    const first = example.files[0] as SourceFile;
+    byFile = new Map([[first.name, [internalError(first.name, error)]]]);
   }
-  diagnosticsByModel.set(model.uri.toString(), diagnostics);
-  monaco.editor.setModelMarkers(
-    model,
-    MARKER_OWNER,
-    diagnostics.map((diagnostic) => toMarker(model, diagnostic)),
-  );
-  renderTabs();
-  renderProblems();
-  if (model === editor.getModel()) {
+  for (const { file, model } of models) {
+    const diagnostics = byFile.get(file.name) ?? [];
+    diagnosticsByModel.set(model.uri.toString(), diagnostics);
+    monaco.editor.setModelMarkers(
+      model,
+      MARKER_OWNER,
+      diagnostics.map((diagnostic) => toMarker(model, diagnostic)),
+    );
+  }
+  if (example === currentExample) {
+    renderTabs();
+    renderProblems();
     renderAst();
   }
 }

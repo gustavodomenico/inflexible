@@ -1,0 +1,4 @@
+// Not imported by `main.ifx`: checked anyway.
+pub fn upTo(n: Int) -> List(Int) {
+  list::range(1, n)
+}

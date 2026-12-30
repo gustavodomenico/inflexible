@@ -1,10 +1,11 @@
 //! Name resolution: turns the syntax tree of every loaded module into the IR (`ir`).
 //!
-//! Every name is resolved here, once: locals become frame slots, top-level names become table
-//! indices, `module::name` must refer to an imported module and a `pub` member, constructors
-//! must exist and list valid fields, and values of a project type can only be built inside its
-//! module (SPEC 4.3, 4.4, 4.6). Types and the "one way" rules (unused names, shadowing,
-//! formatting) are checked by later milestones.
+//! This is the only place that decides what a name means, for `check` and for running alike
+//! (decision 0016). Every name is resolved here, once: locals become frame slots, top-level
+//! names become table indices, `module::name` must refer to an imported module and a `pub`
+//! member, constructors must exist and list valid fields, and values of a project type can only
+//! be built inside its module (SPEC 4.3, 4.4, 4.6). Types and the "one way" rules (unused
+//! names, shadowing, formatting) are checked by later milestones.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::str::FromStr;
@@ -17,15 +18,16 @@ use crate::FileErrors;
 use crate::ir::{
     self, Arm, Binary, BinaryOp, Block, Call, Callee, ConstId, ConstantDef, Construct,
     ConstructorDef, CtorId, Expr, Field, FunctionDef, FunctionId, Interpolation, Lambda, Line,
-    List, Literal, Match, Part, Pattern, Program, Rest, Slot, TypeModule, Unary, Update,
+    List, Literal, Match, NativeId, Part, Pattern, Program, Rest, Slot, TypeModule, Unary, Update,
 };
 use crate::loader::{ImportTarget, Loaded, ParsedModule};
-use crate::native::{NativeModule, NativeType, PRELUDE_TYPES};
-use crate::stdlib;
+use crate::stdlib::{
+    self, Module as NativeModule, PRELUDE_TYPES, Type as NativeType, module_id as native_module_id,
+};
 
 /// Resolves every module. Returns the program, or the errors of every file that has any
 /// (syntax errors included).
-pub(crate) fn lower(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
+pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
     let mut modules = loaded.modules;
     let mut builder = Builder::default();
 
@@ -127,11 +129,20 @@ pub(crate) fn lower(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
 /// type name means one type in the whole program (decision 0015).
 fn type_modules(modules: &mut [ParsedModule]) -> HashMap<String, TypeModule> {
     let mut table: HashMap<String, TypeModule> = HashMap::new();
-    table.insert("Option".into(), TypeModule::Native(&stdlib::option::MODULE));
-    table.insert("Result".into(), TypeModule::Native(&stdlib::result::MODULE));
-    for native in stdlib::MODULES {
+    table.insert(
+        "Option".into(),
+        TypeModule::Native(native_module_id("option")),
+    );
+    table.insert(
+        "Result".into(),
+        TypeModule::Native(native_module_id("result")),
+    );
+    for (index, native) in stdlib::MODULES.iter().enumerate() {
         for ty in native.types {
-            table.insert(ty.name.into(), TypeModule::Native(native));
+            table.insert(
+                ty.name.into(),
+                TypeModule::Native(index as ir::NativeModuleId),
+            );
         }
     }
     let mut declared: HashMap<String, usize> = HashMap::new();
@@ -792,11 +803,12 @@ impl Lowerer<'_> {
                 }
                 Callee::Function(id)
             }
-            Expr::Native(native) => {
+            Expr::Native(id) => {
+                let native = stdlib::native_function(id);
                 if native.method {
                     self.method_called_as_function(callee, native.name, args);
                 }
-                Callee::Native(native)
+                Callee::Native(id)
             }
             other => Callee::Value(other),
         };
@@ -836,7 +848,7 @@ impl Lowerer<'_> {
         let wanted = name.name.as_str();
         let native_method = stdlib::MODULES
             .iter()
-            .any(|module| module.function(wanted).is_some_and(|f| f.method));
+            .any(|module| module.function(wanted).is_some_and(|(_, f)| f.method));
         let native_field = stdlib::MODULES
             .iter()
             .flat_map(|module| module.types)
@@ -1060,10 +1072,14 @@ impl Lowerer<'_> {
     fn lower_qualified(&mut self, module: &Ident, name: &Ident) -> Expr {
         match self.module_ref(module, &name.name) {
             Some(ModuleRef::Native(native)) => {
-                if let Some(function) = native.function(&name.name) {
-                    Expr::Native(function)
-                } else if let Some(constant) = native.constant(&name.name) {
-                    Expr::NativeConstant(constant)
+                let id = |index: usize| NativeId {
+                    module: native_module_id(native.name),
+                    index: index as u16,
+                };
+                if let Some((index, _)) = native.function(&name.name) {
+                    Expr::Native(id(index))
+                } else if let Some(index) = native.constant(&name.name) {
+                    Expr::NativeConstant(id(index))
                 } else {
                     self.error(
                         Diagnostic::new(

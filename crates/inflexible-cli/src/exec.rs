@@ -10,7 +10,7 @@ use inflexible_eval::{
 use inflexible_syntax::{FILE_EXTENSION, SourceFile};
 
 use crate::report::Reporter;
-use crate::{collect_from_folder, is_source_file, plural};
+use crate::{collect_from_folder, is_source_file, plural, relative_path};
 
 /// Stack of the thread that runs the interpreter. It only reserves address space: memory is
 /// committed as the stack grows.
@@ -40,12 +40,12 @@ fn run_options() -> RunOptions {
 }
 
 /// A project on disk: module sources are read from `root/<path>`.
-struct Project {
+pub(crate) struct Project {
     root: PathBuf,
 }
 
 impl Project {
-    fn new(root: &Path) -> Self {
+    pub(crate) fn new(root: &Path) -> Self {
         Self {
             root: root.to_path_buf(),
         }
@@ -118,7 +118,7 @@ fn run_entry(project: &Project, entry: &str, args: Vec<String>) -> u8 {
     let program = match eval::load(entry, project) {
         Ok(program) => program,
         Err(errors) => {
-            report_compile_errors(&reporter, project, entry, &errors);
+            report_compile_errors(&reporter, project, &project.display(entry), &errors);
             return EXIT_COMPILE_ERROR;
         }
     };
@@ -132,11 +132,12 @@ fn run_entry(project: &Project, entry: &str, args: Vec<String>) -> u8 {
     }
 }
 
-/// Renders every compile error, followed by `found N errors in M files`.
-fn report_compile_errors(
+/// Renders every compile error, followed by `found N errors in M files`. `what` is the file or
+/// folder that was loaded, shown if there is nothing else to say.
+pub(crate) fn report_compile_errors(
     reporter: &Reporter,
     project: &Project,
-    entry: &str,
+    what: &str,
     errors: &[FileErrors],
 ) {
     let mut count = 0;
@@ -147,7 +148,7 @@ fn report_compile_errors(
         }
     }
     if count == 0 {
-        eprintln!("inflexible: could not load {}", project.display(entry));
+        eprintln!("inflexible: could not load {what}");
     } else {
         eprintln!(
             "found {} in {}",
@@ -239,14 +240,7 @@ pub fn test(project_folder: &str) -> ExitCode {
     }
     let mut entries: Vec<String> = files
         .iter()
-        .filter_map(|file| file.strip_prefix(root).ok())
-        .map(|relative| {
-            relative
-                .components()
-                .map(|part| part.as_os_str().to_string_lossy())
-                .collect::<Vec<_>>()
-                .join("/")
-        })
+        .filter_map(|file| relative_path(root, file))
         .collect();
     entries.sort();
     let project = Project::new(root);
@@ -261,7 +255,7 @@ fn run_tests(project: &Project, entries: &[String]) -> u8 {
         let program = match eval::load(entry, project) {
             Ok(program) => program,
             Err(errors) => {
-                report_compile_errors(&reporter, project, entry, &errors);
+                report_compile_errors(&reporter, project, &project.display(entry), &errors);
                 println!("FAIL {entry} (does not compile)");
                 broken += 1;
                 continue;

@@ -71,24 +71,3 @@ impl NativeModule {
         self.constants.iter().find(|constant| constant.name == name)
     }
 }
-
-/// Types available everywhere without import (SPEC 3.1). Field names of positional prelude
-/// constructors match [`Value::some`], [`Value::ok`] and [`Value::err`].
-pub const PRELUDE_TYPES: &[NativeType] = &[
-    NativeType {
-        name: "Bool",
-        constructors: &[("True", &[]), ("False", &[])],
-    },
-    NativeType {
-        name: "Unit",
-        constructors: &[("Unit", &[])],
-    },
-    NativeType {
-        name: "Option",
-        constructors: &[("Some", &["value"]), ("None", &[])],
-    },
-    NativeType {
-        name: "Result",
-        constructors: &[("Ok", &["value"]), ("Err", &["error"])],
-    },
-];

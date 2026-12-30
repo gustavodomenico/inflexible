@@ -1,6 +1,7 @@
 # 0014. Tree-walking interpreter design
 
-- Status: accepted
+- Status: accepted; replaced in part by [0016](0016-resolution-in-the-types-crate.md) (where
+  loading and resolution live, natives referenced by index)
 - Date: 2026-12-30
 
 ## Context

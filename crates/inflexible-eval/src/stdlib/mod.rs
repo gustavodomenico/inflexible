@@ -3,6 +3,10 @@
 //! Each submodule defines one `pub static MODULE: NativeModule`. [`module`] finds a module by
 //! its import name.
 //!
+//! What the stdlib contains is declared once more, without implementations, in
+//! `inflexible_types::stdlib`, which resolution uses. [`MODULES`] follows the same order, so the
+//! IR's [`NativeId`]s index both; a test below checks that the two declarations match.
+//!
 //! `resource` is not here: `resource::text` needs its argument embedded at compile time, so it
 //! belongs to the loader, not to the runtime library.
 
@@ -10,7 +14,8 @@ use num_bigint::{BigInt, Sign};
 use num_traits::ToPrimitive;
 
 use crate::fatal::Fatal;
-use crate::native::{NativeFn, NativeFunction, NativeModule};
+use crate::ir::NativeId;
+use crate::native::{NativeConstant, NativeFn, NativeFunction, NativeModule};
 use crate::value::Value;
 
 pub mod dict;
@@ -52,6 +57,16 @@ pub static MODULES: &[&NativeModule] = &[
 /// The stdlib module imported as `name`, if any.
 pub fn module(name: &str) -> Option<&'static NativeModule> {
     MODULES.iter().copied().find(|module| module.name == name)
+}
+
+/// The native function that a resolved program refers to by `id`.
+pub fn function(id: NativeId) -> &'static NativeFunction {
+    &MODULES[id.module as usize].functions[id.index as usize]
+}
+
+/// The native constant that a resolved program refers to by `id`.
+pub fn constant(id: NativeId) -> &'static NativeConstant {
+    &MODULES[id.module as usize].constants[id.index as usize]
 }
 
 // ----- Helpers shared by the modules ----------------------------------------------------------
@@ -144,6 +159,61 @@ mod tests {
             for function in module.functions {
                 assert_eq!(function.module, module.name);
             }
+        }
+    }
+
+    /// Resolution reads `inflexible_types::stdlib` and the interpreter reads [`MODULES`]: they
+    /// must declare the same modules, functions, constants and types, in the same order.
+    #[test]
+    fn implementations_match_the_declarations() {
+        use inflexible_types::stdlib as declared;
+
+        let names = |modules: Vec<&str>| modules.join(", ");
+        assert_eq!(
+            names(MODULES.iter().map(|m| m.name).collect()),
+            names(declared::MODULES.iter().map(|m| m.name).collect())
+        );
+        let types = |types: &[crate::native::NativeType]| {
+            types
+                .iter()
+                .map(|t| format!("{} {:?}", t.name, t.constructors))
+                .collect::<Vec<_>>()
+        };
+        let declared_types = |types: &[declared::Type]| {
+            types
+                .iter()
+                .map(|t| format!("{} {:?}", t.name, t.constructors))
+                .collect::<Vec<_>>()
+        };
+        for (module, declaration) in MODULES.iter().zip(declared::MODULES) {
+            let functions: Vec<_> = module
+                .functions
+                .iter()
+                .map(|f| (f.name, f.arity, f.method))
+                .collect();
+            let declared_functions: Vec<_> = declaration
+                .functions
+                .iter()
+                .map(|f| (f.name, f.arity, f.method))
+                .collect();
+            assert_eq!(
+                functions, declared_functions,
+                "functions of {}",
+                module.name
+            );
+            let constants: Vec<&str> = module.constants.iter().map(|c| c.name).collect();
+            assert_eq!(
+                constants, declaration.constants,
+                "constants of {}",
+                module.name
+            );
+            assert_eq!(
+                types(module.types),
+                declared_types(declaration.types),
+                "types of {}",
+                module.name
+            );
+            assert_eq!(module.tests_only, declaration.tests_only, "{}", module.name);
         }
     }
 

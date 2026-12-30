@@ -34,7 +34,7 @@ use crate::ir::{
     self, Binary, BinaryOp, Call, Callee, ConstId, Expr, FunctionId, Literal, Match, ModuleId,
     Part, Pattern, Program, Rest, TypeModule,
 };
-use crate::native::{Context, NativeConstant, NativeFunction};
+use crate::native::{Context, NativeConstant, NativeFunction, NativeModule};
 use crate::stdlib;
 use crate::value::{Closure, Data, Function, Value};
 
@@ -60,6 +60,12 @@ struct Pending {
     captured: Option<Rc<[Value]>>,
     args_at: usize,
     span: Span,
+}
+
+/// The module whose functions are the methods of a receiver.
+enum Methods {
+    Native(&'static NativeModule),
+    Project(ModuleId),
 }
 
 /// What a call expression calls.
@@ -272,7 +278,7 @@ impl<'p, 'h> Interp<'p, 'h> {
         let mut receiver = None;
         let target = match &call.callee {
             Callee::Function(id) => Target::Function(*id, None),
-            Callee::Native(native) => Target::Native(native),
+            Callee::Native(id) => Target::Native(stdlib::function(*id)),
             Callee::Value(expr) => {
                 let value = self.eval(expr)?;
                 match function_target(&value) {
@@ -352,21 +358,27 @@ impl<'p, 'h> Interp<'p, 'h> {
             };
         }
         let module = match &receiver {
-            Value::Int(_) => Some(TypeModule::Native(&stdlib::int::MODULE)),
-            Value::Float(_) => Some(TypeModule::Native(&stdlib::float::MODULE)),
-            Value::String(_) => Some(TypeModule::Native(&stdlib::string::MODULE)),
-            Value::List(_) => Some(TypeModule::Native(&stdlib::list::MODULE)),
-            Value::Dict(_) => Some(TypeModule::Native(&stdlib::dict::MODULE)),
-            Value::Set(_) => Some(TypeModule::Native(&stdlib::set::MODULE)),
-            Value::Data(data) => self.program.type_modules.get(&*data.type_name).copied(),
+            Value::Int(_) => Some(Methods::Native(&stdlib::int::MODULE)),
+            Value::Float(_) => Some(Methods::Native(&stdlib::float::MODULE)),
+            Value::String(_) => Some(Methods::Native(&stdlib::string::MODULE)),
+            Value::List(_) => Some(Methods::Native(&stdlib::list::MODULE)),
+            Value::Dict(_) => Some(Methods::Native(&stdlib::dict::MODULE)),
+            Value::Set(_) => Some(Methods::Native(&stdlib::set::MODULE)),
+            Value::Data(data) => match self.program.type_modules.get(&*data.type_name) {
+                Some(TypeModule::Native(id)) => {
+                    Some(Methods::Native(stdlib::MODULES[*id as usize]))
+                }
+                Some(TypeModule::Project(id)) => Some(Methods::Project(*id)),
+                None => None,
+            },
             Value::Function(_) => None,
         };
         let target = match module {
-            Some(TypeModule::Native(module)) => module
+            Some(Methods::Native(module)) => module
                 .function(name)
                 .filter(|function| function.method)
                 .map(Target::Native),
-            Some(TypeModule::Project(id)) => {
+            Some(Methods::Project(id)) => {
                 let module = &self.program.modules[id as usize];
                 match module.functions.get(name) {
                     Some(&function) if self.program.functions[function as usize].method => {
@@ -441,9 +453,9 @@ impl<'p, 'h> Interp<'p, 'h> {
             Expr::Local(slot) => Ok(self.stack[self.base + *slot as usize].clone()),
             Expr::Call(_) | Expr::Match(_) | Expr::Block(_) => self.eval_nested(expr),
             Expr::Function(id) => self.function_value(*id),
-            Expr::Native(native) => native_value(native),
+            Expr::Native(id) => native_value(stdlib::function(*id)),
             Expr::Constant(id, span) => self.constant(*id, *span),
-            Expr::NativeConstant(constant) => native_constant(constant),
+            Expr::NativeConstant(id) => native_constant(stdlib::constant(*id)),
             Expr::Construct(construct) => self.construct(construct),
             Expr::Update(update) => self.update(update),
             Expr::List(list) => self.list(list),

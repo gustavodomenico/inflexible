@@ -1,10 +1,11 @@
 //! WebAssembly bindings for the browser playground.
 //!
-//! The logic lives in plain Rust functions ([`check_json`], [`run_json`], [`dump_ast`],
-//! [`version`]) so it can be unit tested natively; the `#[wasm_bindgen]` exports are thin
-//! wrappers around them.
+//! The logic lives in plain Rust functions ([`check_json`], [`check_project_json`],
+//! [`run_json`], [`dump_ast`], [`version`]) so it can be unit tested natively; the
+//! `#[wasm_bindgen]` exports are thin wrappers around them.
 //!
-//! [`check_json`] returns JSON with this shape (camelCase keys):
+//! [`check_json`] checks the syntax of one source text and returns JSON with this shape
+//! (camelCase keys):
 //!
 //! ```ts
 //! interface CheckResult { diagnostics: WasmDiagnostic[] }
@@ -12,6 +13,16 @@
 //! interface WasmLabel {
 //!   message: string;
 //!   startLine: number; startColumn: number; endLine: number; endColumn: number;
+//! }
+//! ```
+//!
+//! [`check_project_json`] checks every file of a project (syntax, imports and name resolution,
+//! without running anything) and returns one entry per `.ifx` file given, in the order given:
+//!
+//! ```ts
+//! interface ProjectCheckResult {
+//!   files: { file: string; diagnostics: WasmDiagnostic[] }[];
+//!   error: string | null;  // the request itself was invalid
 //! }
 //! ```
 //!
@@ -34,7 +45,7 @@
 use std::collections::BTreeMap;
 
 use inflexible_eval::{BufferedHost, Fatal, FileErrors, Program, RunOptions, SourceProvider};
-use inflexible_syntax::{Diagnostic, Label, SourceFile, Span, ast, parse_file};
+use inflexible_syntax::{Diagnostic, FILE_EXTENSION, Label, SourceFile, Span, ast, parse_file};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -69,12 +80,31 @@ pub struct WasmLabel {
     pub end_column: usize,
 }
 
-/// One file of a project to run: a path relative to the project root (`user.ifx`,
+/// One file of a project to check or run: a path relative to the project root (`user.ifx`,
 /// `tests/userTest.ifx`) and its text.
 #[derive(Debug, Deserialize)]
-pub struct RunFile {
+pub struct ProjectFile {
     pub name: String,
     pub source: String,
+}
+
+/// The result of checking a project.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProjectCheckResult {
+    /// One entry per source file of the request, errors or not, so the caller can clear the
+    /// errors of files that no longer have any.
+    pub files: Vec<FileCheck>,
+    /// Set when the request could not be read; `files` is empty then.
+    pub error: Option<String>,
+}
+
+/// The diagnostics of one file of a project.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileCheck {
+    pub file: String,
+    pub diagnostics: Vec<WasmDiagnostic>,
 }
 
 /// The result of running a project.
@@ -151,6 +181,58 @@ pub fn check_json(source: &str) -> String {
     serde_json::to_string(&check(source)).expect("check results always serialize")
 }
 
+/// Checks every `.ifx` file of the project made of `files`, with the modules they import, as
+/// `inflexible check <folder>` does: syntax, import and name resolution errors, without
+/// running anything.
+pub fn check_project(files: Vec<ProjectFile>) -> ProjectCheckResult {
+    let names: Vec<String> = files
+        .iter()
+        .map(|file| file.name.clone())
+        .filter(|name| name.ends_with(&format!(".{FILE_EXTENSION}")))
+        .collect();
+    let sources = MemorySources(
+        files
+            .into_iter()
+            .map(|file| (file.name, file.source))
+            .collect(),
+    );
+    let roots: Vec<&str> = names.iter().map(String::as_str).collect();
+    let mut errors = inflexible_types::check(&roots, &sources);
+    let files = names
+        .iter()
+        .map(|name| {
+            let diagnostics = match errors.iter().position(|e| e.source.name() == name) {
+                Some(index) => {
+                    let file = errors.swap_remove(index);
+                    file.diagnostics
+                        .iter()
+                        .map(|diagnostic| convert_diagnostic(file.source.text(), diagnostic))
+                        .collect()
+                }
+                None => Vec::new(),
+            };
+            FileCheck {
+                file: name.clone(),
+                diagnostics,
+            }
+        })
+        .collect();
+    ProjectCheckResult { files, error: None }
+}
+
+/// [`check_project`] with the files given as JSON (`[{"name": "main.ifx", "source": "..."}]`),
+/// and the result serialized as JSON.
+pub fn check_project_json(files_json: &str) -> String {
+    let result = match serde_json::from_str::<Vec<ProjectFile>>(files_json) {
+        Ok(files) => check_project(files),
+        Err(error) => ProjectCheckResult {
+            files: Vec::new(),
+            error: Some(format!("invalid request from the playground: {error}")),
+        },
+    };
+    serde_json::to_string(&result).expect("check results always serialize")
+}
+
 /// Source files kept in memory, by root-relative path.
 struct MemorySources(BTreeMap<String, String>);
 
@@ -162,7 +244,7 @@ impl SourceProvider for MemorySources {
 
 /// Loads the project made of `files` and runs `main` of `entry` (a root-relative path such as
 /// `main.ifx`). The program has no input, no files, no arguments and no environment variables.
-pub fn run(files: Vec<RunFile>, entry: &str) -> RunResult {
+pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
     let sources = MemorySources(
         files
             .into_iter()
@@ -188,7 +270,7 @@ pub fn run(files: Vec<RunFile>, entry: &str) -> RunResult {
 /// [`run`] with the files given as JSON (`[{"name": "main.ifx", "source": "..."}]`), and the
 /// result serialized as JSON.
 pub fn run_json(files_json: &str, entry: &str) -> String {
-    let result = match serde_json::from_str::<Vec<RunFile>>(files_json) {
+    let result = match serde_json::from_str::<Vec<ProjectFile>>(files_json) {
         Ok(files) => run(files, entry),
         Err(error) => RunResult::FatalError {
             output: String::new(),
@@ -323,6 +405,24 @@ fn position(text: &str, offset: u32) -> Position {
 #[wasm_bindgen(js_name = check)]
 pub fn check_export(source: &str) -> String {
     check_json(source)
+}
+
+/// Checks every `.ifx` file of the project made of `filesJson` (`[{"name": "main.ifx",
+/// "source": "..."}]`, names relative to the project root): syntax, imports and name
+/// resolution, without running anything. Returns a JSON-encoded `ProjectCheckResult`, with one
+/// entry per `.ifx` file, in the order given:
+///
+/// ```ts
+/// interface ProjectCheckResult {
+///   files: { file: string; diagnostics: WasmDiagnostic[] }[];
+///   error: string | null;
+/// }
+/// ```
+///
+/// Positions follow the same rules as `check`.
+#[wasm_bindgen(js_name = checkProject)]
+pub fn check_project_export(files_json: &str) -> String {
+    check_project_json(files_json)
 }
 
 /// Loads the project made of `filesJson` (`[{"name": "main.ifx", "source": "..."}]`, names
