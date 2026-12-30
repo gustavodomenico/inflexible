@@ -1,0 +1,386 @@
+//! `inflexible run` and `inflexible test`: loading projects from disk and running them.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use inflexible_eval::{
+    self as eval, Fatal, FileErrors, Host, Program, RunOptions, SourceProvider, SystemHost, Value,
+};
+use inflexible_syntax::{FILE_EXTENSION, SourceFile};
+
+use crate::report::Reporter;
+use crate::{collect_from_folder, is_source_file, plural};
+
+/// Stack of the thread that runs the interpreter. It only reserves address space: memory is
+/// committed as the stack grows.
+pub const STACK_SIZE: usize = 1024 * 1024 * 1024;
+
+/// Maximum depth of non-tail calls; tail calls do not count.
+///
+/// Measured stack use per non-tail call: about 0.9 KB in release builds for plain recursion
+/// (`n + f(n - 1)`) and up to about 2.8 KB when each level goes through a standard library
+/// callback (`x.map(f)`); debug builds use about four times as much (up to about
+/// 12 KB). At this depth the worst case takes about 140 MB in release and 610 MB in debug, well
+/// inside [`STACK_SIZE`], so deep recursion ends in the interpreter's "stack overflow" fatal
+/// error instead of a crash.
+pub const MAX_DEPTH: usize = 50_000;
+
+/// Exit code when the program does not compile.
+const EXIT_COMPILE_ERROR: u8 = 1;
+/// Exit code when the program aborts with a fatal runtime error.
+const EXIT_FATAL_ERROR: u8 = 2;
+/// Exit code when the interpreter itself panics (a bug in inflexible).
+const EXIT_INTERNAL_ERROR: u8 = 101;
+
+fn run_options() -> RunOptions {
+    RunOptions {
+        max_depth: MAX_DEPTH,
+    }
+}
+
+/// A project on disk: module sources are read from `root/<path>`.
+struct Project {
+    root: PathBuf,
+}
+
+impl Project {
+    fn new(root: &Path) -> Self {
+        Self {
+            root: root.to_path_buf(),
+        }
+    }
+
+    /// How a root-relative path is shown to the user: relative to the current folder, as it
+    /// was typed (`examples/user.ifx`).
+    fn display(&self, path: &str) -> String {
+        if self.root.as_os_str().is_empty() || self.root == Path::new(".") {
+            path.to_string()
+        } else {
+            self.root.join(path).display().to_string()
+        }
+    }
+
+    /// `source` renamed with its display path.
+    fn displayed(&self, source: &SourceFile) -> SourceFile {
+        SourceFile::new(self.display(source.name()), source.text())
+    }
+}
+
+impl SourceProvider for Project {
+    fn read(&self, path: &str) -> Option<String> {
+        fs::read_to_string(self.root.join(path)).ok()
+    }
+}
+
+/// Runs `task` on a thread with a [`STACK_SIZE`] stack and returns its exit code.
+fn on_big_stack(task: impl FnOnce() -> u8 + Send + 'static) -> ExitCode {
+    let spawned = std::thread::Builder::new()
+        .name("interpreter".to_string())
+        .stack_size(STACK_SIZE)
+        .spawn(task);
+    match spawned {
+        // A panic has already been printed by the panic hook.
+        Ok(handle) => ExitCode::from(handle.join().unwrap_or(EXIT_INTERNAL_ERROR)),
+        Err(error) => {
+            eprintln!("inflexible: cannot start the interpreter: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+// ----- run -------------------------------------------------------------------------------
+
+/// `inflexible run <file.ifx> [args...]`: compiles the project whose root is the folder of
+/// `file` and runs its `main`.
+pub fn run(file: &str, args: &[&str]) -> ExitCode {
+    let path = Path::new(file);
+    if !path.is_file() {
+        eprintln!("inflexible: {file} does not exist");
+        return ExitCode::FAILURE;
+    }
+    if !is_source_file(path) {
+        eprintln!("inflexible: {file} is not a .{FILE_EXTENSION} file");
+        return ExitCode::FAILURE;
+    }
+    let root = path.parent().unwrap_or(Path::new(""));
+    let entry = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let project = Project::new(root);
+    let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
+    on_big_stack(move || run_entry(&project, &entry, args))
+}
+
+fn run_entry(project: &Project, entry: &str, args: Vec<String>) -> u8 {
+    let reporter = Reporter::stderr();
+    let program = match eval::load(entry, project) {
+        Ok(program) => program,
+        Err(errors) => {
+            report_compile_errors(&reporter, project, entry, &errors);
+            return EXIT_COMPILE_ERROR;
+        }
+    };
+    let mut host = SystemHost { args };
+    match eval::run_main(&program, &mut host, &run_options()) {
+        Ok(()) => 0,
+        Err(fatal) => {
+            report_fatal(&reporter, project, &program, &fatal);
+            EXIT_FATAL_ERROR
+        }
+    }
+}
+
+/// Renders every compile error, followed by `found N errors in M files`.
+fn report_compile_errors(
+    reporter: &Reporter,
+    project: &Project,
+    entry: &str,
+    errors: &[FileErrors],
+) {
+    let mut count = 0;
+    for file in errors {
+        count += file.diagnostics.len();
+        if let Err(error) = reporter.emit(&project.displayed(&file.source), &file.diagnostics) {
+            eprintln!("inflexible: could not print diagnostics: {error}");
+        }
+    }
+    if count == 0 {
+        eprintln!("inflexible: could not load {}", project.display(entry));
+    } else {
+        eprintln!(
+            "found {} in {}",
+            plural(count, "error"),
+            plural(errors.len(), "file")
+        );
+    }
+}
+
+fn report_fatal(reporter: &Reporter, project: &Project, program: &Program, fatal: &Fatal) {
+    let source = fatal.location.as_ref().and_then(|(module, span)| {
+        program
+            .source(module)
+            .map(|source| (project.displayed(source), *span))
+    });
+    let notes = if fatal.internal {
+        vec![format!("note: {INTERNAL_NOTE}")]
+    } else {
+        Vec::new()
+    };
+    let title = format!("fatal error: {}", fatal.message);
+    let location = source.as_ref().map(|(source, span)| (source, *span));
+    if let Err(error) = reporter.emit_error(&title, location, notes) {
+        eprintln!("inflexible: {title}");
+        eprintln!("inflexible: could not print the error location: {error}");
+    }
+}
+
+/// Shown with fatal errors that the type checker (M5) will turn into compile errors.
+const INTERNAL_NOTE: &str = "this will be a compile error once the type checker exists";
+
+// ----- test ------------------------------------------------------------------------------
+
+/// The outcome of one test.
+enum Outcome {
+    Pass,
+    /// The reason, possibly on several lines.
+    Fail(String),
+}
+
+/// A host for tests: output is captured (and shown only when the test fails), there is no
+/// input, and files and environment variables are the real ones.
+#[derive(Default)]
+struct TestHost {
+    output: String,
+    system: SystemHost,
+}
+
+impl Host for TestHost {
+    fn print(&mut self, text: &str) {
+        self.output.push_str(text);
+        self.output.push('\n');
+    }
+
+    fn read_line(&mut self) -> Option<String> {
+        None
+    }
+
+    fn read_file(&mut self, path: &str) -> Result<String, String> {
+        self.system.read_file(path)
+    }
+
+    fn write_file(&mut self, path: &str, content: &str) -> Result<(), String> {
+        self.system.write_file(path, content)
+    }
+
+    fn args(&self) -> Vec<String> {
+        Vec::new()
+    }
+
+    fn variable(&self, name: &str) -> Option<String> {
+        self.system.variable(name)
+    }
+}
+
+/// `inflexible test [project]`: runs every public function of every `.ifx` file under
+/// `<project>/tests/` (SPEC 12.2).
+pub fn test(project_folder: &str) -> ExitCode {
+    let root = Path::new(project_folder);
+    let tests_folder = root.join("tests");
+    if !tests_folder.is_dir() {
+        eprintln!("inflexible: {} does not exist", tests_folder.display());
+        return ExitCode::FAILURE;
+    }
+    let mut files = Vec::new();
+    if let Err(message) = collect_from_folder(&tests_folder, &mut files) {
+        eprintln!("inflexible: {message}");
+        return ExitCode::FAILURE;
+    }
+    let mut entries: Vec<String> = files
+        .iter()
+        .filter_map(|file| file.strip_prefix(root).ok())
+        .map(|relative| {
+            relative
+                .components()
+                .map(|part| part.as_os_str().to_string_lossy())
+                .collect::<Vec<_>>()
+                .join("/")
+        })
+        .collect();
+    entries.sort();
+    let project = Project::new(root);
+    on_big_stack(move || run_tests(&project, &entries))
+}
+
+fn run_tests(project: &Project, entries: &[String]) -> u8 {
+    let reporter = Reporter::stderr();
+    let options = run_options();
+    let (mut passed, mut failed, mut broken) = (0, 0, 0);
+    for entry in entries {
+        let program = match eval::load(entry, project) {
+            Ok(program) => program,
+            Err(errors) => {
+                report_compile_errors(&reporter, project, entry, &errors);
+                println!("FAIL {entry} (does not compile)");
+                broken += 1;
+                continue;
+            }
+        };
+        let module = eval::entry_module(&program);
+        for name in eval::public_functions(&program, &module) {
+            let mut host = TestHost::default();
+            let result =
+                eval::call_function(&program, &module, &name, Vec::new(), &mut host, &options);
+            match outcome(result, |fatal| describe_fatal(project, &program, fatal)) {
+                Outcome::Pass => {
+                    passed += 1;
+                    println!("PASS {entry} {name}");
+                }
+                Outcome::Fail(reason) => {
+                    failed += 1;
+                    println!("FAIL {entry} {name}");
+                    for line in reason.lines() {
+                        println!("  {line}");
+                    }
+                    if !host.output.is_empty() {
+                        println!("  output:");
+                        for line in host.output.lines() {
+                            println!("    {line}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let mut summary = format!("{passed} passed, {failed} failed");
+    if broken > 0 {
+        summary.push_str(&format!(", {} did not compile", plural(broken, "file")));
+    }
+    println!("{summary}");
+    if failed > 0 || broken > 0 { 1 } else { 0 }
+}
+
+/// A test passes when it returns `Ok(Unit)`.
+fn outcome(result: Result<Value, Fatal>, describe_fatal: impl FnOnce(&Fatal) -> String) -> Outcome {
+    let value = match result {
+        Ok(value) => value,
+        Err(fatal) => return Outcome::Fail(describe_fatal(&fatal)),
+    };
+    match value.as_result() {
+        Ok(Ok(inner)) if is_unit(inner) => Outcome::Pass,
+        Ok(Err(Value::String(message))) => Outcome::Fail(message.to_string()),
+        Ok(Err(error)) => Outcome::Fail(error.show()),
+        Ok(Ok(_)) | Err(_) => Outcome::Fail(format!(
+            "a test must return Result(Unit, String), but it returned {}",
+            value.show()
+        )),
+    }
+}
+
+fn is_unit(value: &Value) -> bool {
+    matches!(value, Value::Data(data) if &*data.type_name == "Unit")
+}
+
+/// A fatal error on one or two lines: the message, where it happened and the internal note.
+fn describe_fatal(project: &Project, program: &Program, fatal: &Fatal) -> String {
+    let mut text = format!("fatal error: {}", fatal.message);
+    if let Some((module, span)) = &fatal.location
+        && let Some(source) = program.source(module)
+    {
+        let at = source.location(span.start);
+        text.push_str(&format!(
+            " at {}:{}:{}",
+            project.display(source.name()),
+            at.line,
+            at.column
+        ));
+    }
+    if fatal.internal {
+        text.push_str(&format!("\nnote: {INTERNAL_NOTE}"));
+    }
+    text
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn display_paths_are_relative_to_the_current_folder() {
+        assert_eq!(Project::new(Path::new("")).display("user.ifx"), "user.ifx");
+        assert_eq!(Project::new(Path::new(".")).display("user.ifx"), "user.ifx");
+        assert_eq!(
+            Project::new(Path::new("examples")).display("tests/userTest.ifx"),
+            "examples/tests/userTest.ifx"
+        );
+    }
+
+    fn describe(fatal: &Fatal) -> String {
+        format!("fatal error: {}", fatal.message)
+    }
+
+    #[test]
+    fn tests_pass_only_with_ok_unit() {
+        let check = |result| matches!(outcome(result, describe), Outcome::Pass);
+        assert!(check(Ok(Value::ok(Value::unit()))));
+        assert!(!check(Ok(Value::ok(Value::int(1)))));
+        assert!(!check(Ok(Value::err(Value::string("boom")))));
+        assert!(!check(Ok(Value::unit())));
+        assert!(!check(Err(Fatal::new("division by zero"))));
+    }
+
+    #[test]
+    fn failed_tests_show_the_error_message() {
+        let reason = |result| match outcome(result, describe) {
+            Outcome::Pass => String::new(),
+            Outcome::Fail(reason) => reason,
+        };
+        assert_eq!(reason(Ok(Value::err(Value::string("boom")))), "boom");
+        assert_eq!(reason(Ok(Value::err(Value::int(3)))), Value::int(3).show());
+        assert_eq!(
+            reason(Err(Fatal::new("division by zero"))),
+            "fatal error: division by zero"
+        );
+    }
+}

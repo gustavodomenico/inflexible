@@ -1,9 +1,8 @@
-import int
 import io
 import list
 
 pub fn main() -> Unit {
-  list::each(list::range(1, 16), printFizzBuzz)
+  list::range(1, 16).each(printFizzBuzz)
 }
 
 fn printFizzBuzz(n: Int) -> Unit {
@@ -15,6 +14,6 @@ fn fizzBuzz(n: Int) -> String {
     0, 0 -> "FizzBuzz"
     0, _ -> "Fizz"
     _, 0 -> "Buzz"
-    _, _ -> int::toString(n)
+    _, _ -> n.toString()
   }
 }

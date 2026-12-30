@@ -4,7 +4,7 @@ import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { loadChecker, type Checker, type Label } from "./checker";
 import { EXAMPLES, type Example, type SourceFile } from "./examples";
 import { LANGUAGE_ID, THEME_ID, registerInflexible } from "./inflexibleLanguage";
-import { createRunner, type Diagnostic, type RunResult } from "./runner";
+import { TIME_LIMIT_MS, createRunner, type Diagnostic, type Location, type RunResult } from "./runner";
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
@@ -59,7 +59,7 @@ const editor = monaco.editor.create(element("editor"), {
 // Checker state
 
 const checkerPromise = loadChecker();
-const runner = createRunner(checkerPromise);
+const runner = createRunner();
 
 /** Set once the WebAssembly checker has loaded. */
 let checker: Checker | undefined;
@@ -88,13 +88,42 @@ function modelFor(example: Example, file: SourceFile): monaco.editor.ITextModel 
   if (existing) {
     return existing;
   }
-  const saved = localStorage.getItem(storageKey(example, file));
-  const model = monaco.editor.createModel(saved ?? file.content, LANGUAGE_ID, uri);
+  const model = monaco.editor.createModel(savedText(example, file), LANGUAGE_ID, uri);
   model.onDidChangeContent(() => {
-    localStorage.setItem(storageKey(example, file), model.getValue());
+    const saved: SavedFile = { base: file.content, text: model.getValue() };
+    localStorage.setItem(storageKey(example, file), JSON.stringify(saved));
     scheduleCheck(model, file.name);
   });
   return model;
+}
+
+/** An edited file, with the original it was edited from. */
+interface SavedFile {
+  readonly base: string;
+  readonly text: string;
+}
+
+/**
+ * The user's edited version of a file, or its original content. An edit made on an older
+ * version of the example (or saved in an older format) is discarded, so changes to the
+ * examples always reach the editor.
+ */
+function savedText(example: Example, file: SourceFile): string {
+  const key = storageKey(example, file);
+  const raw = localStorage.getItem(key);
+  if (raw === null) {
+    return file.content;
+  }
+  try {
+    const saved = JSON.parse(raw) as Partial<SavedFile>;
+    if (saved.base === file.content && typeof saved.text === "string") {
+      return saved.text;
+    }
+  } catch {
+    // Not JSON: saved by an older version of the playground.
+  }
+  localStorage.removeItem(key);
+  return file.content;
 }
 
 let currentExample: Example = EXAMPLES[0] as Example;
@@ -233,7 +262,10 @@ function toMarker(model: monaco.editor.ITextModel, diagnostic: Diagnostic): mona
   };
 }
 
-function exactRange(label: Label): monaco.IRange {
+/** The position fields of a label or a run location. */
+type Range = Pick<Label, "startLine" | "startColumn" | "endLine" | "endColumn">;
+
+function exactRange(label: Range): monaco.IRange {
   return {
     startLineNumber: label.startLine,
     startColumn: label.startColumn,
@@ -370,7 +402,7 @@ function problemItem(diagnostic: Diagnostic): HTMLLIElement {
 }
 
 /** Opens the file (if needed), selects the label's range and scrolls it into view. */
-function reveal(fileName: string, label: Label): void {
+function reveal(fileName: string, label: Range): void {
   const file = currentExample.files.find((candidate) => candidate.name === fileName);
   if (!file) {
     return;
@@ -415,61 +447,133 @@ const STATE_LABELS: Record<ConsoleState, string> = {
   unavailable: "interpreter unavailable",
 };
 
-function showConsole(state: ConsoleState, text: string): void {
+/** Notes shown under fatal errors that the type checker (M5) will turn into compile errors. */
+const INTERNAL_NOTE = "note: this will be a compile error once the type checker exists";
+
+function showConsole(state: ConsoleState, ...content: (Node | string)[]): void {
   consoleStatus.textContent = STATE_LABELS[state];
   consoleStatus.dataset.state = state;
-  consoleOutput.textContent = text;
+  consoleOutput.replaceChildren(...content);
 }
 
-function formatDiagnostic(diagnostic: Diagnostic): string {
+function span(className: string, text: string): HTMLSpanElement {
+  const element = document.createElement("span");
+  element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+function block(className: string, ...content: (Node | string)[]): HTMLDivElement {
+  const element = document.createElement("div");
+  element.className = className;
+  element.append(...content);
+  return element;
+}
+
+/** `file:line:col` as a button that jumps to the location in the editor. */
+function locationLink(file: string, range: Range): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "output-location";
+  button.title = "Go to this location";
+  button.textContent = `${file}:${range.startLine}:${range.startColumn}`;
+  button.addEventListener("click", () => reveal(file, range));
+  return button;
+}
+
+/** What the program printed; a muted note when it printed nothing. */
+function programOutput(output: string, emptyNote: string): Node[] {
+  return output === "" ? [span("output-note", emptyNote)] : [block("output-text", output)];
+}
+
+function compileErrorView(diagnostic: Diagnostic): HTMLDivElement {
   const { file, primary } = diagnostic;
-  const lines = [`${file}:${primary.startLine}:${primary.startColumn}: error: ${diagnostic.message}`];
+  const view = block(
+    "output-diagnostic",
+    locationLink(file, primary),
+    span("output-error", " error: "),
+    diagnostic.message,
+  );
   if (primary.message) {
-    lines.push(`  ${primary.message}`);
+    view.append(block("output-detail", primary.message));
   }
   for (const label of diagnostic.secondary) {
-    lines.push(
-      `  ${file}:${label.startLine}:${label.startColumn}: note: ${label.message || "related location"}`,
+    view.append(
+      block(
+        "output-detail",
+        locationLink(file, label),
+        ` note: ${label.message || "related location"}`,
+      ),
     );
   }
   if (diagnostic.help) {
-    lines.push(`  help: ${diagnostic.help}`);
+    view.append(block("output-detail output-help", `help: ${diagnostic.help}`));
   }
-  return lines.join("\n");
+  return view;
 }
 
-function describe(result: RunResult): [ConsoleState, string] {
+function fatalErrorView(message: string, internal: boolean, location: Location | null): HTMLDivElement {
+  const view = block("output-diagnostic output-fatal", span("output-error", "fatal error: "), message);
+  if (location) {
+    view.append(" at ", locationLink(location.file, location));
+  }
+  if (internal) {
+    view.append(block("output-detail output-help", INTERNAL_NOTE));
+  }
+  return view;
+}
+
+function showResult(result: RunResult): void {
   switch (result.status) {
     case "ok":
-      return ["ok", result.output];
+      showConsole("ok", ...programOutput(result.output, "The program finished without printing anything."));
+      return;
     case "compileError":
-      return [
+      showConsole(
         "error",
-        `${result.diagnostics.map(formatDiagnostic).join("\n\n")}\n\n` +
-          `${plural(result.diagnostics.length, "error")}. Open the Problems tab to jump to them.`,
-      ];
+        ...result.diagnostics.map(compileErrorView),
+        span(
+          "output-note",
+          `${plural(result.diagnostics.length, "error")}. Click a location to jump to it.`,
+        ),
+      );
+      return;
     case "fatalError":
-      return ["error", `${result.output}\nfatal error: ${result.message}`];
+      showConsole(
+        "error",
+        ...(result.output === "" ? [] : programOutput(result.output, "")),
+        fatalErrorView(result.message, result.internal, result.location),
+      );
+      return;
+    case "timeout":
+      showConsole("error", block("output-diagnostic output-fatal", result.message));
+      return;
     case "unavailable":
-      return ["unavailable", result.message];
+      showConsole("unavailable", block("output-text", result.message));
+      return;
   }
 }
 
+let running = false;
+
 async function run(): Promise<void> {
+  if (running) {
+    return;
+  }
+  running = true;
   showView("output");
-  showConsole("running", "");
+  showConsole("running", span("output-note", `Running (stopped after ${TIME_LIMIT_MS / 1000} s)...`));
   runButton.disabled = true;
   try {
     const files = currentExample.files.map((file) => ({
       name: file.name,
       content: modelFor(currentExample, file).getValue(),
     }));
-    const result = await runner.run({ entry: currentExample.entry, files });
-    const [state, text] = describe(result);
-    showConsole(state, text);
+    showResult(await runner.run({ entry: currentExample.entry, files }));
   } catch (error) {
-    showConsole("error", `unexpected playground failure: ${String(error)}`);
+    showConsole("error", block("output-text", `unexpected playground failure: ${String(error)}`));
   } finally {
+    running = false;
     runButton.disabled = false;
   }
 }

@@ -1,8 +1,3 @@
-import list
-import option
-import result
-import string
-
 pub type User {
   User(name: String, age: Int, email: Option(String))
 }
@@ -18,11 +13,11 @@ pub fn new(name: String, age: Int, email: Option(String)) -> Result(User, String
 
 // Reads a user in the format "name;age" or "name;age;email".
 pub fn fromString(text: String) -> Result(User, String) {
-  let parts = string::split(text, ";")
-  let name = option::toResult(list::at(parts, 0), "missing name")?
-  let ageText = option::toResult(list::at(parts, 1), "missing age")?
-  let age = result::mapError(string::toInt(ageText), fn(e) { "invalid age: {e}" })?
-  new(name, age, list::at(parts, 2))
+  let parts = text.split(";")
+  let name = parts.at(0).toResult("missing name")?
+  let ageText = parts.at(1).toResult("missing age")?
+  let age = ageText.toInt().mapError(fn(e) { "invalid age: {e}" })?
+  new(name, age, parts.at(2))
 }
 
 // Tells whether the user is an adult.
@@ -39,7 +34,7 @@ pub fn contact(u: User) -> String {
 }
 
 fn validateName(name: String) -> Result(String, String) {
-  match string::isEmpty(name) {
+  match name.isEmpty() {
     True -> Err("empty name")
     False -> Ok(name)
   }

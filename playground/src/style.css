@@ -280,8 +280,53 @@ select {
   margin: 0;
   padding: 12px 14px;
   overflow: auto;
+  font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
   font-size: 13px;
   white-space: pre-wrap;
+}
+
+.output-text + .output-diagnostic,
+.output-diagnostic + .output-diagnostic,
+.output-diagnostic + .output-note {
+  margin-top: 10px;
+}
+
+.output-note {
+  color: var(--muted);
+}
+
+.output-diagnostic + .output-note {
+  display: block;
+}
+
+.output-error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.output-detail {
+  padding-left: 2ch;
+  color: var(--muted);
+}
+
+.output-help {
+  font-style: italic;
+}
+
+.output-location {
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline dotted var(--muted);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.output-location:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 [hidden] {

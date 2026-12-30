@@ -1,0 +1,855 @@
+//! Evaluator tests that only use the prelude (no stdlib imports), plus loading and
+//! name-resolution errors.
+
+use std::collections::BTreeMap;
+
+use inflexible_eval::{
+    Backend, BufferedHost, Fatal, FileErrors, Program, RunOptions, TreeWalker, Value,
+    call_function, entry_module, load, public_functions, run_main,
+};
+use num_bigint::BigInt;
+
+fn project(files: &[(&str, &str)]) -> BTreeMap<String, String> {
+    files
+        .iter()
+        .map(|(path, text)| (path.to_string(), text.to_string()))
+        .collect()
+}
+
+fn load_one(source: &str) -> Program {
+    match load("main.ifx", &project(&[("main.ifx", source)])) {
+        Ok(program) => program,
+        Err(errors) => panic!("unexpected errors: {}", render(&errors)),
+    }
+}
+
+fn render(errors: &[FileErrors]) -> String {
+    errors
+        .iter()
+        .flat_map(|file| {
+            file.diagnostics
+                .iter()
+                .map(move |d| format!("{}: {}", file.source.name(), d.message))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn call_with(source: &str, name: &str, options: &RunOptions) -> Result<Value, Fatal> {
+    let program = load_one(source);
+    let mut host = BufferedHost::default();
+    call_function(&program, "main", name, Vec::new(), &mut host, options)
+}
+
+/// Calls the zero-argument function `name` of a one-file program.
+fn call(source: &str, name: &str) -> Result<Value, Fatal> {
+    call_with(source, name, &RunOptions::default())
+}
+
+fn value(source: &str, name: &str) -> Value {
+    call(source, name).unwrap_or_else(|fatal| panic!("unexpected fatal error: {fatal:?}"))
+}
+
+fn int(n: i64) -> Value {
+    Value::int(n)
+}
+
+/// The text covered by the location of a fatal error.
+fn located_text<'a>(source: &'a str, fatal: &Fatal) -> &'a str {
+    let (module, span) = fatal
+        .location
+        .as_ref()
+        .expect("fatal errors have a location");
+    assert_eq!(module, "main");
+    &source[span.range()]
+}
+
+fn load_errors(files: &[(&str, &str)], entry: &str) -> Vec<String> {
+    match load(entry, &project(files)) {
+        Ok(_) => panic!("expected errors"),
+        Err(errors) => errors
+            .iter()
+            .flat_map(|file| {
+                file.diagnostics
+                    .iter()
+                    .map(move |d| format!("{}: {}", file.source.name(), d.message))
+            })
+            .collect(),
+    }
+}
+
+fn assert_error(errors: &[String], expected: &str) {
+    assert!(
+        errors.iter().any(|e| e.contains(expected)),
+        "expected an error containing {expected:?}, got {errors:#?}"
+    );
+}
+
+// ----- Arithmetic -----------------------------------------------------------------------------
+
+#[test]
+fn int_arithmetic() {
+    let source = "\
+pub fn sum() -> Int {
+  1 + 2 * 3 - 4
+}
+
+pub fn negative() -> Int {
+  -(2 + 3)
+}
+";
+    assert_eq!(value(source, "sum"), int(3));
+    assert_eq!(value(source, "negative"), int(-5));
+}
+
+#[test]
+fn ints_have_arbitrary_precision() {
+    let source = "\
+pub fn big() -> Int {
+  9_223_372_036_854_775_807 * 9_223_372_036_854_775_807 + 1
+}
+";
+    let expected = BigInt::from(i64::MAX) * BigInt::from(i64::MAX) + 1;
+    assert_eq!(value(source, "big"), Value::int(expected));
+}
+
+#[test]
+fn int_division_truncates_and_remainder_follows_the_dividend() {
+    let source = "\
+pub fn a() -> Int {
+  -7 / 2
+}
+
+pub fn b() -> Int {
+  -7 % 2
+}
+
+pub fn c() -> Int {
+  7 % -2
+}
+
+pub fn d() -> Int {
+  7 / -2
+}
+";
+    assert_eq!(value(source, "a"), int(-3));
+    assert_eq!(value(source, "b"), int(-1));
+    assert_eq!(value(source, "c"), int(1));
+    assert_eq!(value(source, "d"), int(-3));
+}
+
+#[test]
+fn float_arithmetic() {
+    let source = "\
+pub fn a() -> Float {
+  1.5 * 2.0 + 0.25
+}
+
+pub fn b() -> Float {
+  -7.5 % 2.0
+}
+";
+    assert_eq!(value(source, "a"), Value::Float(3.25));
+    assert_eq!(value(source, "b"), Value::Float(-1.5));
+}
+
+#[test]
+fn division_by_zero_is_fatal_and_located() {
+    let source = "\
+pub fn intDivision() -> Int {
+  let zero = 0
+  10 / zero
+}
+
+pub fn intRemainder() -> Int {
+  10 % 0
+}
+
+pub fn floatDivision() -> Float {
+  1.0 / 0.0
+}
+";
+    let fatal = call(source, "intDivision").unwrap_err();
+    assert_eq!(fatal.message, "division by zero");
+    assert!(!fatal.internal);
+    assert_eq!(located_text(source, &fatal), "10 / zero");
+
+    let fatal = call(source, "intRemainder").unwrap_err();
+    assert_eq!(fatal.message, "remainder by zero");
+    assert_eq!(located_text(source, &fatal), "10 % 0");
+
+    let fatal = call(source, "floatDivision").unwrap_err();
+    assert_eq!(fatal.message, "division by zero");
+}
+
+#[test]
+fn comparisons_and_logic() {
+    let source = "\
+pub fn a() -> Bool {
+  1 < 2 and 2.5 >= 2.5
+}
+
+pub fn b() -> Bool {
+  [1, 2] == [1, 2] and Some(1) != None
+}
+
+pub fn shortCircuit() -> Bool {
+  False and 1 / 0 == 1
+}
+
+pub fn negation() -> Bool {
+  not (True or False)
+}
+";
+    assert_eq!(value(source, "a"), Value::bool(true));
+    assert_eq!(value(source, "b"), Value::bool(true));
+    assert_eq!(value(source, "shortCircuit"), Value::bool(false));
+    assert_eq!(value(source, "negation"), Value::bool(false));
+}
+
+#[test]
+fn mixing_int_and_float_is_a_type_error() {
+    let source = "\
+pub fn mixed() -> Float {
+  1 + 2.0
+}
+";
+    let fatal = call(source, "mixed").unwrap_err();
+    assert!(fatal.internal);
+    assert!(
+        fatal.message.contains("cannot mix Int and Float"),
+        "{}",
+        fatal.message
+    );
+    assert_eq!(located_text(source, &fatal), "1 + 2.0");
+}
+
+#[test]
+fn interpolation_builds_strings() {
+    let source = "\
+pub fn greeting() -> String {
+  let name = \"Ana\"
+  \"hello, {name}! \\{literal}\"
+}
+";
+    assert_eq!(
+        value(source, "greeting"),
+        Value::string("hello, Ana! {literal}")
+    );
+}
+
+// ----- Matches, constructors and lists --------------------------------------------------------
+
+#[test]
+fn matches_on_lists() {
+    let source = "\
+pub fn result() -> List(Int) {
+  [describe([]), describe([7]), describe([1, 2]), describe([1, 2, 3])]
+}
+
+fn describe(xs: List(Int)) -> Int {
+  match xs {
+    [] -> 0
+    [x] -> x
+    [a, b] -> a + b
+    [first, ..rest] -> first * 100 + sum(rest)
+  }
+}
+
+fn sum(xs: List(Int)) -> Int {
+  match xs {
+    [] -> 0
+    [x, ..rest] -> x + sum(rest)
+  }
+}
+
+pub fn prepend() -> List(Int) {
+  let xs = [2, 3]
+  [0, 1, ..xs]
+}
+";
+    let expected = Value::List(vec![int(0), int(7), int(3), int(105)].into_iter().collect());
+    assert_eq!(value(source, "result"), expected);
+    let expected = Value::List((0..4).map(int).collect());
+    assert_eq!(value(source, "prepend"), expected);
+}
+
+#[test]
+fn matches_on_constructors_and_literals() {
+    let source = "\
+pub type Shape {
+  Circle(radius: Int)
+  Rect(width: Int, height: Int)
+}
+
+pub fn areas() -> List(Int) {
+  [Circle(radius: 2).area(), Rect(width: 2, height: 5).area(), Rect(height: 1, width: 0).area()]
+}
+
+fn area(s: Shape) -> Int {
+  match s {
+    Circle(radius: r) -> 3 * r * r
+    Rect(width: 0, height: _) -> -1
+    Rect(width: w, height: h) -> w * h
+  }
+}
+
+pub fn grow() -> Int {
+  let r = Rect(width: 2, height: 3)
+  let bigger = Rect(..r, height: 10)
+  bigger.width * bigger.height + r.height
+}
+
+pub fn options() -> List(String) {
+  [name(Some(\"x\")), name(None), code(Ok(-1)), code(Err(\"e\"))]
+}
+
+fn name(o: Option(String)) -> String {
+  match o {
+    Some(\"x\") -> \"is x\"
+    Some(other) -> other
+    None -> \"nothing\"
+  }
+}
+
+fn code(r: Result(Int, String)) -> String {
+  match r {
+    Ok(-1) -> \"minus one\"
+    Ok(_) -> \"ok\"
+    Err(e) -> e
+  }
+}
+
+pub fn twoSubjects() -> String {
+  match 15 % 3, 15 % 5 {
+    0, 0 -> \"FizzBuzz\"
+    0, _ -> \"Fizz\"
+    _, 0 -> \"Buzz\"
+    _, _ -> \"none\"
+  }
+}
+";
+    let expected = Value::List(vec![int(12), int(10), int(-1)].into_iter().collect());
+    assert_eq!(value(source, "areas"), expected);
+    assert_eq!(value(source, "grow"), int(23));
+    let expected = Value::List(
+        ["is x", "nothing", "minus one", "e"]
+            .into_iter()
+            .map(Value::string)
+            .collect(),
+    );
+    assert_eq!(value(source, "options"), expected);
+    assert_eq!(value(source, "twoSubjects"), Value::string("FizzBuzz"));
+}
+
+#[test]
+fn non_exhaustive_match_is_a_type_error() {
+    let source = "\
+pub fn f() -> Int {
+  match 3 {
+    0 -> 0
+  }
+}
+";
+    let fatal = call(source, "f").unwrap_err();
+    assert!(fatal.internal);
+    assert!(fatal.message.contains("no arm"), "{}", fatal.message);
+}
+
+// ----- Functions ------------------------------------------------------------------------------
+
+#[test]
+fn question_mark_returns_early() {
+    let source = "\
+pub fn early() -> Result(Int, String) {
+  let x = half(8)?
+  let y = half(x)?
+  Ok(y + 100)
+}
+
+pub fn failing() -> Result(Int, String) {
+  let x = half(3)?
+  Ok(x + 100)
+}
+
+pub fn optional() -> Option(Int) {
+  let x = None?
+  Some(x)
+}
+
+pub fn insideLambda() -> Int {
+  let f = fn(r) { Some(r?) }
+  match f(Err(\"e\")) {
+    Ok(_) -> 1
+    Err(_) -> 2
+    _ -> 3
+  }
+}
+
+fn half(n: Int) -> Result(Int, String) {
+  match n % 2 {
+    0 -> Ok(n / 2)
+    _ -> Err(\"odd\")
+  }
+}
+";
+    assert_eq!(value(source, "early"), Value::ok(int(102)));
+    assert_eq!(value(source, "failing"), Value::err(Value::string("odd")));
+    assert_eq!(value(source, "optional"), Value::none());
+    // The lambda returns `Err("e")` from itself, not from `insideLambda`.
+    assert_eq!(value(source, "insideLambda"), int(2));
+}
+
+#[test]
+fn closures_capture_by_value() {
+    let source = "\
+pub fn result() -> Int {
+  let add = adder(10)
+  let twice = compose(add, add)
+  twice(1)
+}
+
+fn adder(n: Int) -> fn(Int) -> Int {
+  fn(x) { x + n }
+}
+
+fn compose(f: fn(Int) -> Int, g: fn(Int) -> Int) -> fn(Int) -> Int {
+  fn(x) { g(f(x)) }
+}
+
+pub fn nested() -> Int {
+  let a = 1
+  let outer = fn(b) {
+    let inner = fn(c) { a + b + c }
+    inner(100)
+  }
+  outer(10)
+}
+
+pub fn functionValues() -> Int {
+  apply(double, 21)
+}
+
+fn apply(f: fn(Int) -> Int, x: Int) -> Int {
+  f(x)
+}
+
+fn double(x: Int) -> Int {
+  x * 2
+}
+";
+    assert_eq!(value(source, "result"), int(21));
+    assert_eq!(value(source, "nested"), int(111));
+    assert_eq!(value(source, "functionValues"), int(42));
+}
+
+#[test]
+fn constants_are_evaluated_once_and_may_use_other_constants() {
+    let source = "\
+pub type Config {
+  Config(size: Int, name: String)
+}
+
+let base: Int = 40
+
+let answer: Int = base + 2
+
+let config: Config = Config(size: answer, name: \"x\")
+
+pub fn result() -> Int {
+  config.size + answer
+}
+";
+    assert_eq!(value(source, "result"), int(84));
+}
+
+#[test]
+fn tail_calls_do_not_grow_the_stack() {
+    let source = "\
+pub fn count() -> Int {
+  countDown(1_000_000, 0)
+}
+
+fn countDown(n: Int, acc: Int) -> Int {
+  match n {
+    0 -> acc
+    _ -> countDown(n - 1, acc + 1)
+  }
+}
+
+pub fn mutual() -> Bool {
+  isEven(100_001)
+}
+
+fn isEven(n: Int) -> Bool {
+  match n {
+    0 -> True
+    _ -> isOdd(n - 1)
+  }
+}
+
+fn isOdd(n: Int) -> Bool {
+  match n {
+    0 -> False
+    _ -> {
+      let m = n - 1
+      isEven(m)
+    }
+  }
+}
+
+pub fn throughValues() -> Int {
+  let step = fn(n, again) {
+    match n {
+      0 -> 0
+      _ -> again(n - 1, again)
+    }
+  }
+  step(100_000, step)
+}
+";
+    let options = RunOptions { max_depth: 200 };
+    assert_eq!(call_with(source, "count", &options), Ok(int(1_000_000)));
+    assert_eq!(
+        call_with(source, "mutual", &options),
+        Ok(Value::bool(false))
+    );
+    assert_eq!(call_with(source, "throughValues", &options), Ok(int(0)));
+}
+
+#[test]
+fn deep_non_tail_recursion_is_a_stack_overflow() {
+    let source = "\
+pub fn deep() -> Int {
+  depth(1000)
+}
+
+pub fn shallow() -> Int {
+  depth(150)
+}
+
+fn depth(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> 1 + depth(n - 1)
+  }
+}
+";
+    let options = RunOptions { max_depth: 200 };
+    assert_eq!(call_with(source, "shallow", &options), Ok(int(150)));
+    let fatal = call_with(source, "deep", &options).unwrap_err();
+    assert_eq!(fatal.message, "stack overflow");
+    assert!(!fatal.internal);
+    assert_eq!(located_text(source, &fatal), "depth(n - 1)");
+}
+
+#[test]
+fn deep_recursion_within_the_default_limit_fits_a_big_stack() {
+    let source = "\
+pub fn deep() -> Int {
+  depth(9000)
+}
+
+fn depth(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> 1 + depth(n - 1)
+  }
+}
+";
+    let result = std::thread::Builder::new()
+        .stack_size(256 * 1024 * 1024)
+        .spawn(move || call(source, "deep").map(|v| v.show()))
+        .expect("thread")
+        .join()
+        .expect("no crash");
+    assert_eq!(result, Ok("9000".to_string()));
+}
+
+#[test]
+fn wrong_arity_and_calling_non_functions_are_type_errors() {
+    let source = "\
+pub fn arity() -> Int {
+  f(1, 2)
+}
+
+pub fn callsAnInt() -> Int {
+  let x = 1
+  x(2)
+}
+
+fn f(x: Int) -> Int {
+  x
+}
+";
+    let fatal = call(source, "arity").unwrap_err();
+    assert!(fatal.internal);
+    assert!(
+        fatal.message.contains("takes 1 argument"),
+        "{}",
+        fatal.message
+    );
+    assert_eq!(located_text(source, &fatal), "f(1, 2)");
+    let fatal = call(source, "callsAnInt").unwrap_err();
+    assert!(
+        fatal.message.contains("cannot be called"),
+        "{}",
+        fatal.message
+    );
+}
+
+// ----- Public API -----------------------------------------------------------------------------
+
+#[test]
+fn run_main_and_program_queries() {
+    let source = "\
+pub fn main() -> Unit {
+  Unit
+}
+
+pub fn b() -> Unit {
+  Unit
+}
+
+fn hidden() -> Unit {
+  Unit
+}
+";
+    let program = load_one(source);
+    assert_eq!(entry_module(&program), "main");
+    assert_eq!(public_functions(&program, "main"), ["b", "main"]);
+    assert!(program.source("main").is_some());
+    let mut host = BufferedHost::default();
+    assert_eq!(
+        run_main(&program, &mut host, &RunOptions::default()),
+        Ok(())
+    );
+    let mut walker = TreeWalker::new(BufferedHost::default(), RunOptions::default());
+    assert_eq!(walker.run(&program), Ok(()));
+}
+
+#[test]
+fn entry_paths_become_module_paths() {
+    let files = project(&[(
+        "tests/userTest.ifx",
+        "pub fn works() -> Result(Unit, String) {\n  Ok(Unit)\n}\n",
+    )]);
+    let program = load("tests/userTest.ifx", &files).expect("loads");
+    assert_eq!(entry_module(&program), "tests::userTest");
+    assert_eq!(public_functions(&program, "tests::userTest"), ["works"]);
+    let mut host = BufferedHost::default();
+    let result = call_function(
+        &program,
+        "tests::userTest",
+        "works",
+        Vec::new(),
+        &mut host,
+        &RunOptions::default(),
+    );
+    assert_eq!(result, Ok(Value::ok(Value::unit())));
+}
+
+#[test]
+fn modules_call_each_other() {
+    let files = [
+        (
+            "main.ifx",
+            "\
+import geometry::shape
+
+pub fn total() -> Int {
+  let s = shape::square(3)
+  let size = match s {
+    shape::Square(side: side) -> side
+  }
+  s.area() + size + shape::unit
+}
+",
+        ),
+        (
+            "geometry/shape.ifx",
+            "\
+pub type Shape {
+  Square(side: Int)
+}
+
+pub let unit: Int = 1
+
+pub fn square(side: Int) -> Shape {
+  Square(side: side)
+}
+
+pub fn area(s: Shape) -> Int {
+  s.side * s.side
+}
+",
+        ),
+    ];
+    let program = load("main.ifx", &project(&files)).unwrap_or_else(|e| panic!("{}", render(&e)));
+    assert!(program.source("geometry::shape").is_some());
+    let mut host = BufferedHost::default();
+    let result = call_function(
+        &program,
+        "main",
+        "total",
+        Vec::new(),
+        &mut host,
+        &RunOptions::default(),
+    );
+    assert_eq!(result, Ok(int(13)));
+}
+
+// ----- Loading and resolution errors ----------------------------------------------------------
+
+#[test]
+fn unknown_names_are_errors() {
+    let errors = load_errors(
+        &[("main.ifx", "pub fn main() -> Unit {\n  missing(1)\n}\n")],
+        "main.ifx",
+    );
+    assert_error(&errors, "main.ifx: unknown name `missing`");
+}
+
+#[test]
+fn unknown_modules_are_errors() {
+    let errors = load_errors(
+        &[(
+            "main.ifx",
+            "import nowhere\n\npub fn main() -> Unit {\n  Unit\n}\n",
+        )],
+        "main.ifx",
+    );
+    assert_error(&errors, "main.ifx: unknown module `nowhere`");
+
+    let errors = load_errors(
+        &[("main.ifx", "pub fn main() -> Unit {\n  user::new()\n}\n")],
+        "main.ifx",
+    );
+    assert_error(&errors, "module `user` is not imported");
+}
+
+#[test]
+fn private_members_are_not_visible() {
+    let errors = load_errors(
+        &[
+            (
+                "main.ifx",
+                "import user\n\npub fn main() -> Unit {\n  user::secret()\n}\n",
+            ),
+            ("user.ifx", "fn secret() -> Unit {\n  Unit\n}\n"),
+        ],
+        "main.ifx",
+    );
+    assert_error(
+        &errors,
+        "main.ifx: function `secret` is private to module `user`",
+    );
+}
+
+#[test]
+fn constructing_outside_the_module_is_an_error() {
+    let user = "pub type User {\n  User(name: String)\n}\n";
+    let errors = load_errors(
+        &[
+            (
+                "main.ifx",
+                "import user\n\npub fn main() -> Unit {\n  let u = user::User(name: \"a\")\n  Unit\n}\n",
+            ),
+            ("user.ifx", user),
+        ],
+        "main.ifx",
+    );
+    assert_error(
+        &errors,
+        "values of type `User` can only be constructed inside module `user`",
+    );
+}
+
+#[test]
+fn constructor_fields_are_checked() {
+    let source = "\
+pub type Point {
+  Point(x: Int, y: Int)
+}
+
+pub fn a() -> Point {
+  Point(x: 1)
+}
+
+pub fn b() -> Point {
+  Point(x: 1, y: 2, z: 3)
+}
+
+pub fn c(p: Point) -> Int {
+  match p {
+    Point(x: x) -> x
+  }
+}
+";
+    let errors = load_errors(&[("main.ifx", source)], "main.ifx");
+    assert_error(&errors, "missing field `y` in `Point`");
+    assert_error(&errors, "`Point` has no field `z`");
+    assert_error(&errors, "missing field `y` in the pattern `Point`");
+}
+
+#[test]
+fn import_graph_errors() {
+    let errors = load_errors(
+        &[
+            (
+                "main.ifx",
+                "import a\n\npub fn main() -> Unit {\n  Unit\n}\n",
+            ),
+            ("a.ifx", "import b\n"),
+            ("b.ifx", "import a\n"),
+        ],
+        "main.ifx",
+    );
+    assert_error(&errors, "b.ifx: circular import");
+
+    let errors = load_errors(
+        &[(
+            "main.ifx",
+            "import test\n\npub fn main() -> Unit {\n  Unit\n}\n",
+        )],
+        "main.ifx",
+    );
+    assert_error(
+        &errors,
+        "main.ifx: the `test` module can only be imported by tests",
+    );
+
+    let errors = load_errors(
+        &[
+            (
+                "main.ifx",
+                "import list\n\npub fn main() -> Unit {\n  Unit\n}\n",
+            ),
+            ("list.ifx", "pub fn x() -> Unit {\n  Unit\n}\n"),
+        ],
+        "main.ifx",
+    );
+    assert_error(
+        &errors,
+        "`list.ifx` has the name of the stdlib module `list`",
+    );
+}
+
+#[test]
+fn syntax_errors_are_reported_per_file() {
+    let errors = load_errors(
+        &[
+            (
+                "main.ifx",
+                "import user\n\npub fn main() -> Unit {\n  user::broken()\n}\n",
+            ),
+            ("user.ifx", "pub fn broken( -> Unit {\n  Unit\n}\n"),
+        ],
+        "main.ifx",
+    );
+    assert!(
+        errors.iter().all(|e| e.starts_with("user.ifx")),
+        "{errors:#?}"
+    );
+    assert!(!errors.is_empty());
+}

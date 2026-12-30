@@ -1,5 +1,6 @@
 //! `inflexible` command line entry point.
 
+mod exec;
 mod report;
 
 use std::fs;
@@ -17,12 +18,13 @@ fn usage() -> String {
         "inflexible {VERSION}\n\n\
          usage:\n  \
          inflexible --version\n  \
-         inflexible check [paths...]       check .ifx files (default: current folder)\n  \
-         inflexible debug tokens <file>    print the tokens of a file\n  \
-         inflexible debug ast <file>       print the syntax tree of a file\n  \
-         inflexible run <file.ifx>         (not implemented yet)\n  \
-         inflexible test                   (not implemented yet)\n  \
-         inflexible fmt                    (not implemented yet)"
+         inflexible run <file.ifx> [args...]  run `main`; the project root is the file's folder\n  \
+         inflexible test [project]            run the tests in <project>/tests (default: .)\n  \
+         inflexible check [paths...]          check the syntax of .ifx files (default: .)\n  \
+         inflexible debug tokens <file>       print the tokens of a file\n  \
+         inflexible debug ast <file>          print the syntax tree of a file\n  \
+         inflexible fmt                       (not implemented yet)\n\n\
+         exit codes: 0 success, 1 compile errors or failed tests, 2 fatal runtime error"
     )
 }
 
@@ -38,11 +40,14 @@ fn main() -> ExitCode {
             println!("{}", usage());
             ExitCode::SUCCESS
         }
+        ["run", file, program_args @ ..] => exec::run(file, program_args),
+        ["test"] => exec::test("."),
+        ["test", project] => exec::test(project),
         ["check", paths @ ..] => check(paths),
         ["debug", "tokens", file] => debug_tokens(Path::new(file)),
         ["debug", "ast", file] => debug_ast(Path::new(file)),
-        [command @ ("run" | "test" | "fmt"), ..] => {
-            eprintln!("inflexible: `{command}` is not implemented yet");
+        ["fmt", ..] => {
+            eprintln!("inflexible: `fmt` is not implemented yet");
             ExitCode::FAILURE
         }
         _ => {
@@ -220,6 +225,8 @@ mod tests {
         let text = usage();
         assert!(text.contains(VERSION));
         assert!(text.contains("check [paths...]"));
+        assert!(text.contains("run <file.ifx> [args...]"));
+        assert!(text.contains("test [project]"));
         assert!(text.contains("debug tokens <file>"));
         assert!(text.contains("debug ast <file>"));
     }

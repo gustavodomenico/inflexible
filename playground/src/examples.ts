@@ -31,7 +31,8 @@ export const EXAMPLES: readonly Example[] = [
       <ul>
         <li>No loops: repetition is a tail-recursive call (<code>fibStep</code>), which uses no stack.</li>
         <li><code>match</code> on an <code>Int</code>, with <code>_</code> for "any other value".</li>
-        <li>Calls to other modules always take a prefix: <code>int::toString</code>, <code>io::print</code>.</li>
+        <li>A function that takes a value first is called on it: <code>fib(10).toString()</code>.</li>
+        <li>Other functions of other modules take a prefix: <code>io::print</code>.</li>
       </ul>
       <h2>Expected output</h2>
       <pre>55</pre>`,
@@ -49,7 +50,7 @@ export const EXAMPLES: readonly Example[] = [
       <ul>
         <li><code>match</code> with multiple subjects instead of nested <code>if</code>s.</li>
         <li><code>list::range(1, 16)</code> has an exclusive end.</li>
-        <li>The function is passed directly to <code>list::each</code>, with no lambda.</li>
+        <li>The function is passed directly to <code>each</code>, with no lambda.</li>
       </ul>
       <h2>Expected output</h2>
       <pre>1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz</pre>`,
@@ -65,8 +66,8 @@ export const EXAMPLES: readonly Example[] = [
       <h2>What to notice</h2>
       <ul>
         <li><code>email: Option(String)</code>: there is no <code>null</code>.</li>
-        <li><code>?</code> propagates errors; <code>option::toResult</code> and <code>result::mapError</code> add context.</li>
-        <li>Inside <code>user.ifx</code> there is no prefix; in <code>main.ifx</code> there is.</li>
+        <li><code>?</code> propagates errors; <code>toResult</code> and <code>mapError</code> add context.</li>
+        <li><code>u.contact()</code> calls <code>contact</code> of <code>user.ifx</code>, the module of <code>u</code>'s type. Functions without a receiver take the prefix: <code>user::fromString</code>.</li>
         <li><code>User</code> values can only be constructed inside <code>user.ifx</code>.</li>
       </ul>
       <h2>Expected output</h2>
@@ -87,7 +88,7 @@ export const EXAMPLES: readonly Example[] = [
       <ul>
         <li>A sum type with two constructors, each with named fields.</li>
         <li>Inside the module, <code>Circle(radius: r)</code>; outside, <code>shape::Circle(radius: _)</code>.</li>
-        <li><code>list::fold</code> to accumulate, with an explicit initial value.</li>
+        <li><code>fold</code> to accumulate, with an explicit initial value; <code>s.area()</code> calls the function of <code>shape.ifx</code>.</li>
       </ul>
       <h2>Expected output</h2>
       <pre>circle\nrectangle\ntotal area: 9.141592653589793</pre>`,

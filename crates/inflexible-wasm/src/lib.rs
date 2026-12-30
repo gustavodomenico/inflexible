@@ -1,7 +1,8 @@
 //! WebAssembly bindings for the browser playground.
 //!
-//! The logic lives in plain Rust functions ([`check_json`], [`dump_ast`], [`version`]) so it can
-//! be unit tested natively; the `#[wasm_bindgen]` exports are thin wrappers around them.
+//! The logic lives in plain Rust functions ([`check_json`], [`run_json`], [`dump_ast`],
+//! [`version`]) so it can be unit tested natively; the `#[wasm_bindgen]` exports are thin
+//! wrappers around them.
 //!
 //! [`check_json`] returns JSON with this shape (camelCase keys):
 //!
@@ -14,11 +15,27 @@
 //! }
 //! ```
 //!
+//! [`run_json`] loads and runs a project and returns:
+//!
+//! ```ts
+//! type RunResult =
+//!   | { status: "ok"; output: string }
+//!   | { status: "compileError"; diagnostics: (WasmDiagnostic & { file: string })[] }
+//!   | { status: "fatalError"; output: string; message: string; internal: boolean;
+//!       location: WasmLocation | null };
+//! interface WasmLocation {
+//!   file: string; startLine: number; startColumn: number; endLine: number; endColumn: number;
+//! }
+//! ```
+//!
 //! Lines and columns are 1-based. Columns count UTF-16 code units, which is what Monaco expects,
 //! and the end position is exclusive. Empty spans are reported as-is (`endColumn == startColumn`).
 
+use std::collections::BTreeMap;
+
+use inflexible_eval::{BufferedHost, Fatal, FileErrors, Program, RunOptions, SourceProvider};
 use inflexible_syntax::{Diagnostic, Label, SourceFile, Span, ast, parse_file};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::wasm_bindgen;
 
 /// Name given to the playground buffer. It never reaches the output.
@@ -52,6 +69,64 @@ pub struct WasmLabel {
     pub end_column: usize,
 }
 
+/// One file of a project to run: a path relative to the project root (`user.ifx`,
+/// `tests/userTest.ifx`) and its text.
+#[derive(Debug, Deserialize)]
+pub struct RunFile {
+    pub name: String,
+    pub source: String,
+}
+
+/// The result of running a project.
+#[derive(Debug, Serialize)]
+#[serde(tag = "status", rename_all = "camelCase")]
+pub enum RunResult {
+    /// `main` finished; `output` is everything it printed.
+    Ok { output: String },
+    /// The project does not compile.
+    CompileError { diagnostics: Vec<FileDiagnostic> },
+    /// The program aborted. `output` is what it printed before that.
+    FatalError {
+        output: String,
+        message: String,
+        /// Whether the type checker will report this error at compile time once it exists.
+        internal: bool,
+        location: Option<WasmLocation>,
+    },
+}
+
+/// A compile error and the file it belongs to.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileDiagnostic {
+    pub file: String,
+    #[serde(flatten)]
+    pub diagnostic: WasmDiagnostic,
+}
+
+/// A range of a file, with 1-based lines and UTF-16 columns; the end is exclusive.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WasmLocation {
+    pub file: String,
+    pub start_line: usize,
+    pub start_column: usize,
+    pub end_line: usize,
+    pub end_column: usize,
+}
+
+/// Maximum depth of non-tail calls in the browser.
+///
+/// WebAssembly frames live on the JavaScript engine's own call stack, which a web page cannot
+/// enlarge. Measured with this crate's `wasm` profile in a Chrome Web Worker (where the
+/// playground runs it), the engine runs out of stack after about 640 levels of plain recursion
+/// (`n + f(n - 1)`) and about 280 when each level goes through a standard library callback
+/// (`x.map(f)`); Node allows about twice as much. This limit keeps a margin below that,
+/// so deep recursion ends in the interpreter's "stack overflow" fatal error instead of a trap
+/// (the playground still reports a trap as a stack overflow). The shadow stack in linear memory
+/// (`.cargo/config.toml`) is sized so it is never the first to run out. Tail calls do not count.
+pub const MAX_DEPTH: usize = 200;
+
 /// A 1-based line and a 1-based column counted in UTF-16 code units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Position {
@@ -74,6 +149,108 @@ pub fn check(source: &str) -> CheckResult {
 /// [`check`] serialized as JSON.
 pub fn check_json(source: &str) -> String {
     serde_json::to_string(&check(source)).expect("check results always serialize")
+}
+
+/// Source files kept in memory, by root-relative path.
+struct MemorySources(BTreeMap<String, String>);
+
+impl SourceProvider for MemorySources {
+    fn read(&self, path: &str) -> Option<String> {
+        self.0.get(path).cloned()
+    }
+}
+
+/// Loads the project made of `files` and runs `main` of `entry` (a root-relative path such as
+/// `main.ifx`). The program has no input, no files, no arguments and no environment variables.
+pub fn run(files: Vec<RunFile>, entry: &str) -> RunResult {
+    let sources = MemorySources(
+        files
+            .into_iter()
+            .map(|file| (file.name, file.source))
+            .collect(),
+    );
+    let program = match inflexible_eval::load(entry, &sources) {
+        Ok(program) => program,
+        Err(errors) => return compile_error(entry, &errors),
+    };
+    let mut host = BufferedHost::default();
+    let options = RunOptions {
+        max_depth: MAX_DEPTH,
+    };
+    match inflexible_eval::run_main(&program, &mut host, &options) {
+        Ok(()) => RunResult::Ok {
+            output: host.output,
+        },
+        Err(fatal) => fatal_error(&program, host.output, fatal),
+    }
+}
+
+/// [`run`] with the files given as JSON (`[{"name": "main.ifx", "source": "..."}]`), and the
+/// result serialized as JSON.
+pub fn run_json(files_json: &str, entry: &str) -> String {
+    let result = match serde_json::from_str::<Vec<RunFile>>(files_json) {
+        Ok(files) => run(files, entry),
+        Err(error) => RunResult::FatalError {
+            output: String::new(),
+            message: format!("invalid request from the playground: {error}"),
+            internal: false,
+            location: None,
+        },
+    };
+    serde_json::to_string(&result).expect("run results always serialize")
+}
+
+fn compile_error(entry: &str, errors: &[FileErrors]) -> RunResult {
+    let mut diagnostics: Vec<FileDiagnostic> = errors
+        .iter()
+        .flat_map(|file| {
+            file.diagnostics.iter().map(|diagnostic| FileDiagnostic {
+                file: file.source.name().to_string(),
+                diagnostic: convert_diagnostic(file.source.text(), diagnostic),
+            })
+        })
+        .collect();
+    if diagnostics.is_empty() {
+        // Not expected from the loader, but a compile failure must never look like success.
+        let at = WasmLabel {
+            message: String::new(),
+            start_line: 1,
+            start_column: 1,
+            end_line: 1,
+            end_column: 1,
+        };
+        diagnostics.push(FileDiagnostic {
+            file: entry.to_string(),
+            diagnostic: WasmDiagnostic {
+                message: format!("could not load {entry}"),
+                help: None,
+                primary: at,
+                secondary: Vec::new(),
+            },
+        });
+    }
+    RunResult::CompileError { diagnostics }
+}
+
+fn fatal_error(program: &Program, output: String, fatal: Fatal) -> RunResult {
+    let location = fatal.location.as_ref().and_then(|(module, span)| {
+        let source = program.source(module)?;
+        let start = position(source.text(), span.start);
+        let end = position(source.text(), span.end);
+        Some(WasmLocation {
+            file: source.name().to_string(),
+            start_line: start.line,
+            start_column: start.column,
+            end_line: end.line,
+            end_column: end.column,
+        })
+    });
+    RunResult::FatalError {
+        output,
+        message: fatal.message,
+        internal: fatal.internal,
+        location,
+    }
 }
 
 /// The syntax tree of `source` as indented text, produced even when there are errors.
@@ -146,6 +323,22 @@ fn position(text: &str, offset: u32) -> Position {
 #[wasm_bindgen(js_name = check)]
 pub fn check_export(source: &str) -> String {
     check_json(source)
+}
+
+/// Loads the project made of `filesJson` (`[{"name": "main.ifx", "source": "..."}]`, names
+/// relative to the project root) and runs `main` of `entry`. Returns a JSON-encoded `RunResult`:
+///
+/// ```ts
+/// type RunResult =
+///   | { status: "ok"; output: string }
+///   | { status: "compileError"; diagnostics: (WasmDiagnostic & { file: string })[] }
+///   | { status: "fatalError"; output: string; message: string; internal: boolean;
+///       location: { file: string; startLine: number; startColumn: number;
+///                   endLine: number; endColumn: number } | null };
+/// ```
+#[wasm_bindgen(js_name = run)]
+pub fn run_export(files_json: &str, entry: &str) -> String {
+    run_json(files_json, entry)
 }
 
 /// The syntax tree of `source` as indented text, produced even when there are errors.

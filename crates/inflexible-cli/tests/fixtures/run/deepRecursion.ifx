@@ -1,0 +1,13 @@
+import io
+
+// Recursion outside tail position: every call keeps a frame, so 1,000,000 of them overflow.
+pub fn main() -> Unit {
+  io::print(sum(1_000_000).toString())
+}
+
+fn sum(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> n + sum(n - 1)
+  }
+}

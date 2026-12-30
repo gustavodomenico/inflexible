@@ -109,7 +109,7 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 
 ```
 "hello, {name}"
-"{name} is {int::toString(age)} years old"
+"{name} is {age.toString()} years old"
 "literal brace: \{"
 ```
 
@@ -149,7 +149,7 @@ Type variables are PascalCase names introduced simply by being used in a signatu
 
 ```
 pub fn countWhere(xs: List(T), condition: fn(T) -> Bool) -> Int {
-  list::length(list::filter(xs, condition))
+  xs.filter(condition).length()
 }
 ```
 
@@ -161,7 +161,7 @@ A generic function knows nothing about `T`. Behavior over `T` is received as a f
 
 ```
 pub fn render(xs: List(T), show: fn(T) -> String) -> String {
-  string::join(list::map(xs, show), ", ")
+  xs.map(show).join(", ")
 }
 ```
 
@@ -175,7 +175,7 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
 - There is no implicit conversion and no cast. Operators never mix types: `1 + 2.0` is an error.
 - Every conversion is a function named `to<Target>` or `from<Source>`. There is no `parse`.
 - Each conversion between two types exists **exactly once**:
-  - in the module of the source type, as `toX` (`int::toString`, `string::toInt`);
+  - in the module of the source type, as `toX`, a method (`n.toString()`, `text.toInt()`);
   - `fromX` only exists when the source module is not yours (`user::fromString`).
 - The compiler validates signatures: `toX` takes the module's own type and returns `X`,
   `Option(X)` or `Result(X, E)`; `fromX` takes `X` and returns the module's own type, an
@@ -211,8 +211,10 @@ import list
 import user
 ```
 
-- `import` is mandatory for every module used, including stdlib modules.
-- At the use site only the last segment of the path is written: `shape::area(s)`.
+- `import` is mandatory for every module whose names are written, including stdlib modules:
+  functions without a receiver, constructors in patterns, constants and functions passed as
+  values. Method calls need no import (4.3).
+- At the use site only the last segment of the path is written: `shape::circle(1.0)`.
 - There is no `import ... as` and no importing of individual names.
 - Two imports with the same last segment are an error. A project module cannot have the name of
   a stdlib module.
@@ -224,12 +226,23 @@ import user
 | Where you are | How you write it | What is an error |
 |---|---|---|
 | inside the owning module | `validateAge(x)`, `User(...)`, `maxAge` | `user::validateAge(x)` |
-| in any other module | `user::validateAge(x)`, `user::User(...)` (in patterns) | `validateAge(x)` |
+| in any other module | `user::new(...)`, `user::User(...)` (in patterns) | `new(...)` |
+| a method, anywhere | `u.contact()`, `xs.map(f)` | `user::contact(u)`, `contact(u)` |
 | type position, anywhere | `User` | `user::User` |
 
-- `::` separates a module from a name. `.` is exclusively field access.
+- `::` separates a module from a name. `.` reads a field or calls a method.
 - Prelude constructors (`True`, `Some`, `Ok`...) never take a prefix.
-- There is no method syntax (`x.f()`) and no pipe.
+- **Methods** (decision 0015): a function whose first parameter has the module's own type is
+  called on that value, and only that way: `text.trim()`, `xs.filter(isEven).length()`,
+  `u.contact()`. This also holds inside its own module. The receiver's type determines the
+  module, so a method call needs no `import`.
+- A method passed as a value keeps the prefix: `xs.map(int::toString)`.
+- A function stored in a field is called the same way: `counter.step(1)`. A method cannot have
+  the name of a field of its type.
+- A type name means one type in the whole program: a project type cannot have the name of a
+  prelude or stdlib type (`Order`, `Entry`...) or of another project type.
+- In prose, a function is named with its module: `list::map`, `user::contact`.
+- There is no pipe operator (decision 0010).
 
 ### 4.4 Visibility
 
@@ -289,13 +302,15 @@ pub fn area(s: Shape) -> Float {
 - There are no optional parameters, default values, named arguments, variadic arguments or
   overloading.
 - Calls are positional: `user::new("Ana", 30, None)`.
+- A function whose first parameter has the module's type is a method: `pub fn area(s: Shape)`
+  is called `s.area()` (4.3).
 - The body is always a block in braces.
 - Named functions only exist at the top level of a module; there are no nested named functions.
 
 ### 4.8 Lambdas
 
 ```
-list::map(xs, fn(x) { x * 2 })
+xs.map(fn(x) { x * 2 })
 ```
 
 - Parameter types are always inferred; annotating them is an error.
@@ -304,7 +319,7 @@ list::map(xs, fn(x) { x * 2 })
 - The body is always a block in braces.
 - Lambdas capture variables from the enclosing scope (closures).
 - A lambda whose body is only a call to a function with the same parameters, in the same order,
-  is an error: pass the function directly (`list::map(xs, int::toString)`).
+  is an error: pass the function directly (`xs.map(int::toString)`).
 
 ### 4.9 Constants
 
@@ -364,7 +379,7 @@ match n % 3, n % 5 {
   0, 0 -> "FizzBuzz"
   0, _ -> "Fizz"
   _, 0 -> "Buzz"
-  _, _ -> int::toString(n)
+  _, _ -> n.toString()
 }
 ```
 
@@ -438,13 +453,13 @@ let text = file::read(path)?
 ```
 // error: the `Err(reason) -> Err(reason)` arm only propagates the failure; use `?`
 match user::new("Ana", 30, None) {
-  Ok(u) -> Ok(user::contact(u))
+  Ok(u) -> Ok(u.contact())
   Err(reason) -> Err(reason)
 }
 
 // ok
 let u = user::new("Ana", 30, None)?
-Ok(user::contact(u))
+Ok(u.contact())
 ```
 
 ### 5.7 Lists
@@ -457,7 +472,7 @@ let ys = [0, ..xs]
 - All elements have the same type.
 - `[x, ..xs]` creates a list with `x` in front. `..` only appears at the end and requires at
   least one element before it.
-- There is no `xs[i]` and no `xs[a:b]`: use `list::at` and `list::slice`.
+- There is no `xs[i]` and no `xs[a:b]`: use `xs.at(i)` and `xs.slice(a, b)`.
 
 ---
 
@@ -471,10 +486,10 @@ There is no `for`, `while`, `loop`, `break` or `continue`.
 
 | To... | Use |
 |---|---|
-| run an effect for each element | `list::each(xs, f)` |
-| transform each element | `list::map(xs, f)` |
-| keep some elements | `list::filter(xs, f)` |
-| accumulate a result | `list::fold(xs, initial, fn(acc, x) { ... })` |
+| run an effect for each element | `xs.each(f)` |
+| transform each element | `xs.map(f)` |
+| keep some elements | `xs.filter(f)` |
+| accumulate a result | `xs.fold(initial, fn(acc, x) { ... })` |
 | generate a counter | `list::range(start, end)` (exclusive end) |
 
 - `list::map` with a function that returns `Unit` is an error: use `list::each`.
@@ -540,7 +555,7 @@ let long = [
 | Does not exist | Use |
 |---|---|
 | `if`/`else`, ternary, `switch`, guards | `match` (with multiple subjects) |
-| `for`, `while`, `loop`, `break`, `continue` | recursion; `list::each`/`map`/`filter`/`fold`/`range` |
+| `for`, `while`, `loop`, `break`, `continue` | recursion; `each`/`map`/`filter`/`fold`, `list::range` |
 | `return` | the last expression of the block |
 | `mut`, assignment, shadowing | a new `let` with another name |
 | `null`, `nil`, `undefined` | `Option(T)` |
@@ -549,9 +564,12 @@ let long = [
 | tuples | records |
 | `Char` | `String` (graphemes) |
 | arrays, `Dict`/`Set` literals | `List`, `dict::fromList`, `set::fromList` |
-| `xs[i]`, `xs[a:b]` | `list::at`, `list::slice` |
+| `xs[i]`, `xs[a:b]` | `xs.at(i)`, `xs.slice(a, b)` |
 | `take`, `drop`, `reduce`, `parse`, `first`, `sum` | `list::slice`, `list::fold`, `string::toInt` |
-| methods `x.f()`, pipe `|>` | `module::f(x)` |
+| pipe `|>` | method calls: `xs.filter(f).length()` |
+| `module::f(x)` when `f` takes the module's type first | `x.f()` (rule 4.3) |
+| calling any function as a method (`x.f()` for an unrelated `f`) | `module::f(x)` |
+| `(x.field)(y)` | `x.field(y)` |
 | overloading, optional/default/named/variadic parameters | distinct functions, fixed parameters |
 | type annotations on lambdas | inference |
 | a lambda that only forwards its arguments | the function itself |
@@ -560,7 +578,7 @@ let long = [
 | macros, custom operators, FFI | functions, stdlib modules |
 | `import ... as`, importing individual names, own-module prefix | `import module` and rule 4.3 |
 | `&&`, `||`, `!` | `and`, `or`, `not` |
-| concatenation operator, `string::concat` | interpolation, `string::join` |
+| concatenation operator, `string::concat` | interpolation, `parts.join(separator)` |
 | block comments, end-of-line comments, `///` | `//` on its own line |
 | single quotes, multi-line strings | double quotes, `\n`, `resource::text` |
 | hexadecimal, binary, scientific notation, `1.`, `.5` | canonical decimal |
@@ -640,7 +658,7 @@ compareOp    = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
 additive     = multiplicative { ( "+" | "-" ) multiplicative } ;
 multiplicative = unary { ( "*" | "/" | "%" ) unary } ;
 unary        = ( "not" | "-" ) unary | postfix ;
-postfix      = primary { callArgs | "." lowerIdent | "?" } ;
+postfix      = primary { callArgs | "." lowerIdent | "?" } ;   (* "." name callArgs: a method call *)
 callArgs     = "(" [ expr { "," expr } [ "," ] ] ")" ;
 
 primary      = intLit | floatLit | stringLit
@@ -689,11 +707,10 @@ fieldPattern = lowerIdent ":" pattern ;
 
 ```
 // fib.ifx
-import int
 import io
 
 pub fn main() -> Unit {
-  io::print(int::toString(fib(10)))
+  io::print(fib(10).toString())
 }
 
 // Computes the n-th Fibonacci number.
@@ -713,12 +730,11 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 
 ```
 // fizzBuzz.ifx
-import int
 import io
 import list
 
 pub fn main() -> Unit {
-  list::each(list::range(1, 16), printFizzBuzz)
+  list::range(1, 16).each(printFizzBuzz)
 }
 
 fn printFizzBuzz(n: Int) -> Unit {
@@ -730,7 +746,7 @@ fn fizzBuzz(n: Int) -> String {
     0, 0 -> "FizzBuzz"
     0, _ -> "Fizz"
     _, 0 -> "Buzz"
-    _, _ -> int::toString(n)
+    _, _ -> n.toString()
   }
 }
 ```
@@ -739,11 +755,6 @@ fn fizzBuzz(n: Int) -> String {
 
 ```
 // user.ifx
-import list
-import option
-import result
-import string
-
 pub type User {
   User(name: String, age: Int, email: Option(String))
 }
@@ -759,11 +770,11 @@ pub fn new(name: String, age: Int, email: Option(String)) -> Result(User, String
 
 // Reads a user in the format "name;age" or "name;age;email".
 pub fn fromString(text: String) -> Result(User, String) {
-  let parts = string::split(text, ";")
-  let name = option::toResult(list::at(parts, 0), "missing name")?
-  let ageText = option::toResult(list::at(parts, 1), "missing age")?
-  let age = result::mapError(string::toInt(ageText), fn(e) { "invalid age: {e}" })?
-  new(name, age, list::at(parts, 2))
+  let parts = text.split(";")
+  let name = parts.at(0).toResult("missing name")?
+  let ageText = parts.at(1).toResult("missing age")?
+  let age = ageText.toInt().mapError(fn(e) { "invalid age: {e}" })?
+  new(name, age, parts.at(2))
 }
 
 // Tells whether the user is an adult.
@@ -780,7 +791,7 @@ pub fn contact(u: User) -> String {
 }
 
 fn validateName(name: String) -> Result(String, String) {
-  match string::isEmpty(name) {
+  match name.isEmpty() {
     True -> Err("empty name")
     False -> Ok(name)
   }
@@ -798,17 +809,16 @@ fn validateAge(age: Int) -> Result(Int, String) {
 ```
 // main.ifx
 import io
-import list
 import user
 
 pub fn main() -> Unit {
   let inputs = ["Ana;30;ana@email.com", "Bia;25", "Caio;abc", ";40"]
-  list::each(inputs, handle)
+  inputs.each(handle)
 }
 
 fn handle(line: String) -> Unit {
   match user::fromString(line) {
-    Ok(u) -> io::print(user::contact(u))
+    Ok(u) -> io::print(u.contact())
     Err(reason) -> io::print("error: {reason}")
   }
 }
@@ -852,16 +862,14 @@ pub fn area(s: Shape) -> Float {
 
 ```
 // shapes.ifx
-import float
 import io
-import list
 import shape
 
 pub fn main() -> Unit {
   let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
-  let total = list::fold(shapes, 0.0, fn(acc, s) { acc + shape::area(s) })
-  list::each(shapes, printName)
-  io::print("total area: {float::toString(total)}")
+  let total = shapes.fold(0.0, fn(acc, s) { acc + s.area() })
+  shapes.each(printName)
+  io::print("total area: {total.toString()}")
 }
 
 fn printName(s: Shape) -> Unit {
@@ -885,7 +893,7 @@ import user
 
 pub fn createsValidUser() -> Result(Unit, String) {
   let u = user::new("Ana", 30, None)?
-  test::equal(user::contact(u), "Ana has no email")
+  test::equal(u.contact(), "Ana has no email")
 }
 
 pub fn rejectsNegativeAge() -> Result(Unit, String) {
@@ -925,7 +933,8 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 
 ### 13.1 Conventions
 
-1. The main data is the first argument: `list::map(xs, f)`, `dict::get(d, key)`.
+1. The main data is the first argument, so the function is a method: `xs.map(f)`,
+   `d.get(key)` (4.3).
 2. A function argument comes last.
 3. Predicates start with `is` (a property of the value) or `has` (membership).
 4. One name per concept across all modules: `length`, `isEmpty`, `has`, `insert`, `remove`,
@@ -937,6 +946,10 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
    `list::sum`, `list::any` or `option::isNone`).
 
 ### 13.2 Modules
+
+Tables list every function with all its parameters. A function whose first parameter has the
+module's type is a method and is called on that value: `split` is `(s: String, separator:
+String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)`.
 
 **`int`**
 
@@ -973,7 +986,6 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 | `at` | `(s: String, index: Int) -> Option(String)` |
 | `slice` | `(s: String, start: Int, end: Int) -> String` (same rules as `list::slice`) |
 | `split` | `(s: String, separator: String) -> List(String)` |
-| `join` | `(parts: List(String), separator: String) -> String` |
 | `trim` | `(s: String) -> String` |
 | `uppercase` / `lowercase` | `(s: String) -> String` |
 | `replace` | `(s: String, old: String, new: String) -> String` |
@@ -994,6 +1006,7 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 | `append` | `(xs: List(T), ys: List(T)) -> List(T)` |
 | `flatten` | `(xss: List(List(T))) -> List(T)` |
 | `reverse` | `(xs: List(T)) -> List(T)` |
+| `join` | `(parts: List(String), separator: String) -> String` |
 | `range` | `(start: Int, end: Int) -> List(Int)` (exclusive end) |
 | `each` | `(xs: List(T), f: fn(T) -> Unit) -> Unit` |
 | `map` | `(xs: List(T), f: fn(T) -> U) -> List(U)` (`U` cannot be `Unit`) |

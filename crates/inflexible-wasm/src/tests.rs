@@ -139,3 +139,111 @@ fn dump_ast_renders_partial_trees_when_there_are_errors() {
 fn version_matches_the_crate() {
     assert_eq!(version(), env!("CARGO_PKG_VERSION"));
 }
+
+// ----- run -------------------------------------------------------------------------------
+
+fn run_value(files: &[(&str, &str)], entry: &str) -> Value {
+    let files: Vec<Value> = files
+        .iter()
+        .map(|(name, source)| json!({ "name": name, "source": source }))
+        .collect();
+    let json = run_json(&Value::Array(files).to_string(), entry);
+    serde_json::from_str(&json).expect("run_json returns valid JSON")
+}
+
+#[test]
+fn run_collects_the_output() {
+    let main =
+        "import io\n\npub fn main() -> Unit {\n  io::print(\"hello\")\n  io::print(\"world\")\n}\n";
+    assert_eq!(
+        run_value(&[("main.ifx", main)], "main.ifx"),
+        json!({ "status": "ok", "output": "hello\nworld\n" })
+    );
+}
+
+#[test]
+fn run_resolves_imports_between_files() {
+    let main = "import greeting\nimport io\n\npub fn main() -> Unit {\n  io::print(greeting::hello(\"Ana\"))\n}\n";
+    let greeting = "pub fn hello(name: String) -> String {\n  \"hello, {name}\"\n}\n";
+    assert_eq!(
+        run_value(
+            &[("main.ifx", main), ("greeting.ifx", greeting)],
+            "main.ifx"
+        ),
+        json!({ "status": "ok", "output": "hello, Ana\n" })
+    );
+}
+
+#[test]
+fn run_reports_compile_errors_with_their_file() {
+    let main = "import greeting\nimport io\n\npub fn main() -> Unit {\n  io::print(greeting::hello())\n}\n";
+    let greeting = "pub fn hello() -> String {\n  missing\n}\n";
+    let value = run_value(
+        &[("main.ifx", main), ("greeting.ifx", greeting)],
+        "main.ifx",
+    );
+    assert_eq!(value["status"], "compileError", "{value}");
+    let diagnostic = &value["diagnostics"][0];
+    assert_eq!(diagnostic["file"], "greeting.ifx", "{value}");
+    assert!(diagnostic["message"].is_string());
+    assert_eq!(diagnostic["primary"]["startLine"], 2, "{value}");
+    assert_eq!(diagnostic["primary"]["startColumn"], 3, "{value}");
+    assert!(diagnostic["secondary"].is_array());
+}
+
+#[test]
+fn run_reports_syntax_errors_in_editor_coordinates() {
+    let value = run_value(
+        &[("main.ifx", "pub fn main() -> Unit {\n  'a'\n}\n")],
+        "main.ifx",
+    );
+    assert_eq!(value["status"], "compileError", "{value}");
+    assert_eq!(
+        value["diagnostics"][0],
+        json!({
+            "file": "main.ifx",
+            "message": "strings use double quotes",
+            "help": "write \"a\"",
+            "primary": {
+                "message": "",
+                "startLine": 2, "startColumn": 3, "endLine": 2, "endColumn": 6
+            },
+            "secondary": []
+        })
+    );
+}
+
+#[test]
+fn run_reports_fatal_errors_with_output_and_location() {
+    let main = "import io\n\npub fn main() -> Unit {\n  io::print(\"before\")\n  io::print(divide(1, 0).toString())\n}\n\nfn divide(a: Int, b: Int) -> Int {\n  a / b\n}\n";
+    let value = run_value(&[("main.ifx", main)], "main.ifx");
+    assert_eq!(value["status"], "fatalError", "{value}");
+    assert_eq!(value["output"], "before\n");
+    assert_eq!(value["message"], "division by zero");
+    assert_eq!(value["internal"], false);
+    let location = &value["location"];
+    assert_eq!(location["file"], "main.ifx", "{value}");
+    assert_eq!(location["startLine"], 9, "{value}");
+    assert_eq!(location["startColumn"], 3, "{value}");
+}
+
+#[test]
+fn run_stops_deep_recursion_with_a_stack_overflow() {
+    let main = "import io\n\npub fn main() -> Unit {\n  io::print(sum(1_000_000).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n";
+    // The test thread's default stack is smaller than the one configured for WebAssembly.
+    let value = std::thread::Builder::new()
+        .stack_size(64 * 1024 * 1024)
+        .spawn(move || run_value(&[("main.ifx", main)], "main.ifx"))
+        .expect("thread starts")
+        .join()
+        .expect("run does not panic");
+    assert_eq!(value["status"], "fatalError", "{value}");
+    assert_eq!(value["message"], "stack overflow", "{value}");
+}
+
+#[test]
+fn run_rejects_malformed_requests() {
+    let value: Value = serde_json::from_str(&run_json("not json", "main.ifx")).expect("valid JSON");
+    assert_eq!(value["status"], "fatalError");
+    assert_eq!(value["location"], Value::Null);
+}

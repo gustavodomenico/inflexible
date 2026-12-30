@@ -43,18 +43,17 @@ description: tests/userTest.ifx
   6:7   ColonColon
   6:9   LowerIdent("equal")
   6:14  LeftParen
-  6:15  LowerIdent("user")
-  6:19  ColonColon
-  6:21  LowerIdent("contact")
-  6:28  LeftParen
-  6:29  LowerIdent("u")
-  6:30  RightParen
-  6:31  Comma
-  6:33  StringStart
-  6:34  StringText("Ana has no email")
-  6:50  StringEnd
-  6:51  RightParen
-  6:52  Newline { blank_line_after: false }
+  6:15  LowerIdent("u")
+  6:16  Dot
+  6:17  LowerIdent("contact")
+  6:24  LeftParen
+  6:25  RightParen
+  6:26  Comma
+  6:28  StringStart
+  6:29  StringText("Ana has no email")
+  6:45  StringEnd
+  6:46  RightParen
+  6:47  Newline { blank_line_after: false }
   7:1   RightBrace
   7:2   Newline { blank_line_after: true }
   9:1   Pub

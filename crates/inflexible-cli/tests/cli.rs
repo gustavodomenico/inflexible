@@ -74,7 +74,151 @@ fn debug_ast_prints_the_tree() {
     let output = inflexible(&["debug", "ast", "../../examples/fib.ifx"]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let tree = stdout(&output);
-    assert!(tree.starts_with("import int @1:1-1:11\n"));
+    assert!(tree.starts_with("import io @1:1-1:10\n"));
     assert!(tree.contains("  doc \"Computes the n-th Fibonacci number.\""));
-    assert!(tree.contains("arm _ -> @16:5-16:34"));
+    assert!(tree.contains("arm _ -> @15:5-15:34"));
+}
+
+fn exit_code(output: &Output) -> Option<i32> {
+    output.status.code()
+}
+
+#[test]
+fn run_prints_the_output_of_main() {
+    let output = inflexible(&["run", "../../examples/fib.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "55\n");
+}
+
+#[test]
+fn run_loads_the_imported_modules() {
+    let output = inflexible(&["run", "../../examples/main.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    let text = stdout(&output);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), 4, "stdout:\n{text}");
+    assert_eq!(lines[0], "ana@email.com");
+    assert_eq!(lines[1], "Bia has no email");
+    assert!(
+        lines[2].starts_with("error: invalid age: "),
+        "stdout:\n{text}"
+    );
+    assert_eq!(lines[3], "error: empty name");
+}
+
+#[test]
+fn run_passes_the_arguments_to_the_program() {
+    let output = inflexible(&["run", "tests/fixtures/run/arguments.ifx", "one", "two"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "one\ntwo\n");
+}
+
+#[test]
+fn run_reports_fatal_errors_with_exit_code_2() {
+    let output = inflexible(&["run", "tests/fixtures/run/divisionByZero.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "before\n");
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: fatal error: division by zero"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("tests/fixtures/run/divisionByZero.ifx:9:3"),
+        "{errors}"
+    );
+    assert!(errors.contains("a / b"), "{errors}");
+}
+
+#[test]
+fn run_reports_compile_errors_with_exit_code_1() {
+    let output = inflexible(&["run", "tests/fixtures/run/unknownName.ifx"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "");
+    let errors = stderr(&output);
+    assert!(errors.contains("greeting"), "{errors}");
+    assert!(
+        errors.contains("tests/fixtures/run/unknownName.ifx:4:13"),
+        "{errors}"
+    );
+    assert!(errors.contains("found 1 error in 1 file"), "{errors}");
+}
+
+#[test]
+fn run_stops_deep_recursion_with_a_stack_overflow() {
+    let output = inflexible(&["run", "tests/fixtures/run/deepRecursion.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    assert!(
+        stderr(&output).contains("error: fatal error: stack overflow"),
+        "stderr:\n{}",
+        stderr(&output)
+    );
+}
+
+#[test]
+fn run_does_not_limit_tail_calls() {
+    let output = inflexible(&["run", "tests/fixtures/run/tailLoop.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "1000000\n");
+}
+
+#[test]
+fn run_rejects_missing_files() {
+    let output = inflexible(&["run", "nope.ifx"]);
+    assert_eq!(exit_code(&output), Some(1));
+    assert!(stderr(&output).contains("nope.ifx does not exist"));
+}
+
+#[test]
+fn test_runs_every_public_function_of_the_tests_folder() {
+    let output = inflexible(&["test", "../../examples"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "PASS tests/userTest.ifx createsValidUser\n\
+         PASS tests/userTest.ifx rejectsNegativeAge\n\
+         2 passed, 0 failed\n"
+    );
+}
+
+#[test]
+fn test_reports_failures_and_fatal_errors() {
+    let output = inflexible(&["test", "tests/fixtures/failingTests"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    let text = stdout(&output);
+    assert!(
+        text.starts_with("PASS tests/mathTest.ifx addsNumbers\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("FAIL tests/mathTest.ifx dividesByZero\n  fatal error: division by zero at tests/fixtures/failingTests/tests/mathTest.ifx:8:15\n"),
+        "{text}"
+    );
+    assert!(
+        text.contains("FAIL tests/mathTest.ifx wrongSum\n  "),
+        "{text}"
+    );
+    assert!(text.ends_with("1 passed, 2 failed\n"), "{text}");
+}
+
+#[test]
+fn test_requires_a_tests_folder() {
+    let output = inflexible(&["test", "tests/fixtures/run"]);
+    assert_eq!(exit_code(&output), Some(1));
+    assert!(stderr(&output).contains("tests/fixtures/run/tests does not exist"));
+}
+
+#[test]
+fn run_marks_errors_the_type_checker_will_catch() {
+    let output = inflexible(&["run", "tests/fixtures/run/nonExhaustiveMatch.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: fatal error: no arm of this `match` matches 3"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("note: this will be a compile error once the type checker exists"),
+        "{errors}"
+    );
 }

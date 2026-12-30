@@ -3,174 +3,162 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: shapes.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("float")
-  1:13  Newline { blank_line_after: false }
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
   2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: false }
-  3:1   Import
-  3:8   LowerIdent("list")
-  3:12  Newline { blank_line_after: false }
-  4:1   Import
-  4:8   LowerIdent("shape")
-  4:13  Newline { blank_line_after: true }
-  6:1   Pub
-  6:5   Fn
-  6:8   LowerIdent("main")
-  6:12  LeftParen
-  6:13  RightParen
-  6:15  Arrow
-  6:18  UpperIdent("Unit")
-  6:23  LeftBrace
-  6:24  Newline { blank_line_after: false }
-  7:3   Let
-  7:7   LowerIdent("shapes")
-  7:14  Equals
-  7:16  LeftBracket
-  7:17  LowerIdent("shape")
-  7:22  ColonColon
-  7:24  LowerIdent("circle")
-  7:30  LeftParen
-  7:31  Float("1.0")
-  7:34  RightParen
-  7:35  Comma
-  7:37  LowerIdent("shape")
-  7:42  ColonColon
-  7:44  LowerIdent("rect")
-  7:48  LeftParen
-  7:49  Float("2.0")
-  7:52  Comma
-  7:54  Float("3.0")
-  7:57  RightParen
-  7:58  RightBracket
-  7:59  Newline { blank_line_after: false }
-  8:3   Let
-  8:7   LowerIdent("total")
-  8:13  Equals
-  8:15  LowerIdent("list")
-  8:19  ColonColon
-  8:21  LowerIdent("fold")
-  8:25  LeftParen
-  8:26  LowerIdent("shapes")
-  8:32  Comma
-  8:34  Float("0.0")
-  8:37  Comma
-  8:39  Fn
+  2:8   LowerIdent("shape")
+  2:13  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("shapes")
+  5:14  Equals
+  5:16  LeftBracket
+  5:17  LowerIdent("shape")
+  5:22  ColonColon
+  5:24  LowerIdent("circle")
+  5:30  LeftParen
+  5:31  Float("1.0")
+  5:34  RightParen
+  5:35  Comma
+  5:37  LowerIdent("shape")
+  5:42  ColonColon
+  5:44  LowerIdent("rect")
+  5:48  LeftParen
+  5:49  Float("2.0")
+  5:52  Comma
+  5:54  Float("3.0")
+  5:57  RightParen
+  5:58  RightBracket
+  5:59  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("total")
+  6:13  Equals
+  6:15  LowerIdent("shapes")
+  6:21  Dot
+  6:22  LowerIdent("fold")
+  6:26  LeftParen
+  6:27  Float("0.0")
+  6:30  Comma
+  6:32  Fn
+  6:34  LeftParen
+  6:35  LowerIdent("acc")
+  6:38  Comma
+  6:40  LowerIdent("s")
+  6:41  RightParen
+  6:43  LeftBrace
+  6:45  LowerIdent("acc")
+  6:49  Plus
+  6:51  LowerIdent("s")
+  6:52  Dot
+  6:53  LowerIdent("area")
+  6:57  LeftParen
+  6:58  RightParen
+  6:60  RightBrace
+  6:61  RightParen
+  6:62  Newline { blank_line_after: false }
+  7:3   LowerIdent("shapes")
+  7:9   Dot
+  7:10  LowerIdent("each")
+  7:14  LeftParen
+  7:15  LowerIdent("printName")
+  7:24  RightParen
+  7:25  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  StringText("total area: ")
+  8:26  InterpolationStart
+  8:27  LowerIdent("total")
+  8:32  Dot
+  8:33  LowerIdent("toString")
   8:41  LeftParen
-  8:42  LowerIdent("acc")
-  8:45  Comma
-  8:47  LowerIdent("s")
-  8:48  RightParen
-  8:50  LeftBrace
-  8:52  LowerIdent("acc")
-  8:56  Plus
-  8:58  LowerIdent("shape")
-  8:63  ColonColon
-  8:65  LowerIdent("area")
-  8:69  LeftParen
-  8:70  LowerIdent("s")
-  8:71  RightParen
-  8:73  RightBrace
-  8:74  RightParen
-  8:75  Newline { blank_line_after: false }
-  9:3   LowerIdent("list")
-  9:7   ColonColon
-  9:9   LowerIdent("each")
-  9:13  LeftParen
-  9:14  LowerIdent("shapes")
-  9:20  Comma
-  9:22  LowerIdent("printName")
-  9:31  RightParen
-  9:32  Newline { blank_line_after: false }
- 10:3   LowerIdent("io")
- 10:5   ColonColon
- 10:7   LowerIdent("print")
- 10:12  LeftParen
- 10:13  StringStart
- 10:14  StringText("total area: ")
- 10:26  InterpolationStart
- 10:27  LowerIdent("float")
- 10:32  ColonColon
- 10:34  LowerIdent("toString")
- 10:42  LeftParen
- 10:43  LowerIdent("total")
- 10:48  RightParen
- 10:49  InterpolationEnd
- 10:50  StringEnd
- 10:51  RightParen
- 10:52  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Fn
- 13:4   LowerIdent("printName")
- 13:13  LeftParen
- 13:14  LowerIdent("s")
- 13:15  Colon
- 13:17  UpperIdent("Shape")
- 13:22  RightParen
- 13:24  Arrow
- 13:27  UpperIdent("Unit")
- 13:32  LeftBrace
- 13:33  Newline { blank_line_after: false }
- 14:3   LowerIdent("io")
- 14:5   ColonColon
- 14:7   LowerIdent("print")
- 14:12  LeftParen
- 14:13  LowerIdent("name")
- 14:17  LeftParen
- 14:18  LowerIdent("s")
- 14:19  RightParen
- 14:20  RightParen
- 14:21  Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Fn
- 17:4   LowerIdent("name")
- 17:8   LeftParen
- 17:9   LowerIdent("s")
- 17:10  Colon
- 17:12  UpperIdent("Shape")
- 17:17  RightParen
- 17:19  Arrow
- 17:22  UpperIdent("String")
- 17:29  LeftBrace
- 17:30  Newline { blank_line_after: false }
- 18:3   Match
- 18:9   LowerIdent("s")
- 18:11  LeftBrace
- 18:12  Newline { blank_line_after: false }
- 19:5   LowerIdent("shape")
- 19:10  ColonColon
- 19:12  UpperIdent("Circle")
- 19:18  LeftParen
- 19:19  LowerIdent("radius")
- 19:25  Colon
- 19:27  Underscore
- 19:28  RightParen
- 19:30  Arrow
- 19:33  StringStart
- 19:34  StringText("circle")
- 19:40  StringEnd
- 19:41  Newline { blank_line_after: false }
- 20:5   LowerIdent("shape")
- 20:10  ColonColon
- 20:12  UpperIdent("Rect")
- 20:16  LeftParen
- 20:17  LowerIdent("width")
- 20:22  Colon
- 20:24  Underscore
- 20:25  Comma
- 20:27  LowerIdent("height")
- 20:33  Colon
- 20:35  Underscore
- 20:36  RightParen
- 20:38  Arrow
- 20:41  StringStart
- 20:42  StringText("rectangle")
- 20:51  StringEnd
- 20:52  Newline { blank_line_after: false }
- 21:3   RightBrace
- 21:4   Newline { blank_line_after: false }
- 22:1   RightBrace
- 22:2   Newline { blank_line_after: false }
- 23:1   Eof
+  8:42  RightParen
+  8:43  InterpolationEnd
+  8:44  StringEnd
+  8:45  RightParen
+  8:46  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Fn
+ 11:4   LowerIdent("printName")
+ 11:13  LeftParen
+ 11:14  LowerIdent("s")
+ 11:15  Colon
+ 11:17  UpperIdent("Shape")
+ 11:22  RightParen
+ 11:24  Arrow
+ 11:27  UpperIdent("Unit")
+ 11:32  LeftBrace
+ 11:33  Newline { blank_line_after: false }
+ 12:3   LowerIdent("io")
+ 12:5   ColonColon
+ 12:7   LowerIdent("print")
+ 12:12  LeftParen
+ 12:13  LowerIdent("name")
+ 12:17  LeftParen
+ 12:18  LowerIdent("s")
+ 12:19  RightParen
+ 12:20  RightParen
+ 12:21  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Fn
+ 15:4   LowerIdent("name")
+ 15:8   LeftParen
+ 15:9   LowerIdent("s")
+ 15:10  Colon
+ 15:12  UpperIdent("Shape")
+ 15:17  RightParen
+ 15:19  Arrow
+ 15:22  UpperIdent("String")
+ 15:29  LeftBrace
+ 15:30  Newline { blank_line_after: false }
+ 16:3   Match
+ 16:9   LowerIdent("s")
+ 16:11  LeftBrace
+ 16:12  Newline { blank_line_after: false }
+ 17:5   LowerIdent("shape")
+ 17:10  ColonColon
+ 17:12  UpperIdent("Circle")
+ 17:18  LeftParen
+ 17:19  LowerIdent("radius")
+ 17:25  Colon
+ 17:27  Underscore
+ 17:28  RightParen
+ 17:30  Arrow
+ 17:33  StringStart
+ 17:34  StringText("circle")
+ 17:40  StringEnd
+ 17:41  Newline { blank_line_after: false }
+ 18:5   LowerIdent("shape")
+ 18:10  ColonColon
+ 18:12  UpperIdent("Rect")
+ 18:16  LeftParen
+ 18:17  LowerIdent("width")
+ 18:22  Colon
+ 18:24  Underscore
+ 18:25  Comma
+ 18:27  LowerIdent("height")
+ 18:33  Colon
+ 18:35  Underscore
+ 18:36  RightParen
+ 18:38  Arrow
+ 18:41  StringStart
+ 18:42  StringText("rectangle")
+ 18:51  StringEnd
+ 18:52  Newline { blank_line_after: false }
+ 19:3   RightBrace
+ 19:4   Newline { blank_line_after: false }
+ 20:1   RightBrace
+ 20:2   Newline { blank_line_after: false }
+ 21:1   Eof

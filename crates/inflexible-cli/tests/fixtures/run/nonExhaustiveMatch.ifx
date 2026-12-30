@@ -1,0 +1,12 @@
+import io
+
+pub fn main() -> Unit {
+  io::print(name(3))
+}
+
+fn name(n: Int) -> String {
+  match n {
+    1 -> "one"
+    2 -> "two"
+  }
+}

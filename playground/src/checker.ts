@@ -81,7 +81,8 @@ function parseCheckResult(json: string): Diagnostic[] {
   return value.diagnostics.map(parseDiagnostic);
 }
 
-function parseDiagnostic(value: unknown): Diagnostic {
+/** Validates a diagnostic decoded from the WebAssembly module's JSON. */
+export function parseDiagnostic(value: unknown): Diagnostic {
   if (!isRecord(value) || typeof value.message !== "string") {
     throw new Error("malformed diagnostic: missing `message`");
   }
@@ -100,7 +101,8 @@ function parseDiagnostic(value: unknown): Diagnostic {
   };
 }
 
-function parseLabel(value: unknown): Label {
+/** Validates a label decoded from the WebAssembly module's JSON. */
+export function parseLabel(value: unknown): Label {
   if (!isRecord(value)) {
     throw new Error("malformed label: expected an object");
   }
@@ -120,6 +122,6 @@ function parseLabel(value: unknown): Label {
   };
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }

@@ -1,6 +1,6 @@
 # 0007. Modules are files, one type per module, mandatory imports and prefixes
 
-- Status: accepted
+- Status: accepted; replaced in part by [0015](0015-method-calls.md) (method calls)
 - Date: 2026-12-30
 
 ## Context

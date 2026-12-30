@@ -1,0 +1,6 @@
+import env
+import io
+
+pub fn main() -> Unit {
+  env::args().each(io::print)
+}

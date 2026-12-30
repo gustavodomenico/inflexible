@@ -3,7 +3,7 @@ import user
 
 pub fn createsValidUser() -> Result(Unit, String) {
   let u = user::new("Ana", 30, None)?
-  test::equal(user::contact(u), "Ana has no email")
+  test::equal(u.contact(), "Ana has no email")
 }
 
 pub fn rejectsNegativeAge() -> Result(Unit, String) {

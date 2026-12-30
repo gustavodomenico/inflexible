@@ -11,6 +11,11 @@ export default defineConfig({
       "monaco-esm": monacoEsmRoot,
     },
   },
+  worker: {
+    // The run worker (src/runWorker.ts) loads the WebAssembly module with `import.meta.url`,
+    // which needs a module worker.
+    format: "es",
+  },
   build: {
     // Monaco's editor core is a single ~4 MB chunk (~1 MB gzip); expected for this app.
     chunkSizeWarningLimit: 4500,

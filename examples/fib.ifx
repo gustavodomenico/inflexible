@@ -1,8 +1,7 @@
-import int
 import io
 
 pub fn main() -> Unit {
-  io::print(int::toString(fib(10)))
+  io::print(fib(10).toString())
 }
 
 // Computes the n-th Fibonacci number.

@@ -5,95 +5,118 @@ export const THEME_ID = "inflexible-dark";
 
 const KEYWORDS = ["fn", "pub", "type", "let", "match", "import", "and", "or", "not"];
 
-// Standard library v1 (docs/SPEC.md, section 13). Used for completion only.
-const STDLIB: Record<string, string[]> = {
-  int: ["toString", "toFloat", "absolute", "min", "max", "power", "compare"],
-  float: [
-    "pi",
-    "toString",
-    "truncate",
-    "round",
-    "floor",
-    "ceiling",
-    "absolute",
-    "min",
-    "max",
-    "squareRoot",
-    "compare",
-  ],
-  string: [
-    "length",
-    "isEmpty",
-    "has",
-    "hasPrefix",
-    "hasSuffix",
-    "graphemes",
-    "at",
-    "slice",
-    "split",
-    "join",
-    "trim",
-    "uppercase",
-    "lowercase",
-    "replace",
-    "toInt",
-    "toFloat",
-    "compare",
-  ],
-  list: [
-    "length",
-    "isEmpty",
-    "has",
-    "at",
-    "update",
-    "slice",
-    "append",
-    "flatten",
-    "reverse",
-    "range",
-    "each",
-    "map",
-    "filter",
-    "find",
-    "fold",
-    "sort",
-  ],
-  option: ["isSome", "map", "withDefault", "toResult"],
-  result: ["isOk", "map", "mapError", "withDefault", "toOption"],
-  order: [],
-  entry: ["new"],
-  dict: [
-    "empty",
-    "fromList",
-    "toList",
-    "get",
-    "has",
-    "insert",
-    "remove",
-    "keys",
-    "values",
-    "length",
-    "isEmpty",
-  ],
-  set: [
-    "empty",
-    "fromList",
-    "toList",
-    "has",
-    "insert",
-    "remove",
-    "union",
-    "intersection",
-    "difference",
-    "length",
-    "isEmpty",
-  ],
-  io: ["print", "readLine"],
-  file: ["read", "write"],
-  env: ["args", "variable"],
-  resource: ["text"],
-  test: ["equal"],
+// Standard library v1 (docs/SPEC.md, section 13). Used for completion only. `functions` take no
+// receiver and are called with the prefix (`list::range(1, 4)`); `methods` take the module's
+// type first and are called on a value (`xs.map(f)`, decision 0015). Both can be passed as
+// values with the prefix (`int::toString`).
+interface StdlibModule {
+  readonly functions: readonly string[];
+  readonly methods: readonly string[];
+  readonly constants?: readonly string[];
+}
+
+const STDLIB: Record<string, StdlibModule> = {
+  int: {
+    functions: [],
+    methods: ["toString", "toFloat", "absolute", "min", "max", "power", "compare"],
+  },
+  float: {
+    functions: [],
+    constants: ["pi"],
+    methods: [
+      "toString",
+      "truncate",
+      "round",
+      "floor",
+      "ceiling",
+      "absolute",
+      "min",
+      "max",
+      "squareRoot",
+      "compare",
+    ],
+  },
+  string: {
+    functions: [],
+    methods: [
+      "length",
+      "isEmpty",
+      "has",
+      "hasPrefix",
+      "hasSuffix",
+      "graphemes",
+      "at",
+      "slice",
+      "split",
+      "trim",
+      "uppercase",
+      "lowercase",
+      "replace",
+      "toInt",
+      "toFloat",
+      "compare",
+    ],
+  },
+  list: {
+    functions: ["range"],
+    methods: [
+      "length",
+      "isEmpty",
+      "has",
+      "at",
+      "update",
+      "slice",
+      "append",
+      "flatten",
+      "reverse",
+      "join",
+      "each",
+      "map",
+      "filter",
+      "find",
+      "fold",
+      "sort",
+    ],
+  },
+  option: { functions: [], methods: ["isSome", "map", "withDefault", "toResult"] },
+  result: { functions: [], methods: ["isOk", "map", "mapError", "withDefault", "toOption"] },
+  order: { functions: [], methods: [] },
+  entry: { functions: ["new"], methods: [] },
+  dict: {
+    functions: ["empty", "fromList"],
+    methods: ["toList", "get", "has", "insert", "remove", "keys", "values", "length", "isEmpty"],
+  },
+  set: {
+    functions: ["empty", "fromList"],
+    methods: [
+      "toList",
+      "has",
+      "insert",
+      "remove",
+      "union",
+      "intersection",
+      "difference",
+      "length",
+      "isEmpty",
+    ],
+  },
+  io: { functions: ["print", "readLine"], methods: [] },
+  file: { functions: ["read", "write"], methods: [] },
+  env: { functions: ["args", "variable"], methods: [] },
+  resource: { functions: ["text"], methods: [] },
+  test: { functions: ["equal"], methods: [] },
 };
+
+/** Every stdlib method name, with the modules that define it (for `value.` completion). */
+const METHODS: ReadonlyMap<string, readonly string[]> = (() => {
+  const methods = new Map<string, string[]>();
+  for (const [module, { methods: names }] of Object.entries(STDLIB)) {
+    for (const name of names) {
+      methods.set(name, [...(methods.get(name) ?? []), module]);
+    }
+  }
+  return methods;
+})();
 
 const PRELUDE = ["Int", "Float", "Bool", "String", "List", "Option", "Result", "Unit"];
 const PRELUDE_CONSTRUCTORS = ["True", "False", "Some", "None", "Ok", "Err", "Unit"];
@@ -221,11 +244,40 @@ function completionItems(
   const Kind = monaco.languages.CompletionItemKind;
 
   if (qualifier) {
-    const functions = STDLIB[qualifier[1] ?? ""] ?? [];
-    return functions.map((name) => ({
+    const module = STDLIB[qualifier[1] ?? ""];
+    if (!module) {
+      return [];
+    }
+    return [
+      ...module.functions.map((name) => ({
+        label: name,
+        kind: Kind.Function,
+        insertText: name,
+        range,
+      })),
+      ...(module.constants ?? []).map((name) => ({
+        label: name,
+        kind: Kind.Constant,
+        insertText: name,
+        range,
+      })),
+      ...module.methods.map((name) => ({
+        label: name,
+        kind: Kind.Method,
+        insertText: name,
+        detail: `method: call it as value.${name}(...)`,
+        range,
+      })),
+    ];
+  }
+
+  // `value.`: the receiver's type is not known yet, so offer every method.
+  if (/[\w)\]"]\.$/.test(before)) {
+    return [...METHODS].map(([name, modules]) => ({
       label: name,
-      kind: Kind.Function,
+      kind: Kind.Method,
       insertText: name,
+      detail: modules.join(", "),
       range,
     }));
   }
@@ -254,7 +306,7 @@ export function registerInflexible(): void {
   monaco.languages.setLanguageConfiguration(LANGUAGE_ID, languageConfiguration);
   monaco.languages.setMonarchTokensProvider(LANGUAGE_ID, tokenizer);
   monaco.languages.registerCompletionItemProvider(LANGUAGE_ID, {
-    triggerCharacters: [":"],
+    triggerCharacters: [":", "."],
     provideCompletionItems: (model, position) => ({
       suggestions: completionItems(model, position),
     }),

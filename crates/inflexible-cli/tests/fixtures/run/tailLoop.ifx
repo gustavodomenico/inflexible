@@ -1,0 +1,13 @@
+import io
+
+// A tail-recursive loop runs in constant stack, however many iterations it makes.
+pub fn main() -> Unit {
+  io::print(count(0, 1_000_000).toString())
+}
+
+fn count(acc: Int, n: Int) -> Int {
+  match n {
+    0 -> acc
+    _ -> count(acc + 1, n - 1)
+  }
+}

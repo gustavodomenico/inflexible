@@ -1,0 +1,1750 @@
+//! Name resolution: turns the syntax tree of every loaded module into the IR (`ir`).
+//!
+//! Every name is resolved here, once: locals become frame slots, top-level names become table
+//! indices, `module::name` must refer to an imported module and a `pub` member, constructors
+//! must exist and list valid fields, and values of a project type can only be built inside its
+//! module (SPEC 4.3, 4.4, 4.6). Types and the "one way" rules (unused names, shadowing,
+//! formatting) are checked by later milestones.
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::str::FromStr;
+
+use inflexible_syntax::ast::{self, ExprKind, Ident, PatternKind};
+use inflexible_syntax::{Diagnostic, Span};
+use num_bigint::BigInt;
+
+use crate::FileErrors;
+use crate::ir::{
+    self, Arm, Binary, BinaryOp, Block, Call, Callee, ConstId, ConstantDef, Construct,
+    ConstructorDef, CtorId, Expr, Field, FunctionDef, FunctionId, Interpolation, Lambda, Line,
+    List, Literal, Match, Part, Pattern, Program, Rest, Slot, TypeModule, Unary, Update,
+};
+use crate::loader::{ImportTarget, Loaded, ParsedModule};
+use crate::native::{NativeModule, NativeType, PRELUDE_TYPES};
+use crate::stdlib;
+
+/// Resolves every module. Returns the program, or the errors of every file that has any
+/// (syntax errors included).
+pub(crate) fn lower(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
+    let mut modules = loaded.modules;
+    let mut builder = Builder::default();
+
+    let prelude = register_types(&mut builder, PRELUDE_TYPES);
+    let mut natives: HashMap<&'static str, TypeSymbols> = HashMap::new();
+    for module in &modules {
+        for import in &module.imports {
+            if let ImportTarget::Native(native) = import.target {
+                natives
+                    .entry(native.name)
+                    .or_insert_with(|| native_type_symbols(&mut builder, native));
+            }
+        }
+    }
+
+    // Pass 1: the top-level names of every module.
+    let mut symbols = Vec::new();
+    let mut declaration_errors = Vec::new();
+    for (index, module) in modules.iter().enumerate() {
+        let (module_symbols, errors) =
+            declare_module(&mut builder, index as ir::ModuleId, module, &prelude);
+        symbols.push(module_symbols);
+        declaration_errors.push(errors);
+    }
+    for (module, errors) in modules.iter_mut().zip(declaration_errors) {
+        module.diagnostics.extend(errors);
+    }
+    let type_modules = type_modules(&mut modules);
+
+    // Pass 2: bodies, in modules without syntax errors (decision 0013).
+    for index in 0..modules.len() {
+        if modules[index].has_syntax_errors {
+            continue;
+        }
+        let mut lowerer = Lowerer {
+            builder: &mut builder,
+            symbols: &symbols,
+            modules: &modules,
+            natives: &natives,
+            prelude: &prelude,
+            module: index,
+            diagnostics: Vec::new(),
+            scopes: Vec::new(),
+            function_name: String::new(),
+            in_constant: false,
+            constant_refs: Vec::new(),
+        };
+        lowerer.lower_module();
+        let diagnostics = lowerer.diagnostics;
+        modules[index].diagnostics.extend(diagnostics);
+    }
+
+    let mut errors: Vec<FileErrors> = Vec::new();
+    for module in &mut modules {
+        if !module.diagnostics.is_empty() {
+            let mut diagnostics = std::mem::take(&mut module.diagnostics);
+            diagnostics.sort_by_key(|d| (d.primary.span.start, d.primary.span.end));
+            errors.push(FileErrors {
+                source: module.source.clone(),
+                diagnostics,
+            });
+        }
+    }
+    if !errors.is_empty() {
+        errors.sort_by(|a, b| a.source.name().cmp(b.source.name()));
+        return Err(errors);
+    }
+
+    let mut program = Program {
+        functions: builder.functions,
+        constants: builder.constants,
+        constructors: builder.constructors,
+        literals: builder.literals,
+        type_modules,
+        entry: 0,
+        ..Program::default()
+    };
+    for (module, module_symbols) in modules.into_iter().zip(symbols) {
+        let mut functions = BTreeMap::new();
+        let mut public = BTreeSet::new();
+        for (name, (id, is_public)) in module_symbols.functions {
+            if is_public {
+                public.insert(name.clone());
+            }
+            functions.insert(name, id);
+        }
+        program.modules.push(ir::Module {
+            path: module.path.clone(),
+            functions,
+            public,
+        });
+        program.sources.insert(module.path, module.source);
+    }
+    Ok(program)
+}
+
+/// Maps every type name to the module that holds its methods, and reports project types whose
+/// name is already taken: `value.name(...)` finds the module from the type of `value`, so a
+/// type name means one type in the whole program (decision 0015).
+fn type_modules(modules: &mut [ParsedModule]) -> HashMap<String, TypeModule> {
+    let mut table: HashMap<String, TypeModule> = HashMap::new();
+    table.insert("Option".into(), TypeModule::Native(&stdlib::option::MODULE));
+    table.insert("Result".into(), TypeModule::Native(&stdlib::result::MODULE));
+    for native in stdlib::MODULES {
+        for ty in native.types {
+            table.insert(ty.name.into(), TypeModule::Native(native));
+        }
+    }
+    let mut declared: HashMap<String, usize> = HashMap::new();
+    for index in 0..modules.len() {
+        let Some(decl) = &modules[index].ast.type_decl else {
+            continue;
+        };
+        let name = &decl.name;
+        let builtin = PRELUDE_TYPES.iter().any(|t| t.name == name.name)
+            || (table.contains_key(&name.name) && !declared.contains_key(&name.name));
+        let diagnostic = if builtin {
+            Some(
+                Diagnostic::new(
+                    format!(
+                        "type `{}` already exists in the standard library",
+                        name.name
+                    ),
+                    name.span,
+                )
+                .with_label("taken")
+                .with_help("choose another name for this type"),
+            )
+        } else if let Some(&first) = declared.get(&name.name) {
+            Some(
+                Diagnostic::new(
+                    format!(
+                        "type `{}` is also declared in module `{}`",
+                        name.name, modules[first].path
+                    ),
+                    name.span,
+                )
+                .with_label("second declaration")
+                .with_help("a type name means one type in the whole program: rename one of them"),
+            )
+        } else {
+            declared.insert(name.name.clone(), index);
+            table.insert(
+                name.name.clone(),
+                TypeModule::Project(index as ir::ModuleId),
+            );
+            None
+        };
+        if let Some(diagnostic) = diagnostic {
+            modules[index].diagnostics.push(diagnostic);
+        }
+    }
+    table
+}
+
+// ----- Tables ---------------------------------------------------------------------------------
+
+#[derive(Default)]
+struct Builder {
+    functions: Vec<FunctionDef>,
+    constants: Vec<ConstantDef>,
+    constructors: Vec<ConstructorDef>,
+    literals: Vec<Literal>,
+}
+
+impl Builder {
+    fn constructor(&mut self, type_name: &str, name: &str, fields: Vec<String>) -> CtorId {
+        self.constructors.push(ConstructorDef {
+            type_name: type_name.to_string(),
+            name: name.to_string(),
+            fields,
+        });
+        (self.constructors.len() - 1) as CtorId
+    }
+
+    fn literal(&mut self, literal: Literal) -> ir::LitId {
+        self.literals.push(literal);
+        (self.literals.len() - 1) as ir::LitId
+    }
+}
+
+/// The type of a module: its name, visibility and constructors.
+struct TypeSymbols {
+    name: String,
+    public: bool,
+    constructors: HashMap<String, CtorId>,
+}
+
+/// The top-level names of a project module.
+#[derive(Default)]
+struct ModuleSymbols {
+    functions: HashMap<String, (FunctionId, bool)>,
+    constants: HashMap<String, (ConstId, bool)>,
+    ty: Option<TypeSymbols>,
+    /// The module has syntax errors, so some declarations may be missing: references to names
+    /// it does not have are not reported.
+    incomplete: bool,
+}
+
+/// Registers the constructors of native types (prelude or stdlib).
+fn register_types(builder: &mut Builder, types: &[NativeType]) -> HashMap<String, CtorId> {
+    let mut constructors = HashMap::new();
+    for ty in types {
+        for (name, fields) in ty.constructors {
+            let fields = fields.iter().map(|f| f.to_string()).collect();
+            let id = builder.constructor(ty.name, name, fields);
+            constructors.insert(name.to_string(), id);
+        }
+    }
+    constructors
+}
+
+fn native_type_symbols(builder: &mut Builder, native: &NativeModule) -> TypeSymbols {
+    TypeSymbols {
+        name: native
+            .types
+            .first()
+            .map(|t| t.name.to_string())
+            .unwrap_or_default(),
+        public: true,
+        constructors: register_types(builder, native.types),
+    }
+}
+
+/// Pass 1: assigns ids to the functions, constants and constructors of a module, and reports
+/// names declared twice.
+fn declare_module(
+    builder: &mut Builder,
+    module_id: ir::ModuleId,
+    module: &ParsedModule,
+    prelude: &HashMap<String, CtorId>,
+) -> (ModuleSymbols, Vec<Diagnostic>) {
+    let mut symbols = ModuleSymbols {
+        incomplete: module.has_syntax_errors,
+        ..ModuleSymbols::default()
+    };
+    let mut errors = Vec::new();
+    let mut seen: HashMap<String, Span> = HashMap::new();
+    let mut declare = |ident: &Ident, errors: &mut Vec<Diagnostic>| -> bool {
+        if let Some(first) = seen.get(&ident.name) {
+            errors.push(
+                Diagnostic::new(format!("`{}` is declared twice", ident.name), ident.span)
+                    .with_label("second declaration")
+                    .with_secondary(*first, "first declared here")
+                    .with_help("rename or remove one of them"),
+            );
+            return false;
+        }
+        seen.insert(ident.name.clone(), ident.span);
+        true
+    };
+
+    if let Some(decl) = &module.ast.type_decl {
+        let mut constructors = HashMap::new();
+        let mut constructor_spans: HashMap<&str, Span> = HashMap::new();
+        for constructor in &decl.constructors {
+            let name = &constructor.name;
+            if prelude.contains_key(&name.name) {
+                errors.push(
+                    Diagnostic::new(
+                        format!("`{}` is a prelude constructor", name.name),
+                        name.span,
+                    )
+                    .with_help("choose another name for this constructor"),
+                );
+            } else if let Some(first) = constructor_spans.get(name.name.as_str()) {
+                errors.push(
+                    Diagnostic::new(
+                        format!("constructor `{}` is declared twice", name.name),
+                        name.span,
+                    )
+                    .with_secondary(*first, "first declared here")
+                    .with_help("rename or remove one of them"),
+                );
+            }
+            constructor_spans.insert(&name.name, name.span);
+
+            let mut field_spans: HashMap<&str, Span> = HashMap::new();
+            for field in &constructor.fields {
+                if let Some(first) = field_spans.get(field.name.name.as_str()) {
+                    errors.push(
+                        Diagnostic::new(
+                            format!("field `{}` is declared twice", field.name.name),
+                            field.name.span,
+                        )
+                        .with_secondary(*first, "first declared here")
+                        .with_help("rename or remove one of them"),
+                    );
+                }
+                field_spans.insert(&field.name.name, field.name.span);
+            }
+            let fields = constructor
+                .fields
+                .iter()
+                .map(|f| f.name.name.clone())
+                .collect();
+            let id = builder.constructor(&decl.name.name, &name.name, fields);
+            constructors.entry(name.name.clone()).or_insert(id);
+        }
+        symbols.ty = Some(TypeSymbols {
+            name: decl.name.name.clone(),
+            public: decl.public,
+            constructors,
+        });
+    }
+
+    for constant in &module.ast.consts {
+        if declare(&constant.name, &mut errors) {
+            builder.constants.push(ConstantDef {
+                name: constant.name.name.clone(),
+                module: module_id,
+                frame_size: 0,
+                body: Expr::Local(0),
+                span: constant.span,
+            });
+            let id = (builder.constants.len() - 1) as ConstId;
+            symbols
+                .constants
+                .insert(constant.name.name.clone(), (id, constant.public));
+        }
+    }
+
+    let type_decl = module.ast.type_decl.as_ref();
+    for function in &module.ast.functions {
+        let method = type_decl.is_some_and(|decl| takes_receiver(function, decl));
+        if method && let Some(decl) = type_decl {
+            let field = decl
+                .constructors
+                .iter()
+                .flat_map(|c| &c.fields)
+                .find(|f| f.name.name == function.name.name);
+            if let Some(field) = field {
+                errors.push(
+                    Diagnostic::new(
+                        format!(
+                            "method `{}` has the same name as a field of `{}`",
+                            function.name.name, decl.name.name
+                        ),
+                        function.name.span,
+                    )
+                    .with_label("method")
+                    .with_secondary(field.name.span, "field declared here")
+                    .with_help(format!(
+                        "`value.{}` would mean two things: rename the function or the field",
+                        function.name.name
+                    )),
+                );
+            }
+        }
+        if declare(&function.name, &mut errors) {
+            builder.functions.push(FunctionDef {
+                name: function.name.name.clone(),
+                module: module_id,
+                arity: function.params.len() as u32,
+                method,
+                frame_size: 0,
+                capture_slots: Vec::new(),
+                body: Expr::Local(0),
+                span: function.span,
+            });
+            let id = (builder.functions.len() - 1) as FunctionId;
+            symbols
+                .functions
+                .insert(function.name.name.clone(), (id, function.public));
+        }
+    }
+
+    (symbols, errors)
+}
+
+/// Whether the first parameter of `function` has the module's own type (`fn contact(user:
+/// User)` in the module of `User`): such a function is a method (decision 0015).
+fn takes_receiver(function: &ast::FnDecl, decl: &ast::TypeDecl) -> bool {
+    function.params.first().is_some_and(|param| {
+        matches!(&param.ty.kind, ast::TypeExprKind::Named { name, .. } if name.name == decl.name.name)
+    })
+}
+
+// ----- Bodies ---------------------------------------------------------------------------------
+
+/// The local names of one function (top-level, lambda or constant) being lowered.
+#[derive(Default)]
+struct FnScope {
+    /// Visible bindings, innermost last.
+    bindings: Vec<(String, Slot)>,
+    next_slot: Slot,
+    captures: Vec<Capture>,
+}
+
+/// A value of an enclosing function used by a lambda.
+struct Capture {
+    name: String,
+    /// Where the value lives in the lambda's frame.
+    slot: Slot,
+    /// Where it lives in the enclosing frame.
+    source: Slot,
+}
+
+impl FnScope {
+    fn new_slot(&mut self) -> Slot {
+        let slot = self.next_slot;
+        self.next_slot += 1;
+        slot
+    }
+}
+
+/// Who owns a constructor.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Owner {
+    Prelude,
+    /// A stdlib module, by name.
+    Native(&'static str),
+    /// A project module, by index.
+    Project(usize),
+}
+
+/// What a `module::` prefix refers to.
+enum ModuleRef {
+    Native(&'static NativeModule),
+    Project(usize),
+}
+
+struct Lowerer<'a> {
+    builder: &'a mut Builder,
+    symbols: &'a [ModuleSymbols],
+    modules: &'a [ParsedModule],
+    natives: &'a HashMap<&'static str, TypeSymbols>,
+    prelude: &'a HashMap<String, CtorId>,
+    /// The module being lowered.
+    module: usize,
+    diagnostics: Vec<Diagnostic>,
+    scopes: Vec<FnScope>,
+    /// The top-level function or constant being lowered (to name lambdas).
+    function_name: String,
+    in_constant: bool,
+    /// Own-module constants referenced by the constant being lowered.
+    constant_refs: Vec<(ConstId, Span)>,
+}
+
+impl Lowerer<'_> {
+    fn current(&self) -> &ParsedModule {
+        &self.modules[self.module]
+    }
+
+    fn own_symbols(&self) -> &ModuleSymbols {
+        &self.symbols[self.module]
+    }
+
+    fn error(&mut self, diagnostic: Diagnostic) {
+        self.diagnostics.push(diagnostic);
+    }
+
+    /// An expression standing in for one that has an error (the program never runs).
+    fn placeholder(&self) -> Expr {
+        Expr::Local(0)
+    }
+
+    fn lower_module(&mut self) {
+        let modules = self.modules;
+        let ast = &modules[self.module].ast;
+
+        let mut dependencies: Vec<(ConstId, Vec<(ConstId, Span)>)> = Vec::new();
+        for decl in &ast.consts {
+            let Some(&(id, _)) = self.own_symbols().constants.get(&decl.name.name) else {
+                continue;
+            };
+            self.function_name = decl.name.name.clone();
+            self.in_constant = true;
+            self.scopes.push(FnScope::default());
+            let body = self.lower_expr(&decl.value);
+            let scope = self.scopes.pop().unwrap_or_default();
+            self.in_constant = false;
+            let constant = &mut self.builder.constants[id as usize];
+            if constant.span == decl.span {
+                constant.body = body;
+                constant.frame_size = scope.next_slot;
+            }
+            dependencies.push((id, std::mem::take(&mut self.constant_refs)));
+        }
+        self.check_constant_cycles(&dependencies);
+
+        for decl in &ast.functions {
+            let Some(&(id, _)) = self.own_symbols().functions.get(&decl.name.name) else {
+                continue;
+            };
+            if self.builder.functions[id as usize].span != decl.span {
+                // A second declaration with the same name (already reported).
+                continue;
+            }
+            self.function_name = decl.name.name.clone();
+            self.scopes.push(FnScope::default());
+            let mut params: HashMap<&str, Span> = HashMap::new();
+            for param in &decl.params {
+                if let Some(first) = params.get(param.name.name.as_str()) {
+                    self.error(
+                        Diagnostic::new(
+                            format!("parameter `{}` is declared twice", param.name.name),
+                            param.name.span,
+                        )
+                        .with_secondary(*first, "first declared here")
+                        .with_help("give each parameter its own name"),
+                    );
+                }
+                params.insert(&param.name.name, param.name.span);
+                self.bind(&param.name.name);
+            }
+            let body = self.lower_block(&decl.body);
+            let scope = self.scopes.pop().unwrap_or_default();
+            let function = &mut self.builder.functions[id as usize];
+            function.body = body;
+            function.frame_size = scope.next_slot;
+        }
+    }
+
+    /// A constant cannot depend on itself, directly or through other constants.
+    fn check_constant_cycles(&mut self, dependencies: &[(ConstId, Vec<(ConstId, Span)>)]) {
+        let edges: HashMap<ConstId, &Vec<(ConstId, Span)>> =
+            dependencies.iter().map(|(id, refs)| (*id, refs)).collect();
+        for (start, refs) in dependencies {
+            // Depth-first search for a path from `start` back to itself.
+            let mut stack: Vec<(ConstId, Vec<ConstId>)> =
+                refs.iter().map(|(id, _)| (*id, vec![*id])).collect();
+            let mut visited = BTreeSet::new();
+            while let Some((id, path)) = stack.pop() {
+                if id == *start {
+                    let constant = &self.builder.constants[*start as usize];
+                    let names: Vec<&str> = std::iter::once(*start)
+                        .chain(path)
+                        .map(|c| self.builder.constants[c as usize].name.as_str())
+                        .collect();
+                    let span = refs.first().map(|(_, span)| *span).unwrap_or(constant.span);
+                    let diagnostic = Diagnostic::new(
+                        format!("constant `{}` depends on itself", constant.name),
+                        span,
+                    )
+                    .with_help(format!("break the cycle {}", names.join(" -> ")));
+                    self.error(diagnostic);
+                    break;
+                }
+                if !visited.insert(id) {
+                    continue;
+                }
+                if let Some(next) = edges.get(&id) {
+                    for (next_id, _) in next.iter() {
+                        let mut next_path = path.clone();
+                        next_path.push(*next_id);
+                        stack.push((*next_id, next_path));
+                    }
+                }
+            }
+        }
+    }
+
+    // ----- Scopes ---------------------------------------------------------------------------
+
+    fn scope(&mut self) -> &mut FnScope {
+        self.scopes
+            .last_mut()
+            .expect("lowering always happens inside a scope")
+    }
+
+    fn bind(&mut self, name: &str) -> Slot {
+        let scope = self.scope();
+        let slot = scope.new_slot();
+        scope.bindings.push((name.to_string(), slot));
+        slot
+    }
+
+    fn mark(&mut self) -> usize {
+        self.scope().bindings.len()
+    }
+
+    fn reset(&mut self, mark: usize) {
+        self.scope().bindings.truncate(mark);
+    }
+
+    /// Finds a local value, capturing it from enclosing functions when needed.
+    fn lookup_local(&mut self, name: &str, depth: usize) -> Option<Slot> {
+        let scope = &self.scopes[depth];
+        if let Some((_, slot)) = scope.bindings.iter().rev().find(|(n, _)| n == name) {
+            return Some(*slot);
+        }
+        if let Some(capture) = scope.captures.iter().find(|c| c.name == name) {
+            return Some(capture.slot);
+        }
+        if depth == 0 {
+            return None;
+        }
+        let source = self.lookup_local(name, depth - 1)?;
+        let scope = &mut self.scopes[depth];
+        let slot = scope.new_slot();
+        scope.captures.push(Capture {
+            name: name.to_string(),
+            slot,
+            source,
+        });
+        Some(slot)
+    }
+
+    // ----- Blocks and expressions -----------------------------------------------------------
+
+    fn lower_block(&mut self, block: &ast::Block) -> Expr {
+        let mark = self.mark();
+        let mut lines = Vec::new();
+        for line in &block.lines {
+            match line {
+                ast::Line::Let { name, value, .. } => {
+                    let value = self.lower_expr(value);
+                    let slot = self.bind(&name.name);
+                    lines.push(Line::Let(slot, value));
+                }
+                ast::Line::Expr(expr) => lines.push(Line::Expr(self.lower_expr(expr))),
+            }
+        }
+        let result = self.lower_expr(&block.result);
+        self.reset(mark);
+        if lines.is_empty() {
+            result
+        } else {
+            Expr::Block(Box::new(Block { lines, result }))
+        }
+    }
+
+    fn lower_exprs(&mut self, exprs: &[ast::Expr]) -> Vec<Expr> {
+        exprs.iter().map(|e| self.lower_expr(e)).collect()
+    }
+
+    fn lower_expr(&mut self, expr: &ast::Expr) -> Expr {
+        match &expr.kind {
+            ExprKind::Int(digits) => match BigInt::from_str(digits) {
+                Ok(n) => Expr::Literal(self.builder.literal(Literal::Int(n))),
+                Err(_) => {
+                    self.error(Diagnostic::new("invalid integer literal", expr.span));
+                    self.placeholder()
+                }
+            },
+            ExprKind::Float(text) => match f64::from_str(text) {
+                Ok(x) if x.is_finite() => Expr::Literal(self.builder.literal(Literal::Float(x))),
+                _ => {
+                    self.error(
+                        Diagnostic::new("float literal is too large", expr.span)
+                            .with_help("a Float must be a finite 64-bit number"),
+                    );
+                    self.placeholder()
+                }
+            },
+            ExprKind::String(parts) => self.lower_string(parts),
+            ExprKind::Name(ident) => self.lower_name(ident),
+            ExprKind::Qualified { module, name } => self.lower_qualified(module, name),
+            ExprKind::Constructor { module, name, args } => {
+                self.lower_constructor(module.as_ref(), name, args, expr.span)
+            }
+            ExprKind::List { items, rest } => {
+                let items = self.lower_exprs(items);
+                let rest_span = rest.as_ref().map_or(expr.span, |r| r.span);
+                let rest = rest.as_ref().map(|r| self.lower_expr(r));
+                Expr::List(Box::new(List {
+                    items,
+                    rest,
+                    rest_span,
+                }))
+            }
+            ExprKind::Lambda { params, body } => self.lower_lambda(params, body, expr.span),
+            ExprKind::Match { subjects, arms } => self.lower_match(subjects, arms, expr.span),
+            ExprKind::Call { callee, args } => self.lower_call(callee, args, expr.span),
+            ExprKind::Field { target, field } => Expr::Field(Box::new(Field {
+                target: self.lower_expr(target),
+                name: field.name.clone(),
+                span: field.span,
+            })),
+            ExprKind::Try(operand) => {
+                if self.in_constant && self.scopes.len() == 1 {
+                    self.error(
+                        Diagnostic::new("`?` can only be used inside a function", expr.span)
+                            .with_help("a constant has no function to return from"),
+                    );
+                }
+                Expr::Try(Box::new(Unary {
+                    operand: self.lower_expr(operand),
+                    span: expr.span,
+                }))
+            }
+            ExprKind::Unary { op, operand } => {
+                let unary = Box::new(Unary {
+                    operand: self.lower_expr(operand),
+                    span: expr.span,
+                });
+                match op {
+                    ast::UnaryOp::Not => Expr::Not(unary),
+                    ast::UnaryOp::Negate => Expr::Negate(unary),
+                }
+            }
+            ExprKind::Binary { op, left, right } => {
+                let binary = |op, lowerer: &mut Self| {
+                    Box::new(Binary {
+                        op,
+                        left: lowerer.lower_expr(left),
+                        right: lowerer.lower_expr(right),
+                        left_span: left.span,
+                        right_span: right.span,
+                        span: expr.span,
+                    })
+                };
+                match op {
+                    ast::BinaryOp::And => Expr::And(binary(BinaryOp::Equal, self)),
+                    ast::BinaryOp::Or => Expr::Or(binary(BinaryOp::Equal, self)),
+                    ast::BinaryOp::Add => Expr::Binary(binary(BinaryOp::Add, self)),
+                    ast::BinaryOp::Subtract => Expr::Binary(binary(BinaryOp::Subtract, self)),
+                    ast::BinaryOp::Multiply => Expr::Binary(binary(BinaryOp::Multiply, self)),
+                    ast::BinaryOp::Divide => Expr::Binary(binary(BinaryOp::Divide, self)),
+                    ast::BinaryOp::Remainder => Expr::Binary(binary(BinaryOp::Remainder, self)),
+                    ast::BinaryOp::Equal => Expr::Binary(binary(BinaryOp::Equal, self)),
+                    ast::BinaryOp::NotEqual => Expr::Binary(binary(BinaryOp::NotEqual, self)),
+                    ast::BinaryOp::Less => Expr::Binary(binary(BinaryOp::Less, self)),
+                    ast::BinaryOp::LessEqual => Expr::Binary(binary(BinaryOp::LessEqual, self)),
+                    ast::BinaryOp::Greater => Expr::Binary(binary(BinaryOp::Greater, self)),
+                    ast::BinaryOp::GreaterEqual => {
+                        Expr::Binary(binary(BinaryOp::GreaterEqual, self))
+                    }
+                }
+            }
+            ExprKind::Group(inner) => self.lower_expr(inner),
+            ExprKind::Error => self.placeholder(),
+        }
+    }
+
+    // ----- Calls and methods (decision 0015) -------------------------------------------------
+
+    fn lower_call(&mut self, callee: &ast::Expr, args: &[ast::Expr], span: Span) -> Expr {
+        if let ExprKind::Field { target, field } = &callee.kind {
+            self.check_method_name(field);
+            let mut lowered = Vec::with_capacity(args.len() + 1);
+            lowered.push(self.lower_expr(target));
+            for arg in args {
+                lowered.push(self.lower_expr(arg));
+            }
+            return Expr::Call(Box::new(Call {
+                callee: Callee::Method(field.name.clone()),
+                args: lowered,
+                span,
+            }));
+        }
+        if let ExprKind::Group(inner) = &callee.kind
+            && let ExprKind::Field { target, field } = &inner.kind
+        {
+            let receiver = self.receiver_text(target);
+            let rest = self.args_text(args);
+            self.error(
+                Diagnostic::new(
+                    "a function stored in a field is called like a method",
+                    callee.span,
+                )
+                .with_label("parentheses not needed")
+                .with_help(format!("write `{receiver}.{}({rest})`", field.name)),
+            );
+        }
+        let callee_expr = self.lower_expr(callee);
+        let callee = match callee_expr {
+            Expr::Function(id) => {
+                let def = &self.builder.functions[id as usize];
+                if def.method {
+                    let name = def.name.clone();
+                    self.method_called_as_function(callee, &name, args);
+                }
+                Callee::Function(id)
+            }
+            Expr::Native(native) => {
+                if native.method {
+                    self.method_called_as_function(callee, native.name, args);
+                }
+                Callee::Native(native)
+            }
+            other => Callee::Value(other),
+        };
+        let args = self.lower_exprs(args);
+        Expr::Call(Box::new(Call { callee, args, span }))
+    }
+
+    /// `user::contact(u)` or `contact(u)` where `contact` takes the module's type first: the
+    /// only way to call it is `u.contact()`.
+    fn method_called_as_function(&mut self, callee: &ast::Expr, name: &str, args: &[ast::Expr]) {
+        let written = self.text(callee.span).to_string();
+        let help = match args.split_first() {
+            Some((receiver, rest)) => format!(
+                "write `{}.{name}({})`",
+                self.receiver_text(receiver),
+                self.args_text(rest)
+            ),
+            None => format!("write `value.{name}(...)`"),
+        };
+        self.error(
+            Diagnostic::new(
+                format!("`{written}` is a method: call it on its first argument"),
+                callee.span,
+            )
+            .with_label("called as a function")
+            .with_help(help),
+        );
+    }
+
+    /// Reports a method call whose name is neither a method nor a field of any type the call
+    /// could reach. The type of the receiver is only known at run time (until the type
+    /// checker), so a name that exists somewhere is accepted here.
+    fn check_method_name(&mut self, name: &Ident) {
+        if self.symbols.iter().any(|symbols| symbols.incomplete) {
+            return;
+        }
+        let wanted = name.name.as_str();
+        let native_method = stdlib::MODULES
+            .iter()
+            .any(|module| module.function(wanted).is_some_and(|f| f.method));
+        let native_field = stdlib::MODULES
+            .iter()
+            .flat_map(|module| module.types)
+            .chain(PRELUDE_TYPES)
+            .flat_map(|ty| ty.constructors)
+            .any(|(_, fields)| fields.contains(&wanted));
+        let project_field = self
+            .builder
+            .constructors
+            .iter()
+            .any(|ctor| ctor.fields.iter().any(|field| field == wanted));
+        if native_method || native_field || project_field {
+            return;
+        }
+        let mut private = None;
+        for (index, symbols) in self.symbols.iter().enumerate() {
+            if let Some(&(id, public)) = symbols.functions.get(wanted)
+                && self.builder.functions[id as usize].method
+            {
+                if public || index == self.module {
+                    return;
+                }
+                private.get_or_insert(index);
+            }
+        }
+        let diagnostic = if let Some(index) = private {
+            let module = &self.modules[index];
+            Diagnostic::new(
+                format!("method `{wanted}` is private to module `{}`", module.path),
+                name.span,
+            )
+            .with_label("not `pub`")
+            .with_help(format!(
+                "mark it `pub` in `{}` to call it here",
+                module.source.name()
+            ))
+        } else {
+            let mut diagnostic =
+                Diagnostic::new(format!("no type has a method `{wanted}`"), name.span)
+                    .with_label("unknown method");
+            if let Some(module) = self.module_with_function(wanted) {
+                diagnostic = diagnostic.with_help(format!(
+                    "`{module}::{wanted}` does not take a receiver: write `{module}::{wanted}(...)`"
+                ));
+            }
+            diagnostic
+        };
+        self.error(diagnostic);
+    }
+
+    /// A stdlib module or a public function of a project module called `name` that is not a
+    /// method, for the help of an unknown method.
+    fn module_with_function(&self, name: &str) -> Option<String> {
+        let native = stdlib::MODULES
+            .iter()
+            .find(|module| !module.tests_only && module.function(name).is_some());
+        if let Some(module) = native {
+            return Some(module.name.to_string());
+        }
+        self.symbols
+            .iter()
+            .enumerate()
+            .find_map(|(index, symbols)| {
+                let &(_, public) = symbols.functions.get(name)?;
+                (public || index == self.module).then(|| self.modules[index].name().to_string())
+            })
+    }
+
+    fn text(&self, span: Span) -> &str {
+        self.current()
+            .source
+            .text()
+            .get(span.start as usize..span.end as usize)
+            .unwrap_or("")
+    }
+
+    /// How a receiver is written in a help message: parenthesized when needed, `value` when too
+    /// long to quote.
+    fn receiver_text(&self, receiver: &ast::Expr) -> String {
+        let text = self.text(receiver.span);
+        if text.len() > 40 || text.contains('\n') {
+            return "value".to_string();
+        }
+        match receiver.kind {
+            ExprKind::Binary { .. }
+            | ExprKind::Unary { .. }
+            | ExprKind::Lambda { .. }
+            | ExprKind::Match { .. } => format!("({text})"),
+            _ => text.to_string(),
+        }
+    }
+
+    /// The arguments of a call as written, or `...` when too long to quote.
+    fn args_text(&self, args: &[ast::Expr]) -> String {
+        let texts: Vec<&str> = args.iter().map(|arg| self.text(arg.span)).collect();
+        let joined = texts.join(", ");
+        if joined.len() > 60 || joined.contains('\n') {
+            "...".to_string()
+        } else {
+            joined
+        }
+    }
+
+    fn lower_string(&mut self, parts: &[ast::StringPart]) -> Expr {
+        match parts {
+            [] => Expr::Literal(self.builder.literal(Literal::String(String::new()))),
+            [ast::StringPart::Text(text)] => {
+                Expr::Literal(self.builder.literal(Literal::String(text.clone())))
+            }
+            _ => {
+                let parts = parts
+                    .iter()
+                    .map(|part| match part {
+                        ast::StringPart::Text(text) => Part::Text(text.clone()),
+                        ast::StringPart::Interpolation(expr) => {
+                            Part::Expr(self.lower_expr(expr), expr.span)
+                        }
+                    })
+                    .collect();
+                Expr::Interpolation(Box::new(Interpolation { parts }))
+            }
+        }
+    }
+
+    fn lower_name(&mut self, ident: &Ident) -> Expr {
+        let depth = self.scopes.len() - 1;
+        if let Some(slot) = self.lookup_local(&ident.name, depth) {
+            return Expr::Local(slot);
+        }
+        if let Some(&(id, _)) = self.own_symbols().functions.get(&ident.name) {
+            return Expr::Function(id);
+        }
+        if let Some(&(id, _)) = self.own_symbols().constants.get(&ident.name) {
+            if self.in_constant {
+                self.constant_refs.push((id, ident.span));
+            }
+            return Expr::Constant(id, ident.span);
+        }
+        if self.own_symbols().incomplete {
+            return self.placeholder();
+        }
+        let mut diagnostic = Diagnostic::new(format!("unknown name `{}`", ident.name), ident.span)
+            .with_label("not defined");
+        if let Some(module) = self.imported_module_with(&ident.name) {
+            diagnostic = diagnostic.with_help(format!(
+                "names of other modules take the module prefix: `{module}::{}`",
+                ident.name
+            ));
+        }
+        self.error(diagnostic);
+        self.placeholder()
+    }
+
+    /// An imported module that has a public function or constant called `name`.
+    fn imported_module_with(&self, name: &str) -> Option<String> {
+        self.current().imports.iter().find_map(|import| {
+            let found = match import.target {
+                ImportTarget::Native(native) => {
+                    native.function(name).is_some() || native.constant(name).is_some()
+                }
+                ImportTarget::Project(index) => {
+                    let symbols = &self.symbols[index];
+                    symbols
+                        .functions
+                        .get(name)
+                        .is_some_and(|(_, public)| *public)
+                        || symbols
+                            .constants
+                            .get(name)
+                            .is_some_and(|(_, public)| *public)
+                }
+                ImportTarget::Invalid => false,
+            };
+            found.then(|| import.name.clone())
+        })
+    }
+
+    /// Resolves a `module::` prefix. `None` means an error was reported, or the import itself
+    /// is invalid.
+    fn module_ref(&mut self, module: &Ident, member: &str) -> Option<ModuleRef> {
+        if let Some(import) = self
+            .current()
+            .imports
+            .iter()
+            .find(|i| i.name == module.name)
+        {
+            return match import.target {
+                ImportTarget::Native(native) => Some(ModuleRef::Native(native)),
+                ImportTarget::Project(index) => Some(ModuleRef::Project(index)),
+                ImportTarget::Invalid => None,
+            };
+        }
+        if module.name == self.current().name() {
+            self.error(
+                Diagnostic::new(
+                    format!(
+                        "inside module `{}`, its own names are written without a prefix",
+                        module.name
+                    ),
+                    module.span,
+                )
+                .with_label("own module")
+                .with_help(format!("write `{member}`")),
+            );
+        } else {
+            self.error(
+                Diagnostic::new(
+                    format!("module `{}` is not imported", module.name),
+                    module.span,
+                )
+                .with_label("unknown module")
+                .with_help(format!(
+                    "add `import {}` at the top of the file",
+                    module.name
+                )),
+            );
+        }
+        None
+    }
+
+    fn lower_qualified(&mut self, module: &Ident, name: &Ident) -> Expr {
+        match self.module_ref(module, &name.name) {
+            Some(ModuleRef::Native(native)) => {
+                if let Some(function) = native.function(&name.name) {
+                    Expr::Native(function)
+                } else if let Some(constant) = native.constant(&name.name) {
+                    Expr::NativeConstant(constant)
+                } else {
+                    self.error(
+                        Diagnostic::new(
+                            format!(
+                                "module `{}` has no function or constant `{}`",
+                                module.name, name.name
+                            ),
+                            name.span,
+                        )
+                        .with_label("not found"),
+                    );
+                    self.placeholder()
+                }
+            }
+            Some(ModuleRef::Project(index)) => {
+                let symbols = &self.symbols[index];
+                let found = symbols
+                    .functions
+                    .get(&name.name)
+                    .map(|&(id, public)| (Expr::Function(id), public, "function"))
+                    .or_else(|| {
+                        symbols.constants.get(&name.name).map(|&(id, public)| {
+                            (Expr::Constant(id, name.span), public, "constant")
+                        })
+                    });
+                match found {
+                    Some((expr, true, _)) => expr,
+                    Some((_, false, kind)) => {
+                        let file = self.modules[index].source.name().to_string();
+                        self.error(
+                            Diagnostic::new(
+                                format!(
+                                    "{kind} `{}` is private to module `{}`",
+                                    name.name, module.name
+                                ),
+                                name.span,
+                            )
+                            .with_label("not `pub`")
+                            .with_help(format!("mark it `pub` in `{file}` to use it here")),
+                        );
+                        self.placeholder()
+                    }
+                    None if symbols.incomplete => self.placeholder(),
+                    None => {
+                        self.error(
+                            Diagnostic::new(
+                                format!(
+                                    "module `{}` has no function or constant `{}`",
+                                    module.name, name.name
+                                ),
+                                name.span,
+                            )
+                            .with_label("not found"),
+                        );
+                        self.placeholder()
+                    }
+                }
+            }
+            None => self.placeholder(),
+        }
+    }
+
+    /// Resolves a constructor name, reporting unknown names and invalid prefixes.
+    fn resolve_constructor(
+        &mut self,
+        module: Option<&Ident>,
+        name: &Ident,
+        in_pattern: bool,
+    ) -> Option<(CtorId, Owner)> {
+        let Some(module) = module else {
+            if let Some(&id) = self.prelude.get(&name.name) {
+                return Some((id, Owner::Prelude));
+            }
+            if let Some(ty) = &self.own_symbols().ty
+                && let Some(&id) = ty.constructors.get(&name.name)
+            {
+                return Some((id, Owner::Project(self.module)));
+            }
+            if self.own_symbols().incomplete {
+                return None;
+            }
+            let mut diagnostic =
+                Diagnostic::new(format!("unknown constructor `{}`", name.name), name.span)
+                    .with_label("not defined");
+            if let Some(owner) = self.imported_module_with_constructor(&name.name) {
+                diagnostic = diagnostic.with_help(if in_pattern {
+                    format!("constructors of other modules take the module prefix: `{owner}::{}`", name.name)
+                } else {
+                    format!(
+                        "`{}` belongs to module `{owner}`: values of its type are created by functions of `{owner}`",
+                        name.name
+                    )
+                });
+            }
+            self.error(diagnostic);
+            return None;
+        };
+
+        if self.prelude.contains_key(&name.name) {
+            self.error(
+                Diagnostic::new(
+                    format!(
+                        "prelude constructors never take a prefix: write `{}`",
+                        name.name
+                    ),
+                    module.span.to(name.span),
+                )
+                .with_help(format!("remove `{}::`", module.name)),
+            );
+            return None;
+        }
+        match self.module_ref(module, &name.name)? {
+            ModuleRef::Native(native) => {
+                let found = self
+                    .natives
+                    .get(native.name)
+                    .and_then(|ty| ty.constructors.get(&name.name).copied());
+                match found {
+                    Some(id) => Some((id, Owner::Native(native.name))),
+                    None => {
+                        self.error(
+                            Diagnostic::new(
+                                format!(
+                                    "module `{}` has no constructor `{}`",
+                                    module.name, name.name
+                                ),
+                                name.span,
+                            )
+                            .with_label("not found"),
+                        );
+                        None
+                    }
+                }
+            }
+            ModuleRef::Project(index) => {
+                let symbols = &self.symbols[index];
+                match symbols
+                    .ty
+                    .as_ref()
+                    .map(|ty| (ty, ty.constructors.get(&name.name)))
+                {
+                    Some((ty, Some(&id))) => {
+                        if !ty.public {
+                            let message = format!(
+                                "type `{}` is private to module `{}`",
+                                ty.name, module.name
+                            );
+                            let file = self.modules[index].source.name().to_string();
+                            self.error(
+                                Diagnostic::new(message, module.span.to(name.span))
+                                    .with_label("not `pub`")
+                                    .with_help(format!(
+                                        "mark the type `pub` in `{file}` to use it here"
+                                    )),
+                            );
+                            return None;
+                        }
+                        Some((id, Owner::Project(index)))
+                    }
+                    _ if symbols.incomplete => None,
+                    _ => {
+                        self.error(
+                            Diagnostic::new(
+                                format!(
+                                    "module `{}` has no constructor `{}`",
+                                    module.name, name.name
+                                ),
+                                name.span,
+                            )
+                            .with_label("not found"),
+                        );
+                        None
+                    }
+                }
+            }
+        }
+    }
+
+    fn imported_module_with_constructor(&self, name: &str) -> Option<String> {
+        self.current().imports.iter().find_map(|import| {
+            let found = match import.target {
+                ImportTarget::Native(native) => self
+                    .natives
+                    .get(native.name)
+                    .is_some_and(|ty| ty.constructors.contains_key(name)),
+                ImportTarget::Project(index) => self.symbols[index]
+                    .ty
+                    .as_ref()
+                    .is_some_and(|ty| ty.constructors.contains_key(name)),
+                ImportTarget::Invalid => false,
+            };
+            found.then(|| import.name.clone())
+        })
+    }
+
+    fn lower_constructor(
+        &mut self,
+        module: Option<&Ident>,
+        name: &Ident,
+        args: &ast::ConstructorArgs,
+        span: Span,
+    ) -> Expr {
+        let resolved = self.resolve_constructor(module, name, false);
+        // Lower the arguments even when the constructor is wrong, to report their errors too.
+        let lowered = match args {
+            ast::ConstructorArgs::None => LoweredArgs::None,
+            ast::ConstructorArgs::Positional(value) => {
+                LoweredArgs::Positional(self.lower_expr(value))
+            }
+            ast::ConstructorArgs::Fields { base, fields } => LoweredArgs::Fields {
+                base: base.as_ref().map(|b| self.lower_expr(b)),
+                fields: fields
+                    .iter()
+                    .map(|field| (&field.name, self.lower_expr(&field.value)))
+                    .collect(),
+            },
+        };
+        let Some((id, owner)) = resolved else {
+            return self.placeholder();
+        };
+
+        if let Owner::Native(_) | Owner::Project(_) = owner
+            && owner != Owner::Project(self.module)
+        {
+            let ty = &self.builder.constructors[id as usize].type_name;
+            let owner_name = module.map_or(String::new(), |m| m.name.clone());
+            let copy = matches!(lowered, LoweredArgs::Fields { base: Some(_), .. });
+            self.error(
+                Diagnostic::new(
+                    format!(
+                        "values of type `{ty}` can only be {} inside module `{owner_name}`",
+                        if copy { "copied" } else { "constructed" }
+                    ),
+                    span,
+                )
+                .with_label("outside its module")
+                .with_help(format!(
+                    "call a function of `{owner_name}` that creates the value (SPEC 4.6)"
+                )),
+            );
+            return self.placeholder();
+        }
+
+        let fields = self.builder.constructors[id as usize].fields.clone();
+        let positional = owner == Owner::Prelude;
+        let ctor_name = &name.name;
+        match lowered {
+            LoweredArgs::None if fields.is_empty() => Expr::Construct(Box::new(Construct {
+                ctor: id,
+                fields: Vec::new(),
+            })),
+            LoweredArgs::None => {
+                let help = if positional {
+                    format!("write `{ctor_name}(...)`")
+                } else {
+                    format!("write `{ctor_name}({})`", field_list(&fields, ": ..."))
+                };
+                self.error(
+                    Diagnostic::new(format!("`{ctor_name}` needs a value for each field"), span)
+                        .with_help(help),
+                );
+                self.placeholder()
+            }
+            LoweredArgs::Positional(_) if fields.is_empty() => {
+                self.error(
+                    Diagnostic::new(format!("`{ctor_name}` takes no values"), span)
+                        .with_help(format!("write `{ctor_name}`")),
+                );
+                self.placeholder()
+            }
+            LoweredArgs::Positional(value) if positional => Expr::Construct(Box::new(Construct {
+                ctor: id,
+                fields: vec![value],
+            })),
+            LoweredArgs::Positional(_) => {
+                self.error(
+                    Diagnostic::new(format!("the fields of `{ctor_name}` must be named"), span)
+                        .with_help(format!(
+                            "write `{ctor_name}({})`",
+                            field_list(&fields, ": ...")
+                        )),
+                );
+                self.placeholder()
+            }
+            LoweredArgs::Fields { .. } if positional => {
+                self.error(
+                    Diagnostic::new("prelude constructors take their value without a name", span)
+                        .with_help(format!("write `{ctor_name}(...)`")),
+                );
+                self.placeholder()
+            }
+            LoweredArgs::Fields { .. } if fields.is_empty() => {
+                self.error(
+                    Diagnostic::new(format!("`{ctor_name}` has no fields"), span)
+                        .with_help(format!("write `{ctor_name}`")),
+                );
+                self.placeholder()
+            }
+            LoweredArgs::Fields {
+                base,
+                fields: given,
+            } => {
+                let mut values: Vec<Option<Expr>> = fields.iter().map(|_| None).collect();
+                let mut ok = true;
+                for (ident, value) in given {
+                    match fields.iter().position(|f| *f == ident.name) {
+                        Some(index) if values[index].is_some() => {
+                            ok = false;
+                            self.error(
+                                Diagnostic::new(
+                                    format!("field `{}` is given twice", ident.name),
+                                    ident.span,
+                                )
+                                .with_help("remove one of them"),
+                            );
+                        }
+                        Some(index) => values[index] = Some(value),
+                        None => {
+                            ok = false;
+                            self.error(unknown_field(ctor_name, &ident.name, ident.span, &fields));
+                        }
+                    }
+                }
+                match base {
+                    Some(base) => {
+                        if !ok {
+                            return self.placeholder();
+                        }
+                        let updates = values
+                            .into_iter()
+                            .enumerate()
+                            .filter_map(|(index, value)| value.map(|v| (index as u32, v)))
+                            .collect();
+                        Expr::Update(Box::new(Update {
+                            ctor: id,
+                            base,
+                            updates,
+                            span,
+                        }))
+                    }
+                    None => {
+                        let missing: Vec<&str> = fields
+                            .iter()
+                            .zip(&values)
+                            .filter(|(_, value)| value.is_none())
+                            .map(|(field, _)| field.as_str())
+                            .collect();
+                        if !missing.is_empty() {
+                            let list: Vec<String> =
+                                missing.iter().map(|f| format!("`{f}`")).collect();
+                            self.error(
+                                Diagnostic::new(
+                                    format!(
+                                        "missing {} {} in `{ctor_name}`",
+                                        if missing.len() == 1 { "field" } else { "fields" },
+                                        list.join(", ")
+                                    ),
+                                    span,
+                                )
+                                .with_help("every field is given a value; to copy a value with changes, write `..value` first"),
+                            );
+                            return self.placeholder();
+                        }
+                        if !ok {
+                            return self.placeholder();
+                        }
+                        let fields = values
+                            .into_iter()
+                            .map(|v| v.unwrap_or(Expr::Local(0)))
+                            .collect();
+                        Expr::Construct(Box::new(Construct { ctor: id, fields }))
+                    }
+                }
+            }
+        }
+    }
+
+    fn lower_lambda(&mut self, params: &[ast::LambdaParam], body: &ast::Block, span: Span) -> Expr {
+        self.scopes.push(FnScope::default());
+        let mut names: HashMap<&str, Span> = HashMap::new();
+        for param in params {
+            match param {
+                ast::LambdaParam::Name(ident) => {
+                    if let Some(first) = names.get(ident.name.as_str()) {
+                        self.error(
+                            Diagnostic::new(
+                                format!("parameter `{}` is declared twice", ident.name),
+                                ident.span,
+                            )
+                            .with_secondary(*first, "first declared here")
+                            .with_help("give each parameter its own name"),
+                        );
+                    }
+                    names.insert(&ident.name, ident.span);
+                    self.bind(&ident.name);
+                }
+                ast::LambdaParam::Ignored(_) => {
+                    self.scope().new_slot();
+                }
+            }
+        }
+        let body = self.lower_block(body);
+        let scope = self.scopes.pop().unwrap_or_default();
+        self.builder.functions.push(FunctionDef {
+            name: format!("{}::<lambda>", self.function_name),
+            module: self.module as ir::ModuleId,
+            arity: params.len() as u32,
+            method: false,
+            frame_size: scope.next_slot,
+            capture_slots: scope.captures.iter().map(|c| c.slot).collect(),
+            body,
+            span,
+        });
+        Expr::Lambda(Box::new(Lambda {
+            function: (self.builder.functions.len() - 1) as FunctionId,
+            captures: scope.captures.iter().map(|c| c.source).collect(),
+        }))
+    }
+
+    fn lower_match(&mut self, subjects: &[ast::Expr], arms: &[ast::Arm], span: Span) -> Expr {
+        let subjects = self.lower_exprs(subjects);
+        let mut lowered = Vec::new();
+        for arm in arms {
+            if arm.patterns.len() != subjects.len() {
+                let first = arm.patterns.first().map_or(arm.span, |p| p.span);
+                let last = arm.patterns.last().map_or(arm.span, |p| p.span);
+                self.error(
+                    Diagnostic::new(
+                        format!(
+                            "this `match` has {} but the arm has {}",
+                            plural(subjects.len(), "subject"),
+                            plural(arm.patterns.len(), "pattern")
+                        ),
+                        first.to(last),
+                    )
+                    .with_help("write one pattern per subject, separated by commas"),
+                );
+            }
+            let mark = self.mark();
+            let mut bound: HashMap<String, Span> = HashMap::new();
+            let patterns = arm
+                .patterns
+                .iter()
+                .map(|p| self.lower_pattern(p, &mut bound))
+                .collect();
+            let body = match &arm.body {
+                ast::ArmBody::Expr(expr) => self.lower_expr(expr),
+                ast::ArmBody::Block(block) => self.lower_block(block),
+            };
+            self.reset(mark);
+            lowered.push(Arm { patterns, body });
+        }
+        Expr::Match(Box::new(Match {
+            subjects,
+            arms: lowered,
+            span,
+        }))
+    }
+
+    // ----- Patterns -------------------------------------------------------------------------
+
+    fn bind_pattern_name(&mut self, ident: &Ident, bound: &mut HashMap<String, Span>) -> Slot {
+        if let Some(first) = bound.get(&ident.name) {
+            self.error(
+                Diagnostic::new(
+                    format!("`{}` is bound twice in this arm", ident.name),
+                    ident.span,
+                )
+                .with_secondary(*first, "first bound here")
+                .with_help("give each binding its own name"),
+            );
+        }
+        bound.insert(ident.name.clone(), ident.span);
+        self.bind(&ident.name)
+    }
+
+    fn lower_pattern(
+        &mut self,
+        pattern: &ast::Pattern,
+        bound: &mut HashMap<String, Span>,
+    ) -> Pattern {
+        match &pattern.kind {
+            PatternKind::Wildcard | PatternKind::Error => Pattern::Wildcard,
+            PatternKind::Bind(ident) => Pattern::Bind(self.bind_pattern_name(ident, bound)),
+            PatternKind::Int(digits) => match BigInt::from_str(digits) {
+                Ok(n) => Pattern::Literal(self.builder.literal(Literal::Int(n))),
+                Err(_) => {
+                    self.error(Diagnostic::new("invalid integer literal", pattern.span));
+                    Pattern::Wildcard
+                }
+            },
+            PatternKind::String(text) => {
+                Pattern::Literal(self.builder.literal(Literal::String(text.clone())))
+            }
+            PatternKind::List { items, rest } => {
+                let items = items.iter().map(|p| self.lower_pattern(p, bound)).collect();
+                let rest = rest.as_ref().map(|rest| match &rest.kind {
+                    PatternKind::Bind(ident) => Rest::Bind(self.bind_pattern_name(ident, bound)),
+                    _ => Rest::Ignore,
+                });
+                Pattern::List { items, rest }
+            }
+            PatternKind::Constructor { module, name, args } => {
+                self.lower_constructor_pattern(module.as_ref(), name, args, pattern.span, bound)
+            }
+        }
+    }
+
+    fn lower_constructor_pattern(
+        &mut self,
+        module: Option<&Ident>,
+        name: &Ident,
+        args: &ast::PatternArgs,
+        span: Span,
+        bound: &mut HashMap<String, Span>,
+    ) -> Pattern {
+        let resolved = self.resolve_constructor(module, name, true);
+        let lowered = match args {
+            ast::PatternArgs::None => LoweredPatternArgs::None,
+            ast::PatternArgs::Positional(p) => {
+                LoweredPatternArgs::Positional(self.lower_pattern(p, bound))
+            }
+            ast::PatternArgs::Fields(fields) => LoweredPatternArgs::Fields(
+                fields
+                    .iter()
+                    .map(|f| (&f.name, self.lower_pattern(&f.pattern, bound)))
+                    .collect(),
+            ),
+        };
+        let Some((id, owner)) = resolved else {
+            return Pattern::Wildcard;
+        };
+        let fields = self.builder.constructors[id as usize].fields.clone();
+        let positional = owner == Owner::Prelude;
+        let ctor_name = &name.name;
+        let constructor = |fields| Pattern::Constructor { ctor: id, fields };
+        match lowered {
+            LoweredPatternArgs::None if fields.is_empty() => constructor(Vec::new()),
+            LoweredPatternArgs::None => {
+                let help = if positional {
+                    format!("write `{ctor_name}(_)` to ignore the value")
+                } else {
+                    format!("write `{ctor_name}({})`", field_list(&fields, ": _"))
+                };
+                self.error(
+                    Diagnostic::new(
+                        format!("the pattern `{ctor_name}` must list its fields"),
+                        span,
+                    )
+                    .with_help(help),
+                );
+                Pattern::Wildcard
+            }
+            LoweredPatternArgs::Positional(_) if fields.is_empty() => {
+                self.error(
+                    Diagnostic::new(format!("`{ctor_name}` has no values to match"), span)
+                        .with_help(format!("write `{ctor_name}`")),
+                );
+                Pattern::Wildcard
+            }
+            LoweredPatternArgs::Positional(p) if positional => constructor(vec![(0, p)]),
+            LoweredPatternArgs::Positional(_) => {
+                self.error(
+                    Diagnostic::new(format!("the fields of `{ctor_name}` must be named"), span)
+                        .with_help(format!(
+                            "write `{ctor_name}({})`",
+                            field_list(&fields, ": ...")
+                        )),
+                );
+                Pattern::Wildcard
+            }
+            LoweredPatternArgs::Fields(_) if positional => {
+                self.error(
+                    Diagnostic::new(
+                        "prelude constructors match their value without a name",
+                        span,
+                    )
+                    .with_help(format!("write `{ctor_name}(...)`")),
+                );
+                Pattern::Wildcard
+            }
+            LoweredPatternArgs::Fields(_) if fields.is_empty() => {
+                self.error(
+                    Diagnostic::new(format!("`{ctor_name}` has no fields"), span)
+                        .with_help(format!("write `{ctor_name}`")),
+                );
+                Pattern::Wildcard
+            }
+            LoweredPatternArgs::Fields(given) => {
+                let mut seen = vec![false; fields.len()];
+                let mut lowered = Vec::new();
+                let mut ok = true;
+                for (ident, p) in given {
+                    match fields.iter().position(|f| *f == ident.name) {
+                        Some(index) if seen[index] => {
+                            ok = false;
+                            self.error(
+                                Diagnostic::new(
+                                    format!("field `{}` is listed twice", ident.name),
+                                    ident.span,
+                                )
+                                .with_help("remove one of them"),
+                            );
+                        }
+                        Some(index) => {
+                            seen[index] = true;
+                            lowered.push((index as u32, p));
+                        }
+                        None => {
+                            ok = false;
+                            self.error(unknown_field(ctor_name, &ident.name, ident.span, &fields));
+                        }
+                    }
+                }
+                let missing: Vec<String> = fields
+                    .iter()
+                    .zip(&seen)
+                    .filter(|(_, seen)| !**seen)
+                    .map(|(field, _)| format!("`{field}`"))
+                    .collect();
+                if !missing.is_empty() {
+                    self.error(
+                        Diagnostic::new(
+                            format!(
+                                "missing {} {} in the pattern `{ctor_name}`",
+                                if missing.len() == 1 {
+                                    "field"
+                                } else {
+                                    "fields"
+                                },
+                                missing.join(", ")
+                            ),
+                            span,
+                        )
+                        .with_help(
+                            "a constructor pattern lists every field; use `_` to ignore one",
+                        ),
+                    );
+                    return Pattern::Wildcard;
+                }
+                if !ok {
+                    return Pattern::Wildcard;
+                }
+                constructor(lowered)
+            }
+        }
+    }
+}
+
+enum LoweredArgs<'a> {
+    None,
+    Positional(Expr),
+    Fields {
+        base: Option<Expr>,
+        fields: Vec<(&'a Ident, Expr)>,
+    },
+}
+
+enum LoweredPatternArgs<'a> {
+    None,
+    Positional(Pattern),
+    Fields(Vec<(&'a Ident, Pattern)>),
+}
+
+fn unknown_field(ctor: &str, field: &str, span: Span, fields: &[String]) -> Diagnostic {
+    let list: Vec<String> = fields.iter().map(|f| format!("`{f}`")).collect();
+    Diagnostic::new(format!("`{ctor}` has no field `{field}`"), span)
+        .with_label("unknown field")
+        .with_help(format!("the fields of `{ctor}` are {}", list.join(", ")))
+}
+
+/// `radius: ..., height: ...`
+fn field_list(fields: &[String], suffix: &str) -> String {
+    let parts: Vec<String> = fields.iter().map(|f| format!("{f}{suffix}")).collect();
+    parts.join(", ")
+}
+
+fn plural(count: usize, word: &str) -> String {
+    if count == 1 {
+        format!("1 {word}")
+    } else {
+        format!("{count} {word}s")
+    }
+}

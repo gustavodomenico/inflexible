@@ -43,3 +43,5 @@ Template:
 | [0011](0011-rules-settled-while-drafting.md) | Rules settled while drafting the spec |
 | [0012](0012-front-end-libraries.md) | Hand-written lexer, chumsky parser, codespan-reporting diagnostics |
 | [0013](0013-error-recovery-per-declaration.md) | Syntax error recovery per top-level declaration and per line |
+| [0014](0014-tree-walking-interpreter-design.md) | Tree-walking interpreter: resolved IR, trampolined tail calls, native stdlib, host |
+| [0015](0015-method-calls.md) | Method calls for functions that take the module's type first |

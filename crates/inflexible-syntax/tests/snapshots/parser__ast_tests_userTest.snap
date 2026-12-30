@@ -14,12 +14,12 @@ pub fn createsValidUser() -> Result(Unit, String) @4:1-7:2
             text "Ana"
           int 30 @5:28-5:30
           constructor None @5:32-5:36
-    call @6:3-6:52
+    call @6:3-6:47
       name test::equal @6:3-6:14
-      call @6:15-6:31
-        name user::contact @6:15-6:28
-        name u @6:29-6:30
-      string @6:33-6:51
+      call @6:15-6:26
+        field .contact @6:15-6:24
+          name u @6:15-6:16
+      string @6:28-6:46
         text "Ana has no email"
 pub fn rejectsNegativeAge() -> Result(Unit, String) @9:1-11:2
   block @9:53-11:2

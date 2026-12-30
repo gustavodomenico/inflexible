@@ -7,8 +7,8 @@
 | M1 | Lexer: tokens, lexical errors with fixes, `inflexible check`, `inflexible debug tokens` | done |
 | M2 | Parser: AST, syntax errors with recovery, structural rules, `inflexible debug ast` | done |
 | M3 | WebAssembly build of the front end; live errors in the playground | done |
-| M4 | Tree-walking interpreter; the playground's Run button works | |
-| M5 | Module resolution and type checker | |
+| M4 | Tree-walking interpreter; the playground's Run button works | done |
+| M5 | Module resolution and type checker; method calls resolved at compile time (decision 0015) | |
 | M6 | "One way only" semantic rules, `inflexible fmt`, `inflexible test` | |
 | M7 | Bytecode VM | |
 

@@ -2,38 +2,37 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: fib.ifx
 ---
-import int @1:1-1:11
-import io @2:1-2:10
-pub fn main() -> Unit @4:1-6:2
-  block @4:23-6:2
-    call @5:3-5:36
-      name io::print @5:3-5:12
-      call @5:13-5:35
-        name int::toString @5:13-5:26
-        call @5:27-5:34
-          name fib @5:27-5:30
-          int 10 @5:31-5:33
-pub fn fib(n: Int) -> Int @9:1-11:2
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-5:2
+  block @3:23-5:2
+    call @4:3-4:32
+      name io::print @4:3-4:12
+      call @4:13-4:31
+        field .toString @4:13-4:29
+          call @4:13-4:20
+            name fib @4:13-4:16
+            int 10 @4:17-4:19
+pub fn fib(n: Int) -> Int @8:1-10:2
   doc "Computes the n-th Fibonacci number."
-  block @9:27-11:2
-    call @10:3-10:19
-      name fibStep @10:3-10:10
-      name n @10:11-10:12
-      int 0 @10:14-10:15
-      int 1 @10:17-10:18
-fn fibStep(n: Int, a: Int, b: Int) -> Int @13:1-18:2
-  block @13:43-18:2
-    match @14:3-17:4
-      name n @14:9-14:10
-      arm 0 -> @15:5-15:11
-        name a @15:10-15:11
-      arm _ -> @16:5-16:34
-        call @16:10-16:34
-          name fibStep @16:10-16:17
-          binary - @16:18-16:23
-            name n @16:18-16:19
-            int 1 @16:22-16:23
-          name b @16:25-16:26
-          binary + @16:28-16:33
-            name a @16:28-16:29
-            name b @16:32-16:33
+  block @8:27-10:2
+    call @9:3-9:19
+      name fibStep @9:3-9:10
+      name n @9:11-9:12
+      int 0 @9:14-9:15
+      int 1 @9:17-9:18
+fn fibStep(n: Int, a: Int, b: Int) -> Int @12:1-17:2
+  block @12:43-17:2
+    match @13:3-16:4
+      name n @13:9-13:10
+      arm 0 -> @14:5-14:11
+        name a @14:10-14:11
+      arm _ -> @15:5-15:34
+        call @15:10-15:34
+          name fibStep @15:10-15:17
+          binary - @15:18-15:23
+            name n @15:18-15:19
+            int 1 @15:22-15:23
+          name b @15:25-15:26
+          binary + @15:28-15:33
+            name a @15:28-15:29
+            name b @15:32-15:33

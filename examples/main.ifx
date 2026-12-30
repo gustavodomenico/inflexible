@@ -1,15 +1,14 @@
 import io
-import list
 import user
 
 pub fn main() -> Unit {
   let inputs = ["Ana;30;ana@email.com", "Bia;25", "Caio;abc", ";40"]
-  list::each(inputs, handle)
+  inputs.each(handle)
 }
 
 fn handle(line: String) -> Unit {
   match user::fromString(line) {
-    Ok(u) -> io::print(user::contact(u))
+    Ok(u) -> io::print(u.contact())
     Err(reason) -> io::print("error: {reason}")
   }
 }
