@@ -1,0 +1,2 @@
+6 reaches 1 in 8 steps
+27 reaches 1 in 111 steps

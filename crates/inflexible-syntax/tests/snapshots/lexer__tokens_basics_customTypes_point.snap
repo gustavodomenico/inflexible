@@ -1,0 +1,138 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: basics/customTypes/point.ifx
+---
+  1:1   Comment("A position on a grid.")
+  1:25  Newline { blank_line_after: false }
+  2:1   Pub
+  2:5   Type
+  2:10  UpperIdent("Point")
+  2:16  LeftBrace
+  2:17  Newline { blank_line_after: false }
+  3:3   UpperIdent("Point")
+  3:8   LeftParen
+  3:9   LowerIdent("x")
+  3:10  Colon
+  3:12  UpperIdent("Int")
+  3:15  Comma
+  3:17  LowerIdent("y")
+  3:18  Colon
+  3:20  UpperIdent("Int")
+  3:23  RightParen
+  3:24  Newline { blank_line_after: false }
+  4:1   RightBrace
+  4:2   Newline { blank_line_after: true }
+  6:1   Pub
+  6:5   Fn
+  6:8   LowerIdent("new")
+  6:11  LeftParen
+  6:12  LowerIdent("x")
+  6:13  Colon
+  6:15  UpperIdent("Int")
+  6:18  Comma
+  6:20  LowerIdent("y")
+  6:21  Colon
+  6:23  UpperIdent("Int")
+  6:26  RightParen
+  6:28  Arrow
+  6:31  UpperIdent("Point")
+  6:37  LeftBrace
+  6:38  Newline { blank_line_after: false }
+  7:3   UpperIdent("Point")
+  7:8   LeftParen
+  7:9   LowerIdent("x")
+  7:10  Colon
+  7:12  LowerIdent("x")
+  7:13  Comma
+  7:15  LowerIdent("y")
+  7:16  Colon
+  7:18  LowerIdent("y")
+  7:19  RightParen
+  7:20  Newline { blank_line_after: false }
+  8:1   RightBrace
+  8:2   Newline { blank_line_after: true }
+ 10:1   Comment("A copy of the point, shifted; the original does not change.")
+ 10:63  Newline { blank_line_after: false }
+ 11:1   Pub
+ 11:5   Fn
+ 11:8   LowerIdent("moved")
+ 11:13  LeftParen
+ 11:14  LowerIdent("p")
+ 11:15  Colon
+ 11:17  UpperIdent("Point")
+ 11:22  Comma
+ 11:24  LowerIdent("dx")
+ 11:26  Colon
+ 11:28  UpperIdent("Int")
+ 11:31  Comma
+ 11:33  LowerIdent("dy")
+ 11:35  Colon
+ 11:37  UpperIdent("Int")
+ 11:40  RightParen
+ 11:42  Arrow
+ 11:45  UpperIdent("Point")
+ 11:51  LeftBrace
+ 11:52  Newline { blank_line_after: false }
+ 12:3   UpperIdent("Point")
+ 12:8   LeftParen
+ 12:9   DotDot
+ 12:11  LowerIdent("p")
+ 12:12  Comma
+ 12:14  LowerIdent("x")
+ 12:15  Colon
+ 12:17  LowerIdent("p")
+ 12:18  Dot
+ 12:19  LowerIdent("x")
+ 12:21  Plus
+ 12:23  LowerIdent("dx")
+ 12:25  Comma
+ 12:27  LowerIdent("y")
+ 12:28  Colon
+ 12:30  LowerIdent("p")
+ 12:31  Dot
+ 12:32  LowerIdent("y")
+ 12:34  Plus
+ 12:36  LowerIdent("dy")
+ 12:38  RightParen
+ 12:39  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Pub
+ 15:5   Fn
+ 15:8   LowerIdent("toString")
+ 15:16  LeftParen
+ 15:17  LowerIdent("p")
+ 15:18  Colon
+ 15:20  UpperIdent("Point")
+ 15:25  RightParen
+ 15:27  Arrow
+ 15:30  UpperIdent("String")
+ 15:37  LeftBrace
+ 15:38  Newline { blank_line_after: false }
+ 16:3   StringStart
+ 16:4   StringText("(")
+ 16:5   InterpolationStart
+ 16:6   LowerIdent("p")
+ 16:7   Dot
+ 16:8   LowerIdent("x")
+ 16:9   Dot
+ 16:10  LowerIdent("toString")
+ 16:18  LeftParen
+ 16:19  RightParen
+ 16:20  InterpolationEnd
+ 16:21  StringText(", ")
+ 16:23  InterpolationStart
+ 16:24  LowerIdent("p")
+ 16:25  Dot
+ 16:26  LowerIdent("y")
+ 16:27  Dot
+ 16:28  LowerIdent("toString")
+ 16:36  LeftParen
+ 16:37  RightParen
+ 16:38  InterpolationEnd
+ 16:39  StringText(")")
+ 16:40  StringEnd
+ 16:41  Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: false }
+ 18:1   Eof

@@ -1,0 +1,17 @@
+import int
+import io
+
+pub fn main() -> Unit {
+  let readings = [4, -1, 7, 0, -3, 2]
+  readings.filter(isPositive).each(printReading)
+  let squares = readings.filter(isPositive).map(fn(n) { n * n })
+  io::print("squares: {squares.map(int::toString).join(", ")}")
+}
+
+fn isPositive(n: Int) -> Bool {
+  n > 0
+}
+
+fn printReading(n: Int) -> Unit {
+  io::print("reading: {n.toString()}")
+}

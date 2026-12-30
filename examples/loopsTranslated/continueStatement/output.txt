@@ -1,0 +1,4 @@
+reading: 4
+reading: 7
+reading: 2
+squares: 16, 49, 4

@@ -1,0 +1,50 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: loopsTranslated/buildingAList/main.ifx
+---
+import io @1:1-1:10
+import string @2:1-2:14
+pub fn main() -> Unit @4:1-10:2
+  block @4:23-10:2
+    let words @5:3-5:41
+      list @5:15-5:41
+        string @5:16-5:21
+          text "map"
+        string @5:23-5:31
+          text "builds"
+        string @5:33-5:40
+          text "lists"
+    let shouted @6:3-6:45
+      call @6:17-6:45
+        field .map @6:17-6:26
+          name words @6:17-6:22
+        name string::uppercase @6:27-6:44
+    let sizes @7:3-7:86
+      call @7:15-7:86
+        field .map @7:15-7:24
+          name words @7:15-7:20
+        lambda(word) @7:25-7:85
+          block @7:34-7:85
+            string @7:36-7:83
+              name word @7:38-7:42
+              text " has "
+              call @7:49-7:73
+                field .toString @7:49-7:71
+                  call @7:49-7:62
+                    field .length @7:49-7:60
+                      name word @7:49-7:53
+              text " letters"
+    call @8:3-8:32
+      name io::print @8:3-8:12
+      call @8:13-8:31
+        field .join @8:13-8:25
+          name shouted @8:13-8:20
+        string @8:26-8:30
+          text ", "
+    call @9:3-9:30
+      name io::print @9:3-9:12
+      call @9:13-9:29
+        field .join @9:13-9:23
+          name sizes @9:13-9:18
+        string @9:24-9:28
+          text ", "

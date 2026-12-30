@@ -1,0 +1,3 @@
+first name starting with B: Bruno
+no name starts with Z
+items within a budget of 50: 3

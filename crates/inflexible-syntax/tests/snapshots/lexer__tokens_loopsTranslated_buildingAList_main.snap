@@ -1,0 +1,112 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: loopsTranslated/buildingAList/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("string")
+  2:14  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("words")
+  5:13  Equals
+  5:15  LeftBracket
+  5:16  StringStart
+  5:17  StringText("map")
+  5:20  StringEnd
+  5:21  Comma
+  5:23  StringStart
+  5:24  StringText("builds")
+  5:30  StringEnd
+  5:31  Comma
+  5:33  StringStart
+  5:34  StringText("lists")
+  5:39  StringEnd
+  5:40  RightBracket
+  5:41  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("shouted")
+  6:15  Equals
+  6:17  LowerIdent("words")
+  6:22  Dot
+  6:23  LowerIdent("map")
+  6:26  LeftParen
+  6:27  LowerIdent("string")
+  6:33  ColonColon
+  6:35  LowerIdent("uppercase")
+  6:44  RightParen
+  6:45  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("sizes")
+  7:13  Equals
+  7:15  LowerIdent("words")
+  7:20  Dot
+  7:21  LowerIdent("map")
+  7:24  LeftParen
+  7:25  Fn
+  7:27  LeftParen
+  7:28  LowerIdent("word")
+  7:32  RightParen
+  7:34  LeftBrace
+  7:36  StringStart
+  7:37  InterpolationStart
+  7:38  LowerIdent("word")
+  7:42  InterpolationEnd
+  7:43  StringText(" has ")
+  7:48  InterpolationStart
+  7:49  LowerIdent("word")
+  7:53  Dot
+  7:54  LowerIdent("length")
+  7:60  LeftParen
+  7:61  RightParen
+  7:62  Dot
+  7:63  LowerIdent("toString")
+  7:71  LeftParen
+  7:72  RightParen
+  7:73  InterpolationEnd
+  7:74  StringText(" letters")
+  7:82  StringEnd
+  7:84  RightBrace
+  7:85  RightParen
+  7:86  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  LowerIdent("shouted")
+  8:20  Dot
+  8:21  LowerIdent("join")
+  8:25  LeftParen
+  8:26  StringStart
+  8:27  StringText(", ")
+  8:29  StringEnd
+  8:30  RightParen
+  8:31  RightParen
+  8:32  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  LowerIdent("sizes")
+  9:18  Dot
+  9:19  LowerIdent("join")
+  9:23  LeftParen
+  9:24  StringStart
+  9:25  StringText(", ")
+  9:27  StringEnd
+  9:28  RightParen
+  9:29  RightParen
+  9:30  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: false }
+ 11:1   Eof

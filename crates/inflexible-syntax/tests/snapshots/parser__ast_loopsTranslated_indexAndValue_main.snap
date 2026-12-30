@@ -1,0 +1,44 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: loopsTranslated/indexAndValue/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-6:2
+  block @3:23-6:2
+    let podium @4:3-4:41
+      list @4:16-4:41
+        string @4:17-4:22
+          text "Ana"
+        string @4:24-4:31
+          text "Bruno"
+        string @4:33-4:40
+          text "Carla"
+    call @5:3-5:27
+      name printNumbered @5:3-5:16
+      name podium @5:17-5:23
+      int 1 @5:25-5:26
+fn printNumbered(names: List(String), position: Int) -> Unit @9:1-18:2
+  doc "Carries the position next to the rest of the list; each call handles one name."
+  block @9:62-18:2
+    match @10:3-17:4
+      name names @10:9-10:14
+      arm [] -> @11:5-11:15
+        constructor Unit @11:11-11:15
+      arm [name, ..rest] -> @12:5-16:6
+        block @12:23-16:6
+          let line @13:7-13:49
+            string @13:18-13:49
+              call @13:20-13:39
+                field .toString @13:20-13:37
+                  name position @13:20-13:28
+              text ". "
+              name name @13:43-13:47
+          call @14:7-14:22
+            name io::print @14:7-14:16
+            name line @14:17-14:21
+          call @15:7-15:40
+            name printNumbered @15:7-15:20
+            name rest @15:21-15:25
+            binary + @15:27-15:39
+              name position @15:27-15:35
+              int 1 @15:38-15:39

@@ -1,0 +1,12 @@
+<p>Print a numbered list: each name with its position.</p>
+<h2>Traditional</h2>
+<pre>const podium = ["Ana", "Bruno", "Carla"];
+for (const [i, name] of podium.entries()) {
+  console.log(`${i + 1}. ${name}`);
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>The index is one more piece of loop state, so it travels as a parameter of a tail-recursive function, next to the rest of the list.</li>
+  <li>The alternative, <code>list::range(0, names.length())</code> with <code>names.at(i)</code>, reads worse: <code>at</code> returns an <code>Option</code>, so it needs a <code>None</code> arm that can never happen.</li>
+  <li>The list pattern <code>[name, ..rest]</code> takes the current element apart from the rest, and <code>[]</code> is where the loop ends.</li>
+</ul>

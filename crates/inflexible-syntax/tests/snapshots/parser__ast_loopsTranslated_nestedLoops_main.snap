@@ -1,0 +1,93 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: loopsTranslated/nestedLoops/main.ifx
+---
+import io @1:1-1:10
+import list @2:1-2:12
+pub fn main() -> Unit @4:1-9:2
+  block @4:23-9:2
+    call @5:3-5:35
+      field .each @5:3-5:25
+        call @5:3-5:20
+          name list::range @5:3-5:14
+          int 1 @5:15-5:16
+          int 4 @5:18-5:19
+      name printRow @5:26-5:34
+    let products @6:3-6:54
+      call @6:18-6:54
+        field .flatten @6:18-6:52
+          call @6:18-6:44
+            field .map @6:18-6:39
+              call @6:18-6:35
+                name list::range @6:18-6:29
+                int 1 @6:30-6:31
+                int 4 @6:33-6:34
+            name row @6:40-6:43
+    let total @7:3-7:67
+      call @7:15-7:67
+        field .fold @7:15-7:28
+          name products @7:15-7:23
+        int 0 @7:29-7:30
+        lambda(sum, product) @7:32-7:66
+          block @7:49-7:66
+            binary + @7:51-7:64
+              name sum @7:51-7:54
+              name product @7:57-7:64
+    call @8:3-8:88
+      name io::print @8:3-8:12
+      string @8:13-8:87
+        call @8:15-8:43
+          field .toString @8:15-8:41
+            call @8:15-8:32
+              field .length @8:15-8:30
+                name products @8:15-8:23
+        text " products, adding up to "
+        call @8:69-8:85
+          field .toString @8:69-8:83
+            name total @8:69-8:74
+fn row(n: Int) -> List(Int) @12:1-14:2
+  doc "One row of the table: n times 1 to 5."
+  block @12:29-14:2
+    call @13:3-13:45
+      field .map @13:3-13:24
+        call @13:3-13:20
+          name list::range @13:3-13:14
+          int 1 @13:15-13:16
+          int 6 @13:18-13:19
+      lambda(col) @13:25-13:44
+        block @13:33-13:44
+          binary * @13:35-13:42
+            name n @13:35-13:36
+            name col @13:39-13:42
+fn printRow(n: Int) -> Unit @16:1-18:2
+  block @16:29-18:2
+    call @17:3-17:38
+      name io::print @17:3-17:12
+      call @17:13-17:37
+        field .join @17:13-17:33
+          call @17:13-17:28
+            field .map @17:13-17:23
+              call @17:13-17:19
+                name row @17:13-17:16
+                name n @17:17-17:18
+            name pad @17:24-17:27
+        string @17:34-17:36
+fn pad(product: Int) -> String @21:1-27:2
+  doc "Right-aligns a product in three columns."
+  block @21:32-27:2
+    let text @22:3-22:32
+      call @22:14-22:32
+        field .toString @22:14-22:30
+          name product @22:14-22:21
+    match @23:3-26:4
+      call @23:9-23:22
+        field .length @23:9-23:20
+          name text @23:9-23:13
+      arm 1 -> @24:5-24:20
+        string @24:10-24:20
+          text "  "
+          name text @24:14-24:18
+      arm _ -> @25:5-25:19
+        string @25:10-25:19
+          text " "
+          name text @25:13-25:17

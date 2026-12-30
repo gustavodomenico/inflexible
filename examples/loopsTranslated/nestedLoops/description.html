@@ -1,0 +1,22 @@
+<p>Print a multiplication table with 3 rows and 5 columns, then add up all of its products.</p>
+<h2>Traditional</h2>
+<pre>for (let row = 1; row &lt;= 3; row++) {
+  let line = "";
+  for (let col = 1; col &lt;= 5; col++) {
+    line += String(row * col).padStart(3);
+  }
+  console.log(line);
+}
+
+const products = [];
+for (let row = 1; row &lt;= 3; row++) {
+  for (let col = 1; col &lt;= 5; col++) {
+    products.push(row * col);
+  }
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>The inner loop becomes a function of the outer counter, <code>row(n)</code>; the inner lambda captures <code>n</code>.</li>
+  <li>To print, <code>each</code> runs over the rows and <code>map</code> builds each line; to collect, <code>map</code> gives a list of rows and <code>flatten</code> joins them into one list.</li>
+  <li>Naming the inner loop avoids a lambda inside a lambda, and both uses share it.</li>
+</ul>

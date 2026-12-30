@@ -1,0 +1,15 @@
+<p>Add up a list of prices and find the highest one.</p>
+<h2>Traditional</h2>
+<pre>const prices = [12, 5, 30, 8];
+let total = 0;
+let highest = 0;
+for (const price of prices) {
+  total += price;
+  highest = Math.max(highest, price);
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>There is no mutation: each variable the loop updates becomes a <code>fold</code>, and its starting value becomes the explicit initial value.</li>
+  <li>The step receives the value so far and the element, and returns the next value; an existing function works too: <code>prices.fold(0, int::max)</code>.</li>
+  <li>One loop that updates two variables becomes two folds, each readable on its own line.</li>
+</ul>

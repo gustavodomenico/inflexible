@@ -1,0 +1,95 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: loopsTranslated/breakStatement/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-9:2
+  block @3:23-9:2
+    let names @4:3-4:51
+      list @4:15-4:51
+        string @4:16-4:21
+          text "Ana"
+        string @4:23-4:30
+          text "Bruno"
+        string @4:32-4:41
+          text "Beatriz"
+        string @4:43-4:50
+          text "Carla"
+    call @5:3-5:35
+      name io::print @5:3-5:12
+      call @5:13-5:34
+        name firstWith @5:13-5:22
+        name names @5:23-5:28
+        string @5:30-5:33
+          text "B"
+    call @6:3-6:35
+      name io::print @6:3-6:12
+      call @6:13-6:34
+        name firstWith @6:13-6:22
+        name names @6:23-6:28
+        string @6:30-6:33
+          text "Z"
+    let prices @7:3-7:35
+      list @7:16-7:35
+        int 20 @7:17-7:19
+        int 15 @7:21-7:23
+        int 10 @7:25-7:27
+        int 30 @7:29-7:31
+        int 5 @7:33-7:34
+    call @8:3-8:84
+      name io::print @8:3-8:12
+      string @8:13-8:83
+        text "items within a budget of 50: "
+        call @8:44-8:81
+          field .toString @8:44-8:79
+            call @8:44-8:70
+              name countWithin @8:44-8:55
+              name prices @8:56-8:62
+              int 50 @8:64-8:66
+              int 0 @8:68-8:69
+fn firstWith(names: List(String), prefix: String) -> String @11:1-16:2
+  block @11:61-16:2
+    match @12:3-15:4
+      call @12:9-12:56
+        field .find @12:9-12:19
+          name names @12:9-12:14
+        lambda(name) @12:20-12:55
+          block @12:29-12:55
+            call @12:31-12:53
+              field .hasPrefix @12:31-12:45
+                name name @12:31-12:35
+              name prefix @12:46-12:52
+      arm Some(found) -> @13:5-13:64
+        string @13:20-13:64
+          text "first name starting with "
+          name prefix @13:47-13:53
+          text ": "
+          name found @13:57-13:62
+      arm None -> @14:5-14:43
+        string @14:13-14:43
+          text "no name starts with "
+          name prefix @14:35-14:41
+fn countWithin(prices: List(Int), budget: Int, count: Int) -> Int @19:1-27:2
+  doc "Takes prices in order while they fit; the first one that does not fit ends the recursion."
+  block @19:67-27:2
+    match @20:3-26:4
+      name prices @20:9-20:15
+      arm [] -> @21:5-21:16
+        name count @21:11-21:16
+      arm [price, ..rest] -> @22:5-25:6
+        match @22:24-25:6
+          binary <= @22:30-22:45
+            name price @22:30-22:35
+            name budget @22:39-22:45
+          arm True -> @23:7-23:59
+            call @23:15-23:59
+              name countWithin @23:15-23:26
+              name rest @23:27-23:31
+              binary - @23:33-23:47
+                name budget @23:33-23:39
+                name price @23:42-23:47
+              binary + @23:49-23:58
+                name count @23:49-23:54
+                int 1 @23:57-23:58
+          arm False -> @24:7-24:21
+            name count @24:16-24:21

@@ -1,0 +1,10 @@
+import io
+
+pub fn main() -> Unit {
+  let names = ["Ana", "Bruno", "Carla"]
+  names.each(greet)
+}
+
+fn greet(name: String) -> Unit {
+  io::print("Hello, {name}!")
+}

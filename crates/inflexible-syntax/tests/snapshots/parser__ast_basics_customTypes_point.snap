@@ -1,0 +1,44 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: basics/customTypes/point.ifx
+---
+pub type Point @2:1-4:2
+  doc "A position on a grid."
+  constructor Point(x: Int, y: Int) @3:3-3:24
+pub fn new(x: Int, y: Int) -> Point @6:1-8:2
+  block @6:37-8:2
+    constructor Point @7:3-7:20
+      field x @7:9-7:13
+        name x @7:12-7:13
+      field y @7:15-7:19
+        name y @7:18-7:19
+pub fn moved(p: Point, dx: Int, dy: Int) -> Point @11:1-13:2
+  doc "A copy of the point, shifted; the original does not change."
+  block @11:51-13:2
+    constructor Point @12:3-12:39
+      copy of
+        name p @12:11-12:12
+      field x @12:14-12:25
+        binary + @12:17-12:25
+          field .x @12:17-12:20
+            name p @12:17-12:18
+          name dx @12:23-12:25
+      field y @12:27-12:38
+        binary + @12:30-12:38
+          field .y @12:30-12:33
+            name p @12:30-12:31
+          name dy @12:36-12:38
+pub fn toString(p: Point) -> String @15:1-17:2
+  block @15:37-17:2
+    string @16:3-16:41
+      text "("
+      call @16:6-16:20
+        field .toString @16:6-16:18
+          field .x @16:6-16:9
+            name p @16:6-16:7
+      text ", "
+      call @16:24-16:38
+        field .toString @16:24-16:36
+          field .y @16:24-16:27
+            name p @16:24-16:25
+      text ")"

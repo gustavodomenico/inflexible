@@ -1,0 +1,18 @@
+import io
+
+pub fn main() -> Unit {
+  let podium = ["Ana", "Bruno", "Carla"]
+  printNumbered(podium, 1)
+}
+
+// Carries the position next to the rest of the list; each call handles one name.
+fn printNumbered(names: List(String), position: Int) -> Unit {
+  match names {
+    [] -> Unit
+    [name, ..rest] -> {
+      let line = "{position.toString()}. {name}"
+      io::print(line)
+      printNumbered(rest, position + 1)
+    }
+  }
+}

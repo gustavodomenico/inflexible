@@ -1,0 +1,27 @@
+import io
+
+pub fn main() -> Unit {
+  let names = ["Ana", "Bruno", "Beatriz", "Carla"]
+  io::print(firstWith(names, "B"))
+  io::print(firstWith(names, "Z"))
+  let prices = [20, 15, 10, 30, 5]
+  io::print("items within a budget of 50: {countWithin(prices, 50, 0).toString()}")
+}
+
+fn firstWith(names: List(String), prefix: String) -> String {
+  match names.find(fn(name) { name.hasPrefix(prefix) }) {
+    Some(found) -> "first name starting with {prefix}: {found}"
+    None -> "no name starts with {prefix}"
+  }
+}
+
+// Takes prices in order while they fit; the first one that does not fit ends the recursion.
+fn countWithin(prices: List(Int), budget: Int, count: Int) -> Int {
+  match prices {
+    [] -> count
+    [price, ..rest] -> match price <= budget {
+      True -> countWithin(rest, budget - price, count + 1)
+      False -> count
+    }
+  }
+}

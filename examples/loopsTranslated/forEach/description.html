@@ -1,0 +1,12 @@
+<p>Greet every name in a list.</p>
+<h2>Traditional</h2>
+<pre>const names = ["Ana", "Bruno", "Carla"];
+for (const name of names) {
+  greet(name);
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>The loop variable becomes the parameter of the function given to <code>each</code>.</li>
+  <li><code>greet</code> is passed directly; a lambda that only forwards its argument, <code>fn(name) { greet(name) }</code>, is not allowed.</li>
+  <li><code>each</code> is for effects and returns <code>Unit</code>; to get values back, use <code>map</code>.</li>
+</ul>

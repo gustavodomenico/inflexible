@@ -1,0 +1,61 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: loopsTranslated/whileLoop/main.ifx
+---
+import io @1:1-1:10
+pub fn main() -> Unit @3:1-6:2
+  block @3:23-6:2
+    call @4:3-4:68
+      name io::print @4:3-4:12
+      string @4:13-4:67
+        text "6 reaches 1 in "
+        call @4:30-4:59
+          field .toString @4:30-4:57
+            call @4:30-4:48
+              name collatzSteps @4:30-4:42
+              int 6 @4:43-4:44
+              int 0 @4:46-4:47
+        text " steps"
+    call @5:3-5:70
+      name io::print @5:3-5:12
+      string @5:13-5:69
+        text "27 reaches 1 in "
+        call @5:31-5:61
+          field .toString @5:31-5:59
+            call @5:31-5:50
+              name collatzSteps @5:31-5:43
+              int 27 @5:44-5:46
+              int 0 @5:48-5:49
+        text " steps"
+fn collatzSteps(n: Int, steps: Int) -> Int @9:1-15:2
+  doc "The parameters are the loop's state: the current number and the steps taken so far."
+  block @9:44-15:2
+    match @10:3-14:4
+      binary == @10:9-10:15
+        name n @10:9-10:10
+        int 1 @10:14-10:15
+      binary % @10:17-10:22
+        name n @10:17-10:18
+        int 2 @10:21-10:22
+      arm True, _ -> @11:5-11:21
+        name steps @11:16-11:21
+      arm False, 0 -> @12:5-12:47
+        call @12:17-12:47
+          name collatzSteps @12:17-12:29
+          binary / @12:30-12:35
+            name n @12:30-12:31
+            int 2 @12:34-12:35
+          binary + @12:37-12:46
+            name steps @12:37-12:42
+            int 1 @12:45-12:46
+      arm False, _ -> @13:5-13:51
+        call @13:17-13:51
+          name collatzSteps @13:17-13:29
+          binary + @13:30-13:39
+            binary * @13:30-13:35
+              int 3 @13:30-13:31
+              name n @13:34-13:35
+            int 1 @13:38-13:39
+          binary + @13:41-13:50
+            name steps @13:41-13:46
+            int 1 @13:49-13:50

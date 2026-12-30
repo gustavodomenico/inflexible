@@ -1,0 +1,14 @@
+<p>Count from 0 to 4, printing each number squared, then count down from 3 to 1.</p>
+<h2>Traditional</h2>
+<pre>for (let i = 0; i &lt; 5; i++) {
+  console.log(`${i} squared is ${i * i}`);
+}
+for (let i = 3; i &gt;= 1; i--) {
+  console.log(`${i}...`);
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>The counter is a list: <code>list::range(0, 5)</code> is <code>[0, 1, 2, 3, 4]</code>; the end is exclusive, like <code>i &lt; 5</code>.</li>
+  <li>The loop body becomes a function that receives the counter, passed directly to <code>each</code>.</li>
+  <li>There is no <code>i--</code>: to count down, reverse the range.</li>
+</ul>

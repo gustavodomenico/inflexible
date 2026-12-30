@@ -1,0 +1,2 @@
+MAP, BUILDS, LISTS
+map has 3 letters, builds has 6 letters, lists has 5 letters

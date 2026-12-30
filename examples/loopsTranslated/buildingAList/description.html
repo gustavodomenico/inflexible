@@ -1,0 +1,16 @@
+<p>Build two new lists from a list of words: the words in uppercase, and a sentence about each
+word's length.</p>
+<h2>Traditional</h2>
+<pre>const words = ["map", "builds", "lists"];
+const shouted = [];
+const sizes = [];
+for (const word of words) {
+  shouted.push(word.toUpperCase());
+  sizes.push(`${word} has ${word.length} letters`);
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>An empty list filled with <code>push</code> becomes <code>map</code>: it returns the new list, and the original never changes.</li>
+  <li>A method passed as a value keeps its prefix: <code>words.map(string::uppercase)</code>.</li>
+  <li>The new list has exactly one element per element of the original, in the same order.</li>
+</ul>

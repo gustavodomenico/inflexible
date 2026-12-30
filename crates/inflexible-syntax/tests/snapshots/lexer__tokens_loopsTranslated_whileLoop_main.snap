@@ -1,0 +1,132 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: loopsTranslated/whileLoop/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  RightParen
+  3:15  Arrow
+  3:18  UpperIdent("Unit")
+  3:23  LeftBrace
+  3:24  Newline { blank_line_after: false }
+  4:3   LowerIdent("io")
+  4:5   ColonColon
+  4:7   LowerIdent("print")
+  4:12  LeftParen
+  4:13  StringStart
+  4:14  StringText("6 reaches 1 in ")
+  4:29  InterpolationStart
+  4:30  LowerIdent("collatzSteps")
+  4:42  LeftParen
+  4:43  Int("6")
+  4:44  Comma
+  4:46  Int("0")
+  4:47  RightParen
+  4:48  Dot
+  4:49  LowerIdent("toString")
+  4:57  LeftParen
+  4:58  RightParen
+  4:59  InterpolationEnd
+  4:60  StringText(" steps")
+  4:66  StringEnd
+  4:67  RightParen
+  4:68  Newline { blank_line_after: false }
+  5:3   LowerIdent("io")
+  5:5   ColonColon
+  5:7   LowerIdent("print")
+  5:12  LeftParen
+  5:13  StringStart
+  5:14  StringText("27 reaches 1 in ")
+  5:30  InterpolationStart
+  5:31  LowerIdent("collatzSteps")
+  5:43  LeftParen
+  5:44  Int("27")
+  5:46  Comma
+  5:48  Int("0")
+  5:49  RightParen
+  5:50  Dot
+  5:51  LowerIdent("toString")
+  5:59  LeftParen
+  5:60  RightParen
+  5:61  InterpolationEnd
+  5:62  StringText(" steps")
+  5:68  StringEnd
+  5:69  RightParen
+  5:70  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Comment("The parameters are the loop's state: the current number and the steps taken so far.")
+  8:87  Newline { blank_line_after: false }
+  9:1   Fn
+  9:4   LowerIdent("collatzSteps")
+  9:16  LeftParen
+  9:17  LowerIdent("n")
+  9:18  Colon
+  9:20  UpperIdent("Int")
+  9:23  Comma
+  9:25  LowerIdent("steps")
+  9:30  Colon
+  9:32  UpperIdent("Int")
+  9:35  RightParen
+  9:37  Arrow
+  9:40  UpperIdent("Int")
+  9:44  LeftBrace
+  9:45  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("n")
+ 10:11  EqualEqual
+ 10:14  Int("1")
+ 10:15  Comma
+ 10:17  LowerIdent("n")
+ 10:19  Percent
+ 10:21  Int("2")
+ 10:23  LeftBrace
+ 10:24  Newline { blank_line_after: false }
+ 11:5   UpperIdent("True")
+ 11:9   Comma
+ 11:11  Underscore
+ 11:13  Arrow
+ 11:16  LowerIdent("steps")
+ 11:21  Newline { blank_line_after: false }
+ 12:5   UpperIdent("False")
+ 12:10  Comma
+ 12:12  Int("0")
+ 12:14  Arrow
+ 12:17  LowerIdent("collatzSteps")
+ 12:29  LeftParen
+ 12:30  LowerIdent("n")
+ 12:32  Slash
+ 12:34  Int("2")
+ 12:35  Comma
+ 12:37  LowerIdent("steps")
+ 12:43  Plus
+ 12:45  Int("1")
+ 12:46  RightParen
+ 12:47  Newline { blank_line_after: false }
+ 13:5   UpperIdent("False")
+ 13:10  Comma
+ 13:12  Underscore
+ 13:14  Arrow
+ 13:17  LowerIdent("collatzSteps")
+ 13:29  LeftParen
+ 13:30  Int("3")
+ 13:32  Star
+ 13:34  LowerIdent("n")
+ 13:36  Plus
+ 13:38  Int("1")
+ 13:39  Comma
+ 13:41  LowerIdent("steps")
+ 13:47  Plus
+ 13:49  Int("1")
+ 13:50  RightParen
+ 13:51  Newline { blank_line_after: false }
+ 14:3   RightBrace
+ 14:4   Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: false }
+ 16:1   Eof

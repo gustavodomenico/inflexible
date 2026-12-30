@@ -1,0 +1,10 @@
+import int
+import io
+
+pub fn main() -> Unit {
+  let prices = [12, 5, 30, 8]
+  let total = prices.fold(0, fn(sum, price) { sum + price })
+  let highest = prices.fold(0, int::max)
+  io::print("total: {total.toString()}")
+  io::print("highest: {highest.toString()}")
+}

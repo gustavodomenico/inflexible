@@ -1,0 +1,23 @@
+<p>Find the first name with a given prefix, and count how many prices fit in a budget, stopping at
+the first one that does not.</p>
+<h2>Traditional</h2>
+<pre>let found = null;
+for (const name of names) {
+  if (name.startsWith("B")) {
+    found = name;
+    break;
+  }
+}
+
+let count = 0;
+for (const price of prices) {
+  if (price &gt; budget) break;
+  budget -= price;
+  count++;
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>Stopping at the first match is <code>find</code>, which returns an <code>Option</code>: <code>None</code> instead of a <code>null</code> sentinel, and <code>match</code> makes you handle it.</li>
+  <li>When no list function stops early the way you need, write the recursion: not making the recursive call is the <code>break</code>.</li>
+  <li>The 5 at the end would fit, but the count stops at 30, exactly like <code>break</code>; <code>filter</code> would have counted it.</li>
+</ul>

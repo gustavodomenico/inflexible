@@ -1,0 +1,6 @@
+corner: (0, 0), x = 0
+area: 12
+moved corner: (2, 5)
+original corner: (0, 0)
+at the origin
+spans x from 2 to 6

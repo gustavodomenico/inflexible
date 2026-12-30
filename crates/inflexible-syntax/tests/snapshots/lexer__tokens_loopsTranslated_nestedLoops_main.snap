@@ -1,0 +1,232 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: loopsTranslated/nestedLoops/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("list")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   LowerIdent("list")
+  5:7   ColonColon
+  5:9   LowerIdent("range")
+  5:14  LeftParen
+  5:15  Int("1")
+  5:16  Comma
+  5:18  Int("4")
+  5:19  RightParen
+  5:20  Dot
+  5:21  LowerIdent("each")
+  5:25  LeftParen
+  5:26  LowerIdent("printRow")
+  5:34  RightParen
+  5:35  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("products")
+  6:16  Equals
+  6:18  LowerIdent("list")
+  6:22  ColonColon
+  6:24  LowerIdent("range")
+  6:29  LeftParen
+  6:30  Int("1")
+  6:31  Comma
+  6:33  Int("4")
+  6:34  RightParen
+  6:35  Dot
+  6:36  LowerIdent("map")
+  6:39  LeftParen
+  6:40  LowerIdent("row")
+  6:43  RightParen
+  6:44  Dot
+  6:45  LowerIdent("flatten")
+  6:52  LeftParen
+  6:53  RightParen
+  6:54  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("total")
+  7:13  Equals
+  7:15  LowerIdent("products")
+  7:23  Dot
+  7:24  LowerIdent("fold")
+  7:28  LeftParen
+  7:29  Int("0")
+  7:30  Comma
+  7:32  Fn
+  7:34  LeftParen
+  7:35  LowerIdent("sum")
+  7:38  Comma
+  7:40  LowerIdent("product")
+  7:47  RightParen
+  7:49  LeftBrace
+  7:51  LowerIdent("sum")
+  7:55  Plus
+  7:57  LowerIdent("product")
+  7:65  RightBrace
+  7:66  RightParen
+  7:67  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  InterpolationStart
+  8:15  LowerIdent("products")
+  8:23  Dot
+  8:24  LowerIdent("length")
+  8:30  LeftParen
+  8:31  RightParen
+  8:32  Dot
+  8:33  LowerIdent("toString")
+  8:41  LeftParen
+  8:42  RightParen
+  8:43  InterpolationEnd
+  8:44  StringText(" products, adding up to ")
+  8:68  InterpolationStart
+  8:69  LowerIdent("total")
+  8:74  Dot
+  8:75  LowerIdent("toString")
+  8:83  LeftParen
+  8:84  RightParen
+  8:85  InterpolationEnd
+  8:86  StringEnd
+  8:87  RightParen
+  8:88  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Comment("One row of the table: n times 1 to 5.")
+ 11:41  Newline { blank_line_after: false }
+ 12:1   Fn
+ 12:4   LowerIdent("row")
+ 12:7   LeftParen
+ 12:8   LowerIdent("n")
+ 12:9   Colon
+ 12:11  UpperIdent("Int")
+ 12:14  RightParen
+ 12:16  Arrow
+ 12:19  UpperIdent("List")
+ 12:23  LeftParen
+ 12:24  UpperIdent("Int")
+ 12:27  RightParen
+ 12:29  LeftBrace
+ 12:30  Newline { blank_line_after: false }
+ 13:3   LowerIdent("list")
+ 13:7   ColonColon
+ 13:9   LowerIdent("range")
+ 13:14  LeftParen
+ 13:15  Int("1")
+ 13:16  Comma
+ 13:18  Int("6")
+ 13:19  RightParen
+ 13:20  Dot
+ 13:21  LowerIdent("map")
+ 13:24  LeftParen
+ 13:25  Fn
+ 13:27  LeftParen
+ 13:28  LowerIdent("col")
+ 13:31  RightParen
+ 13:33  LeftBrace
+ 13:35  LowerIdent("n")
+ 13:37  Star
+ 13:39  LowerIdent("col")
+ 13:43  RightBrace
+ 13:44  RightParen
+ 13:45  Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Fn
+ 16:4   LowerIdent("printRow")
+ 16:12  LeftParen
+ 16:13  LowerIdent("n")
+ 16:14  Colon
+ 16:16  UpperIdent("Int")
+ 16:19  RightParen
+ 16:21  Arrow
+ 16:24  UpperIdent("Unit")
+ 16:29  LeftBrace
+ 16:30  Newline { blank_line_after: false }
+ 17:3   LowerIdent("io")
+ 17:5   ColonColon
+ 17:7   LowerIdent("print")
+ 17:12  LeftParen
+ 17:13  LowerIdent("row")
+ 17:16  LeftParen
+ 17:17  LowerIdent("n")
+ 17:18  RightParen
+ 17:19  Dot
+ 17:20  LowerIdent("map")
+ 17:23  LeftParen
+ 17:24  LowerIdent("pad")
+ 17:27  RightParen
+ 17:28  Dot
+ 17:29  LowerIdent("join")
+ 17:33  LeftParen
+ 17:34  StringStart
+ 17:35  StringEnd
+ 17:36  RightParen
+ 17:37  RightParen
+ 17:38  Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: true }
+ 20:1   Comment("Right-aligns a product in three columns.")
+ 20:44  Newline { blank_line_after: false }
+ 21:1   Fn
+ 21:4   LowerIdent("pad")
+ 21:7   LeftParen
+ 21:8   LowerIdent("product")
+ 21:15  Colon
+ 21:17  UpperIdent("Int")
+ 21:20  RightParen
+ 21:22  Arrow
+ 21:25  UpperIdent("String")
+ 21:32  LeftBrace
+ 21:33  Newline { blank_line_after: false }
+ 22:3   Let
+ 22:7   LowerIdent("text")
+ 22:12  Equals
+ 22:14  LowerIdent("product")
+ 22:21  Dot
+ 22:22  LowerIdent("toString")
+ 22:30  LeftParen
+ 22:31  RightParen
+ 22:32  Newline { blank_line_after: false }
+ 23:3   Match
+ 23:9   LowerIdent("text")
+ 23:13  Dot
+ 23:14  LowerIdent("length")
+ 23:20  LeftParen
+ 23:21  RightParen
+ 23:23  LeftBrace
+ 23:24  Newline { blank_line_after: false }
+ 24:5   Int("1")
+ 24:7   Arrow
+ 24:10  StringStart
+ 24:11  StringText("  ")
+ 24:13  InterpolationStart
+ 24:14  LowerIdent("text")
+ 24:18  InterpolationEnd
+ 24:19  StringEnd
+ 24:20  Newline { blank_line_after: false }
+ 25:5   Underscore
+ 25:7   Arrow
+ 25:10  StringStart
+ 25:11  StringText(" ")
+ 25:12  InterpolationStart
+ 25:13  LowerIdent("text")
+ 25:17  InterpolationEnd
+ 25:18  StringEnd
+ 25:19  Newline { blank_line_after: false }
+ 26:3   RightBrace
+ 26:4   Newline { blank_line_after: false }
+ 27:1   RightBrace
+ 27:2   Newline { blank_line_after: false }
+ 28:1   Eof

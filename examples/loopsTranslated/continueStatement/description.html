@@ -1,0 +1,18 @@
+<p>Skip the readings that are not positive: print the others, then square them.</p>
+<h2>Traditional</h2>
+<pre>const readings = [4, -1, 7, 0, -3, 2];
+for (const n of readings) {
+  if (n &lt;= 0) continue;
+  console.log(`reading: ${n}`);
+}
+const squares = [];
+for (const n of readings) {
+  if (n &lt;= 0) continue;
+  squares.push(n * n);
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li><code>continue</code> becomes <code>filter</code>, with the condition turned around: <code>continue</code> says what to skip, <code>filter</code> says what to keep.</li>
+  <li>A loop that skips and also transforms is <code>filter</code> followed by <code>map</code>, read from left to right in the order they run.</li>
+  <li>The condition gets a name, <code>isPositive</code>, and is passed directly to both pipelines.</li>
+</ul>

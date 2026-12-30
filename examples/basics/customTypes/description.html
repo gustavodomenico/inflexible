@@ -1,0 +1,8 @@
+<p>Declare a <code>Point</code> and a <code>Rectangle</code> that has a <code>Point</code> inside it, then build, read, copy and match them.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>Each file declares at most one type, named after the file: <code>point.ifx</code> defines <code>Point</code>, <code>rectangle.ifx</code> defines <code>Rectangle</code>. To nest one in another, import its module and use the type in a field.</li>
+  <li>Values are built only inside their own module (<code>point::new</code>, <code>rectangle::new</code>), but fields can be read anywhere, nested ones too: <code>room.corner.x</code>.</li>
+  <li>Nothing changes in place: <code>Rectangle(..r, corner: ...)</code> is a copy with one field replaced, so <code>room</code> keeps its original corner.</li>
+  <li>Patterns go inside nested values: <code>rectangle::Rectangle(corner: point::Point(x: 0, y: 0), ...)</code>.</li>
+</ul>

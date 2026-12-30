@@ -1,0 +1,25 @@
+import io
+import point
+import rectangle
+
+pub fn main() -> Unit {
+  let room = rectangle::new(point::new(0, 0), 4, 3)
+  let shifted = room.moved(2, 5)
+  io::print("corner: {room.corner.toString()}, x = {room.corner.x.toString()}")
+  io::print("area: {room.area().toString()}")
+  io::print("moved corner: {shifted.corner.toString()}")
+  io::print("original corner: {room.corner.toString()}")
+  io::print(describe(room))
+  io::print(describe(shifted))
+}
+
+// Patterns go inside nested values too.
+fn describe(r: Rectangle) -> String {
+  match r {
+    rectangle::Rectangle(corner: point::Point(x: 0, y: 0), width: _, height: _) -> "at the origin"
+    rectangle::Rectangle(corner: point::Point(x: x, y: _), width: w, height: _) -> {
+      let right = x + w
+      "spans x from {x.toString()} to {right.toString()}"
+    }
+  }
+}

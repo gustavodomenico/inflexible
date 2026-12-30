@@ -1,0 +1,15 @@
+import io
+import list
+
+pub fn main() -> Unit {
+  list::range(0, 5).each(printSquare)
+  list::range(1, 4).reverse().each(printCountdown)
+}
+
+fn printSquare(i: Int) -> Unit {
+  io::print("{i.toString()} squared is {(i * i).toString()}")
+}
+
+fn printCountdown(i: Int) -> Unit {
+  io::print("{i.toString()}...")
+}

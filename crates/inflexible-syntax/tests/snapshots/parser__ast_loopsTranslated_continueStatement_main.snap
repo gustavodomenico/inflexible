@@ -1,0 +1,63 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: loopsTranslated/continueStatement/main.ifx
+---
+import int @1:1-1:11
+import io @2:1-2:10
+pub fn main() -> Unit @4:1-9:2
+  block @4:23-9:2
+    let readings @5:3-5:38
+      list @5:18-5:38
+        int 4 @5:19-5:20
+        negate - @5:22-5:24
+          int 1 @5:23-5:24
+        int 7 @5:26-5:27
+        int 0 @5:29-5:30
+        negate - @5:32-5:34
+          int 3 @5:33-5:34
+        int 2 @5:36-5:37
+    call @6:3-6:49
+      field .each @6:3-6:35
+        call @6:3-6:30
+          field .filter @6:3-6:18
+            name readings @6:3-6:11
+          name isPositive @6:19-6:29
+      name printReading @6:36-6:48
+    let squares @7:3-7:65
+      call @7:17-7:65
+        field .map @7:17-7:48
+          call @7:17-7:44
+            field .filter @7:17-7:32
+              name readings @7:17-7:25
+            name isPositive @7:33-7:43
+        lambda(n) @7:49-7:64
+          block @7:55-7:64
+            binary * @7:57-7:62
+              name n @7:57-7:58
+              name n @7:61-7:62
+    call @8:3-8:64
+      name io::print @8:3-8:12
+      string @8:13-8:63
+        text "squares: "
+        call @8:24-8:61
+          field .join @8:24-8:55
+            call @8:24-8:50
+              field .map @8:24-8:35
+                name squares @8:24-8:31
+              name int::toString @8:36-8:49
+          string @8:56-8:60
+            text ", "
+fn isPositive(n: Int) -> Bool @11:1-13:2
+  block @11:31-13:2
+    binary > @12:3-12:8
+      name n @12:3-12:4
+      int 0 @12:7-12:8
+fn printReading(n: Int) -> Unit @15:1-17:2
+  block @15:33-17:2
+    call @16:3-16:39
+      name io::print @16:3-16:12
+      string @16:13-16:38
+        text "reading: "
+        call @16:24-16:36
+          field .toString @16:24-16:34
+            name n @16:24-16:25

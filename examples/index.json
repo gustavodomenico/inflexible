@@ -8,7 +8,8 @@
         { "id": "integers", "title": "Integers" },
         { "id": "floats", "title": "Floats" },
         { "id": "strings", "title": "Strings" },
-        { "id": "boolAndMatch", "title": "Bool and match" }
+        { "id": "boolAndMatch", "title": "Bool and match" },
+        { "id": "customTypes", "title": "Custom types" }
       ]
     },
     {
@@ -20,6 +21,21 @@
         { "id": "eachMapFilter", "title": "each, map and filter" },
         { "id": "fold", "title": "fold" },
         { "id": "fizzBuzz", "title": "FizzBuzz" }
+      ]
+    },
+    {
+      "id": "loopsTranslated",
+      "title": "Loops, translated",
+      "examples": [
+        { "id": "countingFor", "title": "Counting for" },
+        { "id": "forEach", "title": "for each" },
+        { "id": "whileLoop", "title": "while" },
+        { "id": "accumulator", "title": "Accumulator" },
+        { "id": "buildingAList", "title": "Building a list" },
+        { "id": "continueStatement", "title": "continue" },
+        { "id": "breakStatement", "title": "break" },
+        { "id": "nestedLoops", "title": "Nested loops" },
+        { "id": "indexAndValue", "title": "Index and value" }
       ]
     },
     {

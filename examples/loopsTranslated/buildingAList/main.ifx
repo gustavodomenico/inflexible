@@ -1,0 +1,10 @@
+import io
+import string
+
+pub fn main() -> Unit {
+  let words = ["map", "builds", "lists"]
+  let shouted = words.map(string::uppercase)
+  let sizes = words.map(fn(word) { "{word} has {word.length().toString()} letters" })
+  io::print(shouted.join(", "))
+  io::print(sizes.join(", "))
+}

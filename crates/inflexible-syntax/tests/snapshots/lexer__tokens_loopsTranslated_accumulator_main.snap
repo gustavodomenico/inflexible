@@ -1,0 +1,103 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: loopsTranslated/accumulator/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("int")
+  1:11  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("prices")
+  5:14  Equals
+  5:16  LeftBracket
+  5:17  Int("12")
+  5:19  Comma
+  5:21  Int("5")
+  5:22  Comma
+  5:24  Int("30")
+  5:26  Comma
+  5:28  Int("8")
+  5:29  RightBracket
+  5:30  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("total")
+  6:13  Equals
+  6:15  LowerIdent("prices")
+  6:21  Dot
+  6:22  LowerIdent("fold")
+  6:26  LeftParen
+  6:27  Int("0")
+  6:28  Comma
+  6:30  Fn
+  6:32  LeftParen
+  6:33  LowerIdent("sum")
+  6:36  Comma
+  6:38  LowerIdent("price")
+  6:43  RightParen
+  6:45  LeftBrace
+  6:47  LowerIdent("sum")
+  6:51  Plus
+  6:53  LowerIdent("price")
+  6:59  RightBrace
+  6:60  RightParen
+  6:61  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("highest")
+  7:15  Equals
+  7:17  LowerIdent("prices")
+  7:23  Dot
+  7:24  LowerIdent("fold")
+  7:28  LeftParen
+  7:29  Int("0")
+  7:30  Comma
+  7:32  LowerIdent("int")
+  7:35  ColonColon
+  7:37  LowerIdent("max")
+  7:40  RightParen
+  7:41  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  StringText("total: ")
+  8:21  InterpolationStart
+  8:22  LowerIdent("total")
+  8:27  Dot
+  8:28  LowerIdent("toString")
+  8:36  LeftParen
+  8:37  RightParen
+  8:38  InterpolationEnd
+  8:39  StringEnd
+  8:40  RightParen
+  8:41  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  StringStart
+  9:14  StringText("highest: ")
+  9:23  InterpolationStart
+  9:24  LowerIdent("highest")
+  9:31  Dot
+  9:32  LowerIdent("toString")
+  9:40  LeftParen
+  9:41  RightParen
+  9:42  InterpolationEnd
+  9:43  StringEnd
+  9:44  RightParen
+  9:45  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: false }
+ 11:1   Eof

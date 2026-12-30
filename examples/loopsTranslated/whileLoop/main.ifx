@@ -1,0 +1,15 @@
+import io
+
+pub fn main() -> Unit {
+  io::print("6 reaches 1 in {collatzSteps(6, 0).toString()} steps")
+  io::print("27 reaches 1 in {collatzSteps(27, 0).toString()} steps")
+}
+
+// The parameters are the loop's state: the current number and the steps taken so far.
+fn collatzSteps(n: Int, steps: Int) -> Int {
+  match n == 1, n % 2 {
+    True, _ -> steps
+    False, 0 -> collatzSteps(n / 2, steps + 1)
+    False, _ -> collatzSteps(3 * n + 1, steps + 1)
+  }
+}

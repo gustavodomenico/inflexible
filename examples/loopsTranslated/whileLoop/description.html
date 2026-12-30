@@ -1,0 +1,15 @@
+<p>Count the steps of the Collatz sequence: halve an even number, turn an odd one into
+<code>3n + 1</code>, and stop when it reaches 1.</p>
+<h2>Traditional</h2>
+<pre>let n = 27;
+let steps = 0;
+while (n !== 1) {
+  n = n % 2 === 0 ? n / 2 : 3 * n + 1;
+  steps++;
+}</pre>
+<h2>What to notice</h2>
+<ul>
+  <li>The variables the loop changes become parameters; their starting values are the arguments of the first call, <code>collatzSteps(27, 0)</code>.</li>
+  <li>The condition becomes a <code>match</code>: one arm returns the result, the others call the function again with the next state.</li>
+  <li>The recursive calls are tail calls, so they use no stack, however many steps the loop takes.</li>
+</ul>
