@@ -1,0 +1,1131 @@
+# Inflexible: language specification
+
+Document version: 0.1 (draft reviewed on 2026-12-30)
+
+Inflexible is a functional, statically typed and fully immutable language built for learning.
+The name comes from its central rule: **there is exactly one way to do each thing**.
+
+Source files use the `.ifx` extension.
+
+---
+
+## 1. Philosophy
+
+> Inflexible has exactly one way to do each thing. When two forms express the same idea, one of
+> them is removed. Readability beats brevity. Explicit beats implicit. The compiler enforces the
+> rules, not conventions.
+
+Direct consequences:
+
+- **There are no warnings.** Code is either correct or a compile error.
+- **Nothing may be left over.** An unused variable, parameter or import is an error.
+- **Layout is unique too.** Code that is not in canonical format does not compile (section 8).
+- When a future decision has two reasonable alternatives, the one that keeps a single way of
+  expressing the idea wins.
+
+---
+
+## 2. Lexical structure
+
+### 2.1 Encoding and lines
+
+- Files are UTF-8, use LF line endings and end with a newline.
+- There are no semicolons. Declarations, `let`s and `match` arms are separated by newlines.
+  Newlines inside `( )` and `[ ]` are not separators, so calls, parameter lists and list
+  literals can span several lines.
+
+### 2.2 Comments
+
+- The only comment is the line comment `//`, and it **always sits on its own line**. A comment at
+  the end of a line of code is an error.
+- There are no block comments and no `///`.
+- **Documentation:** a block of `//` lines immediately above a top-level `fn`, `type` or `let`,
+  with no blank line in between, is the documentation of that declaration.
+
+```
+// Computes the n-th Fibonacci number.
+// Counting starts at fib(0) == 0.
+pub fn fib(n: Int) -> Int {
+  fibStep(n, 0, 1)
+}
+```
+
+### 2.3 Identifiers
+
+| Category | Form | Examples |
+|---|---|---|
+| values, functions, parameters, modules, folders | camelCase | `userName`, `parseHttpUrl`, `httpClient` |
+| types, constructors, type variables | PascalCase | `User`, `HttpClient`, `T`, `Element` |
+
+Rules enforced by the compiler:
+
+- ASCII letters and digits only; starts with a letter.
+- **Two consecutive uppercase letters are forbidden**: acronyms are written as words
+  (`userId`, `HttpUrl`; never `userID`, `HTTPUrl`).
+- The `_` character **never** appears in identifiers.
+
+### 2.4 Keywords
+
+```
+fn  pub  type  let  match  import  and  or  not
+```
+
+`True`, `False`, `Some`, `None`, `Ok`, `Err` and `Unit` are not keywords: they are constructors
+defined in the prelude (section 3.1).
+
+### 2.5 Numeric literals
+
+**Integers:** decimal only. There is no hexadecimal, binary or octal.
+
+- No leading zeros (`0` is valid; `007` is an error).
+- Up to 4 digits: no separator (`7`, `1000`).
+- 5 digits or more: the `_` separator is **mandatory**, in groups of 3 counted from the right.
+
+```
+1000          // ok
+10_000        // ok
+1_000_000     // ok
+10000         // error: write 10_000
+1_000         // error: separator only from 5 digits on
+1_0000        // error: groups of 3
+```
+
+**Floats:** always with digits on both sides of the point.
+
+- The integer part follows the integer rules (`1_000_000.5`).
+- The fractional part has no separator and does not end in zero, except when it is exactly `0`
+  (`1.5`, `1.0`, `2.25`; never `1.50`).
+- There is no `1.`, `.5` or scientific notation.
+
+Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
+
+### 2.6 Strings
+
+- Double quotes only. There are no single quotes and no multi-line strings.
+- Valid escapes, and only these: `\n`, `\t`, `\"`, `\\`, `\{`.
+- **Interpolation:** `{expression}` inside a string inserts the value of the expression, which
+  must have type `String` (there is no implicit conversion).
+
+```
+"hello, {name}"
+"{name} is {int::toString(age)} years old"
+"literal brace: \{"
+```
+
+- A line that exceeds 100 columns because of a string literal is an error: split the text into
+  `let`s. Long texts belong in resource files (section 13, module `resource`).
+
+---
+
+## 3. Types
+
+### 3.1 Built-in types (prelude)
+
+| Type | Description |
+|---|---|
+| `Int` | **arbitrary precision** integer: never overflows |
+| `Float` | 64-bit floating point; `NaN` and `Infinity` do not exist |
+| `Bool` | `type Bool { True False }` |
+| `String` | immutable UTF-8 text; the unit of text is the grapheme |
+| `List(T)` | immutable sequence (persistent vector) |
+| `Option(T)` | `Some(value)` or `None` |
+| `Result(T, E)` | `Ok(value)` or `Err(error)` |
+| `Unit` | `type Unit { Unit }`: the "nothing useful" value |
+
+Built-in types and their constructors are always available, without `import` and without a
+prefix.
+
+There are no tuples (use records), no `Char` (use `String`), no arrays (use `List`) and no
+`null`.
+
+### 3.2 Generics
+
+Type parameters are written in parentheses: `List(Int)`, `Result(User, String)`,
+`Option(List(String))`.
+
+Type variables are PascalCase names introduced simply by being used in a signature, with no
+`<T>` declaration:
+
+```
+pub fn countWhere(xs: List(T), condition: fn(T) -> Bool) -> Int {
+  list::length(list::filter(xs, condition))
+}
+```
+
+A PascalCase name in type position is, in this order: a built-in type, the module's own type,
+the type of an imported module, or a type variable. A type variable cannot have the name of any
+of the first three.
+
+A generic function knows nothing about `T`. Behavior over `T` is received as a function:
+
+```
+pub fn render(xs: List(T), show: fn(T) -> String) -> String {
+  string::join(list::map(xs, show), ", ")
+}
+```
+
+### 3.3 Function types
+
+Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
+`fn(A, B) -> R`, `fn() -> Unit`.
+
+### 3.4 Conversions
+
+- There is no implicit conversion and no cast. Operators never mix types: `1 + 2.0` is an error.
+- Every conversion is a function named `to<Target>` or `from<Source>`. There is no `parse`.
+- Each conversion between two types exists **exactly once**:
+  - in the module of the source type, as `toX` (`int::toString`, `string::toInt`);
+  - `fromX` only exists when the source module is not yours (`user::fromString`).
+- The compiler validates signatures: `toX` takes the module's own type and returns `X`,
+  `Option(X)` or `Result(X, E)`; `fromX` takes `X` and returns the module's own type, an
+  `Option` of it or a `Result` of it. It is an error for `a::toB` and `b::fromA` to coexist.
+- Rounding functions are operations, not conversions: `float::truncate`, `float::round`,
+  `float::floor`, `float::ceiling` return `Int`. There is no `float::toInt`.
+
+### 3.5 Equality and ordering
+
+- `==` and `!=` compare values of the same type structurally. Functions are not comparable:
+  using `==` on a function type, including through a type variable, is a compile error.
+- `<`, `<=`, `>`, `>=` only exist for `Int` and `Float`. To order other types, use the stdlib
+  `compare` functions, which return `order::Order`.
+
+---
+
+## 4. Modules and declarations
+
+### 4.1 Files and modules
+
+- Each file is a module. The module name is the file name (camelCase, `.ifx` extension). There
+  is no `module` declaration.
+- The project root is the folder of the file passed to `inflexible run`.
+- Subfolders form paths: `geometry/shape.ifx` is imported as `import geometry::shape`.
+- A module has **at most one type**, and that type has the module name in PascalCase
+  (`user.ifx` defines `User`). A module may have no type at all.
+
+### 4.2 Imports
+
+```
+import geometry::shape
+import list
+import user
+```
+
+- `import` is mandatory for every module used, including stdlib modules.
+- At the use site only the last segment of the path is written: `shape::area(s)`.
+- There is no `import ... as` and no importing of individual names.
+- Two imports with the same last segment are an error. A project module cannot have the name of
+  a stdlib module.
+- Circular imports are an error: dependencies form a tree.
+- `import user` also makes the type name `User` available, without prefix, in type positions.
+
+### 4.3 How names are written: context decides
+
+| Where you are | How you write it | What is an error |
+|---|---|---|
+| inside the owning module | `validateAge(x)`, `User(...)`, `maxAge` | `user::validateAge(x)` |
+| in any other module | `user::validateAge(x)`, `user::User(...)` (in patterns) | `validateAge(x)` |
+| type position, anywhere | `User` | `user::User` |
+
+- `::` separates a module from a name. `.` is exclusively field access.
+- Prelude constructors (`True`, `Some`, `Ok`...) never take a prefix.
+- There is no method syntax (`x.f()`) and no pipe.
+
+### 4.4 Visibility
+
+Everything is private to its file unless marked `pub`. `pub` makes the declaration visible to
+the whole project. There is no other level.
+
+### 4.5 Order within a file
+
+The compiler requires this order:
+
+1. imports, in alphabetical order of their path;
+2. the module's type, if any;
+3. constants;
+4. functions (in any order among themselves).
+
+### 4.6 Types
+
+```
+pub type Shape {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+
+pub type Box(T) {
+  Box(value: T)
+}
+```
+
+- A type has one or more constructors, one per line. Records are types with a single
+  constructor, and that constructor must have the type's name.
+- Fields always have names.
+- **Values of a type can only be constructed and copied inside its own module.** Outside it,
+  fields can be read (`u.age`) and patterns matched, but creating or "changing" a value requires
+  a function of the module. This guarantees the type's invariants hold forever.
+
+Construction, always with every field named:
+
+```
+User(name: "Ana", age: 30, email: None)
+```
+
+Copy with changes (creates a new value; the original does not change):
+
+```
+User(..u, age: u.age + 1)
+```
+
+### 4.7 Functions
+
+```
+pub fn area(s: Shape) -> Float {
+  ...
+}
+```
+
+- Types of every parameter and of the return value are mandatory, including `-> Unit`.
+- There are no optional parameters, default values, named arguments, variadic arguments or
+  overloading.
+- Calls are positional: `user::new("Ana", 30, None)`.
+- The body is always a block in braces.
+- Named functions only exist at the top level of a module; there are no nested named functions.
+
+### 4.8 Lambdas
+
+```
+list::map(xs, fn(x) { x * 2 })
+```
+
+- Parameter types are always inferred; annotating them is an error.
+- A parameter the lambda does not use is named `_` (`fn(acc, _) { acc + 1 }`); since every unused
+  value is an error, there is no other way.
+- The body is always a block in braces.
+- Lambdas capture variables from the enclosing scope (closures).
+- A lambda whose body is only a call to a function with the same parameters, in the same order,
+  is an error: pass the function directly (`list::map(xs, int::toString)`).
+
+### 4.9 Constants
+
+```
+pub let maxAge: Int = 150
+```
+
+A top-level `let`, with a mandatory type and a value made only of literals, constructors and
+operators over other constants.
+
+### 4.10 Entry point
+
+A program starts at `pub fn main() -> Unit`, in the file passed to `inflexible run`.
+Command line arguments are read with `env::args()`.
+
+---
+
+## 5. Expressions
+
+### 5.1 Blocks
+
+- Everything is an expression. A block is a sequence of lines whose value is the value of the
+  **last line**.
+- There is no `return`.
+- A line that is not the last must be a `let` or an expression of type `Unit`. An intermediate
+  line that produces any other value is an error (the value would be discarded).
+- Blocks appear in function bodies, lambda bodies and `match` arms. There are no free-standing
+  block expressions.
+
+### 5.2 `let`
+
+```
+let total = price * quantity
+```
+
+- Every binding is immutable. There is no `mut` and no assignment.
+- `let` binds a single name; taking values apart is the job of `match`.
+- **No shadowing:** a name cannot be bound again in the same function, not even in inner scopes
+  (lambdas, `match` arms).
+
+### 5.3 `match`
+
+`match` is the **only** form of branching. There is no `if`, ternary or `switch`.
+
+```
+match n {
+  0 -> "zero"
+  _ -> "other"
+}
+```
+
+- It must be exhaustive: every possible case must be covered.
+- **Multiple subjects**, separated by commas:
+
+```
+match n % 3, n % 5 {
+  0, 0 -> "FizzBuzz"
+  0, _ -> "Fizz"
+  _, 0 -> "Buzz"
+  _, _ -> int::toString(n)
+}
+```
+
+- There are no guards (`x if ...`): use multiple subjects.
+- Boolean conditions are branched with `match` on `Bool`:
+
+```
+match age >= 18 {
+  True -> "adult"
+  False -> "minor"
+}
+```
+
+- The body of an arm is an expression or a block. A block is only allowed when it contains at
+  least one `let`; a block with a single expression is an error.
+- **Redundant nesting is an error:** when every arm of a `match` is a `match` on the same
+  expression, and that expression uses nothing bound by the outer pattern, the compiler requires
+  a single `match` with multiple subjects.
+
+### 5.4 Patterns
+
+| Pattern | Matches |
+|---|---|
+| `_` | any value, without binding a name |
+| `name` | any value, binding it to `name` |
+| `42`, `-1`, `"text"` | the literal (Int or String; floats are not patterns) |
+| `True`, `None`, `Some(x)`, `Ok(v)`, `Err(e)` | prelude constructors |
+| `Circle(radius: r)` / `shape::Circle(radius: r)` | a constructor, inside / outside its module |
+| `[]`, `[x]`, `[x, y]` | lists of exactly that length |
+| `[head, ..tail]`, `[first, .._]` | lists of at least that length |
+
+- Constructor patterns list **every** field, always by name. Use `_` to ignore a field:
+  `Rect(width: w, height: _)`.
+- Prelude constructors have positional fields: `Some(x)`, `Ok(v)`, `Err(e)`.
+- In lists, `..` only appears at the end and is always followed by a name or `_`.
+
+### 5.5 Operators
+
+| Precedence (high to low) | Operators | Types |
+|---|---|---|
+| 1 | `not x`, `-x` | Bool / Int, Float |
+| 2 | `*` `/` `%` | Int, Float |
+| 3 | `+` `-` | Int, Float |
+| 4 | `==` `!=` `<` `<=` `>` `>=` | see 3.5 |
+| 5 | `and` | Bool |
+| 6 | `or` | Bool |
+
+- Logical operators are words: `and`, `or`, `not`. There is no `&&`, `||` or `!`.
+- Comparisons do not chain: `a < b < c` is an error.
+- Mixing `and` and `or` without parentheses is an error: `(a and b) or c`.
+- `/` on `Int` truncates toward zero; `%` takes the sign of the dividend.
+- Division or remainder by zero (Int or Float) is a fatal error (section 7.3).
+- There is no concatenation operator; strings are built with interpolation.
+- There are no user-defined operators.
+
+### 5.6 The `?` operator
+
+```
+let text = file::read(path)?
+```
+
+- On `Result`: if it is `Err(e)`, the current function returns `Err(e)`; if it is `Ok(x)`, the
+  expression evaluates to `x`.
+- On `Option`: if it is `None`, the current function returns `None`; if it is `Some(x)`, it
+  evaluates to `x`.
+- The error type must be exactly the current function's; convert it with `result::mapError`.
+- It does not mix `Option` and `Result`; convert with `option::toResult`.
+- `?` is the only way to propagate a failure. A `match` arm that only rebuilds the failure it
+  matched (`Err(e) -> Err(e)` or `None -> None`) is an error; the compiler suggests `?`.
+
+```
+// error: the `Err(reason) -> Err(reason)` arm only propagates the failure; use `?`
+match user::new("Ana", 30, None) {
+  Ok(u) -> Ok(user::contact(u))
+  Err(reason) -> Err(reason)
+}
+
+// ok
+let u = user::new("Ana", 30, None)?
+Ok(user::contact(u))
+```
+
+### 5.7 Lists
+
+```
+let xs = [1, 2, 3]
+let ys = [0, ..xs]
+```
+
+- All elements have the same type.
+- `[x, ..xs]` creates a list with `x` in front. `..` only appears at the end and requires at
+  least one element before it.
+- There is no `xs[i]` and no `xs[a:b]`: use `list::at` and `list::slice`.
+
+---
+
+## 6. Repetition
+
+There is no `for`, `while`, `loop`, `break` or `continue`.
+
+- **Recursion**, with guaranteed tail calls: a call in the last position of a function does not
+  consume stack, including between different functions (mutual recursion).
+- **Stdlib functions** for lists:
+
+| To... | Use |
+|---|---|
+| run an effect for each element | `list::each(xs, f)` |
+| transform each element | `list::map(xs, f)` |
+| keep some elements | `list::filter(xs, f)` |
+| accumulate a result | `list::fold(xs, initial, fn(acc, x) { ... })` |
+| generate a counter | `list::range(start, end)` (exclusive end) |
+
+- `list::map` with a function that returns `Unit` is an error: use `list::each`.
+- Guideline (not checkable): when the stdlib already offers an operation, use it instead of
+  manual recursion.
+
+---
+
+## 7. Errors and absence
+
+### 7.1 Absence: `Option`
+
+Use `Option(T)` when a missing value is normal and there is nothing to explain (`list::at`,
+`dict::get`).
+
+### 7.2 Failure: `Result`
+
+Use `Result(T, E)` when something went wrong and there is a reason (`string::toInt`,
+`file::read`).
+
+### 7.3 Fatal errors
+
+There are no exceptions, `try`/`catch`, `throw`, `panic`, `todo` or `assert`. Programmers have
+no way to abort the program. The runtime aborts, reporting file, line and message, only on:
+
+- division or remainder by zero;
+- stack overflow caused by recursion outside tail position;
+- running out of memory.
+
+Fatal errors cannot be caught.
+
+---
+
+## 8. Canonical formatting
+
+Code that is not in canonical form **does not compile**. `inflexible fmt` produces the canonical
+form and has no options.
+
+- 2-space indentation; tabs are forbidden.
+- Lines of at most 100 columns; the formatter breaks long lines deterministically.
+- Opening brace on the same line as the declaration.
+- One space around binary operators and `->`; one space after `,` and `:`; no space right
+  inside `()`, `[]` or interpolation `{}`.
+- Exactly one blank line between top-level declarations; at most one consecutive blank line
+  inside functions.
+- A trailing comma is forbidden when the list (of elements, arguments, fields or parameters) is
+  on one line, and mandatory when it spans multiple lines.
+
+```
+let short = [1, 2, 3]
+
+let long = [
+  "a rather long first element",
+  "a rather long second element",
+  "a rather long third element",
+]
+```
+
+---
+
+## 9. What does not exist (and what to use)
+
+| Does not exist | Use |
+|---|---|
+| `if`/`else`, ternary, `switch`, guards | `match` (with multiple subjects) |
+| `for`, `while`, `loop`, `break`, `continue` | recursion; `list::each`/`map`/`filter`/`fold`/`range` |
+| `return` | the last expression of the block |
+| `mut`, assignment, shadowing | a new `let` with another name |
+| `null`, `nil`, `undefined` | `Option(T)` |
+| exceptions, `try`/`catch`, `throw`, `panic`, `todo`, `assert` | `Result(T, E)` and `?` |
+| warnings | errors only |
+| tuples | records |
+| `Char` | `String` (graphemes) |
+| arrays, `Dict`/`Set` literals | `List`, `dict::fromList`, `set::fromList` |
+| `xs[i]`, `xs[a:b]` | `list::at`, `list::slice` |
+| `take`, `drop`, `reduce`, `parse`, `first`, `sum` | `list::slice`, `list::fold`, `string::toInt` |
+| methods `x.f()`, pipe `|>` | `module::f(x)` |
+| overloading, optional/default/named/variadic parameters | distinct functions, fixed parameters |
+| type annotations on lambdas | inference |
+| a lambda that only forwards its arguments | the function itself |
+| a `match` arm that only propagates a failure (`Err(e) -> Err(e)`, `None -> None`) | `?` |
+| constructing or copying a type outside its module | the module's functions |
+| macros, custom operators, FFI | functions, stdlib modules |
+| `import ... as`, importing individual names, own-module prefix | `import module` and rule 4.3 |
+| `&&`, `||`, `!` | `and`, `or`, `not` |
+| concatenation operator, `string::concat` | interpolation, `string::join` |
+| block comments, end-of-line comments, `///` | `//` on its own line |
+| single quotes, multi-line strings | double quotes, `\n`, `resource::text` |
+| hexadecimal, binary, scientific notation, `1.`, `.5` | canonical decimal |
+| `true`/`false`, `()` | `True`/`False`, `Unit` |
+| `snake_case`, uppercase acronyms | camelCase, PascalCase |
+| generic `toString` | `int::toString`, `user::toString`... |
+| traits, interfaces, type classes | passing functions as arguments |
+| tabs, unformatted code | `inflexible fmt` |
+
+---
+
+## 10. Grammar (EBNF)
+
+Notation: `{ x }` repeats zero or more times, `[ x ]` is optional, `|` separates alternatives,
+`NL` is a newline. Semantic rules (types, names, exhaustiveness, formatting) are not part of the
+grammar and are described in the previous sections.
+
+### 10.1 Lexical
+
+```ebnf
+lower        = "a" … "z" ;
+upper        = "A" … "Z" ;
+digit        = "0" … "9" ;
+nonZero      = "1" … "9" ;
+
+lowerIdent   = lower { lower | upper | digit } ;        (* no two consecutive uppercase *)
+upperIdent   = upper { lower | upper | digit } ;        (* no two consecutive uppercase *)
+
+intLit       = "0"
+             | nonZero [ digit [ digit [ digit ] ] ]                    (* 1 to 4 digits *)
+             | nonZero digit [ digit ] group { group }                   (* 5 or more digits *)
+             | nonZero group group { group } ;
+group        = "_" digit digit digit ;
+floatLit     = intLit "." ( "0" | { digit } nonZero ) ;
+
+stringLit    = '"' { stringChar | escape | interpolation } '"' ;
+escape       = "\" ( "n" | "t" | '"' | "\" | "{" ) ;
+interpolation = "{" expr "}" ;
+stringChar   = (* any character except '"', "\", "{" and newline *) ;
+
+comment      = "//" { (* any character except newline *) } NL ;
+```
+
+### 10.2 Module and declarations
+
+```ebnf
+module       = { import } [ typeDecl ] { constDecl } { fnDecl } ;
+
+import       = "import" lowerIdent { "::" lowerIdent } NL ;
+
+typeDecl     = [ "pub" ] "type" upperIdent [ typeParams ] "{" NL constructor { constructor } "}" NL ;
+typeParams   = "(" upperIdent { "," upperIdent } ")" ;
+constructor  = upperIdent [ "(" fieldDecl { "," fieldDecl } [ "," ] ")" ] NL ;
+fieldDecl    = lowerIdent ":" type ;
+
+constDecl    = [ "pub" ] "let" lowerIdent ":" type "=" expr NL ;
+
+fnDecl       = [ "pub" ] "fn" lowerIdent "(" [ param { "," param } [ "," ] ] ")" "->" type block NL ;
+param        = lowerIdent ":" type ;
+
+type         = upperIdent [ "(" type { "," type } ")" ]
+             | "fn" "(" [ type { "," type } ] ")" "->" type ;
+```
+
+### 10.3 Blocks and expressions
+
+```ebnf
+block        = "{" expr "}"                                  (* one line: a single expression *)
+             | "{" NL { line NL } expr NL "}" ;
+line         = letLine | expr ;
+letLine      = "let" lowerIdent "=" expr ;
+
+expr         = logic ;
+logic        = comparison ( { "and" comparison } | { "or" comparison } ) ;
+comparison   = additive [ compareOp additive ] ;
+compareOp    = "==" | "!=" | "<" | "<=" | ">" | ">=" ;
+additive     = multiplicative { ( "+" | "-" ) multiplicative } ;
+multiplicative = unary { ( "*" | "/" | "%" ) unary } ;
+unary        = ( "not" | "-" ) unary | postfix ;
+postfix      = primary { callArgs | "." lowerIdent | "?" } ;
+callArgs     = "(" [ expr { "," expr } [ "," ] ] ")" ;
+
+primary      = intLit | floatLit | stringLit
+             | lowerIdent                                   (* local value or own-module name *)
+             | lowerIdent "::" lowerIdent                   (* function or constant of another module *)
+             | constructorExpr
+             | listExpr
+             | lambda
+             | matchExpr
+             | "(" expr ")" ;
+
+constructorExpr = [ lowerIdent "::" ] upperIdent [ "(" constructorArgs ")" ] ;
+constructorArgs = ".." expr { "," fieldArg } [ "," ]
+                | fieldArg { "," fieldArg } [ "," ]
+                | expr ;                                     (* prelude constructors: Some(x) *)
+fieldArg     = lowerIdent ":" expr ;
+
+listExpr     = "[" [ expr { "," expr } [ "," ".." expr ] [ "," ] ] "]" ;
+
+lambda       = "fn" "(" [ lambdaParam { "," lambdaParam } ] ")" block ;
+lambdaParam  = lowerIdent | "_" ;
+
+matchExpr    = "match" expr { "," expr } "{" NL arm { arm } "}" ;
+arm          = pattern { "," pattern } "->" ( expr | block ) NL ;
+```
+
+### 10.4 Patterns
+
+```ebnf
+pattern      = "_"
+             | lowerIdent
+             | [ "-" ] intLit
+             | stringLit                                     (* no interpolation *)
+             | [ lowerIdent "::" ] upperIdent [ "(" patternArgs ")" ]
+             | "[" [ pattern { "," pattern } [ "," ".." ( lowerIdent | "_" ) ] ] "]" ;
+patternArgs  = fieldPattern { "," fieldPattern } [ "," ]
+             | pattern ;                                     (* prelude constructors *)
+fieldPattern = lowerIdent ":" pattern ;
+```
+
+---
+
+## 11. Examples
+
+### 11.1 Fibonacci
+
+```
+// fib.ifx
+import int
+import io
+
+pub fn main() -> Unit {
+  io::print(int::toString(fib(10)))
+}
+
+// Computes the n-th Fibonacci number.
+pub fn fib(n: Int) -> Int {
+  fibStep(n, 0, 1)
+}
+
+fn fibStep(n: Int, a: Int, b: Int) -> Int {
+  match n {
+    0 -> a
+    _ -> fibStep(n - 1, b, a + b)
+  }
+}
+```
+
+### 11.2 FizzBuzz
+
+```
+// fizzBuzz.ifx
+import int
+import io
+import list
+
+pub fn main() -> Unit {
+  list::each(list::range(1, 16), printFizzBuzz)
+}
+
+fn printFizzBuzz(n: Int) -> Unit {
+  io::print(fizzBuzz(n))
+}
+
+fn fizzBuzz(n: Int) -> String {
+  match n % 3, n % 5 {
+    0, 0 -> "FizzBuzz"
+    0, _ -> "Fizz"
+    _, 0 -> "Buzz"
+    _, _ -> int::toString(n)
+  }
+}
+```
+
+### 11.3 A type with invariants, `Option` and error handling
+
+```
+// user.ifx
+import list
+import option
+import result
+import string
+
+pub type User {
+  User(name: String, age: Int, email: Option(String))
+}
+
+pub let maxAge: Int = 150
+
+// Creates a user, validating name and age. The email is optional.
+pub fn new(name: String, age: Int, email: Option(String)) -> Result(User, String) {
+  let validName = validateName(name)?
+  let validAge = validateAge(age)?
+  Ok(User(name: validName, age: validAge, email: email))
+}
+
+// Reads a user in the format "name;age" or "name;age;email".
+pub fn fromString(text: String) -> Result(User, String) {
+  let parts = string::split(text, ";")
+  let name = option::toResult(list::at(parts, 0), "missing name")?
+  let ageText = option::toResult(list::at(parts, 1), "missing age")?
+  let age = result::mapError(string::toInt(ageText), fn(e) { "invalid age: {e}" })?
+  new(name, age, list::at(parts, 2))
+}
+
+// Tells whether the user is an adult.
+pub fn isAdult(u: User) -> Bool {
+  u.age >= 18
+}
+
+// Returns the email, or a notice when the user has none.
+pub fn contact(u: User) -> String {
+  match u.email {
+    Some(address) -> address
+    None -> "{u.name} has no email"
+  }
+}
+
+fn validateName(name: String) -> Result(String, String) {
+  match string::isEmpty(name) {
+    True -> Err("empty name")
+    False -> Ok(name)
+  }
+}
+
+fn validateAge(age: Int) -> Result(Int, String) {
+  match age < 0, age > maxAge {
+    True, _ -> Err("negative age")
+    _, True -> Err("age above maximum")
+    _, _ -> Ok(age)
+  }
+}
+```
+
+```
+// main.ifx
+import io
+import list
+import user
+
+pub fn main() -> Unit {
+  let inputs = ["Ana;30;ana@email.com", "Bia;25", "Caio;abc", ";40"]
+  list::each(inputs, handle)
+}
+
+fn handle(line: String) -> Unit {
+  match user::fromString(line) {
+    Ok(u) -> io::print(user::contact(u))
+    Err(reason) -> io::print("error: {reason}")
+  }
+}
+```
+
+Expected output:
+
+```
+ana@email.com
+Bia has no email
+error: invalid age: ...
+error: empty name
+```
+
+### 11.4 Sum types and patterns outside the module
+
+```
+// shape.ifx
+import float
+
+pub type Shape {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+
+pub fn circle(radius: Float) -> Shape {
+  Circle(radius: radius)
+}
+
+pub fn rect(width: Float, height: Float) -> Shape {
+  Rect(width: width, height: height)
+}
+
+pub fn area(s: Shape) -> Float {
+  match s {
+    Circle(radius: r) -> float::pi * r * r
+    Rect(width: w, height: h) -> w * h
+  }
+}
+```
+
+```
+// shapes.ifx
+import float
+import io
+import list
+import shape
+
+pub fn main() -> Unit {
+  let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
+  let total = list::fold(shapes, 0.0, fn(acc, s) { acc + shape::area(s) })
+  list::each(shapes, printName)
+  io::print("total area: {float::toString(total)}")
+}
+
+fn printName(s: Shape) -> Unit {
+  io::print(name(s))
+}
+
+fn name(s: Shape) -> String {
+  match s {
+    shape::Circle(radius: _) -> "circle"
+    shape::Rect(width: _, height: _) -> "rectangle"
+  }
+}
+```
+
+### 11.5 Tests
+
+```
+// tests/userTest.ifx
+import test
+import user
+
+pub fn createsValidUser() -> Result(Unit, String) {
+  let u = user::new("Ana", 30, None)?
+  test::equal(user::contact(u), "Ana has no email")
+}
+
+pub fn rejectsNegativeAge() -> Result(Unit, String) {
+  test::equal(user::new("Ana", -1, None), Err("negative age"))
+}
+```
+
+---
+
+## 12. Tooling
+
+### 12.1 CLI
+
+| Command | Purpose |
+|---|---|
+| `inflexible run file.ifx` | compiles and runs `main` |
+| `inflexible check` | only compiles and reports errors |
+| `inflexible fmt` | rewrites files in canonical form |
+| `inflexible test` | runs the tests in `tests/` |
+
+### 12.2 Tests
+
+- They live in `tests/`, mirroring the project: the test for `geometry/shape.ifx` is
+  `tests/geometry/shapeTest.ifx`.
+- Every `pub fn` in a test file is a test and has exactly the signature
+  `() -> Result(Unit, String)`. Functions without `pub` are helpers.
+- The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. The `test`
+  module can only be imported inside `tests/`.
+- Tests only see the public API of modules, and rule 4.6 applies: they do not construct values
+  of other modules directly.
+- `inflexible test` runs tests in alphabetical order of file and function, isolated from each
+  other. Only the runner can display values of any type, to show "expected" and "actual".
+
+---
+
+## 13. Standard library (v1)
+
+### 13.1 Conventions
+
+1. The main data is the first argument: `list::map(xs, f)`, `dict::get(d, key)`.
+2. A function argument comes last.
+3. Predicates start with `is` (a property of the value) or `has` (membership).
+4. One name per concept across all modules: `length`, `isEmpty`, `has`, `insert`, `remove`,
+   `withDefault`, `compare`. Never `size`, `count`, `contains`, `add`, `push`, `delete`,
+   `unwrapOr`.
+5. Normal absence returns `Option`; failure with a reason returns `Result`.
+6. Conversions follow rule 3.4.
+7. No function that is merely a simple combination of others (there is no `list::first`,
+   `list::sum`, `list::any` or `option::isNone`).
+
+### 13.2 Modules
+
+**`int`**
+
+| Function | Signature |
+|---|---|
+| `toString` | `(n: Int) -> String` |
+| `toFloat` | `(n: Int) -> Float` |
+| `absolute` | `(n: Int) -> Int` |
+| `min` / `max` | `(a: Int, b: Int) -> Int` |
+| `power` | `(base: Int, exponent: Int) -> Result(Int, String)` (error if `exponent < 0`) |
+| `compare` | `(a: Int, b: Int) -> Order` |
+
+**`float`**
+
+| Function | Signature |
+|---|---|
+| `pi` | `Float` constant |
+| `toString` | `(x: Float) -> String` |
+| `truncate` / `round` / `floor` / `ceiling` | `(x: Float) -> Int` |
+| `absolute` | `(x: Float) -> Float` |
+| `min` / `max` | `(a: Float, b: Float) -> Float` |
+| `squareRoot` | `(x: Float) -> Result(Float, String)` (error if `x < 0.0`) |
+| `compare` | `(a: Float, b: Float) -> Order` |
+
+**`string`** (positions and lengths count graphemes)
+
+| Function | Signature |
+|---|---|
+| `length` | `(s: String) -> Int` |
+| `isEmpty` | `(s: String) -> Bool` |
+| `has` | `(s: String, part: String) -> Bool` |
+| `hasPrefix` / `hasSuffix` | `(s: String, part: String) -> Bool` |
+| `graphemes` | `(s: String) -> List(String)` |
+| `at` | `(s: String, index: Int) -> Option(String)` |
+| `slice` | `(s: String, start: Int, end: Int) -> String` (same rules as `list::slice`) |
+| `split` | `(s: String, separator: String) -> List(String)` |
+| `join` | `(parts: List(String), separator: String) -> String` |
+| `trim` | `(s: String) -> String` |
+| `uppercase` / `lowercase` | `(s: String) -> String` |
+| `replace` | `(s: String, old: String, new: String) -> String` |
+| `toInt` | `(s: String) -> Result(Int, String)` |
+| `toFloat` | `(s: String) -> Result(Float, String)` |
+| `compare` | `(a: String, b: String) -> Order` |
+
+**`list`**
+
+| Function | Signature |
+|---|---|
+| `length` | `(xs: List(T)) -> Int` |
+| `isEmpty` | `(xs: List(T)) -> Bool` |
+| `has` | `(xs: List(T), x: T) -> Bool` |
+| `at` | `(xs: List(T), index: Int) -> Option(T)` |
+| `update` | `(xs: List(T), index: Int, x: T) -> Option(List(T))` |
+| `slice` | `(xs: List(T), start: Int, end: Int) -> List(T)` (exclusive end; clamps to bounds; negative counts as 0) |
+| `append` | `(xs: List(T), ys: List(T)) -> List(T)` |
+| `flatten` | `(xss: List(List(T))) -> List(T)` |
+| `reverse` | `(xs: List(T)) -> List(T)` |
+| `range` | `(start: Int, end: Int) -> List(Int)` (exclusive end) |
+| `each` | `(xs: List(T), f: fn(T) -> Unit) -> Unit` |
+| `map` | `(xs: List(T), f: fn(T) -> U) -> List(U)` (`U` cannot be `Unit`) |
+| `filter` | `(xs: List(T), f: fn(T) -> Bool) -> List(T)` |
+| `find` | `(xs: List(T), f: fn(T) -> Bool) -> Option(T)` |
+| `fold` | `(xs: List(T), initial: A, f: fn(A, T) -> A) -> A` |
+| `sort` | `(xs: List(T), compare: fn(T, T) -> Order) -> List(T)` |
+
+**`option`**
+
+| Function | Signature |
+|---|---|
+| `isSome` | `(o: Option(T)) -> Bool` |
+| `map` | `(o: Option(T), f: fn(T) -> U) -> Option(U)` |
+| `withDefault` | `(o: Option(T), default: T) -> T` |
+| `toResult` | `(o: Option(T), error: E) -> Result(T, E)` |
+
+**`result`**
+
+| Function | Signature |
+|---|---|
+| `isOk` | `(r: Result(T, E)) -> Bool` |
+| `map` | `(r: Result(T, E), f: fn(T) -> U) -> Result(U, E)` |
+| `mapError` | `(r: Result(T, E), f: fn(E) -> F) -> Result(T, F)` |
+| `withDefault` | `(r: Result(T, E), default: T) -> T` |
+| `toOption` | `(r: Result(T, E)) -> Option(T)` |
+
+**`order`**: defines `type Order { Less Equal Greater }`, used by `compare` and `list::sort`.
+
+**`entry`**: defines `type Entry(K, V) { Entry(key: K, value: V) }` and
+`new(key: K, value: V) -> Entry(K, V)`, used by `dict`.
+
+**`dict`**
+
+| Function | Signature |
+|---|---|
+| `empty` | `() -> Dict(K, V)` |
+| `fromList` / `toList` | `(entries: List(Entry(K, V))) -> Dict(K, V)` / `(d: Dict(K, V)) -> List(Entry(K, V))` |
+| `get` | `(d: Dict(K, V), key: K) -> Option(V)` |
+| `has` | `(d: Dict(K, V), key: K) -> Bool` |
+| `insert` | `(d: Dict(K, V), key: K, value: V) -> Dict(K, V)` |
+| `remove` | `(d: Dict(K, V), key: K) -> Dict(K, V)` |
+| `keys` / `values` | `(d: Dict(K, V)) -> List(K)` / `List(V)` |
+| `length` / `isEmpty` | `(d: Dict(K, V)) -> Int` / `Bool` |
+
+**`set`**
+
+| Function | Signature |
+|---|---|
+| `empty` | `() -> Set(T)` |
+| `fromList` / `toList` | `(xs: List(T)) -> Set(T)` / `(s: Set(T)) -> List(T)` |
+| `has` | `(s: Set(T), x: T) -> Bool` |
+| `insert` / `remove` | `(s: Set(T), x: T) -> Set(T)` |
+| `union` / `intersection` / `difference` | `(a: Set(T), b: Set(T)) -> Set(T)` |
+| `length` / `isEmpty` | `(s: Set(T)) -> Int` / `Bool` |
+
+**`io`**
+
+| Function | Signature |
+|---|---|
+| `print` | `(text: String) -> Unit` (always ends with a newline) |
+| `readLine` | `() -> Option(String)` (`None` at end of input) |
+
+**`file`**
+
+| Function | Signature |
+|---|---|
+| `read` | `(path: String) -> Result(String, String)` |
+| `write` | `(path: String, content: String) -> Result(Unit, String)` |
+
+**`env`**
+
+| Function | Signature |
+|---|---|
+| `args` | `() -> List(String)` |
+| `variable` | `(name: String) -> Option(String)` |
+
+**`resource`**
+
+| Function | Signature |
+|---|---|
+| `text` | `(path: String) -> String` |
+
+The argument must be a string literal with a path inside the `resources/` folder at the project
+root. The compiler checks that the file exists and embeds its content (UTF-8 text) in the
+program.
+
+**`test`** (only inside `tests/`)
+
+| Function | Signature |
+|---|---|
+| `equal` | `(actual: T, expected: T) -> Result(Unit, String)` |
+
+### 13.3 Implementation
+
+Primitives that cannot be written in the language itself (`io`, `file`, `env`, the persistent
+vector, internal `String` operations, arbitrary precision `Int`) are native to the interpreter.
+The rest of the stdlib is written in inflexible. There is no FFI for programmers: when something
+is missing, the answer is a new stdlib module.
+
+---
+
+## 14. Open questions
+
+- Templates in resource files, and localization (translations).
+- Property-based testing.
+- Compilation: bytecode and VM (the planned next step), C, Cranelift, LLVM, WebAssembly, or
+  `inflexible build` bundling the interpreter with the program.
+- Constraints on generics (traits, interfaces): probably never, since passing functions covers
+  the use case.
+- Packages and external dependencies (and, with them, a manifest file).
+
+## 15. Drafting notes for review
+
+Rules that were not discussed one by one and were settled while writing this document,
+following "one way only". Review them and veto anything that does not make sense:
+
+1. Integers have no leading zeros; floats have no trailing zeros in the fractional part (`1.5`,
+   never `1.50`).
+2. `let` binds a single name; there is no destructuring in `let`.
+3. A `match` arm accepts a block only when it has at least one `let`.
+4. Constructor patterns list every field (`_` to ignore); prelude constructors are positional
+   (`Some(x)`); floats are not patterns.
+5. `<`, `<=`, `>`, `>=` only for `Int` and `Float`; everything else uses `compare` and
+   `order::Order`.
+6. In type position, names never take a prefix (`User`, never `user::User`).
+7. `[..xs]` is an error (at least one element is required before `..`).
+8. `Dict` uses `entry::Entry(K, V)` instead of pairs, because there are no tuples.
+9. `io::print` always ends with a newline; `io::readLine` returns `Option`.
+10. Following the `to`/`from` convention, transformations that keep the type do not use `to`:
+    `string::uppercase`, not `string::toUpper`.
+11. Unused lambda parameters are named `_`. Top-level functions do not accept `_`: an unused
+    parameter in a top-level function is an error.
+12. **Attention:** the approved precedence puts `not` above comparisons, so `not x == y` means
+    `(not x) == y`. It is worth reconsidering whether `not` should sit below comparisons, as in
+    Python.

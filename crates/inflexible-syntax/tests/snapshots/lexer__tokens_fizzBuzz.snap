@@ -1,0 +1,124 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: fizzBuzz.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("int")
+  1:11  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("list")
+  3:12  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  RightParen
+  5:15  Arrow
+  5:18  UpperIdent("Unit")
+  5:23  LeftBrace
+  5:24  Newline { blank_line_after: false }
+  6:3   LowerIdent("list")
+  6:7   ColonColon
+  6:9   LowerIdent("each")
+  6:13  LeftParen
+  6:14  LowerIdent("list")
+  6:18  ColonColon
+  6:20  LowerIdent("range")
+  6:25  LeftParen
+  6:26  Int("1")
+  6:27  Comma
+  6:29  Int("16")
+  6:31  RightParen
+  6:32  Comma
+  6:34  LowerIdent("printFizzBuzz")
+  6:47  RightParen
+  6:48  Newline { blank_line_after: false }
+  7:1   RightBrace
+  7:2   Newline { blank_line_after: true }
+  9:1   Fn
+  9:4   LowerIdent("printFizzBuzz")
+  9:17  LeftParen
+  9:18  LowerIdent("n")
+  9:19  Colon
+  9:21  UpperIdent("Int")
+  9:24  RightParen
+  9:26  Arrow
+  9:29  UpperIdent("Unit")
+  9:34  LeftBrace
+  9:35  Newline { blank_line_after: false }
+ 10:3   LowerIdent("io")
+ 10:5   ColonColon
+ 10:7   LowerIdent("print")
+ 10:12  LeftParen
+ 10:13  LowerIdent("fizzBuzz")
+ 10:21  LeftParen
+ 10:22  LowerIdent("n")
+ 10:23  RightParen
+ 10:24  RightParen
+ 10:25  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Fn
+ 13:4   LowerIdent("fizzBuzz")
+ 13:12  LeftParen
+ 13:13  LowerIdent("n")
+ 13:14  Colon
+ 13:16  UpperIdent("Int")
+ 13:19  RightParen
+ 13:21  Arrow
+ 13:24  UpperIdent("String")
+ 13:31  LeftBrace
+ 13:32  Newline { blank_line_after: false }
+ 14:3   Match
+ 14:9   LowerIdent("n")
+ 14:11  Percent
+ 14:13  Int("3")
+ 14:14  Comma
+ 14:16  LowerIdent("n")
+ 14:18  Percent
+ 14:20  Int("5")
+ 14:22  LeftBrace
+ 14:23  Newline { blank_line_after: false }
+ 15:5   Int("0")
+ 15:6   Comma
+ 15:8   Int("0")
+ 15:10  Arrow
+ 15:13  StringStart
+ 15:14  StringText("FizzBuzz")
+ 15:22  StringEnd
+ 15:23  Newline { blank_line_after: false }
+ 16:5   Int("0")
+ 16:6   Comma
+ 16:8   Underscore
+ 16:10  Arrow
+ 16:13  StringStart
+ 16:14  StringText("Fizz")
+ 16:18  StringEnd
+ 16:19  Newline { blank_line_after: false }
+ 17:5   Underscore
+ 17:6   Comma
+ 17:8   Int("0")
+ 17:10  Arrow
+ 17:13  StringStart
+ 17:14  StringText("Buzz")
+ 17:18  StringEnd
+ 17:19  Newline { blank_line_after: false }
+ 18:5   Underscore
+ 18:6   Comma
+ 18:8   Underscore
+ 18:10  Arrow
+ 18:13  LowerIdent("int")
+ 18:16  ColonColon
+ 18:18  LowerIdent("toString")
+ 18:26  LeftParen
+ 18:27  LowerIdent("n")
+ 18:28  RightParen
+ 18:29  Newline { blank_line_after: false }
+ 19:3   RightBrace
+ 19:4   Newline { blank_line_after: false }
+ 20:1   RightBrace
+ 20:2   Newline { blank_line_after: false }
+ 21:1   Eof

@@ -1,0 +1,6 @@
+pub fn greet(name: String) -> String {
+  let invalidEscape = "tab\r"
+  let singleQuotes = 'single'
+  let unterminated = "no closing quote
+  "{name"
+}

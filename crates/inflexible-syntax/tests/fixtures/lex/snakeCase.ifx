@@ -1,0 +1,5 @@
+pub let MAX_AGE: Int = 150
+
+pub fn user_name(first_name: String) -> String {
+  first_name
+}

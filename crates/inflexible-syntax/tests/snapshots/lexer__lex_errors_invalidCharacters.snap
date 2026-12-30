@@ -1,0 +1,10 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: invalidCharacters.ifx
+---
+2:14: unexpected character `$`
+3:10: unexpected character `é`
+  help: identifiers use ASCII letters only
+4:8: unexpected character `@`
+4:13: unexpected character `é`
+  help: identifiers use ASCII letters only

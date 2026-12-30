@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: acronyms.ifx
+---
+1:10: identifiers cannot have two uppercase letters in a row
+  help: write acronyms as words: `HttpClient`
+2:3: identifiers cannot have two uppercase letters in a row
+  help: write acronyms as words: `HttpClient`
+2:14: identifiers cannot have two uppercase letters in a row
+  help: write acronyms as words: `baseUrl`
+5:8: identifiers cannot have two uppercase letters in a row
+  help: write acronyms as words: `userId`

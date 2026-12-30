@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: integers.ifx
+---
+1:33: numbers with 5 or more digits need a `_` separator every 3 digits
+  help: write `10_000`
+2:34: digit separators are only used in numbers with 5 or more digits
+  help: write `1000`
+3:30: digit separators must group digits in threes from the right
+  help: write `10_000`
+4:29: integer literals cannot have leading zeros
+  help: write `7`

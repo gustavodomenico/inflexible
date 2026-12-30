@@ -1,0 +1,54 @@
+import list
+import option
+import result
+import string
+
+pub type User {
+  User(name: String, age: Int, email: Option(String))
+}
+
+pub let maxAge: Int = 150
+
+// Creates a user, validating name and age. The email is optional.
+pub fn new(name: String, age: Int, email: Option(String)) -> Result(User, String) {
+  let validName = validateName(name)?
+  let validAge = validateAge(age)?
+  Ok(User(name: validName, age: validAge, email: email))
+}
+
+// Reads a user in the format "name;age" or "name;age;email".
+pub fn fromString(text: String) -> Result(User, String) {
+  let parts = string::split(text, ";")
+  let name = option::toResult(list::at(parts, 0), "missing name")?
+  let ageText = option::toResult(list::at(parts, 1), "missing age")?
+  let age = result::mapError(string::toInt(ageText), fn(e) { "invalid age: {e}" })?
+  new(name, age, list::at(parts, 2))
+}
+
+// Tells whether the user is an adult.
+pub fn isAdult(u: User) -> Bool {
+  u.age >= 18
+}
+
+// Returns the email, or a notice when the user has none.
+pub fn contact(u: User) -> String {
+  match u.email {
+    Some(address) -> address
+    None -> "{u.name} has no email"
+  }
+}
+
+fn validateName(name: String) -> Result(String, String) {
+  match string::isEmpty(name) {
+    True -> Err("empty name")
+    False -> Ok(name)
+  }
+}
+
+fn validateAge(age: Int) -> Result(Int, String) {
+  match age < 0, age > maxAge {
+    True, _ -> Err("negative age")
+    _, True -> Err("age above maximum")
+    _, _ -> Ok(age)
+  }
+}

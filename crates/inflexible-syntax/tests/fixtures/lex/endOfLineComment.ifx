@@ -1,0 +1,4 @@
+// Comments must sit on their own line.
+pub fn answer() -> Int {
+  42 // the answer
+}

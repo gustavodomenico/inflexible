@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>inflexible playground</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">X</span>
+        <span class="brand-name">infle<strong>x</strong>ible</span>
+        <span class="brand-tag">playground</span>
+      </div>
+      <div class="toolbar">
+        <label class="select-label" for="example-select">Example</label>
+        <select id="example-select"></select>
+        <button id="reset-button" class="button secondary" type="button" title="Discard your edits to this example">
+          Reset
+        </button>
+        <button id="run-button" class="button primary" type="button" title="Run (Ctrl/Cmd + Enter)">
+          &#9654; Run
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="problem" aria-label="Description">
+        <h1 id="problem-title"></h1>
+        <div id="problem-body"></div>
+        <details class="cheatsheet">
+          <summary>Quick reference</summary>
+          <ul>
+            <li><code>match</code> is the only way to branch; there is no <code>if</code>.</li>
+            <li>No loops: recursion, <code>list::each</code>, <code>list::map</code>, <code>list::fold</code>.</li>
+            <li>Everything is immutable; there is no <code>mut</code>.</li>
+            <li>Errors with <code>Result</code> and <code>?</code>; absence with <code>Option</code>.</li>
+            <li>Functions from other modules always take a prefix: <code>int::toString(n)</code>.</li>
+            <li>Text with interpolation: <code>"{name} is {int::toString(age)} years old"</code>.</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="workspace" aria-label="Editor">
+        <nav id="file-tabs" class="file-tabs" aria-label="Files"></nav>
+        <div id="editor" class="editor"></div>
+        <div class="statusbar">
+          <span id="status-file"></span>
+          <span id="status-cursor"></span>
+        </div>
+        <section class="console" aria-label="Output">
+          <div class="console-header">
+            <span>Output</span>
+            <span id="console-status" class="console-status"></span>
+          </div>
+          <pre id="console-output" class="console-output"></pre>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

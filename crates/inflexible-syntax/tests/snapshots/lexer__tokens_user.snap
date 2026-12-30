@@ -1,0 +1,412 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: user.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("list")
+  1:12  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("option")
+  2:14  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("result")
+  3:14  Newline { blank_line_after: false }
+  4:1   Import
+  4:8   LowerIdent("string")
+  4:14  Newline { blank_line_after: true }
+  6:1   Pub
+  6:5   Type
+  6:10  UpperIdent("User")
+  6:15  LeftBrace
+  6:16  Newline { blank_line_after: false }
+  7:3   UpperIdent("User")
+  7:7   LeftParen
+  7:8   LowerIdent("name")
+  7:12  Colon
+  7:14  UpperIdent("String")
+  7:20  Comma
+  7:22  LowerIdent("age")
+  7:25  Colon
+  7:27  UpperIdent("Int")
+  7:30  Comma
+  7:32  LowerIdent("email")
+  7:37  Colon
+  7:39  UpperIdent("Option")
+  7:45  LeftParen
+  7:46  UpperIdent("String")
+  7:52  RightParen
+  7:53  RightParen
+  7:54  Newline { blank_line_after: false }
+  8:1   RightBrace
+  8:2   Newline { blank_line_after: true }
+ 10:1   Pub
+ 10:5   Let
+ 10:9   LowerIdent("maxAge")
+ 10:15  Colon
+ 10:17  UpperIdent("Int")
+ 10:21  Equals
+ 10:23  Int("150")
+ 10:26  Newline { blank_line_after: true }
+ 12:1   Comment("Creates a user, validating name and age. The email is optional.")
+ 12:67  Newline { blank_line_after: false }
+ 13:1   Pub
+ 13:5   Fn
+ 13:8   LowerIdent("new")
+ 13:11  LeftParen
+ 13:12  LowerIdent("name")
+ 13:16  Colon
+ 13:18  UpperIdent("String")
+ 13:24  Comma
+ 13:26  LowerIdent("age")
+ 13:29  Colon
+ 13:31  UpperIdent("Int")
+ 13:34  Comma
+ 13:36  LowerIdent("email")
+ 13:41  Colon
+ 13:43  UpperIdent("Option")
+ 13:49  LeftParen
+ 13:50  UpperIdent("String")
+ 13:56  RightParen
+ 13:57  RightParen
+ 13:59  Arrow
+ 13:62  UpperIdent("Result")
+ 13:68  LeftParen
+ 13:69  UpperIdent("User")
+ 13:73  Comma
+ 13:75  UpperIdent("String")
+ 13:81  RightParen
+ 13:83  LeftBrace
+ 13:84  Newline { blank_line_after: false }
+ 14:3   Let
+ 14:7   LowerIdent("validName")
+ 14:17  Equals
+ 14:19  LowerIdent("validateName")
+ 14:31  LeftParen
+ 14:32  LowerIdent("name")
+ 14:36  RightParen
+ 14:37  Question
+ 14:38  Newline { blank_line_after: false }
+ 15:3   Let
+ 15:7   LowerIdent("validAge")
+ 15:16  Equals
+ 15:18  LowerIdent("validateAge")
+ 15:29  LeftParen
+ 15:30  LowerIdent("age")
+ 15:33  RightParen
+ 15:34  Question
+ 15:35  Newline { blank_line_after: false }
+ 16:3   UpperIdent("Ok")
+ 16:5   LeftParen
+ 16:6   UpperIdent("User")
+ 16:10  LeftParen
+ 16:11  LowerIdent("name")
+ 16:15  Colon
+ 16:17  LowerIdent("validName")
+ 16:26  Comma
+ 16:28  LowerIdent("age")
+ 16:31  Colon
+ 16:33  LowerIdent("validAge")
+ 16:41  Comma
+ 16:43  LowerIdent("email")
+ 16:48  Colon
+ 16:50  LowerIdent("email")
+ 16:55  RightParen
+ 16:56  RightParen
+ 16:57  Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: true }
+ 19:1   Comment("Reads a user in the format \"name;age\" or \"name;age;email\".")
+ 19:62  Newline { blank_line_after: false }
+ 20:1   Pub
+ 20:5   Fn
+ 20:8   LowerIdent("fromString")
+ 20:18  LeftParen
+ 20:19  LowerIdent("text")
+ 20:23  Colon
+ 20:25  UpperIdent("String")
+ 20:31  RightParen
+ 20:33  Arrow
+ 20:36  UpperIdent("Result")
+ 20:42  LeftParen
+ 20:43  UpperIdent("User")
+ 20:47  Comma
+ 20:49  UpperIdent("String")
+ 20:55  RightParen
+ 20:57  LeftBrace
+ 20:58  Newline { blank_line_after: false }
+ 21:3   Let
+ 21:7   LowerIdent("parts")
+ 21:13  Equals
+ 21:15  LowerIdent("string")
+ 21:21  ColonColon
+ 21:23  LowerIdent("split")
+ 21:28  LeftParen
+ 21:29  LowerIdent("text")
+ 21:33  Comma
+ 21:35  StringStart
+ 21:36  StringText(";")
+ 21:37  StringEnd
+ 21:38  RightParen
+ 21:39  Newline { blank_line_after: false }
+ 22:3   Let
+ 22:7   LowerIdent("name")
+ 22:12  Equals
+ 22:14  LowerIdent("option")
+ 22:20  ColonColon
+ 22:22  LowerIdent("toResult")
+ 22:30  LeftParen
+ 22:31  LowerIdent("list")
+ 22:35  ColonColon
+ 22:37  LowerIdent("at")
+ 22:39  LeftParen
+ 22:40  LowerIdent("parts")
+ 22:45  Comma
+ 22:47  Int("0")
+ 22:48  RightParen
+ 22:49  Comma
+ 22:51  StringStart
+ 22:52  StringText("missing name")
+ 22:64  StringEnd
+ 22:65  RightParen
+ 22:66  Question
+ 22:67  Newline { blank_line_after: false }
+ 23:3   Let
+ 23:7   LowerIdent("ageText")
+ 23:15  Equals
+ 23:17  LowerIdent("option")
+ 23:23  ColonColon
+ 23:25  LowerIdent("toResult")
+ 23:33  LeftParen
+ 23:34  LowerIdent("list")
+ 23:38  ColonColon
+ 23:40  LowerIdent("at")
+ 23:42  LeftParen
+ 23:43  LowerIdent("parts")
+ 23:48  Comma
+ 23:50  Int("1")
+ 23:51  RightParen
+ 23:52  Comma
+ 23:54  StringStart
+ 23:55  StringText("missing age")
+ 23:66  StringEnd
+ 23:67  RightParen
+ 23:68  Question
+ 23:69  Newline { blank_line_after: false }
+ 24:3   Let
+ 24:7   LowerIdent("age")
+ 24:11  Equals
+ 24:13  LowerIdent("result")
+ 24:19  ColonColon
+ 24:21  LowerIdent("mapError")
+ 24:29  LeftParen
+ 24:30  LowerIdent("string")
+ 24:36  ColonColon
+ 24:38  LowerIdent("toInt")
+ 24:43  LeftParen
+ 24:44  LowerIdent("ageText")
+ 24:51  RightParen
+ 24:52  Comma
+ 24:54  Fn
+ 24:56  LeftParen
+ 24:57  LowerIdent("e")
+ 24:58  RightParen
+ 24:60  LeftBrace
+ 24:62  StringStart
+ 24:63  StringText("invalid age: ")
+ 24:76  InterpolationStart
+ 24:77  LowerIdent("e")
+ 24:78  InterpolationEnd
+ 24:79  StringEnd
+ 24:81  RightBrace
+ 24:82  RightParen
+ 24:83  Question
+ 24:84  Newline { blank_line_after: false }
+ 25:3   LowerIdent("new")
+ 25:6   LeftParen
+ 25:7   LowerIdent("name")
+ 25:11  Comma
+ 25:13  LowerIdent("age")
+ 25:16  Comma
+ 25:18  LowerIdent("list")
+ 25:22  ColonColon
+ 25:24  LowerIdent("at")
+ 25:26  LeftParen
+ 25:27  LowerIdent("parts")
+ 25:32  Comma
+ 25:34  Int("2")
+ 25:35  RightParen
+ 25:36  RightParen
+ 25:37  Newline { blank_line_after: false }
+ 26:1   RightBrace
+ 26:2   Newline { blank_line_after: true }
+ 28:1   Comment("Tells whether the user is an adult.")
+ 28:39  Newline { blank_line_after: false }
+ 29:1   Pub
+ 29:5   Fn
+ 29:8   LowerIdent("isAdult")
+ 29:15  LeftParen
+ 29:16  LowerIdent("u")
+ 29:17  Colon
+ 29:19  UpperIdent("User")
+ 29:23  RightParen
+ 29:25  Arrow
+ 29:28  UpperIdent("Bool")
+ 29:33  LeftBrace
+ 29:34  Newline { blank_line_after: false }
+ 30:3   LowerIdent("u")
+ 30:4   Dot
+ 30:5   LowerIdent("age")
+ 30:9   GreaterEqual
+ 30:12  Int("18")
+ 30:14  Newline { blank_line_after: false }
+ 31:1   RightBrace
+ 31:2   Newline { blank_line_after: true }
+ 33:1   Comment("Returns the email, or a notice when the user has none.")
+ 33:58  Newline { blank_line_after: false }
+ 34:1   Pub
+ 34:5   Fn
+ 34:8   LowerIdent("contact")
+ 34:15  LeftParen
+ 34:16  LowerIdent("u")
+ 34:17  Colon
+ 34:19  UpperIdent("User")
+ 34:23  RightParen
+ 34:25  Arrow
+ 34:28  UpperIdent("String")
+ 34:35  LeftBrace
+ 34:36  Newline { blank_line_after: false }
+ 35:3   Match
+ 35:9   LowerIdent("u")
+ 35:10  Dot
+ 35:11  LowerIdent("email")
+ 35:17  LeftBrace
+ 35:18  Newline { blank_line_after: false }
+ 36:5   UpperIdent("Some")
+ 36:9   LeftParen
+ 36:10  LowerIdent("address")
+ 36:17  RightParen
+ 36:19  Arrow
+ 36:22  LowerIdent("address")
+ 36:29  Newline { blank_line_after: false }
+ 37:5   UpperIdent("None")
+ 37:10  Arrow
+ 37:13  StringStart
+ 37:14  InterpolationStart
+ 37:15  LowerIdent("u")
+ 37:16  Dot
+ 37:17  LowerIdent("name")
+ 37:21  InterpolationEnd
+ 37:22  StringText(" has no email")
+ 37:35  StringEnd
+ 37:36  Newline { blank_line_after: false }
+ 38:3   RightBrace
+ 38:4   Newline { blank_line_after: false }
+ 39:1   RightBrace
+ 39:2   Newline { blank_line_after: true }
+ 41:1   Fn
+ 41:4   LowerIdent("validateName")
+ 41:16  LeftParen
+ 41:17  LowerIdent("name")
+ 41:21  Colon
+ 41:23  UpperIdent("String")
+ 41:29  RightParen
+ 41:31  Arrow
+ 41:34  UpperIdent("Result")
+ 41:40  LeftParen
+ 41:41  UpperIdent("String")
+ 41:47  Comma
+ 41:49  UpperIdent("String")
+ 41:55  RightParen
+ 41:57  LeftBrace
+ 41:58  Newline { blank_line_after: false }
+ 42:3   Match
+ 42:9   LowerIdent("string")
+ 42:15  ColonColon
+ 42:17  LowerIdent("isEmpty")
+ 42:24  LeftParen
+ 42:25  LowerIdent("name")
+ 42:29  RightParen
+ 42:31  LeftBrace
+ 42:32  Newline { blank_line_after: false }
+ 43:5   UpperIdent("True")
+ 43:10  Arrow
+ 43:13  UpperIdent("Err")
+ 43:16  LeftParen
+ 43:17  StringStart
+ 43:18  StringText("empty name")
+ 43:28  StringEnd
+ 43:29  RightParen
+ 43:30  Newline { blank_line_after: false }
+ 44:5   UpperIdent("False")
+ 44:11  Arrow
+ 44:14  UpperIdent("Ok")
+ 44:16  LeftParen
+ 44:17  LowerIdent("name")
+ 44:21  RightParen
+ 44:22  Newline { blank_line_after: false }
+ 45:3   RightBrace
+ 45:4   Newline { blank_line_after: false }
+ 46:1   RightBrace
+ 46:2   Newline { blank_line_after: true }
+ 48:1   Fn
+ 48:4   LowerIdent("validateAge")
+ 48:15  LeftParen
+ 48:16  LowerIdent("age")
+ 48:19  Colon
+ 48:21  UpperIdent("Int")
+ 48:24  RightParen
+ 48:26  Arrow
+ 48:29  UpperIdent("Result")
+ 48:35  LeftParen
+ 48:36  UpperIdent("Int")
+ 48:39  Comma
+ 48:41  UpperIdent("String")
+ 48:47  RightParen
+ 48:49  LeftBrace
+ 48:50  Newline { blank_line_after: false }
+ 49:3   Match
+ 49:9   LowerIdent("age")
+ 49:13  Less
+ 49:15  Int("0")
+ 49:16  Comma
+ 49:18  LowerIdent("age")
+ 49:22  Greater
+ 49:24  LowerIdent("maxAge")
+ 49:31  LeftBrace
+ 49:32  Newline { blank_line_after: false }
+ 50:5   UpperIdent("True")
+ 50:9   Comma
+ 50:11  Underscore
+ 50:13  Arrow
+ 50:16  UpperIdent("Err")
+ 50:19  LeftParen
+ 50:20  StringStart
+ 50:21  StringText("negative age")
+ 50:33  StringEnd
+ 50:34  RightParen
+ 50:35  Newline { blank_line_after: false }
+ 51:5   Underscore
+ 51:6   Comma
+ 51:8   UpperIdent("True")
+ 51:13  Arrow
+ 51:16  UpperIdent("Err")
+ 51:19  LeftParen
+ 51:20  StringStart
+ 51:21  StringText("age above maximum")
+ 51:38  StringEnd
+ 51:39  RightParen
+ 51:40  Newline { blank_line_after: false }
+ 52:5   Underscore
+ 52:6   Comma
+ 52:8   Underscore
+ 52:10  Arrow
+ 52:13  UpperIdent("Ok")
+ 52:15  LeftParen
+ 52:16  LowerIdent("age")
+ 52:19  RightParen
+ 52:20  Newline { blank_line_after: false }
+ 53:3   RightBrace
+ 53:4   Newline { blank_line_after: false }
+ 54:1   RightBrace
+ 54:2   Newline { blank_line_after: false }
+ 55:1   Eof

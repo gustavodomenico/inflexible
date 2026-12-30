@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: forbiddenOperators.ifx
+---
+2:5: `&&` is not an operator
+  help: use `and`
+2:10: `||` is not an operator
+  help: use `or`
+2:13: `!` is not an operator
+  help: use `not`
+6:5: there is no pipe operator
+  help: call the function directly: `module::f(x)`

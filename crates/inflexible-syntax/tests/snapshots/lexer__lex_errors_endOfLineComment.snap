@@ -1,0 +1,6 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: endOfLineComment.ifx
+---
+3:6: comments must be on their own line
+  help: move the comment to its own line, above the code it describes

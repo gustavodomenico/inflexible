@@ -1,0 +1,12 @@
+[package]
+name = "inflexible-syntax"
+description = "Tokens, lexer, parser and AST for the inflexible language"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+insta = "1.49"

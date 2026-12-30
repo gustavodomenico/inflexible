@@ -1,0 +1,6 @@
+pub let trailingZero: Float = 1.50
+pub let missingFraction: Float = 1.
+pub let missingInteger: Float = .5
+pub let scientific: Float = 1e10
+pub let fractionSeparator: Float = 1.0_5
+pub let canonical: Float = 2.25

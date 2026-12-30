@@ -1,0 +1,18 @@
+import int
+import io
+
+pub fn main() -> Unit {
+  io::print(int::toString(fib(10)))
+}
+
+// Computes the n-th Fibonacci number.
+pub fn fib(n: Int) -> Int {
+  fibStep(n, 0, 1)
+}
+
+fn fibStep(n: Int, a: Int, b: Int) -> Int {
+  match n {
+    0 -> a
+    _ -> fibStep(n - 1, b, a + b)
+  }
+}

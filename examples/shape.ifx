@@ -1,0 +1,21 @@
+import float
+
+pub type Shape {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+
+pub fn circle(radius: Float) -> Shape {
+  Circle(radius: radius)
+}
+
+pub fn rect(width: Float, height: Float) -> Shape {
+  Rect(width: width, height: height)
+}
+
+pub fn area(s: Shape) -> Float {
+  match s {
+    Circle(radius: r) -> float::pi * r * r
+    Rect(width: w, height: h) -> w * h
+  }
+}

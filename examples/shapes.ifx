@@ -1,0 +1,22 @@
+import float
+import io
+import list
+import shape
+
+pub fn main() -> Unit {
+  let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
+  let total = list::fold(shapes, 0.0, fn(acc, s) { acc + shape::area(s) })
+  list::each(shapes, printName)
+  io::print("total area: {float::toString(total)}")
+}
+
+fn printName(s: Shape) -> Unit {
+  io::print(name(s))
+}
+
+fn name(s: Shape) -> String {
+  match s {
+    shape::Circle(radius: _) -> "circle"
+    shape::Rect(width: _, height: _) -> "rectangle"
+  }
+}

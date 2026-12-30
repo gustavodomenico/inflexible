@@ -1,0 +1,7 @@
+pub fn check(a: Bool, b: Bool) -> Bool {
+  a && b || !a
+}
+
+pub fn apply(x: Int) -> Int {
+  x |> double
+}

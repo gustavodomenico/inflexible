@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: snakeCase.ifx
+---
+1:9: `_` cannot appear in identifiers
+  help: use camelCase: `maxAge`
+3:8: `_` cannot appear in identifiers
+  help: use camelCase: `userName`
+3:18: `_` cannot appear in identifiers
+  help: use camelCase: `firstName`
+4:3: `_` cannot appear in identifiers
+  help: use camelCase: `firstName`

@@ -1,0 +1,7 @@
+pub fn broken(x: Int) -> Int {
+  f(x))
+  g([x)
+}
+
+pub fn unclosed() -> Int {
+  h(1

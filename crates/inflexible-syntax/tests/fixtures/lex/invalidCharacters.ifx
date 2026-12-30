@@ -1,0 +1,5 @@
+pub fn price() -> Int {
+  let cost = $10
+  let café = 3
+  cost @ café
+}

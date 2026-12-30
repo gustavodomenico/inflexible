@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: strings.ifx
+---
+2:27: invalid escape sequence `\r`
+  help: the valid escapes are \n, \t, \", \\ and \{
+3:22: strings use double quotes
+  help: write "single"
+4:22: unterminated string
+  label: the string is not closed before the end of the line
+  help: strings cannot span lines; use `\n` for a line break
+5:3: unterminated string
+  label: the string is not closed before the end of the line
+  help: strings cannot span lines; use `\n` for a line break

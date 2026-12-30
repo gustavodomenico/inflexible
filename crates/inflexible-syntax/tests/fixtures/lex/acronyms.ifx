@@ -1,0 +1,7 @@
+pub type HTTPClient {
+  HTTPClient(baseURL: String)
+}
+
+pub fn userID(id: Int) -> Int {
+  id
+}

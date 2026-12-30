@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: delimiters.ifx
+---
+2:7: unmatched `)`
+  label: there is no matching opening delimiter
+3:5: unclosed `[`
+  label: this delimiter is never closed
+  at 3:7: the enclosing delimiter ends here
+6:26: unclosed `{`
+  label: this delimiter is never closed
+7:4: unclosed `(`
+  label: this delimiter is never closed

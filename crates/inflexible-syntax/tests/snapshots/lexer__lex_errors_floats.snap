@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: floats.ifx
+---
+1:31: the fractional part of a float cannot end in zero
+  help: write `1.5`
+2:34: a float needs digits after the point
+  help: write `1.0`
+3:33: a float needs a digit before the point
+  help: write `0.5`
+4:29: scientific notation is not supported
+  help: write the number in full, using `_` separators
+5:36: the fractional part of a float has no `_` separators
+  help: write `1.05`
