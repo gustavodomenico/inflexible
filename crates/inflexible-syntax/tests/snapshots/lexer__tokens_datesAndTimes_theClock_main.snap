@@ -1,0 +1,141 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: datesAndTimes/theClock/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("clock")
+  1:13  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("duration")
+  2:16  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("io")
+  3:10  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  RightParen
+  5:15  Arrow
+  5:18  UpperIdent("Unit")
+  5:23  LeftBrace
+  5:24  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("now")
+  6:11  Equals
+  6:13  LowerIdent("clock")
+  6:18  ColonColon
+  6:20  LowerIdent("now")
+  6:23  LeftParen
+  6:24  RightParen
+  6:25  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("here")
+  7:12  Equals
+  7:14  LowerIdent("clock")
+  7:19  ColonColon
+  7:21  LowerIdent("zone")
+  7:25  LeftParen
+  7:26  RightParen
+  7:27  Newline { blank_line_after: false }
+  8:3   LowerIdent("io")
+  8:5   ColonColon
+  8:7   LowerIdent("print")
+  8:12  LeftParen
+  8:13  StringStart
+  8:14  StringText("now: ")
+  8:19  InterpolationStart
+  8:20  LowerIdent("now")
+  8:23  Dot
+  8:24  LowerIdent("toString")
+  8:32  LeftParen
+  8:33  RightParen
+  8:34  InterpolationEnd
+  8:35  StringEnd
+  8:36  RightParen
+  8:37  Newline { blank_line_after: false }
+  9:3   LowerIdent("io")
+  9:5   ColonColon
+  9:7   LowerIdent("print")
+  9:12  LeftParen
+  9:13  StringStart
+  9:14  StringText("zone: ")
+  9:20  InterpolationStart
+  9:21  LowerIdent("here")
+  9:25  Dot
+  9:26  LowerIdent("name")
+  9:30  InterpolationEnd
+  9:31  StringEnd
+  9:32  RightParen
+  9:33  Newline { blank_line_after: false }
+ 10:3   LowerIdent("io")
+ 10:5   ColonColon
+ 10:7   LowerIdent("print")
+ 10:12  LeftParen
+ 10:13  StringStart
+ 10:14  StringText("today: ")
+ 10:21  InterpolationStart
+ 10:22  LowerIdent("now")
+ 10:25  Dot
+ 10:26  LowerIdent("toDate")
+ 10:32  LeftParen
+ 10:33  LowerIdent("here")
+ 10:37  RightParen
+ 10:38  Dot
+ 10:39  LowerIdent("toString")
+ 10:47  LeftParen
+ 10:48  RightParen
+ 10:49  InterpolationEnd
+ 10:50  StringEnd
+ 10:51  RightParen
+ 10:52  Newline { blank_line_after: false }
+ 11:3   LowerIdent("io")
+ 11:5   ColonColon
+ 11:7   LowerIdent("print")
+ 11:12  LeftParen
+ 11:13  StringStart
+ 11:14  StringText("local time: ")
+ 11:26  InterpolationStart
+ 11:27  LowerIdent("now")
+ 11:30  Dot
+ 11:31  LowerIdent("toTime")
+ 11:37  LeftParen
+ 11:38  LowerIdent("here")
+ 11:42  RightParen
+ 11:43  Dot
+ 11:44  LowerIdent("toString")
+ 11:52  LeftParen
+ 11:53  RightParen
+ 11:54  InterpolationEnd
+ 11:55  StringEnd
+ 11:56  RightParen
+ 11:57  Newline { blank_line_after: false }
+ 12:3   LowerIdent("io")
+ 12:5   ColonColon
+ 12:7   LowerIdent("print")
+ 12:12  LeftParen
+ 12:13  StringStart
+ 12:14  StringText("in one hour: ")
+ 12:27  InterpolationStart
+ 12:28  LowerIdent("now")
+ 12:31  Dot
+ 12:32  LowerIdent("add")
+ 12:35  LeftParen
+ 12:36  LowerIdent("duration")
+ 12:44  ColonColon
+ 12:46  LowerIdent("hours")
+ 12:51  LeftParen
+ 12:52  Int("1")
+ 12:53  RightParen
+ 12:54  RightParen
+ 12:55  Dot
+ 12:56  LowerIdent("toString")
+ 12:64  LeftParen
+ 12:65  RightParen
+ 12:66  InterpolationEnd
+ 12:67  StringEnd
+ 12:68  RightParen
+ 12:69  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

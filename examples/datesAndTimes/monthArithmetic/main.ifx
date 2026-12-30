@@ -1,0 +1,39 @@
+import date
+import io
+import order
+
+pub fn main() -> Unit {
+  show(afterJanuary31(2026))
+  show(afterJanuary31(2028))
+  show(invoiceStatus(2026, 12, 30))
+  show(invoiceStatus(2027, 2, 28))
+  show(invoiceStatus(2027, 3, 5))
+}
+
+fn show(line: Result(String, String)) -> Unit {
+  match line {
+    Ok(text) -> io::print(text)
+    Err(reason) -> io::print(reason)
+  }
+}
+
+// addMonths keeps the day when the month has it and clamps it to the last day otherwise.
+fn afterJanuary31(year: Int) -> Result(String, String) {
+  let start = date::new(year, 1, 31)?
+  let oneMonth = start.addMonths(1).toString()
+  let twoMonths = start.addMonths(2).toString()
+  Ok("{start.toString()} + 1 month = {oneMonth}, + 2 months = {twoMonths}")
+}
+
+// An invoice issued on November 30 is due three months later.
+fn invoiceStatus(year: Int, month: Int, day: Int) -> Result(String, String) {
+  let issued = date::new(2026, 11, 30)?
+  let due = issued.addMonths(3)
+  let today = date::new(year, month, day)?
+  let status = match today.compare(due) {
+    order::Less -> "due in {today.daysUntil(due).toString()} days"
+    order::Equal -> "due today"
+    order::Greater -> "overdue by {due.daysUntil(today).toString()} days"
+  }
+  Ok("{today.toString()}: invoice due {due.toString()}, {status}")
+}

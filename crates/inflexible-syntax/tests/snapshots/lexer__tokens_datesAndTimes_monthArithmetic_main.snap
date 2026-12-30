@@ -1,0 +1,366 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: datesAndTimes/monthArithmetic/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("date")
+  1:12  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("order")
+  3:13  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  RightParen
+  5:15  Arrow
+  5:18  UpperIdent("Unit")
+  5:23  LeftBrace
+  5:24  Newline { blank_line_after: false }
+  6:3   LowerIdent("show")
+  6:7   LeftParen
+  6:8   LowerIdent("afterJanuary31")
+  6:22  LeftParen
+  6:23  Int("2026")
+  6:27  RightParen
+  6:28  RightParen
+  6:29  Newline { blank_line_after: false }
+  7:3   LowerIdent("show")
+  7:7   LeftParen
+  7:8   LowerIdent("afterJanuary31")
+  7:22  LeftParen
+  7:23  Int("2028")
+  7:27  RightParen
+  7:28  RightParen
+  7:29  Newline { blank_line_after: false }
+  8:3   LowerIdent("show")
+  8:7   LeftParen
+  8:8   LowerIdent("invoiceStatus")
+  8:21  LeftParen
+  8:22  Int("2026")
+  8:26  Comma
+  8:28  Int("12")
+  8:30  Comma
+  8:32  Int("30")
+  8:34  RightParen
+  8:35  RightParen
+  8:36  Newline { blank_line_after: false }
+  9:3   LowerIdent("show")
+  9:7   LeftParen
+  9:8   LowerIdent("invoiceStatus")
+  9:21  LeftParen
+  9:22  Int("2027")
+  9:26  Comma
+  9:28  Int("2")
+  9:29  Comma
+  9:31  Int("28")
+  9:33  RightParen
+  9:34  RightParen
+  9:35  Newline { blank_line_after: false }
+ 10:3   LowerIdent("show")
+ 10:7   LeftParen
+ 10:8   LowerIdent("invoiceStatus")
+ 10:21  LeftParen
+ 10:22  Int("2027")
+ 10:26  Comma
+ 10:28  Int("3")
+ 10:29  Comma
+ 10:31  Int("5")
+ 10:32  RightParen
+ 10:33  RightParen
+ 10:34  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Fn
+ 13:4   LowerIdent("show")
+ 13:8   LeftParen
+ 13:9   LowerIdent("line")
+ 13:13  Colon
+ 13:15  UpperIdent("Result")
+ 13:21  LeftParen
+ 13:22  UpperIdent("String")
+ 13:28  Comma
+ 13:30  UpperIdent("String")
+ 13:36  RightParen
+ 13:37  RightParen
+ 13:39  Arrow
+ 13:42  UpperIdent("Unit")
+ 13:47  LeftBrace
+ 13:48  Newline { blank_line_after: false }
+ 14:3   Match
+ 14:9   LowerIdent("line")
+ 14:14  LeftBrace
+ 14:15  Newline { blank_line_after: false }
+ 15:5   UpperIdent("Ok")
+ 15:7   LeftParen
+ 15:8   LowerIdent("text")
+ 15:12  RightParen
+ 15:14  Arrow
+ 15:17  LowerIdent("io")
+ 15:19  ColonColon
+ 15:21  LowerIdent("print")
+ 15:26  LeftParen
+ 15:27  LowerIdent("text")
+ 15:31  RightParen
+ 15:32  Newline { blank_line_after: false }
+ 16:5   UpperIdent("Err")
+ 16:8   LeftParen
+ 16:9   LowerIdent("reason")
+ 16:15  RightParen
+ 16:17  Arrow
+ 16:20  LowerIdent("io")
+ 16:22  ColonColon
+ 16:24  LowerIdent("print")
+ 16:29  LeftParen
+ 16:30  LowerIdent("reason")
+ 16:36  RightParen
+ 16:37  Newline { blank_line_after: false }
+ 17:3   RightBrace
+ 17:4   Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: true }
+ 20:1   Comment("addMonths keeps the day when the month has it and clamps it to the last day otherwise.")
+ 20:90  Newline { blank_line_after: false }
+ 21:1   Fn
+ 21:4   LowerIdent("afterJanuary31")
+ 21:18  LeftParen
+ 21:19  LowerIdent("year")
+ 21:23  Colon
+ 21:25  UpperIdent("Int")
+ 21:28  RightParen
+ 21:30  Arrow
+ 21:33  UpperIdent("Result")
+ 21:39  LeftParen
+ 21:40  UpperIdent("String")
+ 21:46  Comma
+ 21:48  UpperIdent("String")
+ 21:54  RightParen
+ 21:56  LeftBrace
+ 21:57  Newline { blank_line_after: false }
+ 22:3   Let
+ 22:7   LowerIdent("start")
+ 22:13  Equals
+ 22:15  LowerIdent("date")
+ 22:19  ColonColon
+ 22:21  LowerIdent("new")
+ 22:24  LeftParen
+ 22:25  LowerIdent("year")
+ 22:29  Comma
+ 22:31  Int("1")
+ 22:32  Comma
+ 22:34  Int("31")
+ 22:36  RightParen
+ 22:37  Question
+ 22:38  Newline { blank_line_after: false }
+ 23:3   Let
+ 23:7   LowerIdent("oneMonth")
+ 23:16  Equals
+ 23:18  LowerIdent("start")
+ 23:23  Dot
+ 23:24  LowerIdent("addMonths")
+ 23:33  LeftParen
+ 23:34  Int("1")
+ 23:35  RightParen
+ 23:36  Dot
+ 23:37  LowerIdent("toString")
+ 23:45  LeftParen
+ 23:46  RightParen
+ 23:47  Newline { blank_line_after: false }
+ 24:3   Let
+ 24:7   LowerIdent("twoMonths")
+ 24:17  Equals
+ 24:19  LowerIdent("start")
+ 24:24  Dot
+ 24:25  LowerIdent("addMonths")
+ 24:34  LeftParen
+ 24:35  Int("2")
+ 24:36  RightParen
+ 24:37  Dot
+ 24:38  LowerIdent("toString")
+ 24:46  LeftParen
+ 24:47  RightParen
+ 24:48  Newline { blank_line_after: false }
+ 25:3   UpperIdent("Ok")
+ 25:5   LeftParen
+ 25:6   StringStart
+ 25:7   InterpolationStart
+ 25:8   LowerIdent("start")
+ 25:13  Dot
+ 25:14  LowerIdent("toString")
+ 25:22  LeftParen
+ 25:23  RightParen
+ 25:24  InterpolationEnd
+ 25:25  StringText(" + 1 month = ")
+ 25:38  InterpolationStart
+ 25:39  LowerIdent("oneMonth")
+ 25:47  InterpolationEnd
+ 25:48  StringText(", + 2 months = ")
+ 25:63  InterpolationStart
+ 25:64  LowerIdent("twoMonths")
+ 25:73  InterpolationEnd
+ 25:74  StringEnd
+ 25:75  RightParen
+ 25:76  Newline { blank_line_after: false }
+ 26:1   RightBrace
+ 26:2   Newline { blank_line_after: true }
+ 28:1   Comment("An invoice issued on November 30 is due three months later.")
+ 28:63  Newline { blank_line_after: false }
+ 29:1   Fn
+ 29:4   LowerIdent("invoiceStatus")
+ 29:17  LeftParen
+ 29:18  LowerIdent("year")
+ 29:22  Colon
+ 29:24  UpperIdent("Int")
+ 29:27  Comma
+ 29:29  LowerIdent("month")
+ 29:34  Colon
+ 29:36  UpperIdent("Int")
+ 29:39  Comma
+ 29:41  LowerIdent("day")
+ 29:44  Colon
+ 29:46  UpperIdent("Int")
+ 29:49  RightParen
+ 29:51  Arrow
+ 29:54  UpperIdent("Result")
+ 29:60  LeftParen
+ 29:61  UpperIdent("String")
+ 29:67  Comma
+ 29:69  UpperIdent("String")
+ 29:75  RightParen
+ 29:77  LeftBrace
+ 29:78  Newline { blank_line_after: false }
+ 30:3   Let
+ 30:7   LowerIdent("issued")
+ 30:14  Equals
+ 30:16  LowerIdent("date")
+ 30:20  ColonColon
+ 30:22  LowerIdent("new")
+ 30:25  LeftParen
+ 30:26  Int("2026")
+ 30:30  Comma
+ 30:32  Int("11")
+ 30:34  Comma
+ 30:36  Int("30")
+ 30:38  RightParen
+ 30:39  Question
+ 30:40  Newline { blank_line_after: false }
+ 31:3   Let
+ 31:7   LowerIdent("due")
+ 31:11  Equals
+ 31:13  LowerIdent("issued")
+ 31:19  Dot
+ 31:20  LowerIdent("addMonths")
+ 31:29  LeftParen
+ 31:30  Int("3")
+ 31:31  RightParen
+ 31:32  Newline { blank_line_after: false }
+ 32:3   Let
+ 32:7   LowerIdent("today")
+ 32:13  Equals
+ 32:15  LowerIdent("date")
+ 32:19  ColonColon
+ 32:21  LowerIdent("new")
+ 32:24  LeftParen
+ 32:25  LowerIdent("year")
+ 32:29  Comma
+ 32:31  LowerIdent("month")
+ 32:36  Comma
+ 32:38  LowerIdent("day")
+ 32:41  RightParen
+ 32:42  Question
+ 32:43  Newline { blank_line_after: false }
+ 33:3   Let
+ 33:7   LowerIdent("status")
+ 33:14  Equals
+ 33:16  Match
+ 33:22  LowerIdent("today")
+ 33:27  Dot
+ 33:28  LowerIdent("compare")
+ 33:35  LeftParen
+ 33:36  LowerIdent("due")
+ 33:39  RightParen
+ 33:41  LeftBrace
+ 33:42  Newline { blank_line_after: false }
+ 34:5   LowerIdent("order")
+ 34:10  ColonColon
+ 34:12  UpperIdent("Less")
+ 34:17  Arrow
+ 34:20  StringStart
+ 34:21  StringText("due in ")
+ 34:28  InterpolationStart
+ 34:29  LowerIdent("today")
+ 34:34  Dot
+ 34:35  LowerIdent("daysUntil")
+ 34:44  LeftParen
+ 34:45  LowerIdent("due")
+ 34:48  RightParen
+ 34:49  Dot
+ 34:50  LowerIdent("toString")
+ 34:58  LeftParen
+ 34:59  RightParen
+ 34:60  InterpolationEnd
+ 34:61  StringText(" days")
+ 34:66  StringEnd
+ 34:67  Newline { blank_line_after: false }
+ 35:5   LowerIdent("order")
+ 35:10  ColonColon
+ 35:12  UpperIdent("Equal")
+ 35:18  Arrow
+ 35:21  StringStart
+ 35:22  StringText("due today")
+ 35:31  StringEnd
+ 35:32  Newline { blank_line_after: false }
+ 36:5   LowerIdent("order")
+ 36:10  ColonColon
+ 36:12  UpperIdent("Greater")
+ 36:20  Arrow
+ 36:23  StringStart
+ 36:24  StringText("overdue by ")
+ 36:35  InterpolationStart
+ 36:36  LowerIdent("due")
+ 36:39  Dot
+ 36:40  LowerIdent("daysUntil")
+ 36:49  LeftParen
+ 36:50  LowerIdent("today")
+ 36:55  RightParen
+ 36:56  Dot
+ 36:57  LowerIdent("toString")
+ 36:65  LeftParen
+ 36:66  RightParen
+ 36:67  InterpolationEnd
+ 36:68  StringText(" days")
+ 36:73  StringEnd
+ 36:74  Newline { blank_line_after: false }
+ 37:3   RightBrace
+ 37:4   Newline { blank_line_after: false }
+ 38:3   UpperIdent("Ok")
+ 38:5   LeftParen
+ 38:6   StringStart
+ 38:7   InterpolationStart
+ 38:8   LowerIdent("today")
+ 38:13  Dot
+ 38:14  LowerIdent("toString")
+ 38:22  LeftParen
+ 38:23  RightParen
+ 38:24  InterpolationEnd
+ 38:25  StringText(": invoice due ")
+ 38:39  InterpolationStart
+ 38:40  LowerIdent("due")
+ 38:43  Dot
+ 38:44  LowerIdent("toString")
+ 38:52  LeftParen
+ 38:53  RightParen
+ 38:54  InterpolationEnd
+ 38:55  StringText(", ")
+ 38:57  InterpolationStart
+ 38:58  LowerIdent("status")
+ 38:64  InterpolationEnd
+ 38:65  StringEnd
+ 38:66  RightParen
+ 38:67  Newline { blank_line_after: false }
+ 39:1   RightBrace
+ 39:2   Newline { blank_line_after: false }
+ 40:1   Eof

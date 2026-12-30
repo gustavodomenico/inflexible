@@ -1,0 +1,6 @@
+meeting: PT1H30M
+break: PT1M30S
+shift: PT36H
+from 2026-12-30T13:00:00Z to 2026-12-30T14:30:00Z
+left until the deadline: PT18H45M
+from the deadline back: -PT18H45M

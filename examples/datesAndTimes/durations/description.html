@@ -1,0 +1,7 @@
+<p>Build durations, move an instant forward by one and measure the time left until a deadline.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>A <code>Duration</code> is an exact amount of time, built with <code>duration::hours</code>, <code>minutes</code> or <code>seconds</code> and combined with <code>add</code>.</li>
+  <li><code>toString</code> writes ISO 8601 with hours as the largest unit: <code>PT1H30M</code>, <code>PT36H</code>; <code>until</code> is negative when the other instant comes first.</li>
+  <li>There is no <code>duration::days</code>: a calendar day is not always 24 hours (daylight saving), so days belong to <code>Date</code> and <code>addDays</code>.</li>
+</ul>

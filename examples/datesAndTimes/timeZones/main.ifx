@@ -1,0 +1,31 @@
+import instant
+import io
+import time
+import zone
+
+pub fn main() -> Unit {
+  match tour() {
+    Ok(_) -> Unit
+    Err(reason) -> io::print(reason)
+  }
+  match zone::fromName("Mars/Olympus") {
+    Ok(place) -> io::print(place.name)
+    Err(reason) -> io::print(reason)
+  }
+}
+
+// The same instant falls on a different date and time in each zone.
+fn tour() -> Result(Unit, String) {
+  let launch = instant::fromString("2026-12-30T15:00:00Z")?
+  let saoPaulo = zone::fromName("America/Sao_Paulo")?
+  let tokyo = zone::fromName("Asia/Tokyo")?
+  io::print("launch: {launch.toString()}")
+  [zone::utc, saoPaulo, tokyo].each(fn(place) { io::print(local(launch, place)) })
+  let call = launch.toDate(saoPaulo).at(time::new(18, 0, 0)?, saoPaulo)
+  io::print("18:00 in Sao Paulo is {call.toString()}, {local(call, tokyo)}")
+  Ok(Unit)
+}
+
+fn local(moment: Instant, place: Zone) -> String {
+  "{moment.toDate(place).toString()} {moment.toTime(place).toString()} in {place.name}"
+}

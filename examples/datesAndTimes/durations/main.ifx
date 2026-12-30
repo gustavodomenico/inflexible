@@ -1,0 +1,25 @@
+import duration
+import instant
+import io
+
+pub fn main() -> Unit {
+  let meeting = duration::hours(1).add(duration::minutes(30))
+  io::print("meeting: {meeting.toString()}")
+  io::print("break: {duration::seconds(90).toString()}")
+  io::print("shift: {duration::hours(36).toString()}")
+  match schedule(meeting) {
+    Ok(_) -> Unit
+    Err(reason) -> io::print(reason)
+  }
+}
+
+// add moves an instant by an exact amount; until measures the time between two instants.
+fn schedule(meeting: Duration) -> Result(Unit, String) {
+  let start = instant::fromString("2026-12-30T13:00:00Z")?
+  let end = start.add(meeting)
+  io::print("from {start.toString()} to {end.toString()}")
+  let deadline = instant::fromString("2026-12-31T09:15:00Z")?
+  io::print("left until the deadline: {end.until(deadline).toString()}")
+  io::print("from the deadline back: {deadline.until(end).toString()}")
+  Ok(Unit)
+}

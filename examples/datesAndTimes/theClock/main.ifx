@@ -1,0 +1,13 @@
+import clock
+import duration
+import io
+
+pub fn main() -> Unit {
+  let now = clock::now()
+  let here = clock::zone()
+  io::print("now: {now.toString()}")
+  io::print("zone: {here.name}")
+  io::print("today: {now.toDate(here).toString()}")
+  io::print("local time: {now.toTime(here).toString()}")
+  io::print("in one hour: {now.add(duration::hours(1)).toString()}")
+}

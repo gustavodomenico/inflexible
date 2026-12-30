@@ -1,0 +1,305 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: datesAndTimes/timeZones/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("instant")
+  1:15  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("time")
+  3:12  Newline { blank_line_after: false }
+  4:1   Import
+  4:8   LowerIdent("zone")
+  4:12  Newline { blank_line_after: true }
+  6:1   Pub
+  6:5   Fn
+  6:8   LowerIdent("main")
+  6:12  LeftParen
+  6:13  RightParen
+  6:15  Arrow
+  6:18  UpperIdent("Unit")
+  6:23  LeftBrace
+  6:24  Newline { blank_line_after: false }
+  7:3   Match
+  7:9   LowerIdent("tour")
+  7:13  LeftParen
+  7:14  RightParen
+  7:16  LeftBrace
+  7:17  Newline { blank_line_after: false }
+  8:5   UpperIdent("Ok")
+  8:7   LeftParen
+  8:8   Underscore
+  8:9   RightParen
+  8:11  Arrow
+  8:14  UpperIdent("Unit")
+  8:18  Newline { blank_line_after: false }
+  9:5   UpperIdent("Err")
+  9:8   LeftParen
+  9:9   LowerIdent("reason")
+  9:15  RightParen
+  9:17  Arrow
+  9:20  LowerIdent("io")
+  9:22  ColonColon
+  9:24  LowerIdent("print")
+  9:29  LeftParen
+  9:30  LowerIdent("reason")
+  9:36  RightParen
+  9:37  Newline { blank_line_after: false }
+ 10:3   RightBrace
+ 10:4   Newline { blank_line_after: false }
+ 11:3   Match
+ 11:9   LowerIdent("zone")
+ 11:13  ColonColon
+ 11:15  LowerIdent("fromName")
+ 11:23  LeftParen
+ 11:24  StringStart
+ 11:25  StringText("Mars/Olympus")
+ 11:37  StringEnd
+ 11:38  RightParen
+ 11:40  LeftBrace
+ 11:41  Newline { blank_line_after: false }
+ 12:5   UpperIdent("Ok")
+ 12:7   LeftParen
+ 12:8   LowerIdent("place")
+ 12:13  RightParen
+ 12:15  Arrow
+ 12:18  LowerIdent("io")
+ 12:20  ColonColon
+ 12:22  LowerIdent("print")
+ 12:27  LeftParen
+ 12:28  LowerIdent("place")
+ 12:33  Dot
+ 12:34  LowerIdent("name")
+ 12:38  RightParen
+ 12:39  Newline { blank_line_after: false }
+ 13:5   UpperIdent("Err")
+ 13:8   LeftParen
+ 13:9   LowerIdent("reason")
+ 13:15  RightParen
+ 13:17  Arrow
+ 13:20  LowerIdent("io")
+ 13:22  ColonColon
+ 13:24  LowerIdent("print")
+ 13:29  LeftParen
+ 13:30  LowerIdent("reason")
+ 13:36  RightParen
+ 13:37  Newline { blank_line_after: false }
+ 14:3   RightBrace
+ 14:4   Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Comment("The same instant falls on a different date and time in each zone.")
+ 17:69  Newline { blank_line_after: false }
+ 18:1   Fn
+ 18:4   LowerIdent("tour")
+ 18:8   LeftParen
+ 18:9   RightParen
+ 18:11  Arrow
+ 18:14  UpperIdent("Result")
+ 18:20  LeftParen
+ 18:21  UpperIdent("Unit")
+ 18:25  Comma
+ 18:27  UpperIdent("String")
+ 18:33  RightParen
+ 18:35  LeftBrace
+ 18:36  Newline { blank_line_after: false }
+ 19:3   Let
+ 19:7   LowerIdent("launch")
+ 19:14  Equals
+ 19:16  LowerIdent("instant")
+ 19:23  ColonColon
+ 19:25  LowerIdent("fromString")
+ 19:35  LeftParen
+ 19:36  StringStart
+ 19:37  StringText("2026-12-30T15:00:00Z")
+ 19:57  StringEnd
+ 19:58  RightParen
+ 19:59  Question
+ 19:60  Newline { blank_line_after: false }
+ 20:3   Let
+ 20:7   LowerIdent("saoPaulo")
+ 20:16  Equals
+ 20:18  LowerIdent("zone")
+ 20:22  ColonColon
+ 20:24  LowerIdent("fromName")
+ 20:32  LeftParen
+ 20:33  StringStart
+ 20:34  StringText("America/Sao_Paulo")
+ 20:51  StringEnd
+ 20:52  RightParen
+ 20:53  Question
+ 20:54  Newline { blank_line_after: false }
+ 21:3   Let
+ 21:7   LowerIdent("tokyo")
+ 21:13  Equals
+ 21:15  LowerIdent("zone")
+ 21:19  ColonColon
+ 21:21  LowerIdent("fromName")
+ 21:29  LeftParen
+ 21:30  StringStart
+ 21:31  StringText("Asia/Tokyo")
+ 21:41  StringEnd
+ 21:42  RightParen
+ 21:43  Question
+ 21:44  Newline { blank_line_after: false }
+ 22:3   LowerIdent("io")
+ 22:5   ColonColon
+ 22:7   LowerIdent("print")
+ 22:12  LeftParen
+ 22:13  StringStart
+ 22:14  StringText("launch: ")
+ 22:22  InterpolationStart
+ 22:23  LowerIdent("launch")
+ 22:29  Dot
+ 22:30  LowerIdent("toString")
+ 22:38  LeftParen
+ 22:39  RightParen
+ 22:40  InterpolationEnd
+ 22:41  StringEnd
+ 22:42  RightParen
+ 22:43  Newline { blank_line_after: false }
+ 23:3   LeftBracket
+ 23:4   LowerIdent("zone")
+ 23:8   ColonColon
+ 23:10  LowerIdent("utc")
+ 23:13  Comma
+ 23:15  LowerIdent("saoPaulo")
+ 23:23  Comma
+ 23:25  LowerIdent("tokyo")
+ 23:30  RightBracket
+ 23:31  Dot
+ 23:32  LowerIdent("each")
+ 23:36  LeftParen
+ 23:37  Fn
+ 23:39  LeftParen
+ 23:40  LowerIdent("place")
+ 23:45  RightParen
+ 23:47  LeftBrace
+ 23:49  LowerIdent("io")
+ 23:51  ColonColon
+ 23:53  LowerIdent("print")
+ 23:58  LeftParen
+ 23:59  LowerIdent("local")
+ 23:64  LeftParen
+ 23:65  LowerIdent("launch")
+ 23:71  Comma
+ 23:73  LowerIdent("place")
+ 23:78  RightParen
+ 23:79  RightParen
+ 23:81  RightBrace
+ 23:82  RightParen
+ 23:83  Newline { blank_line_after: false }
+ 24:3   Let
+ 24:7   LowerIdent("call")
+ 24:12  Equals
+ 24:14  LowerIdent("launch")
+ 24:20  Dot
+ 24:21  LowerIdent("toDate")
+ 24:27  LeftParen
+ 24:28  LowerIdent("saoPaulo")
+ 24:36  RightParen
+ 24:37  Dot
+ 24:38  LowerIdent("at")
+ 24:40  LeftParen
+ 24:41  LowerIdent("time")
+ 24:45  ColonColon
+ 24:47  LowerIdent("new")
+ 24:50  LeftParen
+ 24:51  Int("18")
+ 24:53  Comma
+ 24:55  Int("0")
+ 24:56  Comma
+ 24:58  Int("0")
+ 24:59  RightParen
+ 24:60  Question
+ 24:61  Comma
+ 24:63  LowerIdent("saoPaulo")
+ 24:71  RightParen
+ 24:72  Newline { blank_line_after: false }
+ 25:3   LowerIdent("io")
+ 25:5   ColonColon
+ 25:7   LowerIdent("print")
+ 25:12  LeftParen
+ 25:13  StringStart
+ 25:14  StringText("18:00 in Sao Paulo is ")
+ 25:36  InterpolationStart
+ 25:37  LowerIdent("call")
+ 25:41  Dot
+ 25:42  LowerIdent("toString")
+ 25:50  LeftParen
+ 25:51  RightParen
+ 25:52  InterpolationEnd
+ 25:53  StringText(", ")
+ 25:55  InterpolationStart
+ 25:56  LowerIdent("local")
+ 25:61  LeftParen
+ 25:62  LowerIdent("call")
+ 25:66  Comma
+ 25:68  LowerIdent("tokyo")
+ 25:73  RightParen
+ 25:74  InterpolationEnd
+ 25:75  StringEnd
+ 25:76  RightParen
+ 25:77  Newline { blank_line_after: false }
+ 26:3   UpperIdent("Ok")
+ 26:5   LeftParen
+ 26:6   UpperIdent("Unit")
+ 26:10  RightParen
+ 26:11  Newline { blank_line_after: false }
+ 27:1   RightBrace
+ 27:2   Newline { blank_line_after: true }
+ 29:1   Fn
+ 29:4   LowerIdent("local")
+ 29:9   LeftParen
+ 29:10  LowerIdent("moment")
+ 29:16  Colon
+ 29:18  UpperIdent("Instant")
+ 29:25  Comma
+ 29:27  LowerIdent("place")
+ 29:32  Colon
+ 29:34  UpperIdent("Zone")
+ 29:38  RightParen
+ 29:40  Arrow
+ 29:43  UpperIdent("String")
+ 29:50  LeftBrace
+ 29:51  Newline { blank_line_after: false }
+ 30:3   StringStart
+ 30:4   InterpolationStart
+ 30:5   LowerIdent("moment")
+ 30:11  Dot
+ 30:12  LowerIdent("toDate")
+ 30:18  LeftParen
+ 30:19  LowerIdent("place")
+ 30:24  RightParen
+ 30:25  Dot
+ 30:26  LowerIdent("toString")
+ 30:34  LeftParen
+ 30:35  RightParen
+ 30:36  InterpolationEnd
+ 30:37  StringText(" ")
+ 30:38  InterpolationStart
+ 30:39  LowerIdent("moment")
+ 30:45  Dot
+ 30:46  LowerIdent("toTime")
+ 30:52  LeftParen
+ 30:53  LowerIdent("place")
+ 30:58  RightParen
+ 30:59  Dot
+ 30:60  LowerIdent("toString")
+ 30:68  LeftParen
+ 30:69  RightParen
+ 30:70  InterpolationEnd
+ 30:71  StringText(" in ")
+ 30:75  InterpolationStart
+ 30:76  LowerIdent("place")
+ 30:81  Dot
+ 30:82  LowerIdent("name")
+ 30:86  InterpolationEnd
+ 30:87  StringEnd
+ 30:88  Newline { blank_line_after: false }
+ 31:1   RightBrace
+ 31:2   Newline { blank_line_after: false }
+ 32:1   Eof

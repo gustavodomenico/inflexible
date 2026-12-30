@@ -1,0 +1,39 @@
+import date
+import io
+import weekday
+
+pub fn main() -> Unit {
+  match date::new(2026, 2, 30) {
+    Ok(d) -> describe(d)
+    Err(reason) -> io::print("2026-02-30: {reason}")
+  }
+  match date::new(2026, 12, 26) {
+    Ok(d) -> describe(d)
+    Err(reason) -> io::print(reason)
+  }
+}
+
+// Fields are read like those of any record; addDays crosses months and years.
+fn describe(d: Date) -> Unit {
+  io::print("day {d.day.toString()}, month {d.month.toString()}, year {d.year.toString()}")
+  io::print("{d.toString()} is {kind(d.weekday())}")
+  let later = d.addDays(2)
+  io::print("{later.toString()} is {kind(later.weekday())}")
+  io::print(countdown(d))
+}
+
+// weekday() returns a Weekday, matched by name like any sum type.
+fn kind(day: Weekday) -> String {
+  match day {
+    weekday::Saturday -> "on the weekend"
+    weekday::Sunday -> "on the weekend"
+    _ -> "a workday"
+  }
+}
+
+fn countdown(today: Date) -> String {
+  match date::new(today.year + 1, 1, 1) {
+    Ok(newYear) -> "{today.daysUntil(newYear).toString()} days until {newYear.toString()}"
+    Err(reason) -> reason
+  }
+}
