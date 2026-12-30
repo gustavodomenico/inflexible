@@ -374,3 +374,20 @@ fn run_rejects_malformed_requests() {
     assert_eq!(value["status"], "fatalError");
     assert_eq!(value["location"], Value::Null);
 }
+
+#[test]
+fn run_reads_the_clock_with_millisecond_precision() {
+    let main = "import clock\nimport io\n\npub fn main() -> Unit {\n  let now = clock::now()\n  io::print(now.toString())\n  io::print(now.nanoseconds.toString())\n  io::print(clock::zone().name)\n}\n";
+    let value = run_value(&[("main.ifx", main)], "main.ifx");
+    assert_eq!(value["status"], "ok", "{value}");
+    let output = value["output"].as_str().expect("output");
+    let lines: Vec<&str> = output.lines().collect();
+    let [text, nanoseconds, zone] = lines[..] else {
+        panic!("three lines expected: {output}")
+    };
+    // Not the fixed clock of tests: a real, recent instant.
+    assert!(text.ends_with('Z') && text.as_bytes()[10] == b'T', "{text}");
+    assert!(text >= "2026-01-01T00:00:00Z", "{text}");
+    assert!(nanoseconds.ends_with("000000"), "{nanoseconds}");
+    assert!(!zone.is_empty());
+}

@@ -44,7 +44,9 @@
 
 use std::collections::BTreeMap;
 
-use inflexible_eval::{BufferedHost, Fatal, FileErrors, Program, RunOptions, SourceProvider};
+use inflexible_eval::{
+    BufferedHost, Fatal, FileErrors, Host, Program, RunOptions, SourceProvider, Timestamp,
+};
 use inflexible_syntax::{Diagnostic, FILE_EXTENSION, Label, SourceFile, Span, ast, parse_file};
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -242,8 +244,108 @@ impl SourceProvider for MemorySources {
     }
 }
 
+/// The host of a playground run: a [`BufferedHost`] (output in memory; no input, files,
+/// arguments or environment variables) whose clock and zone are the browser's (decision 0017).
+#[derive(Default)]
+struct PlaygroundHost {
+    buffer: BufferedHost,
+}
+
+impl Host for PlaygroundHost {
+    fn print(&mut self, text: &str) {
+        self.buffer.print(text);
+    }
+
+    fn read_line(&mut self) -> Option<String> {
+        self.buffer.read_line()
+    }
+
+    fn read_file(&mut self, path: &str) -> Result<String, String> {
+        self.buffer.read_file(path)
+    }
+
+    fn write_file(&mut self, path: &str, content: &str) -> Result<(), String> {
+        self.buffer.write_file(path, content)
+    }
+
+    fn args(&self) -> Vec<String> {
+        self.buffer.args()
+    }
+
+    fn variable(&self, name: &str) -> Option<String> {
+        self.buffer.variable(name)
+    }
+
+    fn now(&self) -> Timestamp {
+        browser::now()
+    }
+
+    fn zone(&self) -> String {
+        browser::zone()
+    }
+}
+
+/// The browser's clock and time zone. Both are plain globals (`Date`, `Intl`), so they also
+/// work in the Web Worker where the playground runs programs.
+#[cfg(target_arch = "wasm32")]
+mod browser {
+    use inflexible_eval::{FIXED_ZONE, Timestamp};
+    use wasm_bindgen::prelude::wasm_bindgen;
+
+    #[wasm_bindgen]
+    extern "C" {
+        /// `Date.now()`: milliseconds since 1970-01-01T00:00:00Z.
+        #[wasm_bindgen(js_namespace = Date, js_name = now)]
+        fn date_now() -> f64;
+
+        #[wasm_bindgen(js_namespace = Intl)]
+        type DateTimeFormat;
+
+        #[wasm_bindgen(constructor, js_namespace = Intl)]
+        fn new() -> DateTimeFormat;
+
+        #[wasm_bindgen(method, js_name = resolvedOptions)]
+        fn resolved_options(this: &DateTimeFormat) -> ResolvedOptions;
+
+        type ResolvedOptions;
+
+        /// The IANA name of the browser's zone, such as `America/Sao_Paulo`.
+        #[wasm_bindgen(method, getter, js_name = timeZone)]
+        fn time_zone(this: &ResolvedOptions) -> Option<String>;
+    }
+
+    /// The current instant, with the millisecond precision of `Date.now()`.
+    pub fn now() -> Timestamp {
+        Timestamp::from_millisecond(date_now() as i64).unwrap_or(Timestamp::UNIX_EPOCH)
+    }
+
+    pub fn zone() -> String {
+        DateTimeFormat::new()
+            .resolved_options()
+            .time_zone()
+            .unwrap_or_else(|| FIXED_ZONE.to_string())
+    }
+}
+
+/// Native builds of this crate only run its unit tests: they read the system's clock, cut to
+/// milliseconds like the browser's, and the system's zone.
+#[cfg(not(target_arch = "wasm32"))]
+mod browser {
+    use inflexible_eval::{Host, SystemHost, Timestamp};
+
+    pub fn now() -> Timestamp {
+        let now = SystemHost::default().now();
+        Timestamp::from_millisecond(now.as_millisecond()).unwrap_or(now)
+    }
+
+    pub fn zone() -> String {
+        SystemHost::default().zone()
+    }
+}
+
 /// Loads the project made of `files` and runs `main` of `entry` (a root-relative path such as
-/// `main.ifx`). The program has no input, no files, no arguments and no environment variables.
+/// `main.ifx`). The program has no input, no files, no arguments and no environment variables;
+/// the clock is the browser's.
 pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
     let sources = MemorySources(
         files
@@ -255,15 +357,15 @@ pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
         Ok(program) => program,
         Err(errors) => return compile_error(entry, &errors),
     };
-    let mut host = BufferedHost::default();
+    let mut host = PlaygroundHost::default();
     let options = RunOptions {
         max_depth: MAX_DEPTH,
     };
     match inflexible_eval::run_main(&program, &mut host, &options) {
         Ok(()) => RunResult::Ok {
-            output: host.output,
+            output: host.buffer.output,
         },
-        Err(fatal) => fatal_error(&program, host.output, fatal),
+        Err(fatal) => fatal_error(&program, host.buffer.output, fatal),
     }
 }
 

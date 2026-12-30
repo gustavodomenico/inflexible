@@ -4,8 +4,8 @@ use inflexible_syntax::Span;
 
 /// An error that aborts the program.
 ///
-/// The language only has three: division or remainder by zero, stack overflow and running out of
-/// memory. Until the type checker exists (M5), mistakes that it will catch at compile time (a
+/// The language only has four: division or remainder by zero, date and time arithmetic that
+/// leaves years 1 to 9999, stack overflow and running out of memory. Until the type checker exists (M5), mistakes that it will catch at compile time (a
 /// value of the wrong type, a non-exhaustive `match`...) also surface here, marked as
 /// `internal`.
 #[derive(Debug, Clone, PartialEq, Eq)]

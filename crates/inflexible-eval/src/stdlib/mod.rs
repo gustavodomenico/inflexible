@@ -18,11 +18,15 @@ use crate::ir::NativeId;
 use crate::native::{NativeConstant, NativeFn, NativeFunction, NativeModule};
 use crate::value::Value;
 
+pub mod clock;
+pub mod date;
 pub mod dict;
+pub mod duration;
 pub mod entry;
 pub mod env;
 pub mod file;
 pub mod float;
+pub mod instant;
 pub mod int;
 pub mod io;
 pub mod list;
@@ -32,17 +36,24 @@ pub mod result;
 pub mod set;
 pub mod string;
 pub mod test;
+pub mod time;
+pub mod weekday;
+pub mod zone;
 
 #[cfg(test)]
 mod testing;
 
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&NativeModule] = &[
+    &clock::MODULE,
+    &date::MODULE,
     &dict::MODULE,
+    &duration::MODULE,
     &entry::MODULE,
     &env::MODULE,
     &file::MODULE,
     &float::MODULE,
+    &instant::MODULE,
     &int::MODULE,
     &io::MODULE,
     &list::MODULE,
@@ -52,6 +63,9 @@ pub static MODULES: &[&NativeModule] = &[
     &set::MODULE,
     &string::MODULE,
     &test::MODULE,
+    &time::MODULE,
+    &weekday::MODULE,
+    &zone::MODULE,
 ];
 
 /// The stdlib module imported as `name`, if any.
@@ -131,6 +145,43 @@ fn slice_bounds(start: &BigInt, end: &BigInt, len: usize) -> (usize, usize) {
     let start = clamp_index(start, len);
     let end = clamp_index(end, len);
     (start, end.max(start))
+}
+
+/// The fields of `value`, which must have been built by the stdlib module of `type_name`, so
+/// their number, order and types are known.
+fn fields<'a>(value: &'a Value, type_name: &str) -> Result<&'a [Value], Fatal> {
+    match value {
+        Value::Data(data) if &*data.type_name == type_name => Ok(&data.fields),
+        other => Err(Fatal::type_error(format!(
+            "expected {type_name}, found {}",
+            other.type_name()
+        ))),
+    }
+}
+
+/// A field of a date or time value as a machine integer. The modules only build values with
+/// fields in range, so the error is only a safety net.
+fn small<T: TryFrom<i64>>(field: &Value) -> Result<T, Fatal> {
+    field
+        .as_int()?
+        .to_i64()
+        .and_then(|n| T::try_from(n).ok())
+        .ok_or_else(|| Fatal::type_error("a date or time field is out of range"))
+}
+
+/// The number written by `text`, which must be one or more ASCII digits (no sign, no `_`): the
+/// fields of ISO 8601 dates and times.
+fn digits(text: &str) -> Option<BigInt> {
+    if text.is_empty() || !text.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
+}
+
+/// The fatal error of date and time arithmetic whose result leaves the supported years
+/// (decision 0017, SPEC 7.3).
+fn out_of_range() -> Fatal {
+    Fatal::new("date out of range: years go from 1 to 9999")
 }
 
 #[cfg(test)]

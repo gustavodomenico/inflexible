@@ -119,7 +119,7 @@ cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
   errors, with a note saying so.
 - `inflexible test [project]` (default: the current folder) runs every public function of every
   `.ifx` file under `<project>/tests/`, in alphabetical order of file and function, each with
-  a fresh host (SPEC 12.2). It prints `PASS`/`FAIL <file> <function>` per test, with the reason
+  a fresh host whose clock reads 2000-01-01T00:00:00Z in UTC (SPEC 12.2). It prints `PASS`/`FAIL <file> <function>` per test, with the reason
   (and what the test printed) under each failure, then `N passed, M failed`; it exits with `1`
   if a test failed or a test file does not compile.
 - `inflexible check [path]` reports syntax, import and name resolution errors (unknown names,
@@ -170,9 +170,10 @@ end and the interpreter run in the browser as WebAssembly:
 
 The program runs in a Web Worker (`playground/src/runWorker.ts`, driven by `runner.ts`), so the
 page stays responsive: a program that runs for more than 5 seconds is stopped, and the next run
-uses a fresh worker. It has no input, no files and no arguments, and allows 200 nested non-tail
-calls (the browser's stack is small and cannot be enlarged); deeper recursion ends in the
-`stack overflow` fatal error, while tail calls are unlimited.
+uses a fresh worker. It has no input, no files and no arguments, reads the browser's clock and
+time zone (`clock::now()`, `clock::zone()`), and allows 200 nested non-tail calls (the browser's
+stack is small and cannot be enlarged); deeper recursion ends in the `stack overflow` fatal
+error, while tail calls are unlimited.
 
 Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
 last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It

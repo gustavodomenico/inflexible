@@ -314,6 +314,31 @@ fn test_reports_failures_and_fatal_errors() {
 }
 
 #[test]
+fn test_gives_every_test_the_same_clock() {
+    let output = inflexible(&["test", "tests/fixtures/clock"]);
+    assert!(output.status.success(), "stdout:\n{}", stdout(&output));
+    assert_eq!(
+        stdout(&output),
+        "PASS tests/clockTest.ifx nowIsTheFixedInstant\n\
+         PASS tests/clockTest.ifx saoPauloIsStillInTheLastCentury\n\
+         PASS tests/clockTest.ifx zoneIsUtc\n\
+         3 passed, 0 failed\n"
+    );
+}
+
+#[test]
+fn run_reads_the_system_clock_and_zone() {
+    let output = Command::new(env!("CARGO_BIN_EXE_inflexible"))
+        .args(["run", "tests/fixtures/run/systemClock.ifx"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .env("TZ", "Asia/Tokyo")
+        .output()
+        .expect("inflexible binary runs");
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "the clock is the system's\nAsia/Tokyo\n");
+}
+
+#[test]
 fn test_requires_a_tests_folder() {
     let output = inflexible(&["test", "tests/fixtures/run"]);
     assert_eq!(exit_code(&output), Some(1));

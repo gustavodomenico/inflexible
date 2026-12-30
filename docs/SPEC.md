@@ -516,6 +516,9 @@ There are no exceptions, `try`/`catch`, `throw`, `panic`, `todo` or `assert`. Pr
 no way to abort the program. The runtime aborts, reporting file, line and message, only on:
 
 - division or remainder by zero;
+- date and time arithmetic whose result leaves years 1 to 9999 (`addDays`, `addMonths`,
+  `instant::add`, and the conversions `date::at` and `instant::toDate` at the edges of that
+  range): `date out of range: years go from 1 to 9999` (decision 0017);
 - stack overflow caused by recursion outside tail position;
 - running out of memory.
 
@@ -926,6 +929,8 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
   of other modules directly.
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each
   other. Only the runner can display values of any type, to show "expected" and "actual".
+- Every test reads the same clock: `clock::now()` is 2000-01-01T00:00:00Z and `clock::zone()`
+  is UTC, so no test depends on when or where it runs (decision 0017).
 
 ---
 
@@ -1062,6 +1067,78 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 | `insert` / `remove` | `(s: Set(T), x: T) -> Set(T)` |
 | `union` / `intersection` / `difference` | `(a: Set(T), b: Set(T)) -> Set(T)` |
 | `length` / `isEmpty` | `(s: Set(T)) -> Int` / `Bool` |
+
+**Dates and times** (decision 0017). One type per concept: `Instant` (a point on the timeline),
+`Date` (a calendar date, no zone), `Time` (a time of day, no date), `Duration` (an exact amount of
+time), `Zone` (an IANA time zone) and `Weekday`. There is no `DateTime`: every conversion between
+the timeline and the calendar takes a `Zone`, and there is no implicit local zone
+(`clock::zone()` returns the machine's). Fields can be read and matched anywhere; values are only
+built by the functions below, which validate them (4.6). The calendar is the proleptic Gregorian
+one, years 1 to 9999, without leap seconds. Text is ISO 8601 only.
+
+**`instant`**: defines `type Instant { Instant(nanoseconds: Int) }`, nanoseconds since
+1970-01-01T00:00:00Z.
+
+| Function | Signature |
+|---|---|
+| `fromString` / `toString` | `(text: String) -> Result(Instant, String)` / `(i: Instant) -> String` (`2026-12-30T12:05:00Z`: UTC, with a fraction of a second only when there is one; `fromString` also reads an offset, `2026-12-30T10:05:00-03:00`) |
+| `add` | `(i: Instant, d: Duration) -> Instant` |
+| `until` | `(i: Instant, other: Instant) -> Duration` (negative when `other` comes first) |
+| `toDate` | `(i: Instant, zone: Zone) -> Date` |
+| `toTime` | `(i: Instant, zone: Zone) -> Time` |
+| `compare` | `(a: Instant, b: Instant) -> Order` |
+
+**`date`**: defines `type Date { Date(year: Int, month: Int, day: Int) }`, with `month` from 1
+to 12.
+
+| Function | Signature |
+|---|---|
+| `new` | `(year: Int, month: Int, day: Int) -> Result(Date, String)` (`month must be between 1 and 12, found 13`) |
+| `fromString` / `toString` | `(text: String) -> Result(Date, String)` / `(d: Date) -> String` (`2026-12-30`) |
+| `addDays` | `(d: Date, days: Int) -> Date` |
+| `addMonths` | `(d: Date, months: Int) -> Date` (clamps to the last day of the month: January 31 plus one month is February 28, or 29 in a leap year) |
+| `daysUntil` | `(d: Date, other: Date) -> Int` (negative when `other` comes first) |
+| `weekday` | `(d: Date) -> Weekday` |
+| `at` | `(d: Date, t: Time, zone: Zone) -> Instant` (a local time skipped by a daylight saving change moves forward by the length of the gap; one that happens twice is the earlier) |
+| `compare` | `(a: Date, b: Date) -> Order` |
+
+**`time`**: defines `type Time { Time(hour: Int, minute: Int, second: Int, nanosecond: Int) }`.
+
+| Function | Signature |
+|---|---|
+| `new` | `(hour: Int, minute: Int, second: Int) -> Result(Time, String)` (`nanosecond` is 0) |
+| `fromString` / `toString` | `(text: String) -> Result(Time, String)` / `(t: Time) -> String` (`09:30:00`, `09:30:00.25`) |
+| `compare` | `(a: Time, b: Time) -> Order` |
+
+**`duration`**: defines `type Duration { Duration(nanoseconds: Int) }`. There is no
+`duration::days`: a calendar day is not always 24 hours, so days belong to `Date`.
+
+| Function | Signature |
+|---|---|
+| `milliseconds` / `seconds` / `minutes` / `hours` | `(n: Int) -> Duration` |
+| `toString` | `(d: Duration) -> String` (hours are the largest unit: `PT1H30M`, `PT36H`, `PT0.5S`, `-PT2M`) |
+| `add` | `(a: Duration, b: Duration) -> Duration` |
+| `compare` | `(a: Duration, b: Duration) -> Order` |
+
+**`zone`**: defines `type Zone { Zone(name: String) }`.
+
+| Function | Signature |
+|---|---|
+| `utc` | `Zone` constant |
+| `fromName` | `(name: String) -> Result(Zone, String)` (a name of the IANA time zone database, such as `America/Sao_Paulo`) |
+
+**`weekday`**: defines `type Weekday { Monday Tuesday Wednesday Thursday Friday Saturday Sunday }`,
+returned by `date::weekday`.
+
+**`clock`**: reading the clock, through the host. `inflexible test` gives every test the same
+clock: 2000-01-01T00:00:00Z in UTC.
+
+| Function | Signature |
+|---|---|
+| `now` | `() -> Instant` |
+| `zone` | `() -> Zone` (the zone of the system in the CLI, of the browser in the playground; UTC when it has no IANA name) |
+
+There is no `today()`: it is `clock::now().toDate(zone)` (13.1, rule 7).
 
 **`io`**
 

@@ -20,9 +20,11 @@ pub mod stdlib;
 pub mod value;
 
 pub use fatal::Fatal;
-pub use host::{BufferedHost, Host, SystemHost};
+pub use host::{BufferedHost, FIXED_NOW, FIXED_ZONE, Host, SystemHost};
 pub use inflexible_types::{FileErrors, SourceProvider, load};
 pub use ir::Program;
+/// The type of [`Host::now`], re-exported so hosts do not need their own dependency on `jiff`.
+pub use jiff::Timestamp;
 pub use value::Value;
 
 /// Contract shared by every execution backend.

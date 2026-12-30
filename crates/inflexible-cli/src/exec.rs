@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use inflexible_eval::{
-    self as eval, Fatal, FileErrors, Host, Program, RunOptions, SourceProvider, SystemHost, Value,
+    self as eval, FIXED_NOW, FIXED_ZONE, Fatal, FileErrors, Host, Program, RunOptions,
+    SourceProvider, SystemHost, Timestamp, Value,
 };
 use inflexible_syntax::{FILE_EXTENSION, SourceFile};
 
@@ -190,7 +191,8 @@ enum Outcome {
 }
 
 /// A host for tests: output is captured (and shown only when the test fails), there is no
-/// input, and files and environment variables are the real ones.
+/// input, files and environment variables are the real ones, and the clock is fixed at
+/// 2000-01-01T00:00:00Z in UTC, so no test depends on when or where it runs (decision 0017).
 #[derive(Default)]
 struct TestHost {
     output: String,
@@ -221,6 +223,14 @@ impl Host for TestHost {
 
     fn variable(&self, name: &str) -> Option<String> {
         self.system.variable(name)
+    }
+
+    fn now(&self) -> Timestamp {
+        FIXED_NOW
+    }
+
+    fn zone(&self) -> String {
+        FIXED_ZONE.to_string()
     }
 }
 

@@ -60,8 +60,8 @@ impl Module {
 
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&Module] = &[
-    &DICT, &ENTRY, &ENV, &FILE, &FLOAT, &INT, &IO, &LIST, &OPTION, &ORDER, &RESULT, &SET, &STRING,
-    &TEST,
+    &CLOCK, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILE, &FLOAT, &INSTANT, &INT, &IO, &LIST,
+    &OPTION, &ORDER, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY, &ZONE,
 ];
 
 /// The stdlib module imported as `name` and its index in [`MODULES`], if any.
@@ -127,6 +127,35 @@ const fn method(name: &'static str, arity: usize) -> Function {
     }
 }
 
+pub static CLOCK: Module = Module {
+    name: "clock",
+    functions: &[function("now", 0), function("zone", 0)],
+    constants: &[],
+    types: &[],
+    tests_only: false,
+};
+
+pub static DATE: Module = Module {
+    name: "date",
+    functions: &[
+        function("new", 3),
+        function("fromString", 1),
+        method("toString", 1),
+        method("addDays", 2),
+        method("addMonths", 2),
+        method("daysUntil", 2),
+        method("weekday", 1),
+        method("at", 3),
+        method("compare", 2),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Date",
+        constructors: &[("Date", &["year", "month", "day"])],
+    }],
+    tests_only: false,
+};
+
 pub static DICT: Module = Module {
     name: "dict",
     functions: &[
@@ -144,6 +173,25 @@ pub static DICT: Module = Module {
     ],
     constants: &[],
     types: &[],
+    tests_only: false,
+};
+
+pub static DURATION: Module = Module {
+    name: "duration",
+    functions: &[
+        function("milliseconds", 1),
+        function("seconds", 1),
+        function("minutes", 1),
+        function("hours", 1),
+        method("toString", 1),
+        method("add", 2),
+        method("compare", 2),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Duration",
+        constructors: &[("Duration", &["nanoseconds"])],
+    }],
     tests_only: false,
 };
 
@@ -190,6 +238,25 @@ pub static FLOAT: Module = Module {
     ],
     constants: &["pi"],
     types: &[],
+    tests_only: false,
+};
+
+pub static INSTANT: Module = Module {
+    name: "instant",
+    functions: &[
+        function("fromString", 1),
+        method("toString", 1),
+        method("add", 2),
+        method("until", 2),
+        method("toDate", 2),
+        method("toTime", 2),
+        method("compare", 2),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Instant",
+        constructors: &[("Instant", &["nanoseconds"])],
+    }],
     tests_only: false,
 };
 
@@ -332,6 +399,52 @@ pub static TEST: Module = Module {
     constants: &[],
     types: &[],
     tests_only: true,
+};
+
+pub static TIME: Module = Module {
+    name: "time",
+    functions: &[
+        function("new", 3),
+        function("fromString", 1),
+        method("toString", 1),
+        method("compare", 2),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Time",
+        constructors: &[("Time", &["hour", "minute", "second", "nanosecond"])],
+    }],
+    tests_only: false,
+};
+
+pub static WEEKDAY: Module = Module {
+    name: "weekday",
+    functions: &[],
+    constants: &[],
+    types: &[Type {
+        name: "Weekday",
+        constructors: &[
+            ("Monday", &[]),
+            ("Tuesday", &[]),
+            ("Wednesday", &[]),
+            ("Thursday", &[]),
+            ("Friday", &[]),
+            ("Saturday", &[]),
+            ("Sunday", &[]),
+        ],
+    }],
+    tests_only: false,
+};
+
+pub static ZONE: Module = Module {
+    name: "zone",
+    functions: &[function("fromName", 1)],
+    constants: &["utc"],
+    types: &[Type {
+        name: "Zone",
+        constructors: &[("Zone", &["name"])],
+    }],
+    tests_only: false,
 };
 
 #[cfg(test)]

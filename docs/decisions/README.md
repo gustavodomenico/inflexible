@@ -46,3 +46,4 @@ Template:
 | [0014](0014-tree-walking-interpreter-design.md) | Tree-walking interpreter: resolved IR, trampolined tail calls, native stdlib, host |
 | [0015](0015-method-calls.md) | Method calls for functions that take the module's type first |
 | [0016](0016-resolution-in-the-types-crate.md) | Loading and name resolution live in the types crate, shared by `check` and `run` |
+| [0017](0017-dates-and-times.md) | Dates and times: one type per concept, explicit time zones |

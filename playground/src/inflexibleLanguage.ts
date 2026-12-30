@@ -100,6 +100,22 @@ const STDLIB: Record<string, StdlibModule> = {
       "isEmpty",
     ],
   },
+  instant: {
+    functions: ["fromString"],
+    methods: ["toString", "add", "until", "toDate", "toTime", "compare"],
+  },
+  date: {
+    functions: ["new", "fromString"],
+    methods: ["toString", "addDays", "addMonths", "daysUntil", "weekday", "at", "compare"],
+  },
+  time: { functions: ["new", "fromString"], methods: ["toString", "compare"] },
+  duration: {
+    functions: ["milliseconds", "seconds", "minutes", "hours"],
+    methods: ["toString", "add", "compare"],
+  },
+  zone: { functions: ["fromName"], methods: [], constants: ["utc"] },
+  weekday: { functions: [], methods: [] },
+  clock: { functions: ["now", "zone"], methods: [] },
   io: { functions: ["print", "readLine"], methods: [] },
   file: { functions: ["read", "write"], methods: [] },
   env: { functions: ["args", "variable"], methods: [] },

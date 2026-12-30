@@ -17,6 +17,16 @@ num-integer = "0.1.47"
 num-traits = "0.2.19"
 unicode-segmentation = "1.14.0"
 
+# Calendar math, time zones and daylight saving rules for the date and time modules (decision
+# 0017). Native builds read the system's time zone database (jiff bundles one on Windows).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+jiff = "0.2.46"
+
+# WebAssembly has no file system, so the IANA database is embedded in the module. The clock and
+# the browser's zone come from the host (`inflexible-wasm`), not from jiff.
+[target.'cfg(target_family = "wasm")'.dependencies]
+jiff = { version = "0.2.46", default-features = false, features = ["std", "tzdb-bundle-always"] }
+
 [dev-dependencies]
 # Reads `examples/index.json` in tests/examples.rs.
 serde_json = "1.0.157"

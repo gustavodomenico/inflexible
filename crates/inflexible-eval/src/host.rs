@@ -1,11 +1,21 @@
 //! The outside world, as seen by a running program.
 //!
-//! The interpreter never touches stdout, files or environment variables directly: it asks the
-//! host. The CLI uses [`SystemHost`]; the playground uses [`BufferedHost`], which collects the
-//! output in memory and has no file system.
+//! The interpreter never touches stdout, files, environment variables or the clock directly: it
+//! asks the host. The CLI uses [`SystemHost`]; tests use [`BufferedHost`], which collects the
+//! output in memory, has no file system and a clock that never moves.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
+
+use jiff::Timestamp;
+use jiff::tz::TimeZone;
+
+/// The instant that [`BufferedHost`] and `inflexible test` report: 2000-01-01T00:00:00Z, so no
+/// test depends on when it runs (decision 0017).
+pub const FIXED_NOW: Timestamp = Timestamp::constant(946_684_800, 0);
+
+/// The time zone that [`BufferedHost`] and `inflexible test` report.
+pub const FIXED_ZONE: &str = "UTC";
 
 pub trait Host {
     /// Writes a line of output (`io::print`); `text` has no trailing newline.
@@ -17,6 +27,11 @@ pub trait Host {
     /// Command line arguments given to the program (`env::args`).
     fn args(&self) -> Vec<String>;
     fn variable(&self, name: &str) -> Option<String>;
+    /// The current instant (`clock::now`).
+    fn now(&self) -> Timestamp;
+    /// The IANA name of the current time zone (`clock::zone`), such as `America/Sao_Paulo`.
+    /// `clock::zone` reads a name the time zone database does not know as UTC.
+    fn zone(&self) -> String;
 }
 
 /// The real terminal, file system and environment.
@@ -58,10 +73,24 @@ impl Host for SystemHost {
     fn variable(&self, name: &str) -> Option<String> {
         std::env::var(name).ok()
     }
+
+    fn now(&self) -> Timestamp {
+        Timestamp::now()
+    }
+
+    /// The zone of `TZ` or of the system settings. When it has no IANA name (a POSIX `TZ` rule,
+    /// a copied `/etc/localtime`), there is no name to give the program, so it gets UTC.
+    fn zone(&self) -> String {
+        TimeZone::try_system()
+            .ok()
+            .and_then(|zone| zone.iana_name().map(str::to_string))
+            .unwrap_or_else(|| FIXED_ZONE.to_string())
+    }
 }
 
-/// An in-memory host: output is collected, input comes from a list of lines, and files live in a
-/// map. Used by the playground and by tests.
+/// An in-memory host: output is collected, input comes from a list of lines, files live in a
+/// map, and the clock always reads [`FIXED_NOW`] in [`FIXED_ZONE`]. Used by tests and, with the
+/// browser's clock, by the playground.
 #[derive(Debug, Default)]
 pub struct BufferedHost {
     /// Every printed line, each followed by `\n`.
@@ -104,5 +133,13 @@ impl Host for BufferedHost {
 
     fn variable(&self, name: &str) -> Option<String> {
         self.variables.get(name).cloned()
+    }
+
+    fn now(&self) -> Timestamp {
+        FIXED_NOW
+    }
+
+    fn zone(&self) -> String {
+        FIXED_ZONE.to_string()
     }
 }
