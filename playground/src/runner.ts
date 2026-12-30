@@ -1,10 +1,9 @@
+import type { Checker, Diagnostic as SourceDiagnostic } from "./checker";
 import type { SourceFile } from "./examples";
 
-export interface Diagnostic {
+/** A checker diagnostic together with the file it belongs to. */
+export interface Diagnostic extends SourceDiagnostic {
   readonly file: string;
-  readonly line: number;
-  readonly column: number;
-  readonly message: string;
 }
 
 export type RunResult =
@@ -20,24 +19,47 @@ export interface RunRequest {
 
 /**
  * Executes inflexible programs. The real implementation will call the interpreter compiled to
- * WebAssembly (a future `inflexible-wasm` crate) with the same request/result shapes.
+ * WebAssembly (the `inflexible-wasm` crate) with the same request/result shapes.
  */
 export interface Runner {
   run(request: RunRequest): Promise<RunResult>;
 }
 
-class UnavailableRunner implements Runner {
-  run(request: RunRequest): Promise<RunResult> {
-    return Promise.resolve({
+/** Checks every file of the request (each one on its own) and collects the diagnostics. */
+export function checkFiles(checker: Checker, files: readonly SourceFile[]): Diagnostic[] {
+  return files.flatMap((file) =>
+    checker.check(file.content).map((diagnostic) => ({ ...diagnostic, file: file.name })),
+  );
+}
+
+/**
+ * Until the interpreter exists (M4), Run only reports compile errors found by the front-end
+ * checker; programs without errors get an "unavailable" message.
+ */
+class CheckOnlyRunner implements Runner {
+  constructor(private readonly checker: Promise<Checker>) {}
+
+  async run(request: RunRequest): Promise<RunResult> {
+    let checkResult: string;
+    try {
+      const diagnostics = checkFiles(await this.checker, request.files);
+      if (diagnostics.length > 0) {
+        return { status: "compileError", diagnostics };
+      }
+      checkResult = "The program has no syntax errors.";
+    } catch (error) {
+      checkResult = error instanceof Error ? error.message : String(error);
+    }
+    return {
       status: "unavailable",
       message:
         `The interpreter is not implemented yet, so "${request.entry}" cannot be run.\n` +
-        "Once the inflexible-wasm crate exists, this panel will show the program output,\n" +
-        "compile errors and fatal errors.",
-    });
+        "Once it is available, this panel will show the program output and fatal errors.\n\n" +
+        checkResult,
+    };
   }
 }
 
-export function createRunner(): Runner {
-  return new UnavailableRunner();
+export function createRunner(checker: Promise<Checker>): Runner {
+  return new CheckOnlyRunner(checker);
 }

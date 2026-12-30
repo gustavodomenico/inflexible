@@ -1,4 +1,5 @@
 /target
 node_modules/
 playground/dist/
+playground/src/wasm/
 .DS_Store

@@ -253,6 +253,7 @@ select {
 
 .console-header {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   padding: 8px 14px;
   font-size: 13px;
@@ -281,4 +282,134 @@ select {
   overflow: auto;
   font-size: 13px;
   white-space: pre-wrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.file-tab.has-errors {
+  text-decoration: underline wavy var(--error);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.status-problems {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.status-problems:hover {
+  text-decoration: underline;
+}
+
+.status-problems[data-state="ok"] {
+  color: var(--accent);
+}
+
+.status-problems[data-state="error"] {
+  color: var(--error);
+}
+
+.status-problems[data-state="unavailable"] {
+  color: var(--warning);
+}
+
+.console-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.console-tab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 2px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.console-tab:hover {
+  color: var(--text);
+}
+
+.console-tab.active {
+  color: var(--text);
+  border-color: var(--panel-border);
+  background: var(--panel);
+}
+
+.count-badge {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--error);
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.problems-view {
+  flex: 1;
+  overflow: auto;
+  font-size: 13px;
+}
+
+.problems-empty {
+  margin: 0;
+  padding: 12px 14px;
+  color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.problems-empty.problems-failure {
+  color: var(--warning);
+}
+
+.problems-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.problem-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  width: 100%;
+  padding: 6px 14px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.problem-item:hover {
+  background: var(--panel);
+}
+
+.problem-location {
+  font-family: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+  color: var(--muted);
+}
+
+.problem-message::before {
+  content: "\25CF\00A0";
+  color: var(--error);
+}
+
+.problem-help {
+  grid-column: 2;
+  color: var(--muted);
+  font-style: italic;
 }

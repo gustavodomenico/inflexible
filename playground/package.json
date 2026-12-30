@@ -5,7 +5,10 @@
   "description": "Browser playground for the inflexible language",
   "type": "module",
   "scripts": {
+    "wasm": "sh ../scripts/build-wasm.sh",
+    "predev": "npm run wasm",
     "dev": "vite",
+    "prebuild": "npm run wasm",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"

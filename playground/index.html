@@ -46,14 +46,25 @@
         <div id="editor" class="editor"></div>
         <div class="statusbar">
           <span id="status-file"></span>
+          <button id="status-problems" class="status-problems" type="button" title="Show problems"></button>
           <span id="status-cursor"></span>
         </div>
         <section class="console" aria-label="Output">
           <div class="console-header">
-            <span>Output</span>
+            <div class="console-tabs" role="tablist">
+              <button class="console-tab active" type="button" role="tab" data-view="output">Output</button>
+              <button class="console-tab" type="button" role="tab" data-view="problems">
+                Problems <span id="problems-count" class="count-badge"></span>
+              </button>
+              <button class="console-tab" type="button" role="tab" data-view="ast" title="Syntax tree of the current file">
+                Syntax tree
+              </button>
+            </div>
             <span id="console-status" class="console-status"></span>
           </div>
-          <pre id="console-output" class="console-output"></pre>
+          <pre id="console-output" class="console-output" data-view="output"></pre>
+          <div id="problems-view" class="problems-view" data-view="problems" hidden></div>
+          <pre id="ast-output" class="console-output" data-view="ast" hidden></pre>
         </section>
       </section>
     </main>

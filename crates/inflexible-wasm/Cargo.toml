@@ -1,0 +1,18 @@
+[package]
+name = "inflexible-wasm"
+description = "WebAssembly bindings that expose the inflexible front end to the browser playground"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+inflexible-syntax = { version = "0.1.0", path = "../inflexible-syntax" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+wasm-bindgen = "0.2.131"
