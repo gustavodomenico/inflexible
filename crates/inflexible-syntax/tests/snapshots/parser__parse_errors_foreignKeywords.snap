@@ -1,0 +1,22 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: foreignKeywords.ifx
+---
+2:6: expected end of line or an operator, found `x`
+  label: expected end of line or an operator
+  help: inflexible has no `if`: branch with `match` (use `True`/`False` for conditions)
+8:7: expected end of line or an operator, found `x`
+  label: expected end of line or an operator
+  help: there are no loops: use recursion or `list::each`, `list::map`, `list::filter`, `list::fold`
+14:10: expected end of line or an operator, found `x`
+  label: expected end of line or an operator
+  help: there is no `return`: the last line of a block is its value
+18:7: expected end of line or an operator, found `count`
+  label: expected end of line or an operator
+  help: values are immutable: bind a new name with `let`
+24:5: expected end of line or an operator, found `=`
+  label: expected end of line or an operator
+  help: there is no assignment: values are immutable, so bind a new name with `let`
+29:8: expected `=`, found `:`
+  label: expected `=`
+  help: a `let` inside a function has no type annotation: its type is inferred

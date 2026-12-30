@@ -1,0 +1,23 @@
+import io
+
+io::print("not a declaration")
+
+pub fn missingComma(x: Int) -> Int {
+  add(x 1)
+}
+
+pub fn recovers(x: Int) -> Int {
+  let a = x +
+  let b = * 2
+  a
+}
+
+pub fn emptyBody() -> Int {
+}
+
+pub type Empty {
+}
+
+pub fn fine() -> Int {
+  1
+}

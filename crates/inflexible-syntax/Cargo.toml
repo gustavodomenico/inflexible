@@ -10,3 +10,6 @@ workspace = true
 
 [dev-dependencies]
 insta = "1.49"
+
+[dependencies]
+chumsky = "0.14"

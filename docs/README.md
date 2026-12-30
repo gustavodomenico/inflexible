@@ -25,20 +25,21 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 }
 ```
 
-The full language definition is in [SPEC.md](SPEC.md). Examples live in [examples/](../examples/).
+| Document | Content |
+|---|---|
+| [SPEC.md](SPEC.md) | the full language definition |
+| [decisions/](decisions/) | why each design decision was made |
+| [ROADMAP.md](ROADMAP.md) | milestones and open questions |
+| [examples/](../examples/) | example programs |
 
 ## Status
 
-- [x] Specification (`docs/SPEC.md`)
-- [x] Rust workspace skeleton
-- [x] Web playground with syntax highlighting (no execution yet)
+- [x] Specification, Rust workspace and web playground with syntax highlighting
 - [x] Lexer (`inflexible check`, `inflexible debug tokens`)
-- [ ] Parser
-- [ ] Tree-walking interpreter
-- [ ] Type checker
-- [ ] Stdlib, `fmt`, `test`
-- [ ] Interpreter compiled to WebAssembly in the playground
-- [ ] Bytecode VM
+- [x] Parser (`inflexible debug ast`)
+- [ ] Live errors in the playground (next)
+
+The full list of milestones is in [ROADMAP.md](ROADMAP.md).
 
 ## Architecture
 

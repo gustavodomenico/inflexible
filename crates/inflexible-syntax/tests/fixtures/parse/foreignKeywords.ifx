@@ -1,0 +1,31 @@
+pub fn sign(x: Int) -> Int {
+  if x > 0 {
+    1
+  }
+}
+
+pub fn total(xs: List(Int)) -> Int {
+  for x in xs {
+    x
+  }
+}
+
+pub fn early(x: Int) -> Int {
+  return x
+}
+
+pub fn counter() -> Int {
+  var count = 0
+  count
+}
+
+pub fn assign(x: Int) -> Int {
+  let y = 1
+  y = 2
+  y
+}
+
+pub fn annotated() -> Int {
+  let x: Int = 1
+  x
+}

@@ -1,0 +1,15 @@
+pub fn inRange(x: Int) -> Bool {
+  0 <= x < 10
+}
+
+pub fn mixed(a: Bool, b: Bool, c: Bool) -> Bool {
+  a and b or c
+}
+
+pub fn grouped(a: Bool, b: Bool, c: Bool) -> Bool {
+  (a and b) or c
+}
+
+pub fn nothing() -> Unit {
+  ()
+}

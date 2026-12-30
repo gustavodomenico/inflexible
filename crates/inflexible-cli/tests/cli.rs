@@ -55,3 +55,26 @@ fn debug_tokens_prints_one_token_per_line() {
     assert!(tokens.contains("LowerIdent(\"fibStep\")"));
     assert!(tokens.trim_end().ends_with("Eof"));
 }
+
+#[test]
+fn check_reports_syntax_errors() {
+    let output = inflexible(&[
+        "check",
+        "../inflexible-syntax/tests/fixtures/parse/operators.ifx",
+    ]);
+    assert!(!output.status.success());
+    let errors = stderr(&output);
+    assert!(errors.contains("error: comparisons cannot be chained"));
+    assert!(errors.contains("help: compare twice and join with `and`"));
+    assert!(errors.contains("found 3 errors in 1 file"));
+}
+
+#[test]
+fn debug_ast_prints_the_tree() {
+    let output = inflexible(&["debug", "ast", "../../examples/fib.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    let tree = stdout(&output);
+    assert!(tree.starts_with("import int @1:1-1:11\n"));
+    assert!(tree.contains("  doc \"Computes the n-th Fibonacci number.\""));
+    assert!(tree.contains("arm _ -> @16:5-16:34"));
+}

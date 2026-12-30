@@ -1,6 +1,7 @@
 # Inflexible: language specification
 
-Document version: 0.1 (draft reviewed on 2026-12-30)
+The reasons behind each rule are in [decisions/](decisions/); open questions and milestones are
+in [ROADMAP.md](ROADMAP.md). The history of this document is its git history.
 
 Inflexible is a functional, statically typed and fully immutable language built for learning.
 The name comes from its central rule: **there is exactly one way to do each thing**.
@@ -1093,39 +1094,3 @@ vector, internal `String` operations, arbitrary precision `Int`) are native to t
 The rest of the stdlib is written in inflexible. There is no FFI for programmers: when something
 is missing, the answer is a new stdlib module.
 
----
-
-## 14. Open questions
-
-- Templates in resource files, and localization (translations).
-- Property-based testing.
-- Compilation: bytecode and VM (the planned next step), C, Cranelift, LLVM, WebAssembly, or
-  `inflexible build` bundling the interpreter with the program.
-- Constraints on generics (traits, interfaces): probably never, since passing functions covers
-  the use case.
-- Packages and external dependencies (and, with them, a manifest file).
-
-## 15. Drafting notes for review
-
-Rules that were not discussed one by one and were settled while writing this document,
-following "one way only". Review them and veto anything that does not make sense:
-
-1. Integers have no leading zeros; floats have no trailing zeros in the fractional part (`1.5`,
-   never `1.50`).
-2. `let` binds a single name; there is no destructuring in `let`.
-3. A `match` arm accepts a block only when it has at least one `let`.
-4. Constructor patterns list every field (`_` to ignore); prelude constructors are positional
-   (`Some(x)`); floats are not patterns.
-5. `<`, `<=`, `>`, `>=` only for `Int` and `Float`; everything else uses `compare` and
-   `order::Order`.
-6. In type position, names never take a prefix (`User`, never `user::User`).
-7. `[..xs]` is an error (at least one element is required before `..`).
-8. `Dict` uses `entry::Entry(K, V)` instead of pairs, because there are no tuples.
-9. `io::print` always ends with a newline; `io::readLine` returns `Option`.
-10. Following the `to`/`from` convention, transformations that keep the type do not use `to`:
-    `string::uppercase`, not `string::toUpper`.
-11. Unused lambda parameters are named `_`. Top-level functions do not accept `_`: an unused
-    parameter in a top-level function is an error.
-12. **Attention:** the approved precedence puts `not` above comparisons, so `not x == y` means
-    `(not x) == y`. It is worth reconsidering whether `not` should sit below comparisons, as in
-    Python.

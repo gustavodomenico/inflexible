@@ -1,0 +1,45 @@
+# Design decisions
+
+`SPEC.md` says **what** the language is. The files in this folder record **why**: the context
+behind each relevant decision, the alternatives that were considered and the trade-offs that
+were accepted.
+
+## How it works
+
+- One decision per file, numbered in order: `NNNN-short-title.md`.
+- A decision is never rewritten after it is accepted. If it changes, a new decision replaces it,
+  and the old file gets `Status: replaced by NNNN`.
+- Any change to `SPEC.md` that comes from a design trade-off goes in the same commit as its
+  decision. Small fixes (typos, examples) only touch `SPEC.md`.
+
+Template:
+
+```markdown
+# NNNN. Title
+
+- Status: accepted
+- Date: YYYY-MM-DD
+
+## Context
+## Decision
+## Alternatives considered
+## Consequences
+```
+
+## Index
+
+| # | Decision |
+|---|---|
+| [0001](0001-rust-and-tree-walking-interpreter.md) | Rust implementation, tree-walking interpreter first, bytecode VM later |
+| [0002](0002-functional-static-immutable.md) | Functional, statically typed and fully immutable |
+| [0003](0003-match-is-the-only-branching.md) | `match` is the only branching construct |
+| [0004](0004-no-loops.md) | No loops: recursion and list functions |
+| [0005](0005-option-result-and-question-mark.md) | `Option`/`Result` instead of null and exceptions; `?` is the only propagation |
+| [0006](0006-interpolation-instead-of-concatenation.md) | String interpolation, no concatenation operator |
+| [0007](0007-modules-are-files.md) | Modules are files, one type per module, mandatory imports and prefixes |
+| [0008](0008-only-errors-and-canonical-format.md) | No warnings, nothing unused, canonical formatting enforced |
+| [0009](0009-naming-conventions.md) | camelCase/PascalCase, no `_`, acronyms as words, `to`/`from` conversions |
+| [0010](0010-no-pipe-operator.md) | No pipe operator |
+| [0011](0011-rules-settled-while-drafting.md) | Rules settled while drafting the spec |
+| [0012](0012-front-end-libraries.md) | Hand-written lexer, chumsky parser, codespan-reporting diagnostics |
+| [0013](0013-error-recovery-per-declaration.md) | Syntax error recovery per top-level declaration and per line |

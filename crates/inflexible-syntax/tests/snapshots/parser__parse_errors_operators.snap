@@ -1,0 +1,15 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: operators.ifx
+---
+2:10: comparisons cannot be chained
+  label: second comparison
+  at 2:5: first comparison
+  help: compare twice and join with `and`: `a < b and b < c`
+6:11: `and` and `or` cannot be mixed without parentheses
+  label: `or` mixed with `and`
+  at 6:5: first `and`
+  help: add parentheses to show which comes first: `(a and b) or c`
+14:3: `()` is not a value
+  label: empty parentheses
+  help: the value that means "nothing" is `Unit`

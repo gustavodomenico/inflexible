@@ -1,0 +1,17 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: syntaxErrors.ifx
+---
+3:1: expected a declaration, found `io`
+  label: not a declaration
+  help: the top level of a file only has `import`, `type`, `let` and `fn`; code runs inside functions
+6:9: expected `,`, `)` or an operator, found integer `1`
+  label: expected `,`, `)` or an operator
+10:14: expected an expression, found end of line
+  label: expected an expression
+11:11: expected an expression, found `*`
+  label: expected an expression
+16:1: expected `let` or an expression, found `}`
+  label: expected `let` or an expression
+19:1: expected a constructor, found `}`
+  label: expected a constructor

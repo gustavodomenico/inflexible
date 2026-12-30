@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: blocks.ifx
+---
+2:3: a block must end with an expression
+  label: the last line is a `let`
+  help: the value of a block is its last line; to return the value, write `y` on the next line
+7:10: a `match` arm can only use a block when it has a `let`
+  label: this block has no `let`
+  help: remove the braces: `pattern -> expression`
+19:5: floats cannot be used as patterns
+  label: float pattern
+  help: match on a comparison instead: `match x < 1.5 { ... }`
+20:8: string patterns cannot have interpolation
+  label: interpolated string
+  help: a pattern matches fixed text; bind a name and compare it instead

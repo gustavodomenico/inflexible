@@ -6,7 +6,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use inflexible_syntax::{FILE_EXTENSION, SourceFile, lex};
+use inflexible_syntax::{FILE_EXTENSION, SourceFile, ast, lex, parse_file};
 
 use crate::report::Reporter;
 
@@ -19,6 +19,7 @@ fn usage() -> String {
          inflexible --version\n  \
          inflexible check [paths...]       check .ifx files (default: current folder)\n  \
          inflexible debug tokens <file>    print the tokens of a file\n  \
+         inflexible debug ast <file>       print the syntax tree of a file\n  \
          inflexible run <file.ifx>         (not implemented yet)\n  \
          inflexible test                   (not implemented yet)\n  \
          inflexible fmt                    (not implemented yet)"
@@ -39,6 +40,7 @@ fn main() -> ExitCode {
         }
         ["check", paths @ ..] => check(paths),
         ["debug", "tokens", file] => debug_tokens(Path::new(file)),
+        ["debug", "ast", file] => debug_ast(Path::new(file)),
         [command @ ("run" | "test" | "fmt"), ..] => {
             eprintln!("inflexible: `{command}` is not implemented yet");
             ExitCode::FAILURE
@@ -76,7 +78,7 @@ fn check(paths: &[&str]) -> ExitCode {
                 return ExitCode::FAILURE;
             }
         };
-        let (_, diagnostics) = lex(&source);
+        let (_, diagnostics) = parse_file(&source);
         if diagnostics.is_empty() {
             continue;
         }
@@ -115,6 +117,26 @@ fn debug_tokens(file: &Path) -> ExitCode {
         let at = source.location(token.span.start);
         println!("{:>4}:{:<4} {:?}", at.line, at.column, token.kind);
     }
+    if diagnostics.is_empty() {
+        return ExitCode::SUCCESS;
+    }
+    if let Err(error) = Reporter::stderr().emit(&source, &diagnostics) {
+        eprintln!("inflexible: could not print diagnostics: {error}");
+    }
+    ExitCode::FAILURE
+}
+
+/// `inflexible debug ast <file>`: prints the syntax tree, then any errors.
+fn debug_ast(file: &Path) -> ExitCode {
+    let source = match load(file) {
+        Ok(source) => source,
+        Err(message) => {
+            eprintln!("inflexible: {message}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let (module, diagnostics) = parse_file(&source);
+    print!("{}", ast::dump(&module, &source));
     if diagnostics.is_empty() {
         return ExitCode::SUCCESS;
     }
@@ -199,6 +221,7 @@ mod tests {
         assert!(text.contains(VERSION));
         assert!(text.contains("check [paths...]"));
         assert!(text.contains("debug tokens <file>"));
+        assert!(text.contains("debug ast <file>"));
     }
 
     #[test]

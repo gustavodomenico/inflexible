@@ -1,0 +1,28 @@
+import list
+import user
+
+pub type Pair {
+  Pair(Int, second: Int)
+}
+
+pub let limit = 10
+
+pub fn ignored(_: Int) -> Int {
+  0
+}
+
+pub fn untyped(x) -> Int {
+  x
+}
+
+pub fn noReturnType(x: Int) {
+  x
+}
+
+pub fn prefixed(u: user::User) -> int {
+  0
+}
+
+pub fn typedLambda(xs: List(Int)) -> List(Int) {
+  list::map(xs, fn(x: Int) { x + 1 })
+}

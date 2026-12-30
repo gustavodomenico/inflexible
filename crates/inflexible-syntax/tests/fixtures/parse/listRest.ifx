@@ -1,0 +1,16 @@
+pub fn onlyRest(xs: List(Int)) -> List(Int) {
+  [..xs]
+}
+
+pub fn restInTheMiddle(xs: List(Int)) -> List(Int) {
+  [1, ..xs, 2]
+}
+
+pub fn patterns(xs: List(Int)) -> Int {
+  match xs {
+    [..all] -> 0
+    [first, ..rest, last] -> 1
+    [first, ..] -> first
+    _ -> 2
+  }
+}

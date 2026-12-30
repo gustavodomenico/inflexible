@@ -1,0 +1,28 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: signatures.ifx
+---
+5:8: fields need a name
+  label: this field has no name
+  help: write the field as `name: Type`
+8:9: constants need a type
+  label: no type here
+  help: write `let limit: Type = ...`
+10:16: `_` is only allowed as a lambda parameter
+  label: a function parameter needs a name
+  help: name the parameter, or remove it if the function does not use it
+14:16: function parameters need a type
+  label: no type here
+  help: write `x: Type`
+18:29: functions need a return type
+  label: expected `->` and a type here
+  help: write `-> Unit` when the function returns nothing useful
+22:20: types are written without a module prefix
+  label: remove the prefix
+  help: write `User`: importing `user` makes its type available by name
+22:35: type names start with an uppercase letter
+  label: this is a value name
+  help: write `Int`
+27:21: lambda parameters have no type annotation
+  label: remove this annotation
+  help: the types of lambda parameters are always inferred

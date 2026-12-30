@@ -1,0 +1,21 @@
+import string
+import list
+import list
+
+pub let maxSize: Int = 10
+
+pub type Stack {
+  Stack(items: List(Int))
+}
+
+pub type Queue {
+  Queue(items: List(Int))
+}
+
+pub fn size(s: Stack) -> Int {
+  list::length(s.items)
+}
+
+pub let minSize: Int = 0
+
+import io

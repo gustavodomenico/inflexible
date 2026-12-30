@@ -1,0 +1,45 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: fizzBuzz.ifx
+---
+import int @1:1-1:11
+import io @2:1-2:10
+import list @3:1-3:12
+pub fn main() -> Unit @5:1-7:2
+  block @5:23-7:2
+    call @6:3-6:48
+      name list::each @6:3-6:13
+      call @6:14-6:32
+        name list::range @6:14-6:25
+        int 1 @6:26-6:27
+        int 16 @6:29-6:31
+      name printFizzBuzz @6:34-6:47
+fn printFizzBuzz(n: Int) -> Unit @9:1-11:2
+  block @9:34-11:2
+    call @10:3-10:25
+      name io::print @10:3-10:12
+      call @10:13-10:24
+        name fizzBuzz @10:13-10:21
+        name n @10:22-10:23
+fn fizzBuzz(n: Int) -> String @13:1-20:2
+  block @13:31-20:2
+    match @14:3-19:4
+      binary % @14:9-14:14
+        name n @14:9-14:10
+        int 3 @14:13-14:14
+      binary % @14:16-14:21
+        name n @14:16-14:17
+        int 5 @14:20-14:21
+      arm 0, 0 -> @15:5-15:23
+        string @15:13-15:23
+          text "FizzBuzz"
+      arm 0, _ -> @16:5-16:19
+        string @16:13-16:19
+          text "Fizz"
+      arm _, 0 -> @17:5-17:19
+        string @17:13-17:19
+          text "Buzz"
+      arm _, _ -> @18:5-18:29
+        call @18:13-18:29
+          name int::toString @18:13-18:26
+          name n @18:27-18:28

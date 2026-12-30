@@ -1,0 +1,59 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: shapes.ifx
+---
+import float @1:1-1:13
+import io @2:1-2:10
+import list @3:1-3:12
+import shape @4:1-4:13
+pub fn main() -> Unit @6:1-11:2
+  block @6:23-11:2
+    let shapes @7:3-7:59
+      list @7:16-7:59
+        call @7:17-7:35
+          name shape::circle @7:17-7:30
+          float 1.0 @7:31-7:34
+        call @7:37-7:58
+          name shape::rect @7:37-7:48
+          float 2.0 @7:49-7:52
+          float 3.0 @7:54-7:57
+    let total @8:3-8:75
+      call @8:15-8:75
+        name list::fold @8:15-8:25
+        name shapes @8:26-8:32
+        float 0.0 @8:34-8:37
+        lambda(acc, s) @8:39-8:74
+          block @8:50-8:74
+            binary + @8:52-8:72
+              name acc @8:52-8:55
+              call @8:58-8:72
+                name shape::area @8:58-8:69
+                name s @8:70-8:71
+    call @9:3-9:32
+      name list::each @9:3-9:13
+      name shapes @9:14-9:20
+      name printName @9:22-9:31
+    call @10:3-10:52
+      name io::print @10:3-10:12
+      string @10:13-10:51
+        text "total area: "
+        call @10:27-10:49
+          name float::toString @10:27-10:42
+          name total @10:43-10:48
+fn printName(s: Shape) -> Unit @13:1-15:2
+  block @13:32-15:2
+    call @14:3-14:21
+      name io::print @14:3-14:12
+      call @14:13-14:20
+        name name @14:13-14:17
+        name s @14:18-14:19
+fn name(s: Shape) -> String @17:1-22:2
+  block @17:29-22:2
+    match @18:3-21:4
+      name s @18:9-18:10
+      arm shape::Circle(radius: _) -> @19:5-19:41
+        string @19:33-19:41
+          text "circle"
+      arm shape::Rect(width: _, height: _) -> @20:5-20:52
+        string @20:41-20:52
+          text "rectangle"

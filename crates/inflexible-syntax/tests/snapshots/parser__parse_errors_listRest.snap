@@ -1,0 +1,19 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: listRest.ifx
+---
+2:4: `..` needs at least one element before it
+  label: nothing before `..`
+  help: a list with only the items of `xs` is `xs` itself
+6:7: `..` must be the last item of a list
+  label: not at the end
+  help: `[x, ..xs]` puts `x` in front of `xs`; there is no other position
+11:6: `..` needs at least one element before it
+  label: nothing before `..`
+  help: to match any list, use a name or `_` instead of a list pattern
+12:13: `..` must be the last item of a list pattern
+  label: not at the end
+  help: `[first, ..rest]` matches a list by its first items; there is no other position
+13:13: `..` in a pattern needs a name or `_`
+  label: missing name
+  help: write `..rest` to use the rest of the list, or `.._` to ignore it

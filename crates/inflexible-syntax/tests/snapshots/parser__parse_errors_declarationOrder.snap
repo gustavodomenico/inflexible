@@ -1,0 +1,27 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: declarationOrder.ifx
+---
+2:1: imports must be in alphabetical order
+  label: `list` should come before `string`
+  help: move `import list` above `import string`
+3:1: `list` is imported twice
+  label: repeated import
+  at 2:1: first imported here
+  help: remove this line
+7:10: the type must come before constants
+  label: this type is out of order
+  at 5:9: first constant is here
+  help: a file has, in this order: imports, its type, constants, functions
+11:10: a module has at most one type
+  label: second type
+  at 7:10: first type is here
+  help: move `Queue` to its own file, `queue.ifx`
+19:9: constants must come before functions
+  label: this constant is out of order
+  at 15:8: first function is here
+  help: a file has, in this order: imports, its type, constants, functions
+21:1: imports must come before the type
+  label: this import is out of order
+  at 7:10: first type is here
+  help: a file has, in this order: imports, its type, constants, functions
