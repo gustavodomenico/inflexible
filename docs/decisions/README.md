@@ -53,3 +53,4 @@ Template:
 | [0021](0021-one-way-semantic-rules.md) | The "one way" semantic rules: nothing left over (private declarations included), no shadowing, forwarding lambdas, propagating arms, redundant nesting, constant values |
 | [0022](0022-canonical-formatting.md) | Canonical formatting checked at compile time: a layout that depends only on the program, errors that explain the differences, `inflexible fmt` |
 | [0023](0023-pairs-zip-padding-and-weekday-names.md) | `pair`, `list::zip`, `indexed`, `takeWhile`/`dropWhile`, `string::padStart`/`padEnd` and `weekday::toString`; no inclusive range and no local-time `toLocalString` |
+| [0024](0024-json-and-yaml-resources.md) | `Json` and `Resource` documents, read into a type by `fromJson`/`fromResource` with automatic decoding inside its module; compact JSON; resources are strict-subset YAML checked at compile time |
