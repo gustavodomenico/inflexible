@@ -1,8 +1,9 @@
-# The interpreter recurses on the stack. Besides the JavaScript engine's call stack, WebAssembly
-# uses a shadow stack in linear memory, 1 MiB by default. Make it 4 MiB so that, at the call depth
-# allowed in the playground (`MAX_DEPTH` in `crates/inflexible-wasm/src/lib.rs`), the engine's
-# stack always runs out first (a catchable `RangeError`) and the shadow stack never overflows
-# (which would corrupt memory). The last `stack-size` given to the linker wins over rustc's
-# default.
+# The interpreter keeps the program's calls on the heap (decision 0019), but some work still
+# recurses on the stack: native callbacks nested inside each other (`MAX_CALLBACK_DEPTH` in
+# `crates/inflexible-eval/src/lib.rs`), parsing, and comparing or printing deeply nested values.
+# Besides the JavaScript engine's call stack, WebAssembly uses a shadow stack in linear memory,
+# 1 MiB by default. Make it 4 MiB so that the engine's stack always runs out first (a catchable
+# `RangeError`) and the shadow stack never overflows (which would corrupt memory). The last
+# `stack-size` given to the linker wins over rustc's default.
 [target.wasm32-unknown-unknown]
 rustflags = ["-C", "link-arg=-zstack-size=4194304"]

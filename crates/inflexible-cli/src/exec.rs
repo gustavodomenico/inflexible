@@ -15,17 +15,16 @@ use crate::{collect_from_folder, is_source_file, plural, relative_path};
 
 /// Stack of the thread that runs the interpreter. It only reserves address space: memory is
 /// committed as the stack grows.
-pub const STACK_SIZE: usize = 1024 * 1024 * 1024;
-
-/// Maximum depth of non-tail calls; tail calls do not count.
 ///
-/// Measured stack use per non-tail call: about 0.9 KB in release builds for plain recursion
-/// (`n + f(n - 1)`) and up to about 2.8 KB when each level goes through a standard library
-/// callback (`x.map(f)`); debug builds use about four times as much (up to about
-/// 12 KB). At this depth the worst case takes about 140 MB in release and 610 MB in debug, well
-/// inside [`STACK_SIZE`], so deep recursion ends in the interpreter's "stack overflow" fatal
-/// error instead of a crash.
-pub const MAX_DEPTH: usize = 50_000;
+/// The interpreter keeps the program's calls on the heap (decision 0019), so recursion depth no
+/// longer depends on it (it used to be 1 GiB for 50,000 nested calls). Three things still recurse
+/// on the native stack: native callbacks nested inside each other (at most
+/// [`eval::MAX_CALLBACK_DEPTH`], about 3 KB each in release builds and 15 KB in debug builds),
+/// parsing deeply nested source, and comparing, ordering or printing deeply nested values (about
+/// 0.5 KB per level in release builds, 2 KB in debug builds). The last one is not bounded by the
+/// interpreter, and programs can build values a million levels deep, so this stays large: values
+/// nested up to about 500,000 levels can be compared in release builds.
+pub const STACK_SIZE: usize = 256 * 1024 * 1024;
 
 /// Exit code when the program does not compile.
 const EXIT_COMPILE_ERROR: u8 = 1;
@@ -35,9 +34,7 @@ const EXIT_FATAL_ERROR: u8 = 2;
 const EXIT_INTERNAL_ERROR: u8 = 101;
 
 fn run_options() -> RunOptions {
-    RunOptions {
-        max_depth: MAX_DEPTH,
-    }
+    RunOptions::default()
 }
 
 /// A project on disk: module sources are read from `root/<path>`.

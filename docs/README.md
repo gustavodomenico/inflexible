@@ -136,9 +136,13 @@ cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
   checked with the modules it imports; its folder is the project root (for a test file, the
   folder that contains `tests/`). `run` and `test` report the same errors, from the same resolver
   and type checker, and do not run a program that has any.
-- The interpreter runs on a thread with a 1 GiB stack (address space; memory is used only as
-  the stack grows) and allows 50,000 nested non-tail calls; deeper recursion ends in the
-  `stack overflow` fatal error. Tail calls do not count.
+- The interpreter keeps its call frames on the heap, so it allows 2,000,000 nested non-tail
+  calls, the same as the playground (decision 0019); deeper recursion ends in the
+  `stack overflow` fatal error. Tail calls do not count. Native functions that call back into
+  the program, such as the comparison function of `list::sort`, can be nested 200 deep. It runs
+  on a thread with a 256 MiB stack (address space; memory is used only as the stack grows) for
+  what still recurses natively: those callbacks, parsing, and comparing or printing deeply nested
+  values.
 
 ### Building the WebAssembly module
 
@@ -153,7 +157,7 @@ cargo install wasm-bindgen-cli --version 0.2.131 --locked
 Then run `scripts/build-wasm.sh` (from any directory). It builds `crates/inflexible-wasm` with the
 size-optimized `wasm` profile and writes the bindings to `playground/src/wasm/` (git-ignored).
 `.cargo/config.toml` gives the WebAssembly module a 4 MiB shadow stack (the default is 1 MiB), for
-the interpreter's recursion.
+what still recurses natively (native callbacks, parsing, comparing or printing nested values).
 
 ### Playground
 
@@ -179,9 +183,10 @@ end and the interpreter run in the browser as WebAssembly:
 The program runs in a Web Worker (`playground/src/runWorker.ts`, driven by `runner.ts`), so the
 page stays responsive: a program that runs for more than 5 seconds is stopped, and the next run
 uses a fresh worker. It has no input, no files and no arguments, reads the browser's clock and
-time zone (`clock::now()`, `clock::zone()`), and allows 200 nested non-tail calls (the browser's
-stack is small and cannot be enlarged); deeper recursion ends in the `stack overflow` fatal
-error, while tail calls are unlimited.
+time zone (`clock::now()`, `clock::zone()`), and allows 2,000,000 nested non-tail calls, the same
+as the CLI: the interpreter keeps its frames on the heap, not on the browser's small stack
+(decision 0019). Deeper recursion ends in the `stack overflow` fatal error, while tail calls are
+unlimited.
 
 Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
 last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It

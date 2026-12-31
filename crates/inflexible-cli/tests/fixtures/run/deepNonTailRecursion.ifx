@@ -1,0 +1,25 @@
+import io
+import list
+
+// A million nested calls, directly and through `map` (where each level is two calls: `viaMap`
+// and the lambda): the interpreter keeps its frames on the heap, so the depth does not depend on
+// the native stack.
+pub fn main() -> Unit {
+  io::print(sum(1_000_000).toString())
+  io::print(viaMap(500_000, [1]).toString())
+}
+
+fn sum(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> n + sum(n - 1)
+  }
+}
+
+// `one` is the same list at every level: a new list would take a few kilobytes per level.
+fn viaMap(n: Int, one: List(Int)) -> Int {
+  match n {
+    0 -> 0
+    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })
+  }
+}

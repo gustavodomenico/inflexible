@@ -137,8 +137,9 @@ class WorkerRunner implements Runner {
 }
 
 function crashed(reason: string): RunResult {
-  // The interpreter stops deep recursion itself ("stack overflow"), with a limit chosen to fit
-  // in the browser's stack; this is the safety net if the engine runs out of stack first.
+  // The interpreter keeps its frames on the heap and stops deep recursion itself ("stack
+  // overflow"), with a callback limit chosen to fit in a worker's stack; this is the safety net
+  // if the engine runs out of stack anyway (comparing or printing a very deeply nested value).
   const outOfStack = /call stack|too much recursion/i.test(reason);
   return {
     status: "fatalError",

@@ -148,18 +148,6 @@ pub struct WasmLocation {
     pub end_column: usize,
 }
 
-/// Maximum depth of non-tail calls in the browser.
-///
-/// WebAssembly frames live on the JavaScript engine's own call stack, which a web page cannot
-/// enlarge. Measured with this crate's `wasm` profile in a Chrome Web Worker (where the
-/// playground runs it), the engine runs out of stack after about 640 levels of plain recursion
-/// (`n + f(n - 1)`) and about 280 when each level goes through a standard library callback
-/// (`x.map(f)`); Node allows about twice as much. This limit keeps a margin below that,
-/// so deep recursion ends in the interpreter's "stack overflow" fatal error instead of a trap
-/// (the playground still reports a trap as a stack overflow). The shadow stack in linear memory
-/// (`.cargo/config.toml`) is sized so it is never the first to run out. Tail calls do not count.
-pub const MAX_DEPTH: usize = 200;
-
 /// A 1-based line and a 1-based column counted in UTF-16 code units.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Position {
@@ -346,7 +334,9 @@ mod browser {
 
 /// Loads the project made of `files` and runs `main` of `entry` (a root-relative path such as
 /// `main.ifx`). The program has no input, no files, no arguments and no environment variables;
-/// the clock is the browser's.
+/// the clock is the browser's. The limits are the defaults, the same as in the CLI: the
+/// interpreter keeps its frames on the heap, so deep recursion does not depend on the
+/// browser's small stack (decision 0019).
 pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
     let sources = MemorySources(
         files
@@ -359,9 +349,7 @@ pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
         Err(errors) => return compile_error(entry, &errors),
     };
     let mut host = PlaygroundHost::default();
-    let options = RunOptions {
-        max_depth: MAX_DEPTH,
-    };
+    let options = RunOptions::default();
     match inflexible_eval::run_main(&program, &mut host, &options) {
         Ok(()) => RunResult::Ok {
             output: host.buffer.output,

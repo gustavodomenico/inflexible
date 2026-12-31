@@ -515,7 +515,10 @@ fn bounceBack(n: Int) -> Int {
   bounce(n, bounceBack)
 }
 ";
-    let options = RunOptions { max_depth: 200 };
+    let options = RunOptions {
+        max_depth: 200,
+        ..RunOptions::default()
+    };
     assert_eq!(call_with(source, "count", &options), Ok(int(1_000_000)));
     assert_eq!(
         call_with(source, "mutual", &options),
@@ -542,7 +545,10 @@ fn depth(n: Int) -> Int {
   }
 }
 ";
-    let options = RunOptions { max_depth: 200 };
+    let options = RunOptions {
+        max_depth: 200,
+        ..RunOptions::default()
+    };
     assert_eq!(call_with(source, "shallow", &options), Ok(int(150)));
     let fatal = call_with(source, "deep", &options).unwrap_err();
     assert_eq!(fatal.message, "stack overflow");
@@ -550,11 +556,85 @@ fn depth(n: Int) -> Int {
     assert_eq!(located_text(source, &fatal), "depth(n - 1)");
 }
 
+/// Runs `task` on a thread with a stack of only 256 KiB: enough to load and run a small program,
+/// far too little for a recursion that would use native stack at every level.
+fn on_small_stack<T: Send + 'static>(task: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::Builder::new()
+        .stack_size(256 * 1024)
+        .spawn(task)
+        .expect("thread")
+        .join()
+        .expect("no crash")
+}
+
 #[test]
-fn deep_recursion_within_the_default_limit_fits_a_big_stack() {
+fn deep_non_tail_recursion_uses_no_native_stack() {
     let source = "\
 pub fn deep() -> Int {
-  depth(9000)
+  depth(1_000_000)
+}
+
+pub fn mutual() -> Int {
+  ping(1_000_000)
+}
+
+pub fn early() -> Int {
+  match firstMissing(1_000_000) {
+    Some(n) -> n
+    None -> -1
+  }
+}
+
+fn depth(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> 1 + depth(n - 1)
+  }
+}
+
+fn ping(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> 1 + pong(n - 1)
+  }
+}
+
+fn pong(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> 2 + ping(n - 1)
+  }
+}
+
+// `?` returns from each of the million frames in turn.
+fn firstMissing(n: Int) -> Option(Int) {
+  match n {
+    0 -> None
+    _ -> {
+      let inner = firstMissing(n - 1)?
+      Some(inner + 1)
+    }
+  }
+}
+";
+    let results = on_small_stack(move || {
+        ["deep", "mutual", "early"].map(|name| call(source, name).map(|v| v.show()))
+    });
+    assert_eq!(
+        results,
+        [
+            Ok("1_000_000".to_string()),
+            Ok("1_500_000".to_string()),
+            Ok("-1".to_string())
+        ]
+    );
+}
+
+#[test]
+fn recursion_past_the_default_limit_is_a_stack_overflow() {
+    let source = "\
+pub fn deep() -> Int {
+  depth(2_000_000)
 }
 
 fn depth(n: Int) -> Int {
@@ -564,13 +644,71 @@ fn depth(n: Int) -> Int {
   }
 }
 ";
-    let result = std::thread::Builder::new()
-        .stack_size(256 * 1024 * 1024)
-        .spawn(move || call(source, "deep").map(|v| v.show()))
-        .expect("thread")
-        .join()
-        .expect("no crash");
-    assert_eq!(result, Ok("9000".to_string()));
+    // `deep` and `depth(2_000_000)` down to `depth(1)` are exactly `MAX_DEPTH` frames.
+    assert_eq!(inflexible_eval::MAX_DEPTH, 2_000_000);
+    let fatal = on_small_stack(move || call(source, "deep").map(|v| v.show())).unwrap_err();
+    assert_eq!(fatal.message, "stack overflow");
+    assert!(!fatal.internal);
+    assert_eq!(located_text(source, &fatal), "depth(n - 1)");
+}
+
+#[test]
+fn dropping_deep_values_uses_no_native_stack() {
+    // Each value is dropped when the function that built it returns; a recursive drop would
+    // overflow the small stack after a few thousand levels.
+    let source = "\
+type Chain {
+  Link(next: Chain)
+  End
+}
+
+pub fn built() -> Int {
+  build(1_000_000).length(0)
+}
+
+pub fn accumulated() -> Int {
+  accumulate(100_000, End).length(0)
+}
+
+pub fn closures() -> Int {
+  let add = wrap(100_000, fn(x) { x })
+  add(0)
+}
+
+fn build(n: Int) -> Chain {
+  match n {
+    0 -> End
+    _ -> Link(next: build(n - 1))
+  }
+}
+
+fn accumulate(n: Int, chain: Chain) -> Chain {
+  match n {
+    0 -> chain
+    _ -> accumulate(n - 1, Link(next: chain))
+  }
+}
+
+fn length(chain: Chain, count: Int) -> Int {
+  match chain {
+    End -> count
+    Link(next: next) -> next.length(count + 1)
+  }
+}
+
+// Closures, each capturing the previous one.
+fn wrap(n: Int, k: fn(Int) -> Int) -> fn(Int) -> Int {
+  match n {
+    0 -> k
+    _ -> wrap(n - 1, fn(x) { k(x) + 1 })
+  }
+}
+";
+    let results = on_small_stack(move || {
+        ["built", "accumulated", "closures"].map(|name| call(source, name).map(|v| v.show()))
+    });
+    let expected = ["1_000_000", "100_000", "100_000"].map(|text| Ok(text.to_string()));
+    assert_eq!(results, expected);
 }
 
 #[test]

@@ -1,7 +1,9 @@
 # 0014. Tree-walking interpreter design
 
 - Status: accepted; replaced in part by [0016](0016-resolution-in-the-types-crate.md) (where
-  loading and resolution live, natives referenced by index)
+  loading and resolution live, natives referenced by index) and by
+  [0019](0019-interpreter-frames-on-the-heap.md) (tail calls and the depth limit: frames on the
+  heap, one limit for every host)
 - Date: 2026-12-30
 
 ## Context

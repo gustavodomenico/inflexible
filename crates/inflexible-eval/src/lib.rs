@@ -38,17 +38,40 @@ pub trait Backend {
     fn run(&mut self, program: &Self::Program) -> Result<(), Self::Error>;
 }
 
-/// Limits for a run.
+/// Default maximum depth of non-tail calls, the same in every host (the CLI and the browser).
+///
+/// The interpreter keeps its frames and pending work on the heap (decision 0019), so this only
+/// bounds memory: a level of plain recursion such as `n + f(n - 1)` takes about 250 bytes in
+/// WebAssembly and twice as much natively, so a recursion that runs into this limit (often an
+/// infinite one) stops after using about half a gigabyte.
+pub const MAX_DEPTH: usize = 2_000_000;
+
+/// Default maximum number of native callbacks in progress at once: calls from a native function
+/// back into the program, nested inside each other, such as a comparison function passed to
+/// `list::sort` that sorts again. Each one keeps a few native frames alive, and a web page cannot
+/// enlarge its stack, so this limit is chosen to fit in the stack of a browser's Web Worker
+/// (decision 0019). `map`, `filter`, `find`, `fold` and `each` of `list`, `option::map`,
+/// `result::map` and `result::mapError` are not limited by it: past a few nested callbacks the
+/// interpreter runs them itself, without native stack.
+pub const MAX_CALLBACK_DEPTH: usize = 200;
+
+/// Limits for a run. Both end the run with the fatal error "stack overflow".
 #[derive(Debug, Clone)]
 pub struct RunOptions {
-    /// Maximum depth of non-tail calls before the run aborts with "stack overflow". Tail calls
-    /// do not count.
+    /// Maximum depth of non-tail calls. Tail calls do not count.
     pub max_depth: usize,
+    /// Maximum number of native callbacks in progress at once (they also count towards
+    /// `max_depth`). With 0, native functions cannot call back into the program at all, except
+    /// those the interpreter runs itself (see [`MAX_CALLBACK_DEPTH`]).
+    pub max_callback_depth: usize,
 }
 
 impl Default for RunOptions {
     fn default() -> Self {
-        Self { max_depth: 10_000 }
+        Self {
+            max_depth: MAX_DEPTH,
+            max_callback_depth: MAX_CALLBACK_DEPTH,
+        }
     }
 }
 
@@ -67,7 +90,7 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
         let span = program.functions[main as usize].span;
         return Err(Fatal::type_error("`main` must be `pub`").at(path, span));
     }
-    let mut interp = interp::Interp::new(program, host, options.max_depth);
+    let mut interp = interp::Interp::new(program, host, options);
     interp.call_top_level(main, Vec::new()).map(|_| ())
 }
 
@@ -89,7 +112,7 @@ pub fn call_function(
             "module `{module}` has no function `{name}`"
         )));
     };
-    let mut interp = interp::Interp::new(program, host, options.max_depth);
+    let mut interp = interp::Interp::new(program, host, options);
     interp.call_top_level(function, args)
 }
 

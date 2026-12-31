@@ -252,11 +252,22 @@ fn run_reports_compile_errors_with_exit_code_1() {
 fn run_stops_deep_recursion_with_a_stack_overflow() {
     let output = inflexible(&["run", "tests/fixtures/run/deepRecursion.ifx"]);
     assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
     assert!(
-        stderr(&output).contains("error: fatal error: stack overflow"),
-        "stderr:\n{}",
-        stderr(&output)
+        errors.contains("error: fatal error: stack overflow"),
+        "stderr:\n{errors}"
     );
+    assert!(
+        errors.contains("tests/fixtures/run/deepRecursion.ifx:12:14"),
+        "stderr:\n{errors}"
+    );
+}
+
+#[test]
+fn run_allows_a_million_nested_calls() {
+    let output = inflexible(&["run", "tests/fixtures/run/deepNonTailRecursion.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "500000500000\n500000\n");
 }
 
 #[test]

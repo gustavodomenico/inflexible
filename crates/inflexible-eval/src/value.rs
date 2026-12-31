@@ -44,6 +44,18 @@ pub struct Data {
     pub field_names: Rc<[Rc<str>]>,
 }
 
+/// Dropping a value drops what it holds, so a linked structure (a project type nested a million
+/// levels deep, such as a list built with `Link(next: ...)`) would be dropped by a recursion as
+/// deep as the structure, which overflows the native stack. The values that own others (`Data`
+/// and closures) dismantle such structures in a loop instead: see [`drop_nested`].
+impl Drop for Data {
+    fn drop(&mut self) {
+        if self.fields.iter().any(owns_nested) {
+            drop_nested(std::mem::take(&mut self.fields));
+        }
+    }
+}
+
 impl Data {
     /// The value of a field, by name.
     pub fn field(&self, name: &str) -> Option<&Value> {
@@ -69,6 +81,73 @@ pub enum Function {
 pub struct Closure {
     pub code: Rc<crate::ir::Function>,
     pub captured: Rc<[Value]>,
+}
+
+impl Drop for Closure {
+    fn drop(&mut self) {
+        if Rc::strong_count(&self.captured) == 1 && self.captured.iter().any(owns_nested) {
+            drop_nested(take_captured(&mut self.captured));
+        }
+    }
+}
+
+/// Lists longer than this are dropped as usual by [`drop_nested`]: taking them apart costs a copy
+/// of every element when they are shared, and a deep structure whose every level holds such a
+/// list would not fit in memory anyway.
+const DISMANTLED_LIST_LENGTH: usize = 32;
+
+/// Whether dropping `value` (the last reference to it) would drop values nested in it that own
+/// further values in turn: the start of a possibly deep structure.
+fn owns_nested(value: &Value) -> bool {
+    match value {
+        Value::List(items) => {
+            items.len() <= DISMANTLED_LIST_LENGTH && items.iter().any(owns_nested_directly)
+        }
+        other => owns_nested_directly(other),
+    }
+}
+
+fn owns_nested_directly(value: &Value) -> bool {
+    match value {
+        Value::Data(data) => Rc::strong_count(data) == 1 && !data.fields.is_empty(),
+        Value::Function(function) => {
+            Rc::strong_count(function) == 1
+                && matches!(&**function, Function::Closure(closure) if !closure.captured.is_empty())
+        }
+        _ => false,
+    }
+}
+
+/// Drops `pending` and everything only it holds, in a loop: the fields of a `Data` and the
+/// captured values of a closure are moved to `pending` before the value itself is dropped, so
+/// no drop recurses into the next level.
+fn drop_nested(mut pending: Vec<Value>) {
+    while let Some(value) = pending.pop() {
+        match value {
+            Value::Data(data) => {
+                if let Some(mut data) = Rc::into_inner(data) {
+                    pending.append(&mut data.fields);
+                }
+            }
+            Value::Function(function) => {
+                if let Some(Function::Closure(mut closure)) = Rc::into_inner(function)
+                    && Rc::strong_count(&closure.captured) == 1
+                {
+                    pending.extend(take_captured(&mut closure.captured));
+                }
+            }
+            Value::List(items) if items.len() <= DISMANTLED_LIST_LENGTH => pending.extend(items),
+            other => drop(other),
+        }
+    }
+}
+
+/// The values of `captured`, which is left empty. The caller holds the only reference to them.
+fn take_captured(captured: &mut Rc<[Value]>) -> Vec<Value> {
+    let values = std::mem::replace(captured, Rc::from(Vec::new()));
+    let copies = values.iter().cloned().collect();
+    drop(values);
+    copies
 }
 
 // ----- Construction helpers -------------------------------------------------------------------

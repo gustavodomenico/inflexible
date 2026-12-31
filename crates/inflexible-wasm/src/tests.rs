@@ -354,18 +354,38 @@ fn run_reports_fatal_errors_with_output_and_location() {
     assert_eq!(location["startColumn"], 3, "{value}");
 }
 
-#[test]
-fn run_stops_deep_recursion_with_a_stack_overflow() {
-    let main = "import io\n\npub fn main() -> Unit {\n  io::print(sum(1_000_000).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n";
-    // The test thread's default stack is smaller than the one configured for WebAssembly.
-    let value = std::thread::Builder::new()
-        .stack_size(64 * 1024 * 1024)
+/// `run_value` on a thread with a stack of only 256 KiB, far less than the browser's: deep
+/// recursion must not use native stack at every level.
+fn run_on_small_stack(main: &'static str) -> Value {
+    std::thread::Builder::new()
+        .stack_size(256 * 1024)
         .spawn(move || run_value(&[("main.ifx", main)], "main.ifx"))
         .expect("thread starts")
         .join()
-        .expect("run does not panic");
+        .expect("run does not crash")
+}
+
+#[test]
+fn run_handles_deep_non_tail_recursion_without_native_stack() {
+    let main = "import io\nimport list\n\npub fn main() -> Unit {\n  io::print(sum(1_000_000).toString())\n  io::print(viaMap(100_000, [1]).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n\nfn viaMap(n: Int, one: List(Int)) -> Int {\n  match n {\n    0 -> 0\n    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })\n  }\n}\n";
+    assert_eq!(
+        run_on_small_stack(main),
+        json!({ "status": "ok", "output": "500000500000\n100000\n" })
+    );
+}
+
+#[test]
+fn run_stops_recursion_past_the_limit_with_a_stack_overflow() {
+    let main = "import io\n\npub fn main() -> Unit {\n  io::print(\"before\")\n  io::print(sum(3_000_000).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n";
+    let value = run_on_small_stack(main);
     assert_eq!(value["status"], "fatalError", "{value}");
     assert_eq!(value["message"], "stack overflow", "{value}");
+    assert_eq!(value["output"], "before\n", "{value}");
+    let location = &value["location"];
+    assert_eq!(location["file"], "main.ifx", "{value}");
+    assert_eq!(location["startLine"], 11, "{value}");
+    assert_eq!(location["startColumn"], 14, "{value}");
+    assert_eq!(location["endColumn"], 24, "{value}");
 }
 
 #[test]

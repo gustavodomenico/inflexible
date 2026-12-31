@@ -118,6 +118,254 @@ fn depth(n: Int) -> Int {
   }
 }
 ";
-    let (_, result) = run(source, &RunOptions { max_depth: 200 });
+    let (_, result) = run(
+        source,
+        &RunOptions {
+            max_depth: 200,
+            ..RunOptions::default()
+        },
+    );
     assert_eq!(result.unwrap_err().message, "stack overflow");
+}
+
+/// Runs `task` on a thread with a stack of only 256 KiB: enough to load and run a small program,
+/// far too little for a recursion that would use native stack at every level.
+fn on_small_stack<T: Send + 'static>(task: impl FnOnce() -> T + Send + 'static) -> T {
+    std::thread::Builder::new()
+        .stack_size(256 * 1024)
+        .spawn(task)
+        .expect("thread")
+        .join()
+        .expect("no crash")
+}
+
+#[test]
+fn recursion_through_list_functions_uses_no_native_stack() {
+    let source = "\
+import io
+
+pub fn main() -> Unit {
+  io::print(viaMap(200_000, [1]).toString())
+  io::print(viaFold(10_000).toString())
+  io::print(viaFilter(10_000).length().toString())
+  io::print(viaFind(10_000).withDefault(-1).toString())
+  io::print(viaOption(10_000).withDefault(-1).toString())
+  io::print(viaResult(10_000).withDefault(-1).toString())
+  io::print(viaErrorCode(10_000).toString())
+  viaEach(10_000)
+}
+
+// The same list at every level: a new one would take a few kilobytes per level.
+fn viaMap(n: Int, one: List(Int)) -> Int {
+  match n {
+    0 -> 0
+    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })
+  }
+}
+
+fn viaFold(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> [n].fold(1, fn(acc, x) { acc + viaFold(x - 1) })
+  }
+}
+
+fn viaFilter(n: Int) -> List(Int) {
+  match n {
+    0 -> []
+    _ -> [n].filter(fn(x) { viaFilter(x - 1).length() >= 0 })
+  }
+}
+
+fn viaFind(n: Int) -> Option(Int) {
+  match n {
+    0 -> Some(0)
+    _ -> [n].find(fn(x) { viaFind(x - 1).isSome() })
+  }
+}
+
+fn viaOption(n: Int) -> Option(Int) {
+  match n {
+    0 -> Some(0)
+    _ -> Some(n).map(fn(x) { viaOption(x - 1).withDefault(-1) + 1 })
+  }
+}
+
+fn viaResult(n: Int) -> Result(Int, String) {
+  match n {
+    0 -> Ok(0)
+    _ -> Ok(n).map(fn(x) { viaResult(x - 1).withDefault(-1) + 1 })
+  }
+}
+
+fn viaError(n: Int) -> Result(String, Int) {
+  match n {
+    0 -> Err(0)
+    _ -> Err(n).mapError(fn(x) { 1 + viaErrorCode(x - 1) })
+  }
+}
+
+fn viaErrorCode(n: Int) -> Int {
+  match viaError(n) {
+    Ok(_) -> -1
+    Err(code) -> code
+  }
+}
+
+fn viaEach(n: Int) -> Unit {
+  match n {
+    0 -> io::print(\"bottom\")
+    _ -> [n].each(fn(x) { viaEach(x - 1) })
+  }
+}
+";
+    let (output, result) = on_small_stack(move || run(source, &RunOptions::default()));
+    assert_eq!(result, Ok(()));
+    assert_eq!(
+        output,
+        "200000\n10000\n1\n10000\n10000\n10000\n10000\nbottom\n"
+    );
+}
+
+/// The list, option and result functions that call back behave the same whether they run
+/// natively or as loops of the interpreter (which they do past a few nested callbacks, and
+/// always when no native callback is allowed).
+#[test]
+fn list_functions_run_by_the_interpreter_behave_as_the_natives() {
+    let programs = [
+        // Results, including empty lists and the early exit of `find`.
+        "\
+import int
+import io
+
+pub fn main() -> Unit {
+  let xs = [3, 1, 4, 1, 5]
+  io::print(xs.map(fn(x) { x * 2 }).map(int::toString).join(\" \"))
+  io::print(xs.map(twice).filter(isEven).length().toString())
+  io::print(xs.find(fn(x) { x > 3 }).withDefault(0).toString())
+  io::print(xs.find(fn(x) { x > 9 }).withDefault(0).toString())
+  io::print(xs.fold(0, fn(acc, x) { acc * 10 + x }).toString())
+  io::print(xs.fold(100, int::max).toString())
+  io::print([].map(twice).length().toString())
+  io::print(Some(2).map(twice).withDefault(0).toString())
+  io::print(None.map(twice).withDefault(0).toString())
+  io::print(Ok(2).map(twice).withDefault(0).toString())
+  io::print(Err(\"no\").map(twice).withDefault(0).toString())
+  io::print(errorOf(Err(2).mapError(twice)).toString())
+  io::print(errorOf(Ok(2).mapError(twice)).toString())
+  xs.each(fn(x) { io::print(x.toString()) })
+}
+
+fn twice(x: Int) -> Int {
+  match x {
+    0 -> 0
+    _ -> x + x
+  }
+}
+
+fn isEven(x: Int) -> Bool {
+  x % 2 == 0
+}
+
+fn errorOf(r: Result(Int, Int)) -> Int {
+  match r {
+    Ok(_) -> 0
+    Err(e) -> e
+  }
+}
+",
+        // `?` inside a callback returns from the callback.
+        "\
+import io
+
+pub fn main() -> Unit {
+  let found = [1, 2, 3].map(fn(x) { half(x) })
+  io::print(found.map(fn(o) { o.withDefault(-1).toString() }).join(\",\"))
+}
+
+fn half(x: Int) -> Option(Int) {
+  let even = check(x)?
+  Some(even / 2)
+}
+
+fn check(x: Int) -> Option(Int) {
+  match x % 2 {
+    0 -> Some(x)
+    _ -> None
+  }
+}
+",
+        // A fatal error inside a callback, after some output.
+        "\
+import io
+
+pub fn main() -> Unit {
+  [2, 1, 0].each(fn(x) { io::print((10 / x).toString()) })
+}
+",
+    ];
+    // A callback of the wrong type (not returning a `Bool`, wrong number of parameters, not a
+    // function) is a compile error since the type checker (decision 0018), so it cannot reach
+    // either implementation.
+    let native = RunOptions::default();
+    let interpreted = RunOptions {
+        max_callback_depth: 0,
+        ..RunOptions::default()
+    };
+    for source in programs {
+        let expected = run(source, &native);
+        assert_eq!(run(source, &interpreted), expected, "{source}");
+    }
+    let (output, result) = run(programs[0], &interpreted);
+    assert_eq!(result, Ok(()));
+    assert_eq!(
+        output,
+        "6 2 8 2 10\n5\n4\n0\n31415\n100\n0\n4\n0\n4\n0\n4\n0\n3\n1\n4\n1\n5\n"
+    );
+    let (output, result) = run(programs[2], &interpreted);
+    assert_eq!(output, "5\n10\n");
+    let fatal = result.unwrap_err();
+    assert_eq!(fatal.message, "division by zero");
+    let (_, span) = fatal.location.expect("location");
+    assert_eq!(&programs[2][span.range()], "10 / x");
+}
+
+#[test]
+fn nested_native_callbacks_are_limited() {
+    // `sort` calls its comparison natively: sorting inside the comparison nests callbacks.
+    let source = "\
+import io
+import list
+import order
+
+pub fn main() -> Unit {
+  io::print(depth(150).toString())
+  io::print(depth(300).toString())
+}
+
+fn depth(n: Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> [n, n - 1].sort(fn(a, b) { compare(a, b, depth(n - 1)) }).length()
+  }
+}
+
+fn compare(a: Int, b: Int, ignored: Int) -> Order {
+  a.compare(b)
+}
+";
+    assert_eq!(inflexible_eval::MAX_CALLBACK_DEPTH, 200);
+    // Each nested callback takes up to about 15 KB of native stack in debug builds.
+    let (output, result) = std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(move || run(source, &RunOptions::default()))
+        .expect("thread")
+        .join()
+        .expect("no crash");
+    assert_eq!(output, "2\n");
+    let fatal = result.unwrap_err();
+    assert_eq!(fatal.message, "stack overflow");
+    assert!(!fatal.internal);
+    let (_, span) = fatal.location.expect("location");
+    assert!(source[span.range()].starts_with("[n, n - 1].sort("));
 }
