@@ -27,11 +27,16 @@
   which the error text should not hide. Errors returned as values (`Err` and `?`) get no trace:
   their context is added with `mapError`. Part of the debugging and instrumentation work.
 
+- **Translations.** Resources are YAML files read at compile time; one file per language
+  (`resources/messages/pt.yaml`, `resources/messages/en.yaml`) with the same keys, and the
+  compiler checks that every language of a folder has exactly the same keys, so a missing
+  translation is a compile error. Interpolation in those texts (`"Hello, {name}"`) is part of
+  it. Later: after resources, YAML and `Data` are in place.
+
 ## Open questions
 
 - **Precedence of `not`.** The approved table puts `not` above comparisons, so `not x == y`
   means `(not x) == y`. It may be better below comparisons, as in Python.
-- Templates in resource files, and localization (translations).
 - Property-based testing.
 - Compilation: C, Cranelift, LLVM, WebAssembly, or `inflexible build` bundling the interpreter
   with the program.
