@@ -1,6 +1,8 @@
 # Tests the workspace, builds the playground (WebAssembly + Vite) and publishes it to Firebase
 # Hosting on every push to main.
 name: Deploy playground
+# Without it, a run is named after the title of the commit that triggered it.
+run-name: Deploy ${{ github.sha }}
 
 on:
   push:
