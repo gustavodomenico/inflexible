@@ -120,14 +120,14 @@ pre {
 .layout {
   flex: 1;
   display: grid;
-  grid-template-columns: 220px minmax(260px, 30%) 1fr;
+  grid-template-columns: 245px minmax(260px, 30%) 1fr;
   min-height: 0;
 }
 
 /* Narrow windows: a slimmer sidebar keeps room for the editor. */
 @media (max-width: 1100px) {
   .layout {
-    grid-template-columns: 180px minmax(240px, 32%) 1fr;
+    grid-template-columns: 205px minmax(240px, 32%) 1fr;
   }
 }
 
