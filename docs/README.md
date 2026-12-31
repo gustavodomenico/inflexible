@@ -1,4 +1,4 @@
-# inflexible
+# <img src="../playground/public/favicon.svg" alt="" width="40" height="40" align="top"> inflexible
 
 A functional, statically typed and fully immutable programming language built for learning.
 Its central rule: **there is exactly one way to do each thing**. There is no `if` (only
@@ -33,6 +33,7 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 | [decisions/](decisions/) | why each design decision was made |
 | [ROADMAP.md](ROADMAP.md) | milestones and open questions |
 | [examples/](../examples/) | example programs, one project per folder, grouped by category |
+| [DEPLOY.md](DEPLOY.md) | how the playground gets from a push to https://inflexible.dev |
 
 ## Status
 
@@ -197,7 +198,8 @@ what still recurses natively (native callbacks, parsing, comparing or printing n
 A browser editor (Monaco) with syntax highlighting, stdlib autocompletion and examples, published
 at [inflexible.dev](https://inflexible.dev). It is a static site: the front end and the
 interpreter run in the browser as WebAssembly, with no server. Every push to `main` tests the
-workspace and deploys it to Firebase Hosting (`.github/workflows/deploy-playground.yml`).
+workspace and deploys it to Firebase Hosting (`.github/workflows/deploy-playground.yml`); see
+[DEPLOY.md](DEPLOY.md).
 
 - the sidebar lists the examples grouped by category (categories fold with a click, or with the
   arrow keys); the panel next to it shows the selected example's description and its expected
