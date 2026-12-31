@@ -40,14 +40,45 @@ export interface RunRequest {
   readonly files: readonly SourceFile[];
 }
 
+/** The outcome of one test of a test run (the `TestCase` of the WebAssembly module). */
+export interface TestCase {
+  /** The test function, such as `twentyOne`. Cases come in the order of the test file. */
+  readonly name: string;
+  /** The name starts with `hidden`: the exercises show these cases as a count. */
+  readonly hidden: boolean;
+  /** The comment above the test: what it calls, such as `double(21)`. */
+  readonly call: string | null;
+  readonly passed: boolean;
+  /** For a failed `test::equal`: the value expected and the value found, as the language writes them. */
+  readonly expected: string | null;
+  readonly actual: string | null;
+  /** For any other failure: the message of the test, or the fatal error. */
+  readonly message: string | null;
+}
+
+export type TestRunResult =
+  | { readonly status: "ok"; readonly cases: readonly TestCase[] }
+  | { readonly status: "compileError"; readonly diagnostics: readonly Diagnostic[] }
+  | { readonly status: "invalid"; readonly message: string }
+  | { readonly status: "timeout"; readonly message: string }
+  | { readonly status: "unavailable"; readonly message: string };
+
 /** Executes inflexible programs. */
 export interface Runner {
   run(request: RunRequest): Promise<RunResult>;
+  /**
+   * Runs the tests of the test file `entry` (a path such as `tests/doublingTest.ifx`), each with
+   * a step limit, so that a loop that never ends fails its test instead of using the whole time
+   * limit.
+   */
+  runTests(request: RunRequest): Promise<TestRunResult>;
 }
 
 /** Message from the main thread to the worker. */
 export interface WorkerRequest {
   readonly id: number;
+  /** `run` runs `main` of `entry`; `tests` runs the tests of the test file `entry`. */
+  readonly operation: "run" | "tests";
   readonly files: readonly { readonly name: string; readonly source: string }[];
   readonly entry: string;
 }
@@ -66,10 +97,33 @@ class WorkerRunner implements Runner {
   private nextId = 0;
 
   run(request: RunRequest): Promise<RunResult> {
+    return this.call("run", request, parseRunResult, crashed);
+  }
+
+  runTests(request: RunRequest): Promise<TestRunResult> {
+    return this.call("tests", request, parseTestRunResult, (reason) => {
+      const result = crashed(reason);
+      return { status: "invalid", message: result.status === "fatalError" ? result.message : reason };
+    });
+  }
+
+  /**
+   * Sends `request` to the worker and waits for its answer, which `parse` reads. A program that
+   * runs past the time limit stops the worker and is replaced by a new one.
+   */
+  private call<T extends { readonly status: string }>(
+    operation: "run" | "tests",
+    request: RunRequest,
+    parse: (json: string) => T,
+    crash: (reason: string) => T,
+  ): Promise<T | { readonly status: "timeout" | "unavailable"; readonly message: string }> {
     const worker = this.worker;
     const id = ++this.nextId;
     return new Promise((resolve) => {
-      const finish = (result: RunResult, restart: boolean): void => {
+      const finish = (
+        result: T | { readonly status: "timeout" | "unavailable"; readonly message: string },
+        restart: boolean,
+      ): void => {
         window.clearTimeout(timer);
         worker.removeEventListener("message", onMessage);
         worker.removeEventListener("error", onError);
@@ -85,17 +139,17 @@ class WorkerRunner implements Runner {
         }
         switch (response.kind) {
           case "result": {
-            let result: RunResult;
+            let result: T;
             try {
-              result = parseRunResult(response.json);
+              result = parse(response.json);
             } catch (error) {
-              result = crashed(error instanceof Error ? error.message : String(error));
+              result = crash(error instanceof Error ? error.message : String(error));
             }
             finish(result, false);
             break;
           }
           case "crash":
-            finish(crashed(response.message), true);
+            finish(crash(response.message), true);
             break;
           case "unavailable":
             finish({ status: "unavailable", message: response.message }, false);
@@ -104,7 +158,7 @@ class WorkerRunner implements Runner {
       };
       const onError = (event: ErrorEvent): void => {
         event.preventDefault();
-        finish(crashed(event.message || "the worker failed to start"), true);
+        finish(crash(event.message || "the worker failed to start"), true);
       };
       const timer = window.setTimeout(() => {
         finish(
@@ -120,6 +174,7 @@ class WorkerRunner implements Runner {
       worker.addEventListener("error", onError);
       const message: WorkerRequest = {
         id,
+        operation,
         entry: request.entry,
         files: request.files.map((file) => ({ name: file.name, source: file.content })),
       };
@@ -207,6 +262,64 @@ function parseLocation(value: unknown): Location | null {
     startColumn: position("startColumn"),
     endLine: position("endLine"),
     endColumn: position("endColumn"),
+  };
+}
+
+function parseTestRunResult(json: string): TestRunResult {
+  const value: unknown = JSON.parse(json);
+  if (!isRecord(value)) {
+    throw new Error("malformed test report: expected an object");
+  }
+  switch (value.status) {
+    case "ok": {
+      if (!Array.isArray(value.cases)) {
+        throw new Error("malformed test report: missing `cases` array");
+      }
+      return { status: "ok", cases: value.cases.map(parseTestCase) };
+    }
+    case "compileError": {
+      if (!Array.isArray(value.diagnostics)) {
+        throw new Error("malformed test report: missing `diagnostics` array");
+      }
+      return {
+        status: "compileError",
+        diagnostics: value.diagnostics.map((item: unknown) => {
+          if (!isRecord(item)) {
+            throw new Error("malformed test report: expected a diagnostic object");
+          }
+          return { ...parseDiagnostic(item), file: stringField(item, "file") };
+        }),
+      };
+    }
+    case "invalid":
+      return { status: "invalid", message: stringField(value, "message") };
+    default:
+      throw new Error(`malformed test report: unknown status ${JSON.stringify(value.status)}`);
+  }
+}
+
+function parseTestCase(value: unknown): TestCase {
+  if (!isRecord(value)) {
+    throw new Error("malformed test report: expected a case object");
+  }
+  const optionalString = (key: string): string | null => {
+    const field = value[key];
+    if (field === null || field === undefined) {
+      return null;
+    }
+    if (typeof field !== "string") {
+      throw new Error(`malformed test report: \`${key}\` must be a string or null`);
+    }
+    return field;
+  };
+  return {
+    name: stringField(value, "name"),
+    hidden: value.hidden === true,
+    call: optionalString("call"),
+    passed: value.passed === true,
+    expected: optionalString("expected"),
+    actual: optionalString("actual"),
+    message: optionalString("message"),
   };
 }
 

@@ -1,0 +1,11 @@
+import date
+
+pub fn daysBetween(start: String, end: String) -> Result(Int, String) {
+  let first = readDate(start)?
+  let last = readDate(end)?
+  Ok(first.daysUntil(last))
+}
+
+fn readDate(text: String) -> Result(Date, String) {
+  date::fromString(text).mapError(fn(_) { "invalid date: {text}" })
+}

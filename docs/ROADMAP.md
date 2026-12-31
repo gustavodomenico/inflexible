@@ -15,6 +15,7 @@
 | M6a | "One way only" semantic rules: nothing left over (unused `let`s, parameters, pattern bindings, imports, private functions and constants), no shadowing, forwarding lambdas, arms that only propagate a failure, redundant nesting, constant values, the module's type name (decision 0021). `inflexible test` already shipped with M4 | done |
 | M6b | Canonical formatting (SPEC 8: indentation, 100 columns, blank lines, trailing commas) checked at compile time in `check`, `run`, `test` and the playground's live errors, `inflexible fmt` and the playground's Format button (decision 0022) | done |
 | M6c | `Json` and `Resource` documents: strict YAML subset, JSON parser and serializer, `decode` and `serialize` for data types, compile-time `resource::load` (decision 0024) | done |
+| M6d | Playground exercises: an "Exercises" tab with twenty problems ordered by difficulty, a statement, hints, hidden cases, a per-case test report and a step limit for programs run as exercises (decision 0025) | done |
 | M7 | Bytecode VM: compile the IR to bytecode for speed, keeping the interpreter's semantics, limits and error locations (decisions 0014, 0019). Not scheduled: the interpreter is fast enough for now (`fib(30)` in about 0.5 s) | later |
 
 ## Planned, not scheduled

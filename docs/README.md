@@ -142,6 +142,9 @@ static site: the compiler and the interpreter run in the browser as WebAssembly.
 - **Run** (`Ctrl/Cmd + Enter`), **Format** (`Shift+Alt+F`), and the **Problems** and
   **Syntax tree** tabs. Programs run in a Web Worker and stop after 5 seconds.
 - `?example=types/records` in the URL opens an example.
+- **Exercises** (decision 0025): the second tab of the sidebar, twenty problems in one list
+  ordered by difficulty. The editor has the starter code; the statement, hints and a test report
+  are on the side. Progress is kept in `localStorage`. `?exercise=doubleIt` opens one.
 
 ```sh
 cd playground
@@ -170,3 +173,36 @@ the playground finds the files by glob, so no TypeScript changes. `cargo test` c
 example folder is a separate project, so check them one at a time
 (`inflexible check examples/<category>/<example>`); type names only need to be unique within an
 example.
+
+### Exercises
+
+Every exercise is a folder `exercises/<id>/`, listed in `exercises/index.json` in the order the
+playground shows (by difficulty: `warmUp`, `easy`, `medium`, `hard`):
+
+- `statement.html`: the statement, with `<h2>Examples</h2>` and a `<ul>` of sample calls and
+  results. It describes the problem, never the technique or the stdlib function;
+- `starter.ifx`: the file the person edits, which compiles and fails at least one test;
+- `tests.ifx`: the test cases; `solution.ifx`: the reference solution;
+- `hints.html`: one to three hints, each an `<li>` of an `<ol>`.
+
+The index has, for each exercise, `id` (the folder), `title`, `difficulty`, `module` and `topic`.
+The topic is only for our coverage checks; the playground never reads it. `module` is the name of
+the person's module: the playground and `cargo test` build a project of `<module>.ifx` (the
+starter or the solution) and `tests/<module>Test.ifx` (`tests.ifx`), so `tests.ifx` imports
+`<module>` and `test`. A module's type has the module's name (SPEC 4.1), so an exercise that
+defines `Tree` has the module `tree`.
+
+Cases are written like any test (SPEC 12.2): `pub fn name() -> Result(Unit, String)` with
+`test::equal`. Two conventions give them more to show:
+
+- a test whose name starts with `hidden` is a hidden case: the report shows hidden cases as a
+  count ("4 hidden cases passed"), and in full only when one fails;
+- the `//` comment above a test says what it calls (`// double(21)`); the report shows it as the
+  case's input.
+
+Each case runs with a limit of 5,000,000 interpreter steps (`RunOptions::max_steps`), so a loop
+that never ends fails its test. The folders do not form a project, so `inflexible check` cannot
+check them in place: `cargo test -p inflexible-wasm` builds the project of each exercise, checks
+it (formatting included), runs the solution against the tests (all must pass) and the starter
+(at least one must fail), and checks `index.json` against the folders. To add an exercise,
+create the folder with those files, add it to the index, and run `inflexible fmt exercises`.

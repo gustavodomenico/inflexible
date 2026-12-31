@@ -1,0 +1,29 @@
+pub type Tree {
+  Leaf
+  Node(left: Tree, value: Int, right: Tree)
+}
+
+pub fn empty() -> Tree {
+  Leaf
+}
+
+pub fn insert(t: Tree, n: Int) -> Tree {
+  match t {
+    Leaf -> Node(left: Leaf, value: n, right: Leaf)
+    Node(left: left, value: value, right: right) -> match n < value, n > value {
+      True, _ -> Node(left: left.insert(n), value: value, right: right)
+      _, True -> Node(left: left, value: value, right: right.insert(n))
+      _, _ -> t
+    }
+  }
+}
+
+pub fn inOrder(t: Tree) -> List(Int) {
+  match t {
+    Leaf -> []
+    Node(left: left, value: value, right: right) -> {
+      let before = left.inOrder()
+      before.append([value, ..right.inOrder()])
+    }
+  }
+}

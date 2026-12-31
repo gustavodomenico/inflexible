@@ -1,0 +1,32 @@
+import bigger
+import test
+
+// larger(3, 9)
+pub fn threeAndNine() -> Result(Unit, String) {
+  test::equal(bigger::larger(3, 9), 9)
+}
+
+// larger(9, 3)
+pub fn nineAndThree() -> Result(Unit, String) {
+  test::equal(bigger::larger(9, 3), 9)
+}
+
+// larger(5, 5)
+pub fn hiddenEqual() -> Result(Unit, String) {
+  test::equal(bigger::larger(5, 5), 5)
+}
+
+// larger(-3, -9)
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(bigger::larger(-3, -9), -3)
+}
+
+// larger(-1, 0)
+pub fn hiddenAroundZero() -> Result(Unit, String) {
+  test::equal(bigger::larger(-1, 0), 0)
+}
+
+// larger(1_000_000, 999_999)
+pub fn hiddenLarge() -> Result(Unit, String) {
+  test::equal(bigger::larger(1_000_000, 999_999), 1_000_000)
+}

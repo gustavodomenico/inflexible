@@ -1,0 +1,6 @@
+pub fn of(n: Int) -> Int {
+  match n {
+    0 -> 1
+    _ -> n * of(n - 1)
+  }
+}

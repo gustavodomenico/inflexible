@@ -1,0 +1,8 @@
+<p>Dates are written as text in the form <code>YYYY-MM-DD</code>. Complete the function <code>daysBetween</code>: it receives a start date and an end date and returns how many days there are from the first to the second. The result is negative when the end comes before the start, and <code>0</code> when they are the same day. Leap years count.</p>
+<p>When a text is not a valid date, the function returns <code>Err("invalid date: TEXT")</code> with the text that failed; the start date is checked first.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>daysBetween("2026-12-01", "2026-12-25")</code> returns <code>Ok(24)</code></li>
+  <li><code>daysBetween("2026-12-25", "2026-12-01")</code> returns <code>Ok(-24)</code></li>
+  <li><code>daysBetween("2026-02-30", "2026-03-01")</code> returns <code>Err("invalid date: 2026-02-30")</code></li>
+</ul>

@@ -11,6 +11,7 @@ import type { WorkerRequest, WorkerResponse } from "./runner";
 interface WasmModule {
   default: () => Promise<unknown>;
   run(filesJson: string, entry: string): string;
+  runTests(filesJson: string, entry: string): string;
 }
 
 const wasmModules = import.meta.glob<WasmModule>("./wasm/inflexible_wasm.js", { eager: true });
@@ -37,11 +38,15 @@ function errorMessage(error: unknown): string {
 }
 
 self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
-  const { id, files, entry } = event.data;
+  const { id, operation, files, entry } = event.data;
   ready.then(
     (wasm) => {
       try {
-        reply({ id, kind: "result", json: wasm.run(JSON.stringify(files), entry) });
+        const json =
+          operation === "tests"
+            ? wasm.runTests(JSON.stringify(files), entry)
+            : wasm.run(JSON.stringify(files), entry);
+        reply({ id, kind: "result", json });
       } catch (error) {
         // A WebAssembly trap (such as the engine's own stack limit) or a bug in inflexible.
         // The module's state can no longer be trusted, so the main thread replaces this worker.

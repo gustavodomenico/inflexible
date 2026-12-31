@@ -1,0 +1,52 @@
+import roman
+import test
+
+// numeral(4)
+pub fn four() -> Result(Unit, String) {
+  test::equal(roman::numeral(4), Ok("IV"))
+}
+
+// numeral(1994)
+pub fn nineteenNinetyFour() -> Result(Unit, String) {
+  test::equal(roman::numeral(1994), Ok("MCMXCIV"))
+}
+
+// numeral(4000)
+pub fn tooLarge() -> Result(Unit, String) {
+  test::equal(roman::numeral(4000), Err("4000 is not between 1 and 3999"))
+}
+
+// numeral(1)
+pub fn hiddenOne() -> Result(Unit, String) {
+  test::equal(roman::numeral(1), Ok("I"))
+}
+
+// numeral(58)
+pub fn hiddenFiftyEight() -> Result(Unit, String) {
+  test::equal(roman::numeral(58), Ok("LVIII"))
+}
+
+// numeral(9)
+pub fn hiddenNine() -> Result(Unit, String) {
+  test::equal(roman::numeral(9), Ok("IX"))
+}
+
+// numeral(444)
+pub fn hiddenSeveralSubtractions() -> Result(Unit, String) {
+  test::equal(roman::numeral(444), Ok("CDXLIV"))
+}
+
+// numeral(3999)
+pub fn hiddenLargest() -> Result(Unit, String) {
+  test::equal(roman::numeral(3999), Ok("MMMCMXCIX"))
+}
+
+// numeral(0)
+pub fn hiddenZero() -> Result(Unit, String) {
+  test::equal(roman::numeral(0), Err("0 is not between 1 and 3999"))
+}
+
+// numeral(-5)
+pub fn hiddenNegative() -> Result(Unit, String) {
+  test::equal(roman::numeral(-5), Err("-5 is not between 1 and 3999"))
+}

@@ -1,0 +1,47 @@
+import brackets
+import test
+
+// isBalanced("([]{})")
+pub fn nested() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("([]\{})"), True)
+}
+
+// isBalanced("(]")
+pub fn wrongKind() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("(]"), False)
+}
+
+// isBalanced("([)]")
+pub fn wrongOrder() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("([)]"), False)
+}
+
+// isBalanced("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced(""), True)
+}
+
+// isBalanced("((")
+pub fn hiddenNeverClosed() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("(("), False)
+}
+
+// isBalanced("())")
+pub fn hiddenClosedTooMuch() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("())"), False)
+}
+
+// isBalanced("}{")
+pub fn hiddenClosingFirst() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("}\{"), False)
+}
+
+// isBalanced("{[()()]}")
+pub fn hiddenDeep() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("\{[()()]}"), True)
+}
+
+// isBalanced("a(b[c]d)e")
+pub fn hiddenOtherCharacters() -> Result(Unit, String) {
+  test::equal(brackets::isBalanced("a(b[c]d)e"), True)
+}

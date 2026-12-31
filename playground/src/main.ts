@@ -3,8 +3,34 @@ import * as monaco from "./monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { FMT_HELP, isFixedByFormat, loadChecker, type Checker, type Label } from "./checker";
 import { CATEGORIES, EXAMPLES, type Example, type SourceFile, isResource } from "./examples";
+import {
+  EXERCISES,
+  RUNS_BEFORE_SOLUTION,
+  difficultyLabel,
+  hintsShown,
+  isSolved,
+  loadSolution,
+  nextExercise,
+  openFiles,
+  personalFile,
+  recordHint,
+  recordRun,
+  runsOf,
+  solutionUnlocked,
+  testsPath,
+  type Exercise,
+  type ExerciseFiles,
+} from "./exercises";
+import { renderReport } from "./testReport";
 import { LANGUAGE_ID, THEME_ID, registerInflexible } from "./inflexibleLanguage";
-import { TIME_LIMIT_MS, createRunner, type Diagnostic, type Location, type RunResult } from "./runner";
+import {
+  TIME_LIMIT_MS,
+  createRunner,
+  type Diagnostic,
+  type Location,
+  type RunResult,
+  type TestRunResult,
+} from "./runner";
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
@@ -24,7 +50,22 @@ function element<T extends HTMLElement>(id: string): T {
   return found as T;
 }
 
+const layout = element<HTMLElement>("layout");
 const exampleTree = element<HTMLUListElement>("example-tree");
+const exerciseList = element<HTMLOListElement>("exercise-list");
+const tabExamples = element<HTMLButtonElement>("tab-examples");
+const tabExercises = element<HTMLButtonElement>("tab-exercises");
+const hintButton = element<HTMLButtonElement>("hint-button");
+const solutionButton = element<HTMLButtonElement>("solution-button");
+const problemMeta = element<HTMLElement>("problem-meta");
+const exerciseExtras = element<HTMLElement>("exercise-extras");
+const hintsSection = element<HTMLElement>("hints");
+const hintListElement = element<HTMLOListElement>("hint-list");
+const solutionSection = element<HTMLElement>("solution");
+const solutionCode = element<HTMLElement>("solution-code");
+const cheatsheet = element<HTMLElement>("cheatsheet");
+const testsTab = element<HTMLElement>("tests-tab");
+const testsView = element<HTMLElement>("tests-view");
 const runButton = element<HTMLButtonElement>("run-button");
 const formatButton = element<HTMLButtonElement>("format-button");
 const resetButton = element<HTMLButtonElement>("reset-button");
@@ -194,7 +235,10 @@ function resetExample(): void {
     localStorage.removeItem(storageKey(currentExample, file));
     monaco.editor.getModel(modelUri(currentExample, file))?.setValue(file.content);
   }
-  showConsole("idle", "Example reset to its original version.");
+  showConsole(
+    "idle",
+    mode === "exercises" ? "Starter code restored." : "Example reset to its original version.",
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -336,7 +380,7 @@ function visibleRange(model: monaco.editor.ITextModel, label: Label): monaco.IRa
 // ---------------------------------------------------------------------------------------------
 // Output panel views: Output, Problems, Syntax tree
 
-type View = "output" | "problems" | "ast";
+type View = "output" | "tests" | "problems" | "ast";
 
 let activeView: View = "output";
 
@@ -597,6 +641,10 @@ async function run(): Promise<void> {
   if (running) {
     return;
   }
+  if (mode === "exercises") {
+    await runExerciseTests();
+    return;
+  }
   running = true;
   showView("output");
   showConsole("running", span("output-note", `Running (stopped after ${TIME_LIMIT_MS / 1000} s)...`));
@@ -695,6 +743,7 @@ function formatCurrentFile(): void {
  */
 function exampleHref(example: Example): string {
   const params = new URLSearchParams(window.location.search);
+  params.delete("exercise");
   params.set("example", example.id);
   return `?${params.toString().replaceAll("%2F", "/")}${window.location.hash}`;
 }
@@ -837,6 +886,394 @@ function onTreeKeydown(event: KeyboardEvent): void {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Exercises (decision 0025): the same editor and runner, with a statement, hints, a solution that
+// unlocks, and a test report. An exercise is shown as an `Example` with one file, the starter
+// code, so the editor, the saved edits and the live check work as they do for examples.
+
+type Mode = "examples" | "exercises";
+
+let mode: Mode = "examples";
+/** The example open when the person switched to the exercises, and the exercise left behind. */
+let lastExample: Example = currentExample;
+let lastExercise: Exercise | undefined;
+let currentExercise: Exercise | undefined;
+let currentExerciseFiles: ExerciseFiles | undefined;
+let solutionShown = false;
+/** Identifies the latest request to open an exercise, so a slow load cannot replace a newer one. */
+let openingExercise = 0;
+
+const exerciseExamples = new Map<string, Example>();
+
+function exerciseStorageKey(exercise: Exercise): string {
+  return `${STORAGE_PREFIX}:exercises/${exercise.id}:${exercise.module}.ifx`;
+}
+
+/** The exercise as an example whose only file is the one the person edits. */
+function exampleOf(exercise: Exercise, files: ExerciseFiles): Example {
+  let example = exerciseExamples.get(exercise.id);
+  if (!example) {
+    const file = personalFile(exercise, files.starter);
+    example = {
+      id: `exercises/${exercise.id}`,
+      title: exercise.title,
+      description: files.statement,
+      expectedOutput: "",
+      entry: file.name,
+      files: [file],
+    };
+    exerciseExamples.set(exercise.id, example);
+  }
+  return example;
+}
+
+function setMode(next: Mode): void {
+  mode = next;
+  const exercises = next === "exercises";
+  layout.dataset.mode = next;
+  for (const [tab, active] of [
+    [tabExamples, !exercises],
+    [tabExercises, exercises],
+  ] as const) {
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  }
+  exampleTree.hidden = exercises;
+  exerciseList.hidden = !exercises;
+  testsTab.hidden = !exercises;
+  cheatsheet.hidden = exercises;
+  problemMeta.hidden = !exercises;
+  exerciseExtras.hidden = !exercises;
+  solutionButton.hidden = !exercises;
+  // The columns changed width: the editor measures itself again.
+  editor.layout();
+  runButton.textContent = exercises ? "▶ Run tests" : "▶ Run";
+  runButton.title = exercises ? "Run the tests (Ctrl/Cmd + Enter)" : "Run (Ctrl/Cmd + Enter)";
+  resetButton.title = exercises
+    ? "Go back to the starter code"
+    : "Discard your edits to this example";
+  if (!exercises) {
+    hintButton.hidden = true;
+    currentExercise = undefined;
+    currentExerciseFiles = undefined;
+    if (activeView === "tests") {
+      showView("output");
+    }
+  }
+}
+
+/** The page URL of an exercise (relative, so it works wherever the playground is served). */
+function exerciseHref(exercise: Exercise): string {
+  const params = new URLSearchParams(window.location.search);
+  params.delete("example");
+  params.set("exercise", exercise.id);
+  return `?${params.toString()}${window.location.hash}`;
+}
+
+/** The Examples tab: back to the example the person was reading. */
+function showExamples(): void {
+  if (mode === "examples") {
+    return;
+  }
+  openingExercise += 1;
+  lastExercise = currentExercise ?? lastExercise;
+  setMode("examples");
+  window.history.replaceState(null, "", exampleHref(lastExample));
+  currentExample = lastExample;
+  openExample(lastExample, false);
+}
+
+/**
+ * The Exercises tab: `exercise`, or the one the person left, or the first one not solved yet
+ * (the first one when all are).
+ */
+function showExercises(exercise?: Exercise): void {
+  if (mode === "exercises" && exercise === undefined) {
+    return;
+  }
+  if (mode === "examples") {
+    lastExample = currentExample;
+  }
+  const target =
+    exercise ?? lastExercise ?? EXERCISES.find((candidate) => !isSolved(candidate)) ?? EXERCISES[0];
+  if (target) {
+    void openExercise(target, false);
+  }
+}
+
+async function openExercise(exercise: Exercise, focus = true): Promise<void> {
+  const ticket = ++openingExercise;
+  setMode("exercises");
+  window.history.replaceState(null, "", exerciseHref(exercise));
+  markCurrentExercise(exercise);
+  let files: ExerciseFiles;
+  try {
+    files = await openFiles(exercise);
+  } catch (error) {
+    if (ticket === openingExercise) {
+      problemTitle.textContent = exercise.title;
+      problemBody.textContent = `Could not load this exercise: ${String(error)}`;
+    }
+    return;
+  }
+  if (ticket !== openingExercise) {
+    return;
+  }
+  currentExercise = exercise;
+  currentExerciseFiles = files;
+  solutionShown = false;
+  openExample(exampleOf(exercise, files), focus);
+  problemMeta.textContent = `Exercise ${exercise.number} of ${EXERCISES.length} · ${difficultyLabel(exercise.difficulty)}`;
+  solutionSection.hidden = true;
+  solutionCode.textContent = "";
+  renderHints();
+  renderExerciseActions();
+  showView("tests");
+  showTests("idle", span("output-note", "Run the tests to see how your code does."));
+  showConsole("idle", "Run the tests to see how your code does.");
+}
+
+/** The hints already shown, one more with each click of "Show hint". */
+function renderHints(): void {
+  const exercise = currentExercise;
+  const files = currentExerciseFiles;
+  if (!exercise || !files) {
+    return;
+  }
+  const shown = Math.min(hintsShown(exercise), files.hints.length);
+  hintsSection.hidden = shown === 0;
+  hintListElement.replaceChildren(
+    ...files.hints.slice(0, shown).map((hint) => {
+      const item = document.createElement("li");
+      // Hints are static, trusted HTML fragments from exercises/<id>/hints.html.
+      item.innerHTML = hint;
+      return item;
+    }),
+  );
+}
+
+/** The labels and availability of Show hint and Show solution. */
+function renderExerciseActions(): void {
+  const exercise = currentExercise;
+  const files = currentExerciseFiles;
+  if (!exercise || !files) {
+    return;
+  }
+  const total = files.hints.length;
+  const shown = Math.min(hintsShown(exercise), total);
+  hintButton.hidden = total === 0;
+  hintButton.disabled = shown >= total;
+  hintButton.textContent = shown >= total ? "No more hints" : `Show hint (${shown + 1} of ${total})`;
+  hintButton.title = "Shows the next hint, one at a time";
+
+  const unlocked = solutionUnlocked(exercise);
+  solutionButton.disabled = !unlocked;
+  if (unlocked) {
+    solutionButton.textContent = solutionShown ? "Hide solution" : "Show solution";
+    solutionButton.title = "";
+  } else {
+    const runs = Math.min(runsOf(exercise), RUNS_BEFORE_SOLUTION);
+    solutionButton.textContent = `Show solution (${runs} of ${RUNS_BEFORE_SOLUTION} runs)`;
+    solutionButton.title = `The solution unlocks after ${RUNS_BEFORE_SOLUTION} runs of the tests, or when the exercise is solved`;
+  }
+}
+
+function showHint(): void {
+  const exercise = currentExercise;
+  const files = currentExerciseFiles;
+  if (!exercise || !files) {
+    return;
+  }
+  const shown = hintsShown(exercise);
+  if (shown < files.hints.length) {
+    recordHint(exercise, shown + 1);
+  }
+  renderHints();
+  renderExerciseActions();
+}
+
+async function toggleSolution(): Promise<void> {
+  const exercise = currentExercise;
+  if (!exercise || !solutionUnlocked(exercise)) {
+    return;
+  }
+  if (solutionShown) {
+    solutionShown = false;
+    solutionSection.hidden = true;
+    renderExerciseActions();
+    return;
+  }
+  try {
+    const text = await loadSolution(exercise);
+    if (currentExercise !== exercise) {
+      return;
+    }
+    solutionCode.textContent = text.replace(/\n$/, "");
+    // Colored like the editor; the plain text stays if the coloring is not available.
+    monaco.editor.colorize(text.replace(/\n$/, ""), LANGUAGE_ID, { tabSize: 2 }).then(
+      (html) => {
+        if (currentExercise === exercise && solutionShown) {
+          // The editor's own coloring of source text it escaped.
+          solutionCode.innerHTML = html;
+        }
+      },
+      () => undefined,
+    );
+    solutionShown = true;
+    solutionSection.hidden = false;
+    solutionSection.scrollIntoView({ block: "nearest" });
+    renderExerciseActions();
+  } catch (error) {
+    showTests("error", block("output-text", `Could not load the solution: ${String(error)}`));
+  }
+}
+
+function showTests(state: ConsoleState, ...content: (Node | string)[]): void {
+  consoleStatus.textContent = STATE_LABELS[state];
+  consoleStatus.dataset.state = state;
+  testsView.replaceChildren(...content);
+}
+
+/** Runs the tests of the open exercise on the current text of the person's file. */
+async function runExerciseTests(): Promise<void> {
+  const exercise = currentExercise;
+  const files = currentExerciseFiles;
+  if (!exercise || !files || running) {
+    return;
+  }
+  running = true;
+  showView("tests");
+  showTests("running", span("output-note", `Running the tests (stopped after ${TIME_LIMIT_MS / 1000} s)...`));
+  runButton.disabled = true;
+  try {
+    const example = exampleOf(exercise, files);
+    const file = example.files[0] as SourceFile;
+    // The test file is added here, to the project that is run; it is never an editor file.
+    const result = await runner.runTests({
+      entry: testsPath(exercise),
+      files: [
+        { name: file.name, content: modelFor(example, file).getValue() },
+        { name: testsPath(exercise), content: files.tests },
+      ],
+    });
+    if (currentExercise === exercise) {
+      showTestResult(exercise, result);
+    } else if (result.status !== "unavailable") {
+      recordRun(exercise, false);
+    }
+  } catch (error) {
+    showTests("error", block("output-text", `unexpected playground failure: ${String(error)}`));
+  } finally {
+    running = false;
+    runButton.disabled = false;
+  }
+}
+
+function showTestResult(exercise: Exercise, result: TestRunResult): void {
+  switch (result.status) {
+    case "ok": {
+      const report = renderReport(result.cases);
+      recordRun(exercise, report.summary.allPassed);
+      const status: ConsoleState = report.summary.allPassed ? "ok" : "error";
+      const content: Node[] = [...report.nodes];
+      if (report.summary.allPassed) {
+        content.push(successBox(exercise));
+      }
+      showTests(status, ...content);
+      consoleStatus.textContent = report.summary.allPassed ? "all tests passed" : "tests failed";
+      break;
+    }
+    case "compileError":
+      recordRun(exercise, false);
+      showTests(
+        "error",
+        span("output-note", "The tests did not run: your code does not compile yet."),
+        ...result.diagnostics.map(compileErrorView),
+        span("output-note", "Click a location to jump to it."),
+      );
+      break;
+    case "invalid":
+    case "timeout":
+      recordRun(exercise, false);
+      showTests("error", block("output-diagnostic output-fatal", result.message));
+      break;
+    case "unavailable":
+      showTests("unavailable", block("output-text", result.message));
+      return;
+  }
+  renderExerciseActions();
+  renderExerciseList();
+}
+
+/** The message shown when every test passes, with the way to the next exercise. */
+function successBox(exercise: Exercise): HTMLElement {
+  const next = nextExercise(exercise);
+  const box = block("test-success");
+  box.append(block("test-success-title", "All the tests passed. Well done!"));
+  if (next) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button primary";
+    button.textContent = "Next exercise";
+    button.addEventListener("click", () => void openExercise(next, false));
+    box.append(button);
+  } else {
+    box.append(block("output-note", "That was the last exercise."));
+  }
+  return box;
+}
+
+/** The list of exercises: one flat sequence, with number, title, difficulty and a solved mark. */
+function renderExerciseList(): void {
+  exerciseList.replaceChildren(
+    ...EXERCISES.map((exercise) => {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.className = "exercise-link";
+      link.href = exerciseHref(exercise);
+      link.dataset.exercise = exercise.id;
+      if (currentExercise === exercise || (currentExercise === undefined && lastExercise === exercise)) {
+        link.setAttribute("aria-current", "page");
+      }
+      const solved = isSolved(exercise);
+      link.append(
+        span("exercise-number", String(exercise.number)),
+        span("exercise-title", exercise.title),
+        span(`exercise-difficulty ${exercise.difficulty}`, difficultyLabel(exercise.difficulty)),
+        span(solved ? "exercise-solved" : "exercise-unsolved", solved ? "✓" : ""),
+      );
+      if (solved) {
+        link.title = "Solved";
+        link.querySelector(".exercise-solved")?.setAttribute("aria-label", "solved");
+      }
+      link.addEventListener("click", (event) => {
+        const modified = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+        if (event.button !== 0 || modified) {
+          return;
+        }
+        event.preventDefault();
+        if (currentExercise !== exercise) {
+          void openExercise(exercise, false);
+        }
+      });
+      item.append(link);
+      return item;
+    }),
+  );
+}
+
+/** Highlights the open exercise in the list as soon as it is chosen, before it has loaded. */
+function markCurrentExercise(exercise: Exercise): void {
+  for (const link of exerciseList.querySelectorAll<HTMLAnchorElement>(".exercise-link")) {
+    if (link.dataset.exercise === exercise.id) {
+      link.setAttribute("aria-current", "page");
+      link.scrollIntoView({ block: "nearest" });
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Storage housekeeping
 
 /**
@@ -844,9 +1281,10 @@ function onTreeKeydown(event: KeyboardEvent): void {
  * flat examples of earlier versions), so they do not stay in localStorage forever.
  */
 function removeStaleEdits(): void {
-  const known = new Set(
-    EXAMPLES.flatMap((example) => example.files.map((file) => storageKey(example, file))),
-  );
+  const known = new Set([
+    ...EXAMPLES.flatMap((example) => example.files.map((file) => storageKey(example, file))),
+    ...EXERCISES.map((exercise) => exerciseStorageKey(exercise)),
+  ]);
   const stale: string[] = [];
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
@@ -863,7 +1301,12 @@ function removeStaleEdits(): void {
 // Wiring
 
 renderTree();
+renderExerciseList();
 exampleTree.addEventListener("keydown", onTreeKeydown);
+tabExamples.addEventListener("click", showExamples);
+tabExercises.addEventListener("click", () => showExercises());
+hintButton.addEventListener("click", showHint);
+solutionButton.addEventListener("click", () => void toggleSolution());
 runButton.addEventListener("click", () => void run());
 formatButton.addEventListener("click", formatCurrentFile);
 resetButton.addEventListener("click", resetExample);
@@ -887,7 +1330,14 @@ if (requested) {
 } else if (requestedId !== null) {
   window.history.replaceState(null, "", exampleHref(currentExample));
 }
-openExample(currentExample);
+lastExample = currentExample;
+// `?exercise=<id>` opens an exercise in the Exercises tab; an unknown id opens the list's first.
+const requestedExercise = new URLSearchParams(window.location.search).get("exercise");
+if (requestedExercise !== null) {
+  showExercises(EXERCISES.find((exercise) => exercise.id === requestedExercise));
+} else {
+  openExample(currentExample);
+}
 
 checkerPromise.then(
   (loaded) => {

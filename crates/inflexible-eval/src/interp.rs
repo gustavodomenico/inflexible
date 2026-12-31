@@ -267,6 +267,10 @@ pub(crate) struct Interp<'p, 'h> {
     host: &'h mut dyn Host,
     max_depth: usize,
     max_callback_depth: usize,
+    /// Machine steps left before the run aborts; `u64::MAX` when there is no limit.
+    steps_left: u64,
+    /// The limit of [`RunOptions::max_steps`], for the error message.
+    max_steps: Option<u64>,
     /// Function boundaries on `konts`: non-tail calls, constants and runs in progress.
     depth: usize,
     /// Native callbacks in progress (nested runs).
@@ -347,6 +351,8 @@ impl<'p, 'h> Interp<'p, 'h> {
             host,
             max_depth: options.max_depth,
             max_callback_depth: options.max_callback_depth,
+            steps_left: options.max_steps.unwrap_or(u64::MAX),
+            max_steps: options.max_steps,
             depth: 0,
             callbacks: 0,
             stack: Vec::with_capacity(256),
@@ -451,6 +457,11 @@ impl<'p, 'h> Interp<'p, 'h> {
     /// is restored.
     fn run(&mut self, mut step: Step<'p>) -> Result<Value, Box<Fatal>> {
         loop {
+            if self.steps_left == 0 {
+                let fatal = self.step_limit();
+                return Err(self.abort(fatal));
+            }
+            self.steps_left -= 1;
             let next = match step {
                 Step::Eval(expr) => self.eval(expr),
                 Step::Value(value) => self.resume(value),
@@ -465,6 +476,15 @@ impl<'p, 'h> Interp<'p, 'h> {
                 Err(Ctrl::Fatal(fatal)) => return Err(self.abort(fatal)),
             };
         }
+    }
+
+    /// The fatal error for a run that used all of its [`RunOptions::max_steps`].
+    #[cold]
+    fn step_limit(&self) -> Box<Fatal> {
+        let limit = self.max_steps.unwrap_or(u64::MAX);
+        Box::new(Fatal::new(format!(
+            "the program ran too long (more than {limit} steps); it may never end"
+        )))
     }
 
     /// Leaves the current frame for the caller's: `base` and `module` come from the boundary

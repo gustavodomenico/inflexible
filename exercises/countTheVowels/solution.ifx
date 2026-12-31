@@ -1,0 +1,7 @@
+pub fn count(text: String) -> Int {
+  text.lowercase().graphemes().filter(isVowel).length()
+}
+
+fn isVowel(letter: String) -> Bool {
+  ["a", "e", "i", "o", "u"].has(letter)
+}

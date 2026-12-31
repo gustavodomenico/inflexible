@@ -1,0 +1,42 @@
+import palindromes
+import test
+
+// isPalindrome("Anna")
+pub fn anna() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("Anna"), True)
+}
+
+// isPalindrome("A man a plan a canal Panama")
+pub fn canalPanama() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("A man a plan a canal Panama"), True)
+}
+
+// isPalindrome("hello")
+pub fn hello() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("hello"), False)
+}
+
+// isPalindrome("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome(""), True)
+}
+
+// isPalindrome("ab")
+pub fn hiddenTwoLetters() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("ab"), False)
+}
+
+// isPalindrome("Never odd or even")
+pub fn hiddenSentence() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("Never odd or even"), True)
+}
+
+// isPalindrome("Was it a car or a cat I saw")
+pub fn hiddenLongSentence() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("Was it a car or a cat I saw"), True)
+}
+
+// isPalindrome("Ab ba x")
+pub fn hiddenAlmost() -> Result(Unit, String) {
+  test::equal(palindromes::isPalindrome("Ab ba x"), False)
+}

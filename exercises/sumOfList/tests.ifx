@@ -1,0 +1,32 @@
+import addition
+import test
+
+// sum([1, 2, 3, 4])
+pub fn oneToFour() -> Result(Unit, String) {
+  test::equal(addition::sum([1, 2, 3, 4]), 10)
+}
+
+// sum([])
+pub fn empty() -> Result(Unit, String) {
+  test::equal(addition::sum([]), 0)
+}
+
+// sum([5])
+pub fn hiddenSingle() -> Result(Unit, String) {
+  test::equal(addition::sum([5]), 5)
+}
+
+// sum([-2, 2, -5])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(addition::sum([-2, 2, -5]), -5)
+}
+
+// sum([10, 20, 30, 40, 50])
+pub fn hiddenFive() -> Result(Unit, String) {
+  test::equal(addition::sum([10, 20, 30, 40, 50]), 150)
+}
+
+// sum([9_223_372_036_854_775_807, 1])
+pub fn hiddenBeyondSixtyFourBits() -> Result(Unit, String) {
+  test::equal(addition::sum([9_223_372_036_854_775_807, 1]), 9_223_372_036_854_775_808)
+}

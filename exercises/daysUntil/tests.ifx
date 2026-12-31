@@ -1,0 +1,42 @@
+import calendar
+import test
+
+// daysBetween("2026-12-01", "2026-12-25")
+pub fn december() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2026-12-01", "2026-12-25"), Ok(24))
+}
+
+// daysBetween("2026-12-25", "2026-12-01")
+pub fn backwards() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2026-12-25", "2026-12-01"), Ok(-24))
+}
+
+// daysBetween("2026-02-30", "2026-03-01")
+pub fn impossibleDate() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2026-02-30", "2026-03-01"), Err("invalid date: 2026-02-30"))
+}
+
+// daysBetween("2026-05-17", "2026-05-17")
+pub fn hiddenSameDay() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2026-05-17", "2026-05-17"), Ok(0))
+}
+
+// daysBetween("2024-02-28", "2024-03-01")
+pub fn hiddenLeapYear() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2024-02-28", "2024-03-01"), Ok(2))
+}
+
+// daysBetween("2023-02-28", "2023-03-01")
+pub fn hiddenCommonYear() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2023-02-28", "2023-03-01"), Ok(1))
+}
+
+// daysBetween("2000-01-01", "2026-12-30")
+pub fn hiddenManyYears() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2000-01-01", "2026-12-30"), Ok(9860))
+}
+
+// daysBetween("2026-01-01", "tomorrow")
+pub fn hiddenInvalidEnd() -> Result(Unit, String) {
+  test::equal(calendar::daysBetween("2026-01-01", "tomorrow"), Err("invalid date: tomorrow"))
+}

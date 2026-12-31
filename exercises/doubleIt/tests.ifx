@@ -1,0 +1,32 @@
+import doubling
+import test
+
+// double(21)
+pub fn twentyOne() -> Result(Unit, String) {
+  test::equal(doubling::double(21), 42)
+}
+
+// double(0)
+pub fn zero() -> Result(Unit, String) {
+  test::equal(doubling::double(0), 0)
+}
+
+// double(-4)
+pub fn hiddenNegative() -> Result(Unit, String) {
+  test::equal(doubling::double(-4), -8)
+}
+
+// double(1)
+pub fn hiddenOne() -> Result(Unit, String) {
+  test::equal(doubling::double(1), 2)
+}
+
+// double(1_000_000)
+pub fn hiddenMillion() -> Result(Unit, String) {
+  test::equal(doubling::double(1_000_000), 2_000_000)
+}
+
+// double(9_223_372_036_854_775_807)
+pub fn hiddenVeryLarge() -> Result(Unit, String) {
+  test::equal(doubling::double(9_223_372_036_854_775_807), 18_446_744_073_709_551_614)
+}

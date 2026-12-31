@@ -1,0 +1,10 @@
+<p>Complete the function <code>evaluate</code>: it receives an arithmetic expression as text and returns its value. The expression has whole numbers and the operators <code>+</code>, <code>-</code>, <code>*</code> and <code>/</code>, always with one space around each operator. There are no parentheses.</p>
+<p>The usual rules apply: <code>*</code> and <code>/</code> come before <code>+</code> and <code>-</code>, and operators of the same kind go from left to right. Division of whole numbers drops the fractional part, toward zero.</p>
+<p>Two errors are reported instead of a value: <code>Err("division by zero")</code> when a division has a divisor of zero, and <code>Err("invalid expression")</code> for any text that is not an expression of this form (empty text, a missing number, an unknown operator or a word instead of a number).</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>evaluate("2 + 3 * 4")</code> returns <code>Ok(14)</code></li>
+  <li><code>evaluate("10 - 4 - 3")</code> returns <code>Ok(3)</code></li>
+  <li><code>evaluate("5 / 0")</code> returns <code>Err("division by zero")</code></li>
+  <li><code>evaluate("2 +")</code> returns <code>Err("invalid expression")</code></li>
+</ul>

@@ -1,0 +1,32 @@
+import backwards
+import test
+
+// reverse("stressed")
+pub fn stressed() -> Result(Unit, String) {
+  test::equal(backwards::reverse("stressed"), "desserts")
+}
+
+// reverse("abc")
+pub fn abc() -> Result(Unit, String) {
+  test::equal(backwards::reverse("abc"), "cba")
+}
+
+// reverse("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(backwards::reverse(""), "")
+}
+
+// reverse("a")
+pub fn hiddenSingle() -> Result(Unit, String) {
+  test::equal(backwards::reverse("a"), "a")
+}
+
+// reverse("hello world")
+pub fn hiddenWithSpace() -> Result(Unit, String) {
+  test::equal(backwards::reverse("hello world"), "dlrow olleh")
+}
+
+// reverse("Olá mundo")
+pub fn hiddenAccent() -> Result(Unit, String) {
+  test::equal(backwards::reverse("Olá mundo"), "odnum álO")
+}

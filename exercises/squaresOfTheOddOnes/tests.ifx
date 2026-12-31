@@ -1,0 +1,32 @@
+import odds
+import test
+
+// squares([1, 2, 3, 4, 5])
+pub fn oneToFive() -> Result(Unit, String) {
+  test::equal(odds::squares([1, 2, 3, 4, 5]), [1, 9, 25])
+}
+
+// squares([2, 4])
+pub fn onlyEven() -> Result(Unit, String) {
+  test::equal(odds::squares([2, 4]), [])
+}
+
+// squares([])
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(odds::squares([]), [])
+}
+
+// squares([-3, 4, -5])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(odds::squares([-3, 4, -5]), [9, 25])
+}
+
+// squares([7])
+pub fn hiddenSingle() -> Result(Unit, String) {
+  test::equal(odds::squares([7]), [49])
+}
+
+// squares([10, 11, 12, 13])
+pub fn hiddenOrder() -> Result(Unit, String) {
+  test::equal(odds::squares([10, 11, 12, 13]), [121, 169])
+}

@@ -1,0 +1,37 @@
+import quantity
+import test
+
+// read("12")
+pub fn twelve() -> Result(Unit, String) {
+  test::equal(quantity::read("12"), Ok(12))
+}
+
+// read("twelve")
+pub fn word() -> Result(Unit, String) {
+  test::equal(quantity::read("twelve"), Err("not a number: twelve"))
+}
+
+// read(" 7 ")
+pub fn hiddenSpaces() -> Result(Unit, String) {
+  test::equal(quantity::read(" 7 "), Ok(7))
+}
+
+// read("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(quantity::read(""), Err("not a number: "))
+}
+
+// read("3.5")
+pub fn hiddenDecimal() -> Result(Unit, String) {
+  test::equal(quantity::read("3.5"), Err("not a number: 3.5"))
+}
+
+// read("-4")
+pub fn hiddenNegative() -> Result(Unit, String) {
+  test::equal(quantity::read("-4"), Ok(-4))
+}
+
+// read("12a")
+pub fn hiddenTrailingLetter() -> Result(Unit, String) {
+  test::equal(quantity::read("12a"), Err("not a number: 12a"))
+}

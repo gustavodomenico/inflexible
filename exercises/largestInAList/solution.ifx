@@ -1,0 +1,8 @@
+import int
+
+pub fn largest(xs: List(Int)) -> Option(Int) {
+  match xs {
+    [] -> None
+    [first, ..rest] -> Some(rest.fold(first, int::max))
+  }
+}

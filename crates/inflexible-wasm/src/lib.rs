@@ -37,6 +37,8 @@
 //! }
 //! ```
 //!
+//! [`test_run::run_tests_json`] runs the tests of a project and reports each case (decision 0025).
+//!
 //! [`run_json`] loads and runs a project and returns:
 //!
 //! ```ts
@@ -52,6 +54,8 @@
 //!
 //! Lines and columns are 1-based. Columns count UTF-16 code units, which is what Monaco expects,
 //! and the end position is exclusive. Empty spans are reported as-is (`endColumn == startColumn`).
+
+pub mod test_run;
 
 use std::collections::BTreeMap;
 
@@ -390,7 +394,7 @@ pub fn run_json(files_json: &str, entry: &str) -> String {
         Ok(files) => run(files, entry),
         Err(error) => RunResult::FatalError {
             output: String::new(),
-            message: format!("invalid request from the playground: {error}"),
+            message: invalid_request(&error),
             internal: false,
             location: None,
         },
@@ -398,7 +402,31 @@ pub fn run_json(files_json: &str, entry: &str) -> String {
     serde_json::to_string(&result).expect("run results always serialize")
 }
 
+fn invalid_request(error: &serde_json::Error) -> String {
+    format!("invalid request from the playground: {error}")
+}
+
+/// A fatal error as one line of text, with the line where it happened when it is known.
+fn fatal_text(program: &Program, fatal: &Fatal) -> String {
+    let at = fatal.location.as_ref().and_then(|(module, span)| {
+        let source = program.source(module)?;
+        Some(format!(
+            " (line {} of {})",
+            position(source.text(), span.start).line,
+            source.name()
+        ))
+    });
+    format!("fatal error: {}{}", fatal.message, at.unwrap_or_default())
+}
+
 fn compile_error(entry: &str, errors: &[FileErrors]) -> RunResult {
+    RunResult::CompileError {
+        diagnostics: compile_diagnostics(entry, errors),
+    }
+}
+
+/// The compile errors of a project, with the file of each; never empty.
+fn compile_diagnostics(entry: &str, errors: &[FileErrors]) -> Vec<FileDiagnostic> {
     let mut diagnostics: Vec<FileDiagnostic> = errors
         .iter()
         .flat_map(|file| {
@@ -427,7 +455,7 @@ fn compile_error(entry: &str, errors: &[FileErrors]) -> RunResult {
             },
         });
     }
-    RunResult::CompileError { diagnostics }
+    diagnostics
 }
 
 fn fatal_error(program: &Program, output: String, fatal: Fatal) -> RunResult {
@@ -578,6 +606,30 @@ pub fn check_project_export(files_json: &str) -> String {
 #[wasm_bindgen(js_name = run)]
 pub fn run_export(files_json: &str, entry: &str) -> String {
     run_json(files_json, entry)
+}
+
+/// Loads the project made of `filesJson` and runs every test of the test file `entry` (SPEC
+/// 12.2), as `inflexible test` does, with a step limit for each test (decision 0025). Returns a
+/// JSON-encoded `TestReport`:
+///
+/// ```ts
+/// type TestReport =
+///   | { status: "ok"; cases: TestCase[] }
+///   | { status: "compileError"; diagnostics: (WasmDiagnostic & { file: string })[] }
+///   | { status: "invalid"; message: string };
+/// interface TestCase {
+///   name: string;              // the test function, in the order of the file
+///   hidden: boolean;           // the name starts with `hidden`
+///   call: string | null;       // the comment above the test
+///   passed: boolean;
+///   expected: string | null;   // set when `test::equal` failed
+///   actual: string | null;
+///   message: string | null;    // any other failure
+/// }
+/// ```
+#[wasm_bindgen(js_name = runTests)]
+pub fn run_tests_export(files_json: &str, entry: &str) -> String {
+    test_run::run_tests_json(files_json, entry)
 }
 
 /// Formats `source` in canonical form (SPEC 8). Returns a JSON-encoded `FormatResult`:

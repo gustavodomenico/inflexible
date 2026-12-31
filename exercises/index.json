@@ -1,0 +1,144 @@
+{
+  "exercises": [
+    {
+      "id": "doubleIt",
+      "module": "doubling",
+      "title": "Double it",
+      "difficulty": "warmUp",
+      "topic": "functions, arithmetic"
+    },
+    {
+      "id": "greeting",
+      "module": "greeting",
+      "title": "Greeting",
+      "difficulty": "warmUp",
+      "topic": "string interpolation"
+    },
+    {
+      "id": "isItEven",
+      "module": "parity",
+      "title": "Is it even?",
+      "difficulty": "warmUp",
+      "topic": "comparison, remainder"
+    },
+    {
+      "id": "largerOfTwo",
+      "module": "bigger",
+      "title": "Larger of two",
+      "difficulty": "warmUp",
+      "topic": "match on a condition"
+    },
+    {
+      "id": "sumOfList",
+      "module": "addition",
+      "title": "Sum of a list",
+      "difficulty": "easy",
+      "topic": "list reduction"
+    },
+    {
+      "id": "countTheVowels",
+      "module": "vowels",
+      "title": "Count the vowels",
+      "difficulty": "easy",
+      "topic": "strings, counting"
+    },
+    {
+      "id": "squaresOfTheOddOnes",
+      "module": "odds",
+      "title": "Squares of the odd ones",
+      "difficulty": "easy",
+      "topic": "list transformation"
+    },
+    {
+      "id": "reverseAText",
+      "module": "backwards",
+      "title": "Reverse a text",
+      "difficulty": "easy",
+      "topic": "strings, lists"
+    },
+    {
+      "id": "largestInAList",
+      "module": "extremes",
+      "title": "Largest in a list",
+      "difficulty": "easy",
+      "topic": "Option"
+    },
+    {
+      "id": "parseAQuantity",
+      "module": "quantity",
+      "title": "Parse a quantity",
+      "difficulty": "easy",
+      "topic": "Result"
+    },
+    {
+      "id": "factorial",
+      "module": "factorial",
+      "title": "Factorial",
+      "difficulty": "medium",
+      "topic": "recursion, big numbers"
+    },
+    {
+      "id": "palindromes",
+      "module": "palindromes",
+      "title": "Palindromes",
+      "difficulty": "medium",
+      "topic": "strings"
+    },
+    {
+      "id": "wordFrequency",
+      "module": "frequency",
+      "title": "Word frequency",
+      "difficulty": "medium",
+      "topic": "dictionaries"
+    },
+    {
+      "id": "removeDuplicates",
+      "module": "unique",
+      "title": "Remove duplicates",
+      "difficulty": "medium",
+      "topic": "lists, recursion"
+    },
+    {
+      "id": "fibonacciWithoutWaiting",
+      "module": "fibonacci",
+      "title": "Fibonacci without waiting",
+      "difficulty": "medium",
+      "topic": "tail recursion, accumulators"
+    },
+    {
+      "id": "daysUntil",
+      "module": "calendar",
+      "title": "Days until",
+      "difficulty": "medium",
+      "topic": "dates"
+    },
+    {
+      "id": "binarySearchTree",
+      "module": "tree",
+      "title": "Binary search tree",
+      "difficulty": "hard",
+      "topic": "user types, recursion"
+    },
+    {
+      "id": "balancedBrackets",
+      "module": "brackets",
+      "title": "Balanced brackets",
+      "difficulty": "hard",
+      "topic": "lists as stacks, recursion"
+    },
+    {
+      "id": "romanNumerals",
+      "module": "roman",
+      "title": "Roman numerals",
+      "difficulty": "hard",
+      "topic": "tables, recursion"
+    },
+    {
+      "id": "expressionEvaluator",
+      "module": "calculator",
+      "title": "Expression evaluator",
+      "difficulty": "hard",
+      "topic": "parsing, Result, types"
+    }
+  ]
+}

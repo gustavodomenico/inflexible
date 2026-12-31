@@ -1,0 +1,32 @@
+import greeting
+import test
+
+// hello("Ana")
+pub fn ana() -> Result(Unit, String) {
+  test::equal(greeting::hello("Ana"), "Hello, Ana!")
+}
+
+// hello("Bruno")
+pub fn bruno() -> Result(Unit, String) {
+  test::equal(greeting::hello("Bruno"), "Hello, Bruno!")
+}
+
+// hello("")
+pub fn hiddenNoName() -> Result(Unit, String) {
+  test::equal(greeting::hello(""), "Hello, !")
+}
+
+// hello("Maria Clara")
+pub fn hiddenTwoWords() -> Result(Unit, String) {
+  test::equal(greeting::hello("Maria Clara"), "Hello, Maria Clara!")
+}
+
+// hello("José")
+pub fn hiddenAccent() -> Result(Unit, String) {
+  test::equal(greeting::hello("José"), "Hello, José!")
+}
+
+// hello("a{b}")
+pub fn hiddenBraces() -> Result(Unit, String) {
+  test::equal(greeting::hello("a\{b}"), "Hello, a\{b}!")
+}

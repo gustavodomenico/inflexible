@@ -1,0 +1,20 @@
+pub fn isBalanced(text: String) -> Bool {
+  check(text.graphemes(), [])
+}
+
+// `pending` holds the opening brackets not closed yet, the most recent first.
+fn check(symbols: List(String), pending: List(String)) -> Bool {
+  match symbols, pending {
+    [], _ -> pending.isEmpty()
+    ["(", ..rest], _ -> check(rest, ["(", ..pending])
+    ["[", ..rest], _ -> check(rest, ["[", ..pending])
+    ["\{", ..rest], _ -> check(rest, ["\{", ..pending])
+    [")", ..rest], ["(", ..outer] -> check(rest, outer)
+    ["]", ..rest], ["[", ..outer] -> check(rest, outer)
+    ["}", ..rest], ["\{", ..outer] -> check(rest, outer)
+    [")", .._], _ -> False
+    ["]", .._], _ -> False
+    ["}", .._], _ -> False
+    [_, ..rest], _ -> check(rest, pending)
+  }
+}

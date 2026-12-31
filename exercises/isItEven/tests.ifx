@@ -1,0 +1,32 @@
+import parity
+import test
+
+// isEven(4)
+pub fn four() -> Result(Unit, String) {
+  test::equal(parity::isEven(4), True)
+}
+
+// isEven(7)
+pub fn seven() -> Result(Unit, String) {
+  test::equal(parity::isEven(7), False)
+}
+
+// isEven(0)
+pub fn hiddenZero() -> Result(Unit, String) {
+  test::equal(parity::isEven(0), True)
+}
+
+// isEven(-3)
+pub fn hiddenNegativeOdd() -> Result(Unit, String) {
+  test::equal(parity::isEven(-3), False)
+}
+
+// isEven(-8)
+pub fn hiddenNegativeEven() -> Result(Unit, String) {
+  test::equal(parity::isEven(-8), True)
+}
+
+// isEven(1_000_001)
+pub fn hiddenLarge() -> Result(Unit, String) {
+  test::equal(parity::isEven(1_000_001), False)
+}

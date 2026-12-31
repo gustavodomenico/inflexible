@@ -1,0 +1,3 @@
+pub fn isPalindrome(text: String) -> Bool {
+  text.isEmpty()
+}

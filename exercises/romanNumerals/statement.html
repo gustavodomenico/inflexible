@@ -1,0 +1,8 @@
+<p>Complete the function <code>numeral</code>: it receives a whole number from <code>1</code> to <code>3999</code> and returns it in Roman numerals. The symbols are <code>M</code> (1000), <code>D</code> (500), <code>C</code> (100), <code>L</code> (50), <code>X</code> (10), <code>V</code> (5) and <code>I</code> (1). A smaller symbol written before a larger one is subtracted, but only in these six pairs: <code>CM</code> (900), <code>CD</code> (400), <code>XC</code> (90), <code>XL</code> (40), <code>IX</code> (9) and <code>IV</code> (4).</p>
+<p>A number outside the range gives an error: <code>Err("N is not between 1 and 3999")</code>, with <code>N</code> the number received.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>numeral(4)</code> returns <code>Ok("IV")</code></li>
+  <li><code>numeral(1994)</code> returns <code>Ok("MCMXCIV")</code></li>
+  <li><code>numeral(4000)</code> returns <code>Err("4000 is not between 1 and 3999")</code></li>
+</ul>

@@ -1,0 +1,10 @@
+import dict
+
+pub fn count(sentence: String) -> Dict(String, Int) {
+  let words = sentence.lowercase().split(" ").filter(fn(word) { not word.isEmpty() })
+  words.fold(dict::empty(), addWord)
+}
+
+fn addWord(counts: Dict(String, Int), word: String) -> Dict(String, Int) {
+  counts.insert(word, counts.get(word).withDefault(0) + 1)
+}

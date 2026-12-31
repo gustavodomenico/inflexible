@@ -1,0 +1,45 @@
+pub fn evaluate(text: String) -> Result(Int, String) {
+  match text.split(" ") {
+    [first, ..rest] -> {
+      let start = number(first)?
+      run(0, 1, start, rest)
+    }
+    [] -> Err("invalid expression")
+  }
+}
+
+// `total` is the sum of the finished terms. The term being built is `sign * term`, where `term`
+// is the product so far of the numbers joined by `*` and `/`.
+fn run(total: Int, sign: Int, term: Int, tokens: List(String)) -> Result(Int, String) {
+  match tokens {
+    [] -> Ok(total + sign * term)
+    [operator, operand, ..rest] -> {
+      let value = number(operand)?
+      match operator {
+        "+" -> run(total + sign * term, 1, value, rest)
+        "-" -> run(total + sign * term, -1, value, rest)
+        "*" -> run(total, sign, term * value, rest)
+        "/" -> divide(total, sign, term, value, rest)
+        _ -> Err("invalid expression")
+      }
+    }
+    _ -> Err("invalid expression")
+  }
+}
+
+fn divide(
+  total: Int,
+  sign: Int,
+  term: Int,
+  divisor: Int,
+  rest: List(String),
+) -> Result(Int, String) {
+  match divisor {
+    0 -> Err("division by zero")
+    _ -> run(total, sign, term / divisor, rest)
+  }
+}
+
+fn number(text: String) -> Result(Int, String) {
+  text.toInt().mapError(fn(_) { "invalid expression" })
+}

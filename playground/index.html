@@ -15,6 +15,8 @@
         <span class="brand-tag">playground</span>
       </div>
       <div class="toolbar">
+        <button id="hint-button" class="button secondary" type="button" hidden>Show hint</button>
+        <button id="solution-button" class="button secondary" type="button" hidden>Show solution</button>
         <button id="reset-button" class="button secondary" type="button" title="Discard your edits to this example">
           Reset
         </button>
@@ -27,18 +29,38 @@
       </div>
     </header>
 
-    <main class="layout">
-      <nav class="sidebar" aria-labelledby="sidebar-title">
-        <h2 id="sidebar-title" class="sidebar-title">Examples</h2>
+    <main id="layout" class="layout" data-mode="examples">
+      <nav class="sidebar" aria-label="Examples and exercises">
+        <div class="sidebar-tabs" role="tablist">
+          <button id="tab-examples" class="sidebar-tab active" type="button" role="tab" aria-selected="true">
+            Examples
+          </button>
+          <button id="tab-exercises" class="sidebar-tab" type="button" role="tab" aria-selected="false">
+            Exercises
+          </button>
+        </div>
         <ul id="example-tree" class="tree"></ul>
+        <ol id="exercise-list" class="exercise-list" hidden></ol>
       </nav>
 
       <section class="problem" aria-label="Description">
         <h1 id="problem-title"></h1>
+        <p id="problem-meta" class="problem-meta" hidden></p>
         <div id="problem-body"></div>
+        <div id="exercise-extras" hidden>
+          <section id="hints" class="extra" hidden>
+            <h2>Hints</h2>
+            <ol id="hint-list" class="hint-list"></ol>
+          </section>
+          <section id="solution" class="extra" hidden>
+            <h2>Solution</h2>
+            <p class="solution-note">One way to solve it. Compare it with your own code.</p>
+            <pre id="solution-code" class="solution-code"></pre>
+          </section>
+        </div>
         <h2 id="problem-output-title">Expected output</h2>
         <pre id="problem-output"></pre>
-        <details class="cheatsheet">
+        <details id="cheatsheet" class="cheatsheet">
           <summary>Quick reference</summary>
           <ul>
             <li><code>match</code> is the only way to branch; there is no <code>if</code>.</li>
@@ -64,6 +86,7 @@
           <div class="console-header">
             <div class="console-tabs" role="tablist">
               <button class="console-tab active" type="button" role="tab" data-view="output">Output</button>
+              <button id="tests-tab" class="console-tab" type="button" role="tab" data-view="tests" hidden>Tests</button>
               <button class="console-tab" type="button" role="tab" data-view="problems">
                 Problems <span id="problems-count" class="count-badge"></span>
               </button>
@@ -74,6 +97,7 @@
             <span id="console-status" class="console-status"></span>
           </div>
           <div id="console-output" class="console-output" data-view="output" aria-live="polite"></div>
+          <div id="tests-view" class="console-output tests-view" data-view="tests" aria-live="polite" hidden></div>
           <div id="problems-view" class="problems-view" data-view="problems" hidden></div>
           <pre id="ast-output" class="console-output" data-view="ast" hidden></pre>
         </section>

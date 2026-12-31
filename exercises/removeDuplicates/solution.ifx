@@ -1,0 +1,10 @@
+pub fn keepFirst(xs: List(Int)) -> List(Int) {
+  xs.fold([], keepIfNew)
+}
+
+fn keepIfNew(kept: List(Int), x: Int) -> List(Int) {
+  match kept.has(x) {
+    True -> kept
+    False -> kept.append([x])
+  }
+}

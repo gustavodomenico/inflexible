@@ -1,0 +1,6 @@
+pub fn larger(a: Int, b: Int) -> Int {
+  match a > b {
+    True -> a
+    False -> b
+  }
+}

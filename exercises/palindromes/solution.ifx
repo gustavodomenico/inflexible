@@ -1,0 +1,4 @@
+pub fn isPalindrome(text: String) -> Bool {
+  let letters = text.lowercase().replace(" ", "").graphemes()
+  letters == letters.reverse()
+}

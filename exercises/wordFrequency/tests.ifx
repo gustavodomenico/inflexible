@@ -1,0 +1,47 @@
+import dict
+import entry
+import frequency
+import test
+
+// count("to be or not to be")
+pub fn shakespeare() -> Result(Unit, String) {
+  let expected = dict::fromList([
+    entry::new("to", 2),
+    entry::new("be", 2),
+    entry::new("or", 1),
+    entry::new("not", 1),
+  ])
+  test::equal(frequency::count("to be or not to be"), expected)
+}
+
+// count("Hello hello")
+pub fn hello() -> Result(Unit, String) {
+  test::equal(frequency::count("Hello hello"), dict::fromList([entry::new("hello", 2)]))
+}
+
+// count("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(frequency::count(""), dict::empty())
+}
+
+// count("one")
+pub fn hiddenSingle() -> Result(Unit, String) {
+  test::equal(frequency::count("one"), dict::fromList([entry::new("one", 1)]))
+}
+
+// count("a  b   a")
+pub fn hiddenExtraSpaces() -> Result(Unit, String) {
+  let expected = dict::fromList([entry::new("a", 2), entry::new("b", 1)])
+  test::equal(frequency::count("a  b   a"), expected)
+}
+
+// count("The cat and THE hat")
+pub fn hiddenMixedCase() -> Result(Unit, String) {
+  let expected = dict::fromList([
+    entry::new("the", 2),
+    entry::new("cat", 1),
+    entry::new("and", 1),
+    entry::new("hat", 1),
+  ])
+  test::equal(frequency::count("The cat and THE hat"), expected)
+}

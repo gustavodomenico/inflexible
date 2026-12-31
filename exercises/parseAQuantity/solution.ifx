@@ -1,0 +1,3 @@
+pub fn read(text: String) -> Result(Int, String) {
+  text.trim().toInt().mapError(fn(_) { "not a number: {text}" })
+}

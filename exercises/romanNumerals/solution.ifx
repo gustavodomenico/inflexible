@@ -1,0 +1,37 @@
+import pair
+
+pub fn numeral(n: Int) -> Result(String, String) {
+  match n >= 1 and n <= 3999 {
+    True -> Ok(build(n, symbols()))
+    False -> Err("{n.toString()} is not between 1 and 3999")
+  }
+}
+
+// Writes `n` with the largest symbols that still fit, then continues with what is left.
+fn build(n: Int, table: List(Pair(Int, String))) -> String {
+  match table {
+    [] -> ""
+    [first, ..rest] -> match n >= first.first {
+      True -> "{first.second}{build(n - first.first, table)}"
+      False -> build(n, rest)
+    }
+  }
+}
+
+fn symbols() -> List(Pair(Int, String)) {
+  [
+    pair::new(1000, "M"),
+    pair::new(900, "CM"),
+    pair::new(500, "D"),
+    pair::new(400, "CD"),
+    pair::new(100, "C"),
+    pair::new(90, "XC"),
+    pair::new(50, "L"),
+    pair::new(40, "XL"),
+    pair::new(10, "X"),
+    pair::new(9, "IX"),
+    pair::new(5, "V"),
+    pair::new(4, "IV"),
+    pair::new(1, "I"),
+  ]
+}

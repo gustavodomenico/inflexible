@@ -1,0 +1,32 @@
+import test
+import vowels
+
+// count("Hello, World!")
+pub fn helloWorld() -> Result(Unit, String) {
+  test::equal(vowels::count("Hello, World!"), 3)
+}
+
+// count("sky")
+pub fn sky() -> Result(Unit, String) {
+  test::equal(vowels::count("sky"), 0)
+}
+
+// count("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(vowels::count(""), 0)
+}
+
+// count("AEIOU")
+pub fn hiddenUppercase() -> Result(Unit, String) {
+  test::equal(vowels::count("AEIOU"), 5)
+}
+
+// count("Programming Language")
+pub fn hiddenTwoWords() -> Result(Unit, String) {
+  test::equal(vowels::count("Programming Language"), 7)
+}
+
+// count("queueing")
+pub fn hiddenRepeated() -> Result(Unit, String) {
+  test::equal(vowels::count("queueing"), 5)
+}

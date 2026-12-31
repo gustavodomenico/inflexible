@@ -1,0 +1,15 @@
+pub type Tree {
+  Tree(items: List(Int))
+}
+
+pub fn empty() -> Tree {
+  Tree(items: [])
+}
+
+pub fn insert(t: Tree, n: Int) -> Tree {
+  Tree(items: [n, ..t.items])
+}
+
+pub fn inOrder(t: Tree) -> List(Int) {
+  t.items
+}

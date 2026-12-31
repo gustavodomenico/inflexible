@@ -1,0 +1,5 @@
+import dict
+
+pub fn count(sentence: String) -> Dict(String, Int) {
+  dict::empty().insert(sentence, 1)
+}

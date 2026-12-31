@@ -1,0 +1,3 @@
+pub fn evaluate(text: String) -> Result(Int, String) {
+  text.toInt().mapError(fn(_) { "invalid expression" })
+}

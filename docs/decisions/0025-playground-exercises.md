@@ -1,6 +1,6 @@
 # 0025. Playground exercises
 
-- Status: accepted (not implemented yet)
+- Status: accepted
 - Date: 2026-12-31
 
 ## Context
@@ -94,6 +94,29 @@ Hard
 The order inside a difficulty goes from the most direct to the one that needs the most steps.
 Every exercise must be solvable with the stdlib that exists; if writing one reveals a missing
 function, that goes to a separate decision (as in ADR 0023), not into the exercise.
+
+## As built
+
+- `exercises/index.json` has, for each exercise, `id` (the folder), `title`, `difficulty`
+  (`warmUp`, `easy`, `medium`, `hard`), `module` and `topic`. The module is the name of the
+  person's file: a module's type has the module's name (SPEC 4.1), so the binary search tree
+  needs `tree`, not one shared name. The project that runs is `<module>.ifx` plus
+  `tests/<module>Test.ifx`.
+- Visible and hidden cases are plain tests. A name that starts with `hidden` marks a hidden case,
+  and the `//` comment above a test says what it calls, which is the "input" shown when a hidden
+  case fails. No separate metadata file: the cases and their labels live in `tests.ifx`.
+- The wasm crate exports `runTests(files, entry)`, which returns one entry per test, in file
+  order: name, hidden, call, passed, expected, actual and message. `expected` and `actual` come
+  from the message of `test::equal`.
+- The step limit is `RunOptions::max_steps`, counted per call (so per test) in steps of the
+  interpreter's machine, with 5,000,000 for the exercises. When a test reaches it, the tests after
+  it are not run.
+- The statement panel is on the right and the editor on the left, as decided; the list of
+  exercises stays in the sidebar, beside the Examples tab. The "Quick reference" of the examples
+  is hidden in the exercises, since it lists the tools.
+- `cargo test -p inflexible-wasm` checks the folders and the index, the solutions, the starters,
+  the formatting and the number of visible and hidden cases (the count of 20 is fixed there).
+  `inflexible check` cannot check the folders in place, because they do not form a project.
 
 ## Alternatives considered
 

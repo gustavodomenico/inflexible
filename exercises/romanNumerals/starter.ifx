@@ -1,0 +1,3 @@
+pub fn numeral(n: Int) -> Result(String, String) {
+  Ok(n.toString())
+}

@@ -1,0 +1,32 @@
+import extremes
+import test
+
+// largest([3, 9, 2])
+pub fn threeNineTwo() -> Result(Unit, String) {
+  test::equal(extremes::largest([3, 9, 2]), Some(9))
+}
+
+// largest([])
+pub fn empty() -> Result(Unit, String) {
+  test::equal(extremes::largest([]), None)
+}
+
+// largest([-5, -2, -9])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(extremes::largest([-5, -2, -9]), Some(-2))
+}
+
+// largest([7])
+pub fn hiddenSingle() -> Result(Unit, String) {
+  test::equal(extremes::largest([7]), Some(7))
+}
+
+// largest([10, 2, 3])
+pub fn hiddenFirstIsLargest() -> Result(Unit, String) {
+  test::equal(extremes::largest([10, 2, 3]), Some(10))
+}
+
+// largest([4, 4, 4])
+pub fn hiddenAllEqual() -> Result(Unit, String) {
+  test::equal(extremes::largest([4, 4, 4]), Some(4))
+}

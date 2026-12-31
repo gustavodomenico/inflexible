@@ -1,0 +1,3 @@
+pub fn daysBetween(start: String, end: String) -> Result(Int, String) {
+  Ok(end.length() - start.length())
+}

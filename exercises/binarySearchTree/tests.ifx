@@ -1,0 +1,50 @@
+import list
+import test
+import tree
+
+// inOrder(empty())
+pub fn emptyTree() -> Result(Unit, String) {
+  test::equal(tree::empty().inOrder(), [])
+}
+
+// inOrder(insert 5, 3, 8)
+pub fn fiveThreeEight() -> Result(Unit, String) {
+  test::equal(treeOf([5, 3, 8]).inOrder(), [3, 5, 8])
+}
+
+// inOrder(insert 4, 4, 2)
+pub fn duplicates() -> Result(Unit, String) {
+  test::equal(treeOf([4, 4, 2]).inOrder(), [2, 4])
+}
+
+// inOrder(insert 5, 4, 3, 2, 1)
+pub fn hiddenDescending() -> Result(Unit, String) {
+  test::equal(treeOf([5, 4, 3, 2, 1]).inOrder(), [1, 2, 3, 4, 5])
+}
+
+// inOrder(insert -2, 7, -9, 0)
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(treeOf([-2, 7, -9, 0]).inOrder(), [-9, -2, 0, 7])
+}
+
+// inOrder(insert 10, 5, 15, 3, 7, 12, 20, 5, 15)
+pub fn hiddenBalanced() -> Result(Unit, String) {
+  test::equal(treeOf([10, 5, 15, 3, 7, 12, 20, 5, 15]).inOrder(), [3, 5, 7, 10, 12, 15, 20])
+}
+
+// the old tree does not change after an insert
+pub fn hiddenOldTreeKept() -> Result(Unit, String) {
+  let small = treeOf([2, 1])
+  let bigger = small.insert(3)
+  test::equal([small.inOrder(), bigger.inOrder()], [[1, 2], [1, 2, 3]])
+}
+
+// inOrder(insert 1 to 300 in increasing order)
+pub fn hiddenManyInOrder() -> Result(Unit, String) {
+  let numbers = list::range(1, 301)
+  test::equal(treeOf(numbers).inOrder(), numbers)
+}
+
+fn treeOf(numbers: List(Int)) -> Tree {
+  numbers.fold(tree::empty(), tree::insert)
+}

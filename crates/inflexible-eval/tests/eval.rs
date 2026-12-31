@@ -1017,3 +1017,69 @@ fn syntax_errors_are_reported_per_file() {
     );
     assert!(!errors.is_empty());
 }
+
+#[test]
+fn an_endless_loop_ends_at_the_step_limit() {
+    let source = "\
+pub fn forever() -> Int {
+  spin(0)
+}
+
+pub fn short() -> Int {
+  spin(1000)
+}
+
+fn spin(n: Int) -> Int {
+  match n {
+    1000 -> 1000
+    _ -> spin(n + 1)
+  }
+}
+";
+    let options = RunOptions {
+        max_steps: Some(100_000),
+        ..RunOptions::default()
+    };
+    assert_eq!(call_with(source, "short", &options), Ok(int(1000)));
+    // Starting past 1000, `spin` never reaches the case that ends it.
+    let endless = source.replace("spin(0)", "spin(1001)");
+    let fatal = call_with(&endless, "forever", &options).unwrap_err();
+    assert!(
+        fatal.message.starts_with("the program ran too long"),
+        "{}",
+        fatal.message
+    );
+    assert!(!fatal.internal);
+    // A run that ends is not affected when no limit is set.
+    assert_eq!(
+        call_with(source, "forever", &RunOptions::default()),
+        Ok(int(1000))
+    );
+}
+
+#[test]
+fn the_step_limit_counts_each_call_separately() {
+    let source = "\
+pub fn work() -> Int {
+  count(0)
+}
+
+fn count(n: Int) -> Int {
+  match n {
+    2000 -> n
+    _ -> count(n + 1)
+  }
+}
+";
+    let options = RunOptions {
+        max_steps: Some(100_000),
+        ..RunOptions::default()
+    };
+    assert_eq!(call_with(source, "work", &options), Ok(int(2000)));
+    assert_eq!(call_with(source, "work", &options), Ok(int(2000)));
+    let tight = RunOptions {
+        max_steps: Some(100),
+        ..RunOptions::default()
+    };
+    assert!(call_with(source, "work", &tight).is_err());
+}

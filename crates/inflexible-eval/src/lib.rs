@@ -55,7 +55,8 @@ pub const MAX_DEPTH: usize = 2_000_000;
 /// interpreter runs them itself, without native stack.
 pub const MAX_CALLBACK_DEPTH: usize = 200;
 
-/// Limits for a run. Both end the run with the fatal error "stack overflow".
+/// Limits for a run. The depth limits end the run with the fatal error "stack overflow"; the
+/// step limit with "the program ran too long".
 #[derive(Debug, Clone)]
 pub struct RunOptions {
     /// Maximum depth of non-tail calls. Tail calls do not count.
@@ -64,6 +65,11 @@ pub struct RunOptions {
     /// `max_depth`). With 0, native functions cannot call back into the program at all, except
     /// those the interpreter runs itself (see [`MAX_CALLBACK_DEPTH`]).
     pub max_callback_depth: usize,
+    /// Maximum number of steps of the machine for each call (a run of `main`, or one test), or
+    /// `None` for no limit. A step is one evaluation or return of a value in the interpreter, so
+    /// a loop written as tail recursion that never ends uses steps without using depth. Used by
+    /// the playground exercises, so that an infinite loop ends with an error.
+    pub max_steps: Option<u64>,
 }
 
 impl Default for RunOptions {
@@ -71,6 +77,7 @@ impl Default for RunOptions {
         Self {
             max_depth: MAX_DEPTH,
             max_callback_depth: MAX_CALLBACK_DEPTH,
+            max_steps: None,
         }
     }
 }

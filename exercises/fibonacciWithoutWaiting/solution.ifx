@@ -1,0 +1,10 @@
+pub fn nth(n: Int) -> Int {
+  step(n, 0, 1)
+}
+
+fn step(remaining: Int, current: Int, next: Int) -> Int {
+  match remaining {
+    0 -> current
+    _ -> step(remaining - 1, next, current + next)
+  }
+}

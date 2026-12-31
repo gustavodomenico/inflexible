@@ -1,0 +1,72 @@
+import calculator
+import test
+
+// evaluate("2 + 3 * 4")
+pub fn precedence() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("2 + 3 * 4"), Ok(14))
+}
+
+// evaluate("10 - 4 - 3")
+pub fn leftToRight() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("10 - 4 - 3"), Ok(3))
+}
+
+// evaluate("5 / 0")
+pub fn divisionByZero() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("5 / 0"), Err("division by zero"))
+}
+
+// evaluate("2 +")
+pub fn missingNumber() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("2 +"), Err("invalid expression"))
+}
+
+// evaluate("7")
+pub fn hiddenSingleNumber() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("7"), Ok(7))
+}
+
+// evaluate("2 * 3 + 4 * 5")
+pub fn hiddenTwoProducts() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("2 * 3 + 4 * 5"), Ok(26))
+}
+
+// evaluate("1 + 2 * 3 - 4 / 2")
+pub fn hiddenAllOperators() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("1 + 2 * 3 - 4 / 2"), Ok(5))
+}
+
+// evaluate("8 / 2 / 2")
+pub fn hiddenDivisionLeftToRight() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("8 / 2 / 2"), Ok(2))
+}
+
+// evaluate("7 / 2")
+pub fn hiddenDivisionDropsFraction() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("7 / 2"), Ok(3))
+}
+
+// evaluate("100 - 1 * 99")
+pub fn hiddenSubtractProduct() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("100 - 1 * 99"), Ok(1))
+}
+
+// evaluate("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(calculator::evaluate(""), Err("invalid expression"))
+}
+
+// evaluate("two + 3")
+pub fn hiddenWord() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("two + 3"), Err("invalid expression"))
+}
+
+// evaluate("2 ^ 3")
+pub fn hiddenUnknownOperator() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("2 ^ 3"), Err("invalid expression"))
+}
+
+// evaluate("6 / 0 + 1")
+pub fn hiddenZeroInTheMiddle() -> Result(Unit, String) {
+  test::equal(calculator::evaluate("6 / 0 + 1"), Err("division by zero"))
+}

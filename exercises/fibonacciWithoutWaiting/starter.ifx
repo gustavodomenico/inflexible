@@ -1,0 +1,3 @@
+pub fn nth(n: Int) -> Int {
+  n
+}
