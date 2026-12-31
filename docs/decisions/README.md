@@ -56,4 +56,4 @@ Template:
 | [0024](0024-json-and-yaml-resources.md) | `Json` and `Resource` documents, read into a type by `fromJson`/`fromResource` with automatic decoding inside its module; compact JSON; resources are strict-subset YAML checked at compile time |
 | [0025](0025-playground-exercises.md) | Playground exercises: one flat list ordered by difficulty (no themes), statement, starter, visible and hidden tests run in the browser, hints and solution unlocked by attempts, local progress |
 | [0026](0026-landing-page-and-binary-releases.md) | Landing page at `/` with the playground under `/playground/`, plain static HTML; binaries published as GitHub Releases by tag, with a one-line `install.sh`; no signing at first |
-| [0027](0027-effects-and-resources.md) | Effects and resources (proposed): capability values passed as parameters, `main` receives a `System`; a function with no capability is pure; alternatives and open questions |
+| [0027](0027-effects-and-resources.md) | Effects and resources (proposed): capability values passed as parameters, `main` receives a `System`; a function with no capability is pure; `io::print` becomes `console.print` |

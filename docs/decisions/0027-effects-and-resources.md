@@ -40,13 +40,19 @@ in plain sight.
 This is a proposal; it is not approved. The recommended option is *capability values passed as
 parameters*.
 
-- **`main` receives a `System`**, the only way to reach the world. Every other capability is
-  derived from it (`Clock`, `Files`, `Env`, `Random`, `Console`, `Net`, and so on) and passed
-  down explicitly, as an ordinary parameter. A function that takes no capability is pure: same
-  input, same output. The signature tells what a function touches.
-- **Libraries add their own capability types**, created from `System`:
-  `postgres::connect(system, url)` gives a `Postgres`, `mongo::connect(system, url)` a `Mongo`.
-  A function that takes only a `Postgres` cannot touch MongoDB, the disk or the clock.
+- **`main` receives a `System`**, the only way to reach the world. `System` holds only what the
+  operating system gives a program: `Console`, `Files`, `Env`, `Clock`, `Random`, `Net` and
+  similar. Each is derived from it and passed down explicitly, as an ordinary parameter. A
+  function that takes no capability is pure: same input, same output. The signature tells what a
+  function touches.
+- **`System` is a prelude type**, like `Option` and `Result` (SPEC 3.1): `main` names it without
+  an `import`, and there is no `system` module to import (so a parameter called `system` clashes
+  with nothing).
+- **A library defines its own context; `System` does not grow with it.** There is no
+  `system.postgres()`. `postgres::connect(system.net(), url)` gives a `Postgres`; another
+  driver does the same with a type of its own. The library asks for the capability it needs (a
+  driver needs the network) and returns a value of its own type. A function that takes only a
+  `Postgres` cannot touch the disk or the clock.
 - **A capability is a value of a type with no public constructor** (SPEC 4.6): only the module
   that defines it, or the host through `main`, can make one. Having the value is the permission.
 - **Capabilities are not data types** (0024): they cannot be serialized or decoded, so a
@@ -64,24 +70,24 @@ parameters*.
 
 ### A sketch
 
-The example below is illustrative. The capability types (`System`, `Postgres`, `Mongo`), the
-`postgres`, `mongo`, `http::request`, `http::response` and `http` modules and a `main` that
-takes a parameter and returns a `Result` **do not exist**; their names and signatures are made
-up to show the shape. Everything else follows the rules of the language today: `task.ifx` and
-the `find` logic in `taskStore.ifx` were checked with the CLI, using plain `Json` rows instead
-of a database.
+The example below is illustrative. The capability types (`System`, `Postgres`, `Row`), the
+`postgres`, `row`, `http::request`, `http::response` and `http` modules and a `main` that takes a
+parameter and returns a `Result` **do not exist**; their names and signatures are made up to show
+the shape. Everything else follows the rules of the language today. Printing is a capability like
+the others: `io::print(text)` becomes `console.print(text)`, with a `Console` that comes from
+`system.console()`.
 
 ```
 // task.ifx: pure, no capability
-import json
+import row
 
 pub type Task {
   Task(id: Int, title: String, done: Bool)
 }
 
 // Reads a task from a database row.
-pub fn fromJson(j: Json) -> Result(Task, String) {
-  let task = json::decode(j)?
+pub fn fromRow(r: Row) -> Result(Task, String) {
+  let task = row::decode(r)?
   match task.title.isEmpty() {
     True -> Err("the title is empty")
     False -> Ok(task)
@@ -97,47 +103,33 @@ import task
 pub fn find(db: Postgres, id: Int) -> Result(Option(Task), String) {
   let rows = db.query("select id, title, done from tasks where id = $1", [id.toString()])?
   match rows.at(0) {
-    Some(row) -> Ok(Some(task::fromJson(row)?))
+    Some(row) -> Ok(Some(task::fromRow(row)?))
     None -> Ok(None)
   }
 }
 ```
 
 ```
-// audit.ifx: may use Mongo, nothing else
-import mongo
-import task
-
-pub fn record(log: Mongo, action: String, t: Task) -> Result(Unit, String) {
-  log.insert("audit", "{action} {t.title}")
-}
-```
-
-```
-// api.ifx: needs both stores and the request, and nothing more
-import audit
+// api.ifx: needs the store and the request, and nothing more
 import http::request
 import http::response
 import json
-import mongo
 import postgres
 import taskStore
 
-pub fn handle(db: Postgres, log: Mongo, request: Request) -> Response {
-  match show(db, log, request.param("id")) {
+pub fn handle(console: Console, db: Postgres, request: Request) -> Response {
+  console.print("{request.method} {request.path}")
+  match show(db, request.param("id")) {
     Ok(body) -> response::ok(body)
     Err(reason) -> response::failed(reason)
   }
 }
 
-fn show(db: Postgres, log: Mongo, idText: String) -> Result(String, String) {
+fn show(db: Postgres, idText: String) -> Result(String, String) {
   let id = idText.toInt().mapError(fn(e) { "invalid id: {e}" })?
   let found = taskStore::find(db, id)?
   match found {
-    Some(t) -> {
-      audit::record(log, "read", t)?
-      Ok(json::serialize(t))
-    }
+    Some(t) -> Ok(json::serialize(t))
     None -> Err("task {idText} not found")
   }
 }
@@ -147,21 +139,22 @@ fn show(db: Postgres, log: Mongo, idText: String) -> Result(String, String) {
 // main.ifx: the only place that receives System
 import api
 import http
-import mongo
 import postgres
-import system
 
 pub fn main(system: System) -> Result(Unit, String) {
-  let db = postgres::connect(system, "postgres://localhost/tasks")?
-  let log = mongo::connect(system, "mongodb://localhost/audit")?
-  http::serve(system, 8080, fn(request) { api::handle(db, log, request) })
+  let console = system.console()
+  let db = postgres::connect(system.net(), "postgres://localhost/tasks")?
+  console.print("listening on port 8080")
+  http::serve(system.net(), 8080, fn(request) { api::handle(console, db, request) })
 }
 ```
 
-Reading the signatures is enough to know that `task::fromJson` is pure, that
-`taskStore::find` touches only Postgres, and that `api::handle` touches both databases and not
-the disk or the clock. The lambda in `main` captures `db` and `log`. A test of `show` passes a
-fake `Postgres` and a fake `Mongo`; a test of `task::fromJson` passes nothing.
+Reading the signatures is enough to know that `task::fromRow` is pure, that `taskStore::find`
+touches only Postgres, and that `api::handle` touches the console and the database, but not the
+disk or the clock. The lambda in `main` captures `console` and `db`. A test of `show` passes a
+fake `Postgres`; a test of `task::fromRow` passes nothing. Hello world becomes
+`pub fn main(system: System) { system.console().print("hello") }`, and every function that
+prints, even to debug, takes a `Console`.
 
 ## Alternatives considered
 
@@ -196,66 +189,47 @@ move to an `Effect` type or to inferred annotations, and the compiler takes over
 parameters do by hand. This decision should be revisited with evidence from real programs, not
 settled on paper.
 
-## Consequences
+## What changes
 
-- **`main`'s signature gains a parameter**, `main(system: System)`. Whether `main()` stays valid
-  for programs that need no capability is open: allowing both is cheap for pure programs, but it
-  is two spellings of the entry point, against "one way". The recommendation is to allow both
-  only if a single rule explains the choice ("`main` takes a `System` if and only if it uses
-  one", enforced by the compiler); if that rule needs an exception, the answer is one signature
-  and a cost for every hello world.
-- **Every current example that uses `io::print` is affected**, as are the exercises, the SPEC
-  examples (11.1 to 11.4) and the playground's starter code, unless `io::print` is kept (first
-  open question).
-- **Higher-order functions with effectful lambdas** need the capability captured by the lambda,
-  as `main` does in the sketch. `xs.each(fn(x) { console.print(x) })` works with the stdlib as
-  it is, since `each` takes a function that returns `Unit`; an effect that can fail
-  (`Result`) needs a helper that stops at the first `Err`, which does not exist yet.
-- **The type checker needs nothing new** for this version. The data-type constraint (0024) must
-  exclude capabilities, as it excludes functions; that is the one change.
-- **The playground needs a `System` it can provide**: the console only. There are no files,
-  sockets or databases in the browser, so programs that connect to something cannot run there,
-  and a capability the playground cannot provide must be a clear error, not a silent failure.
-- **`inflexible test` must provide fake capabilities** instead of a fixed clock built into the
-  host (SPEC 12.2). How a test makes one is an open question.
-- **Host.** The `Host` trait of 0014 stays, but it sits behind `System` instead of behind free
-  functions: `system` is the value that carries the host's capabilities into the program.
-- **Documents to update if accepted**: SPEC 4.10 (entry point), 12.2 (tests), 13.2 (`io`,
-  `file`, `env`, `clock`, and the data-type list), 0017's description of the clock as a free
-  function, and the examples.
+If this decision is accepted, the work is one change that touches the whole repository, because
+every program that prints or reads the world is affected.
 
-## Open questions
+The four modules that reach the world have **only** effectful functions today (SPEC 13.2), so
+they become capabilities and the free functions go away:
 
-Not decided here:
+| Today | After |
+|---|---|
+| `io::print(text)` | `console.print(text)` |
+| `io::readLine()` | `console.readLine()` |
+| `file::read(path)`, `file::write(path, text)` | `files.read(path)`, `files.write(path, text)` |
+| `env::args()`, `env::variable(name)` | `env.args()`, `env.variable(name)` |
+| `clock::now()`, `clock::zone()` | `clock.now()`, `clock.zone()` |
 
-- **What happens to `io::print`.** It becomes `console.print(...)` with a `Console` derived from
-  `System`; or it stays as a declared exception, so hello world costs nothing; or `main` keeps an
-  implicit console. Each has a cost: the first adds a parameter to every program that prints,
-  the second makes a hole in the rule that a function without a capability is pure, the third
-  needs a rule for who gets the console.
-- **How a test makes a fake `Postgres`.** A native opaque type with a test constructor, or a
-  record of functions the user fills in (`Postgres(query: fn(...) -> ...)`). The second is
-  easy to write, but it makes a capability an ordinary record that anyone can build (the
-  opposite of "no public constructor") and holds functions, which the data constraint excludes.
-- **SQL.** Whether it stays plain text (as in the sketch, with positional parameters) or gets
-  help from the compiler, and how rows decode into types with the same `decode` as JSON (0024).
-- **Transactions across two stores**, such as the Postgres write and the Mongo audit above.
-- **Who closes connections**, and when: at the end of `main`, by a scope, or by a function.
-- **Sharing a capability between concurrent requests**, which depends on the concurrency model
-  (the language has none yet).
-- **How narrow capabilities should be**: one `System`, a few (`Files`, `Net`, `Clock`), or one
-  per operation. Narrower is safer and more verbose.
-- **Whether `main` may return a `Result`**, as the sketch does, and how the exit code works for
-  an `Err` (a message on stderr and a non-zero code, probably).
-- **What subset the playground provides.**
+Each capability is a value that comes from the `System` that `main` receives:
+`system.console()`, `system.files()`, `system.env()`, `system.clock()`. The type names
+(`Console`, `Files`, `Env`, `Clock`) are the ones used here and may change in the
+implementation. `resource::load` is not affected: it runs at compile time and stays a constant.
 
-## Next decisions
+What has to be done:
 
-Each one depends on this decision and is not designed here:
-
-- **HTTP server types**: `Request`, `Response` and a handler `Request -> Response`, and the
-  client side.
-- **JSON bodies**: reuse 0024 (`fromJson` and `json::serialize`) for requests and responses.
-- **State and persistence**: where a program keeps state between requests, and the relation with
-  databases and with Elm-style state (alternative E).
-- **Concurrency**: how requests run together, and what that means for sharing a capability.
+- **`main`** takes a `System`: `pub fn main(system: System) -> Unit`. `System` is a prelude
+  type (SPEC 3.1). A `main` that only needs to print writes
+  `system.console().print("hello")`. `env::args()` is no longer a function: the arguments are
+  `system.env().args()`.
+- **The standard library:** the declarations in `stdlib.rs`, the natives in
+  `inflexible-eval/src/stdlib/` and the tables in SPEC 13.2 move from the `io`, `file`, `env` and
+  `clock` modules to the methods of the four capability types. The interpreter's `Host` (decision
+  0014) sits behind `System`.
+- **The language rules:** SPEC 3.1 (`System`), 4.10 (`main` and the arguments) and 4.6 (a
+  capability has no public constructor). The data constraint of decision 0024 excludes
+  capabilities, as it excludes functions.
+- **The type checker** needs nothing new: capabilities are ordinary values of ordinary types.
+- **`inflexible test`** keeps its fixed clock (2000-01-01T00:00:00Z, SPEC 12.2), now as the
+  `Clock` a test is given instead of a change to a global function.
+- **Every program that prints or reads the world:** the examples, the twenty exercises (starter,
+  tests and solution), the programs in SPEC 11.1 to 11.4 and the playground's starter code. The
+  examples that only use pure functions do not change.
+- **The playground** gives `main` a `System` with a console and a clock only. A program that
+  asks for files, the environment or the network gets a clear error saying the browser has none.
+- **Not part of this change:** the network (`Net`), `http`, `postgres` and the other libraries
+  of the sketch. They come in their own decisions, once there is something to serve.
