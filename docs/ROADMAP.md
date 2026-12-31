@@ -14,7 +14,7 @@
 | M5c | Exhaustiveness and reachability of `match`: missing cases (written as patterns) and unreachable arms are compile errors (decision 0020) | done |
 | M6a | "One way only" semantic rules: nothing left over (unused `let`s, parameters, pattern bindings, imports, private functions and constants), no shadowing, forwarding lambdas, arms that only propagate a failure, redundant nesting, constant values, the module's type name (decision 0021). `inflexible test` already shipped with M4 | done |
 | M6b | Canonical formatting (SPEC 8: indentation, 100 columns, blank lines, trailing commas) checked at compile time, and `inflexible fmt` | next |
-| M7 | Bytecode VM | |
+| M7 | Bytecode VM: compile the IR to bytecode for speed, keeping the interpreter's semantics, limits and error locations (decisions 0014, 0019). Not scheduled: the interpreter is fast enough for learning (`fib(30)` in about 0.5 s) | later |
 
 ## Planned, not scheduled
 
