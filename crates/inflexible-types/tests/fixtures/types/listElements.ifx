@@ -3,5 +3,5 @@ pub fn mixed() -> List(Int) {
 }
 
 pub fn prepend(xs: List(String)) -> List(String) {
-  ["first", ..[1, 2]]
+  ["first", ..[1, 2]].append(xs)
 }

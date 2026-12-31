@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: noCascade
+---
+main.ifx:7:3: unknown name `totl`
+   |   totl + hlper(1) + lst::range(0, 1).length()
+   |   ^^^^ not defined
+main.ifx:7:10: unknown name `hlper`
+   |   totl + hlper(1) + lst::range(0, 1).length()
+   |          ^^^^^ not defined
+main.ifx:7:21: module `lst` is not imported
+   |   totl + hlper(1) + lst::range(0, 1).length()
+   |                     ^^^ unknown module
+   = help: add `import lst` at the top of the file

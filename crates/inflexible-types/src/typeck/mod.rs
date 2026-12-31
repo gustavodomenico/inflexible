@@ -17,6 +17,8 @@
 //!   is an error at that call (SPEC 3.5).
 //! - At the end of each top-level function, every `match` whose subjects and patterns have no
 //!   errors is checked for missing cases and unreachable arms ([`exhaustive`], decision 0020).
+//! - It returns what each method call resolved to, for the "one way" rules that run next
+//!   (`oneway`, decision 0021).
 
 mod convert;
 mod exhaustive;
@@ -29,7 +31,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use inflexible_syntax::ast::FnDecl;
 use inflexible_syntax::{Diagnostic, Span};
 
-use crate::ir::{ConstantDef, CtorId, FunctionDef, FunctionId};
+use crate::ir::{ConstantDef, CtorId, FunctionDef, FunctionId, NativeId};
 use crate::loader::{ImportTarget, ParsedModule};
 use crate::resolve::{ModuleSymbols, Names, TypeSymbols};
 use crate::stdlib::{self, PRELUDE_TYPES};
@@ -78,9 +80,30 @@ pub(crate) struct Comparable {
     pending: Vec<((FunctionId, u32), usize, Diagnostic)>,
 }
 
-/// Checks the types of every module without syntax errors. Returns the errors of each module,
+/// What a call written `receiver.name(...)` resolved to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MethodTarget {
+    /// A function stored in a field (`counter.step(1)`).
+    Field,
+    /// A method of a stdlib module.
+    Native(NativeId),
+    /// A method of a project module.
+    Function(FunctionId),
+}
+
+/// What each method call of a module resolved to, keyed by the span of the method's name. A
+/// call with no entry did not resolve (its error is reported).
+pub(crate) type MethodTargets = HashMap<Span, MethodTarget>;
+
+/// The result of checking: the errors of each module and what its method calls resolved to,
 /// by module index.
-pub(crate) fn check(input: &Input) -> Vec<Vec<Diagnostic>> {
+pub(crate) struct Checked {
+    pub errors: Vec<Vec<Diagnostic>>,
+    pub method_targets: Vec<MethodTargets>,
+}
+
+/// Checks the types of every module without syntax errors.
+pub(crate) fn check(input: &Input) -> Checked {
     let natives = natives::natives();
     let modules = input.modules;
     let mut errors: Vec<Vec<Diagnostic>> = vec![Vec::new(); modules.len()];
@@ -314,6 +337,7 @@ pub(crate) fn check(input: &Input) -> Vec<Vec<Diagnostic>> {
     conversion_pairs(&env, &mut errors);
 
     let mut comparable = Comparable::default();
+    let mut method_targets = vec![MethodTargets::new(); modules.len()];
     for (m, module) in modules.iter().enumerate() {
         if module.has_syntax_errors {
             continue;
@@ -321,6 +345,7 @@ pub(crate) fn check(input: &Input) -> Vec<Vec<Diagnostic>> {
         let mut checker = infer::Checker::new(&env, m, &mut comparable);
         checker.check_module();
         errors[m].extend(checker.diagnostics);
+        method_targets[m] = checker.method_targets;
     }
 
     // Which variables are compared, through any chain of generic calls.
@@ -347,7 +372,10 @@ pub(crate) fn check(input: &Input) -> Vec<Vec<Diagnostic>> {
             errors[module].push(diagnostic);
         }
     }
-    errors
+    Checked {
+        errors,
+        method_targets,
+    }
 }
 
 /// The type names usable in module `m`, in the order of SPEC 3.2: built-in types, the module's

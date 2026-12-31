@@ -1,0 +1,24 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: shadowingInLet
+---
+main.ifx:4:7: `x` is already bound
+   |   let x = x + 1
+   |       ^ bound again
+   = at 3:13: first bound here
+   = help: choose another name: a name cannot be bound again while it is in scope, not even in a lambda or a `match` arm (SPEC 5.2)
+main.ifx:10:7: `doubled` is already bound
+   |   let doubled = doubled * 2
+   |       ^^^^^^^ bound again
+   = at 9:7: first bound here
+   = help: choose another name: a name cannot be bound again while it is in scope, not even in a lambda or a `match` arm (SPEC 5.2)
+main.ifx:15:7: `limit` is already the name of a constant of this module
+   |   let limit = 5
+   |       ^^^^^ bound again
+   = at 1:9: constant declared here
+   = help: choose another name: a local name cannot hide a function or constant of its module (SPEC 5.2)
+main.ifx:16:7: `step` is already the name of a function of this module
+   |   let step = n + limit
+   |       ^^^^ bound again
+   = at 3:8: function declared here
+   = help: choose another name: a local name cannot hide a function or constant of its module (SPEC 5.2)

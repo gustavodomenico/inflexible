@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedLet
+---
+main.ifx:2:7: `count` is never used
+   |   let count = prices.length()
+   |       ^^^^^ never used
+   = help: remove the `let`, or use `count`
+main.ifx:10:9: `tripled` is never used
+   |     let tripled = x * 3
+   |         ^^^^^^^ never used
+   = help: remove the `let`, or use `tripled`

@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: shadowingInPattern
+---
+main.ifx:3:10: `value` is already bound
+   |     Some(value) -> value
+   |          ^^^^^ bound again
+   = at 1:34: first bound here
+   = help: choose another name: a name cannot be bound again while it is in scope, not even in a lambda or a `match` arm (SPEC 5.2)
+main.ifx:11:6: `head` is already bound
+   |     [head, .._] -> head
+   |      ^^^^ bound again
+   = at 9:7: first bound here
+   = help: choose another name: a name cannot be bound again while it is in scope, not even in a lambda or a `match` arm (SPEC 5.2)

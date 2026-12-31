@@ -12,7 +12,8 @@
 | M5a | Name resolution without running: `inflexible check` and the playground's live errors report resolution errors across modules (decision 0016) | done |
 | M5b | Static type checker: local inference, method calls resolved from the receiver's type, comparable type variables, type-dependent "one way" rules; type errors in `check`, `run`, `test` and the playground's live errors (decision 0018) | done |
 | M5c | Exhaustiveness and reachability of `match`: missing cases (written as patterns) and unreachable arms are compile errors (decision 0020) | done |
-| M6 | "One way only" semantic rules, `inflexible fmt`, `inflexible test` | next |
+| M6a | "One way only" semantic rules: nothing left over (unused `let`s, parameters, pattern bindings, imports, private functions and constants), no shadowing, forwarding lambdas, arms that only propagate a failure, redundant nesting, constant values, the module's type name (decision 0021). `inflexible test` already shipped with M4 | done |
+| M6b | Canonical formatting (SPEC 8: indentation, 100 columns, blank lines, trailing commas) checked at compile time, and `inflexible fmt` | next |
 | M7 | Bytecode VM | |
 
 ## Planned, not scheduled

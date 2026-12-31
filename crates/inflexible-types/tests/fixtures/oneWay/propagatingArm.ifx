@@ -1,0 +1,29 @@
+pub fn doubled(r: Result(Int, String)) -> Result(Int, String) {
+  match r {
+    Ok(n) -> Ok(n * 2)
+    Err(reason) -> Err(reason)
+  }
+}
+
+pub fn halved(o: Option(Int)) -> Option(Int) {
+  match o {
+    Some(n) -> Some(n / 2)
+    None -> None
+  }
+}
+
+pub fn both(a: Result(Int, String), b: Result(Int, String)) -> Result(Int, String) {
+  match a, b {
+    Ok(x), Ok(y) -> Ok(x + y)
+    Err(e), _ -> Err(e)
+    _, Err(e) -> Err(e)
+  }
+}
+
+// Not propagation: the failure changes.
+pub fn explained(r: Result(Int, String)) -> Result(Int, String) {
+  match r {
+    Ok(n) -> Ok(n)
+    Err(reason) -> Err("failed: {reason}")
+  }
+}

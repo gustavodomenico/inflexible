@@ -1,0 +1,18 @@
+pub let limit: Int = 10
+
+pub fn step(x: Int) -> Int {
+  let x = x + 1
+  x
+}
+
+pub fn twice(n: Int) -> Int {
+  let doubled = n * 2
+  let doubled = doubled * 2
+  doubled
+}
+
+pub fn capped(n: Int) -> Int {
+  let limit = 5
+  let step = n + limit
+  step
+}

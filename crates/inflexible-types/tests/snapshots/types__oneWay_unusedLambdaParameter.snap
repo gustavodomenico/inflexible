@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedLambdaParameter
+---
+main.ifx:2:22: parameter `x` is never used
+   |   xs.fold(0, fn(acc, x) { acc + 1 })
+   |                      ^ never used
+   = help: rename it to `_`: a lambda names the parameters it does not use `_` (SPEC 4.8)
+main.ifx:6:13: parameter `text` is never used
+   |   xs.map(fn(text) { 1 })
+   |             ^^^^ never used
+   = help: rename it to `_`: a lambda names the parameters it does not use `_` (SPEC 4.8)

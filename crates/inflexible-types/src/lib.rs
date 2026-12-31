@@ -1,8 +1,9 @@
 //! Semantic analysis of the inflexible language.
 //!
 //! - [`check`] loads every file of a project and reports its compile errors: syntax, imports,
-//!   name resolution and types. It needs no interpreter, so `inflexible check` and the playground's
-//!   live errors report the same errors as a run, without running anything.
+//!   name resolution, types and the semantic "one way" rules (decision 0021). It needs no
+//!   interpreter, so `inflexible check` and the playground's live errors report the same errors
+//!   as a run, without running anything.
 //! - [`load`] loads the program whose entry file is given and resolves it into the [`ir`],
 //!   which backends run (the tree-walking interpreter in `inflexible-eval`).
 //!
@@ -14,6 +15,7 @@
 
 pub mod ir;
 mod loader;
+mod oneway;
 mod resolve;
 pub mod stdlib;
 mod typeck;

@@ -1,0 +1,21 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedPrivateFunctions
+---
+counter.ifx:7:5: constant `unusedLimit` is never used
+   | let unusedLimit: Int = 10
+   |     ^^^^^^^^^^^ never used
+   = help: remove it, or use it
+counter.ifx:20:4: function `neverCalled` is never used
+   | fn neverCalled() -> Int {
+   |    ^^^^^^^^^^^ never used
+   = help: remove it, or use it
+counter.ifx:24:4: function `helper` is only used by `neverCalled`, which is never used
+   | fn helper(n: Int) -> Int {
+   |    ^^^^^^ only used by unused code
+   = at 20:4: never used
+   = help: remove both, or use `neverCalled` from a `pub` declaration
+counter.ifx:29:4: function `loop` is never used
+   | fn loop(n: Int) -> Int {
+   |    ^^^^ never used
+   = help: remove it, or use it

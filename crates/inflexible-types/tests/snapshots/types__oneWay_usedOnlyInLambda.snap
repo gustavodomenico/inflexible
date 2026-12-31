@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: usedOnlyInLambda
+---
+main.ifx:17:9: `wasted` is never used
+   |     let wasted = x + 1
+   |         ^^^^^^ never used
+   = help: remove the `let`, or use `wasted`

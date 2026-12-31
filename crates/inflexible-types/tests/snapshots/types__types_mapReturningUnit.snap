@@ -3,7 +3,7 @@ source: crates/inflexible-types/tests/types.rs
 description: mapReturningUnit
 ---
 main.ifx:4:28: `map` with a function that returns `Unit`
-   |   let printed = ["a", "b"].map(fn(x) { io::print(x) })
+   |   let printed = ["a", "b"].map(fn(x) { io::print("{x}!") })
    |                            ^^^ the function returns `Unit`
    = help: to run an effect for each element, use `each`: `xs.each(f)`
 main.ifx:5:25: `map` with a function that returns `Unit`

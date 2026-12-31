@@ -1,0 +1,11 @@
+import counter
+import io
+
+pub fn main() -> Unit {
+  let c = counter::new(fn(n) { n + 1 })
+  let stepped = [1, 2].map(fn(n) { c.step(n) })
+  let advanced = [c].map(fn(each) { each.next() })
+  let present = [Some(1)].map(fn(o) { o.isSome() })
+  io::print("{stepped.length().toString()} {advanced.length().toString()}")
+  io::print(present.length().toString())
+}

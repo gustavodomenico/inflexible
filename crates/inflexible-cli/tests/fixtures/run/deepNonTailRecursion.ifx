@@ -1,5 +1,4 @@
 import io
-import list
 
 // A million nested calls, directly and through `map` (where each level is two calls: `viaMap`
 // and the lambda): the interpreter keeps its frames on the heap, so the depth does not depend on

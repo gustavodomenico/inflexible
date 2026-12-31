@@ -1,0 +1,12 @@
+pub fn count(xs: List(Int)) -> Int {
+  xs.fold(0, fn(acc, x) { acc + 1 })
+}
+
+pub fn lengths(xs: List(String)) -> List(Int) {
+  xs.map(fn(text) { 1 })
+}
+
+// `_` is the way to write a parameter that is not used.
+pub fn countAgain(xs: List(Int)) -> Int {
+  xs.fold(0, fn(acc, _) { acc + 1 })
+}

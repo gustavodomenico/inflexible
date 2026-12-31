@@ -1,0 +1,47 @@
+pub fn label(a: Bool, b: Bool) -> String {
+  match a {
+    True -> match b {
+      True -> "both"
+      False -> "first"
+    }
+    False -> match b {
+      True -> "second"
+      False -> "neither"
+    }
+  }
+}
+
+pub fn fizz(n: Int) -> String {
+  match n % 3 {
+    0 -> match n % 5 {
+      0 -> "FizzBuzz"
+      _ -> "Fizz"
+    }
+    _ -> match (n % 5) {
+      0 -> "Buzz"
+      _ -> n.toString()
+    }
+  }
+}
+
+// Not redundant: the inner `match` uses what the outer pattern binds, or differs.
+pub fn inner(o: Option(Int), b: Bool) -> Int {
+  let first = match o {
+    Some(n) -> match n > 0 {
+      True -> n
+      False -> 0
+    }
+    None -> 0
+  }
+  let second = match b {
+    True -> match first {
+      0 -> 1
+      _ -> 2
+    }
+    False -> match first > 1 {
+      True -> 3
+      False -> 4
+    }
+  }
+  second
+}

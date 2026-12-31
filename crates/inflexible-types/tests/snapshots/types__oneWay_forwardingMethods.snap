@@ -1,0 +1,20 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: forwardingMethods
+---
+counter.ifx:14:10: this lambda only passes its parameters on to `next`
+   |   cs.map(fn(c) { c.next() })
+   |          ^^^^^^^^^^^^^^^^^^ the same as `next`
+   = help: pass `next` directly (SPEC 4.8)
+main.ifx:6:28: this lambda only passes its parameters on to `c.step`
+   |   let stepped = [1, 2].map(fn(n) { c.step(n) })
+   |                            ^^^^^^^^^^^^^^^^^^^ the same as `c.step`
+   = help: pass `c.step` directly (SPEC 4.8)
+main.ifx:7:26: this lambda only passes its parameters on to `counter::next`
+   |   let advanced = [c].map(fn(each) { each.next() })
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^ the same as `counter::next`
+   = help: pass `counter::next` directly (SPEC 4.8)
+main.ifx:8:31: this lambda only passes its parameters on to `option::isSome`
+   |   let present = [Some(1)].map(fn(o) { o.isSome() })
+   |                               ^^^^^^^^^^^^^^^^^^^^ the same as `option::isSome`
+   = help: pass `option::isSome` directly, and add `import option` (SPEC 4.8)

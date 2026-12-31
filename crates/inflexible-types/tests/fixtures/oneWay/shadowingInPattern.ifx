@@ -1,0 +1,22 @@
+pub fn orDefault(o: Option(Int), value: Int) -> Int {
+  match o {
+    Some(value) -> value
+    None -> value
+  }
+}
+
+pub fn heads(xs: List(Int)) -> Int {
+  let head = 0
+  match xs {
+    [head, .._] -> head
+    [] -> head
+  }
+}
+
+// Arms side by side may bind the same name.
+pub fn either(r: Result(Int, Int)) -> Int {
+  match r {
+    Ok(n) -> n
+    Err(n) -> n
+  }
+}

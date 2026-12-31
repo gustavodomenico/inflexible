@@ -393,7 +393,7 @@ fn run_on_small_stack(main: &'static str) -> Value {
 
 #[test]
 fn run_handles_deep_non_tail_recursion_without_native_stack() {
-    let main = "import io\nimport list\n\npub fn main() -> Unit {\n  io::print(sum(1_000_000).toString())\n  io::print(viaMap(100_000, [1]).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n\nfn viaMap(n: Int, one: List(Int)) -> Int {\n  match n {\n    0 -> 0\n    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })\n  }\n}\n";
+    let main = "import io\n\npub fn main() -> Unit {\n  io::print(sum(1_000_000).toString())\n  io::print(viaMap(100_000, [1]).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n\nfn viaMap(n: Int, one: List(Int)) -> Int {\n  match n {\n    0 -> 0\n    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })\n  }\n}\n";
     assert_eq!(
         run_on_small_stack(main),
         json!({ "status": "ok", "output": "500000500000\n100000\n" })

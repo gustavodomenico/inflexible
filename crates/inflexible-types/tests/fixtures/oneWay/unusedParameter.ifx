@@ -1,0 +1,8 @@
+pub fn greet(name: String, age: Int) -> String {
+  "hello, {name}"
+}
+
+// A method's receiver is a parameter too.
+pub fn constant(xs: List(Int)) -> Int {
+  0
+}

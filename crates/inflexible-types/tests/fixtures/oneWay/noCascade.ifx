@@ -1,0 +1,12 @@
+import list
+
+// A misspelled name is reported once: `total`, `helper` and the import of `list` are not also
+// reported as unused.
+pub fn sum(xs: List(Int)) -> Int {
+  let total = xs.fold(0, fn(acc, x) { acc + x })
+  totl + hlper(1) + lst::range(0, 1).length()
+}
+
+fn helper(n: Int) -> Int {
+  n
+}

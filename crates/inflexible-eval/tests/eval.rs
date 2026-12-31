@@ -16,8 +16,26 @@ fn project(files: &[(&str, &str)]) -> BTreeMap<String, String> {
         .collect()
 }
 
+/// The module a one-file program is loaded as: `main`, or the module of the type it declares
+/// (SPEC 4.1: `type Shape` lives in `shape.ifx`).
+fn module_of(source: &str) -> String {
+    source
+        .lines()
+        .find_map(|line| {
+            let rest = line.strip_prefix("pub ").unwrap_or(line);
+            let name = rest.strip_prefix("type ")?;
+            let name: String = name
+                .chars()
+                .take_while(char::is_ascii_alphanumeric)
+                .collect();
+            Some(name[..1].to_ascii_lowercase() + &name[1..])
+        })
+        .unwrap_or_else(|| "main".to_string())
+}
+
 fn load_one(source: &str) -> Program {
-    match load("main.ifx", &project(&[("main.ifx", source)])) {
+    let file = format!("{}.ifx", module_of(source));
+    match load(&file, &project(&[(&file, source)])) {
         Ok(program) => program,
         Err(errors) => panic!("unexpected errors: {}", render(&errors)),
     }
@@ -38,7 +56,14 @@ fn render(errors: &[FileErrors]) -> String {
 fn call_with(source: &str, name: &str, options: &RunOptions) -> Result<Value, Fatal> {
     let program = load_one(source);
     let mut host = BufferedHost::default();
-    call_function(&program, "main", name, Vec::new(), &mut host, options)
+    call_function(
+        &program,
+        &module_of(source),
+        name,
+        Vec::new(),
+        &mut host,
+        options,
+    )
 }
 
 /// Calls the zero-argument function `name` of a one-file program.
@@ -60,7 +85,7 @@ fn located_text<'a>(source: &'a str, fatal: &Fatal) -> &'a str {
         .location
         .as_ref()
         .expect("fatal errors have a location");
-    assert_eq!(module, "main");
+    assert_eq!(*module, module_of(source));
     &source[span.range()]
 }
 
@@ -747,7 +772,7 @@ pub fn main() -> Unit {
 }
 
 pub fn b() -> Unit {
-  Unit
+  hidden()
 }
 
 fn hidden() -> Unit {

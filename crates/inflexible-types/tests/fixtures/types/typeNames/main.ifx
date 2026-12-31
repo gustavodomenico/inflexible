@@ -5,5 +5,5 @@ pub fn today(d: Date) -> Order {
 }
 
 pub fn hidden(s: Secret) -> Int {
-  1
+  s.code
 }

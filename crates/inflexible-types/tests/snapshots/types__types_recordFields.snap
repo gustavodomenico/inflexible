@@ -2,20 +2,20 @@
 source: crates/inflexible-types/tests/types.rs
 description: recordFields
 ---
-main.ifx:6:25: field `age` of `User` is `Int`, found `String`
+user.ifx:6:25: field `age` of `User` is `Int`, found `String`
    |   User(name: name, age: "thirty")
    |                         ^^^^^^^^ `String`
    = at 2:22: field declared here
-main.ifx:10:26: `+` needs two values of the same type, found `Int` and `Float`
+user.ifx:10:26: `+` needs two values of the same type, found `Int` and `Float`
    |   User(..u, age: u.age + 1.0)
    |                          ^^^ `Float`
    = at 10:18: `Int`
    = help: operators never mix types: convert one side, with `.toFloat()` on the `Int` or `.round()` on the `Float`
-main.ifx:14:5: `User` has no field `nmae`
+user.ifx:14:5: `User` has no field `nmae`
    |   u.nmae
    |     ^^^^ unknown field
    = help: the fields of `User` are `name`, `age`
-main.ifx:18:5: `User` has no field `loud`
+user.ifx:18:5: `User` has no field `loud`
    |   u.loud
    |     ^^^^ unknown field
    = help: `loud` is a method: call it, `u.loud()`

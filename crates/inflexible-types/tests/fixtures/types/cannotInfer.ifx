@@ -1,5 +1,9 @@
 pub fn names() -> Int {
   let name = fn(p) { p.name }
   let add = fn(a, b) { a + b }
-  1
+  size(name) + size(add)
+}
+
+fn size(value: T) -> Int {
+  [value].length()
 }

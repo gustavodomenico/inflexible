@@ -48,7 +48,9 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
   live errors (decision 0018)
 - [x] Exhaustiveness of `match`: a `match` that misses a case or has an arm that can never match
   is a compile error (decision 0020)
-- [ ] "One way only" semantic rules, `inflexible fmt` (next)
+- [x] "One way only" semantic rules: unused names, imports and private declarations, shadowing,
+  lambdas that only forward their arguments, arms that only propagate a failure (decision 0021)
+- [ ] Canonical formatting and `inflexible fmt` (next)
 
 The full list of milestones is in [ROADMAP.md](ROADMAP.md).
 
@@ -63,7 +65,7 @@ source -> lexer -> parser -> AST -> resolver -> type checker -> IR -> backend
 | Crate | Responsibility |
 |---|---|
 | `crates/inflexible-syntax` | tokens, lexer, parser, AST with spans |
-| `crates/inflexible-types` | loading, module and name resolution into the IR, the type checker, stdlib declarations with their signatures; later the "one way only" rules |
+| `crates/inflexible-types` | loading, module and name resolution into the IR, the type checker, the semantic "one way only" rules, stdlib declarations with their signatures |
 | `crates/inflexible-eval` | interpreter and stdlib implementations; `Backend` trait shared with the future VM |
 | `crates/inflexible-cli` | `inflexible` binary (`run`, `test`, `check`, `debug`; `fmt` later) |
 | `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `checkProject`, `run`, `dumpAst`, `version`) |
@@ -72,8 +74,10 @@ The resolver (`inflexible-types`) produces an IR in which local values are frame
 top-level names are table indices; the interpreter runs it (decision 0014), and the future
 bytecode compiler can start from it. The resolver also records what each name means, and the
 type checker reads that table while it checks the syntax tree, so every error points at what was
-written (decision 0018). `check` and `run` share the same loader, resolver and type checker
-(decision 0016), so they report the same errors.
+written (decision 0018). The "one way" rules that need scopes (shadowing, unused locals) live in
+the resolver; those that need the method each call resolves to (unused private declarations and
+imports, forwarding lambdas) run right after the type checker (decision 0021). `check` and `run`
+share the same loader, resolver and type checker (decision 0016), so they report the same errors.
 
 ## Development
 
@@ -99,7 +103,7 @@ cargo run -p inflexible-cli -- --version
 | `inflexible --version`, `--help` | version and usage |
 
 Exit codes: `0` success, `1` compile errors or failed tests, `2` a fatal runtime error.
-`inflexible fmt` (SPEC 12.1) arrives with the "one way" rules (M6).
+`inflexible fmt` (SPEC 12.1) arrives with canonical formatting (M6b).
 
 To have `inflexible` on the `PATH` instead of `cargo run -p inflexible-cli --`:
 
@@ -135,7 +139,13 @@ cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
   names, modules that are not imported, private members, `user::contact(u)` instead of
   `u.contact()`, `1 + 2.0`, a wrong argument, a method the value's type does not have, `?` with
   the wrong error type, a `match` that misses a case or has an arm that can never match, ...)
-  without running anything, then `found N errors in M files` (exit code `1`) or
+  and the "one way" rules (decision 0021): an unused `let`, parameter, pattern binding or
+  import, a private function or constant nothing public reaches, a lambda parameter that should
+  be `_`, a name bound again while it is in scope, a lambda that only forwards its arguments
+  (`fn(n) { n.toString() }` instead of `int::toString`), an arm that only propagates a failure
+  (`Err(e) -> Err(e)` instead of `?`), a `match` nested in every arm of another on the same
+  expression, a constant computed by a call, and a module's type not named after the module. It
+  reports them without running anything, then `found N errors in M files` (exit code `1`) or
   `checked N files: no errors`. A folder (default: the current one) is a project root: every
   `.ifx` file under it is checked, `tests/` included, even files no `main` imports. A file is
   checked with the modules it imports; its folder is the project root (for a test file, the
@@ -179,7 +189,8 @@ workspace and deploys it to Firebase Hosting (`.github/workflows/deploy-playgrou
 - errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next):
   syntax, resolution and type errors across the files of the example (unknown names, missing
   imports, `1 + 2.0`, a wrong argument, a method the value does not have, a `match` that misses
-  a case...), checked together as you type;
+  a case, an unused name, a lambda that only forwards its arguments...), checked together as
+  you type;
 - the **Problems** tab lists the errors of every file of the example and jumps to them on click;
 - the **Syntax tree** tab shows the parsed tree of the current file;
 - **Run** (`Ctrl/Cmd + Enter`) sends every file of the example to the interpreter and runs `main`
@@ -197,8 +208,8 @@ unlimited.
 
 Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
 last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It
-reports the same errors as `inflexible check`, type and `match` errors included; checking an
-example takes about a millisecond.
+reports the same errors as `inflexible check`, type, `match` and "one way" errors included;
+checking an example takes well under a millisecond.
 
 ```sh
 cd playground

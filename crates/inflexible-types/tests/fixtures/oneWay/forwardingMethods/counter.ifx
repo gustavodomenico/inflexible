@@ -1,0 +1,15 @@
+pub type Counter {
+  Counter(count: Int, step: fn(Int) -> Int)
+}
+
+pub fn new(step: fn(Int) -> Int) -> Counter {
+  Counter(count: 0, step: step)
+}
+
+pub fn next(c: Counter) -> Counter {
+  Counter(..c, count: c.step(c.count))
+}
+
+pub fn nextAll(cs: List(Counter)) -> List(Counter) {
+  cs.map(fn(c) { c.next() })
+}

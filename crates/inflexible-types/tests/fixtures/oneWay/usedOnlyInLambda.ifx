@@ -1,0 +1,20 @@
+// `factor`, `offset` and `n` are only used inside lambdas, which counts as a use.
+pub fn scale(xs: List(Int), factor: Int) -> List(Int) {
+  let offset = 1
+  xs.map(fn(x) { x * factor + offset })
+}
+
+pub fn nested(o: Option(Int), xs: List(Int)) -> List(Int) {
+  match o {
+    Some(n) -> xs.map(fn(x) { [x].map(fn(y) { y + n }).length() })
+    None -> xs
+  }
+}
+
+// A name bound inside a lambda and never used is still an error.
+pub fn unusedInside(xs: List(Int)) -> List(Int) {
+  xs.map(fn(x) {
+    let wasted = x + 1
+    x
+  })
+}

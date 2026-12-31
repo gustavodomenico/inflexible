@@ -8,10 +8,15 @@
 //!
 //! The resolver also records what every name means ([`NameRef`], keyed by the span of the name)
 //! so the type checker (`typeck`), which runs next on the syntax tree, does not resolve names a
-//! second time (decision 0018). The "one way" rules (unused names, shadowing, formatting) are
-//! checked by a later milestone.
+//! second time (decision 0018).
+//!
+//! Some "one way" rules live here too, because they need the scopes (decision 0021): a name
+//! cannot be bound again while it is in scope (SPEC 5.2), every parameter, `let` and pattern
+//! binding is used, a constant is made of literals, constructors and operators over other
+//! constants (SPEC 4.9), and a module's type has the module's name (SPEC 4.1). The rules that
+//! need the method each call resolves to run after the type checker ([`crate::oneway`]).
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::str::FromStr;
 
 use inflexible_syntax::ast::{self, ExprKind, Ident, PatternKind};
@@ -99,6 +104,10 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
             in_constant: false,
             constant_refs: Vec::new(),
             names: Names::new(),
+            bindings: Vec::new(),
+            used: HashSet::new(),
+            excused: HashSet::new(),
+            unresolved: false,
         };
         lowerer.lower_module();
         let diagnostics = lowerer.diagnostics;
@@ -107,7 +116,7 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
     }
 
     // Pass 3: types, on the syntax tree, with the names resolved above.
-    let type_errors = crate::typeck::check(&crate::typeck::Input {
+    let checked = crate::typeck::check(&crate::typeck::Input {
         modules: &modules,
         symbols: &symbols,
         names: &names,
@@ -116,8 +125,20 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
         natives: &natives,
         prelude: &prelude,
     });
-    for (module, errors) in modules.iter_mut().zip(type_errors) {
+
+    // Pass 4: the "one way" rules that need the names and the method each call resolves to.
+    let rule_errors = crate::oneway::check(&crate::oneway::Input {
+        modules: &modules,
+        symbols: &symbols,
+        names: &names,
+        method_targets: &checked.method_targets,
+        functions: &builder.functions,
+        constants: &builder.constants,
+        prelude: &prelude,
+    });
+    for ((module, errors), rules) in modules.iter_mut().zip(checked.errors).zip(rule_errors) {
         module.diagnostics.extend(errors);
+        module.diagnostics.extend(rules);
     }
 
     let mut errors: Vec<FileErrors> = Vec::new();
@@ -331,6 +352,25 @@ fn declare_module(
     };
 
     if let Some(decl) = &module.ast.type_decl {
+        let expected = type_name_for(module.name());
+        // A file with syntax errors only reports those (decision 0013).
+        if decl.name.name != expected && !module.has_syntax_errors {
+            let own_file = format!(
+                "{}{}.ifx",
+                decl.name.name[..1].to_ascii_lowercase(),
+                &decl.name.name[1..]
+            );
+            errors.push(
+                Diagnostic::new(
+                    format!("the type of module `{}` must be named `{expected}`", module.name()),
+                    decl.name.span,
+                )
+                .with_label(format!("not `{expected}`"))
+                .with_help(format!(
+                    "a module's type has the module's name (SPEC 4.1): rename it to `{expected}`, or move it to its own file, `{own_file}`"
+                )),
+            );
+        }
         let mut constructors = HashMap::new();
         let mut constructor_spans: HashMap<&str, Span> = HashMap::new();
         for constructor in &decl.constructors {
@@ -448,6 +488,15 @@ fn declare_module(
     (symbols, errors)
 }
 
+/// The name of the type of a module: its name in PascalCase (`user` defines `User`).
+fn type_name_for(module: &str) -> String {
+    let mut chars = module.chars();
+    match chars.next() {
+        Some(first) => first.to_ascii_uppercase().to_string() + chars.as_str(),
+        None => String::new(),
+    }
+}
+
 /// Whether the first parameter of `function` has the module's own type (`fn contact(user:
 /// User)` in the module of `User`): such a function is a method (decision 0015).
 fn takes_receiver(function: &ast::FnDecl, decl: &ast::TypeDecl) -> bool {
@@ -519,6 +568,27 @@ struct Lowerer<'a> {
     constant_refs: Vec<(ConstId, Span)>,
     /// What each name of the module refers to, for the type checker.
     names: Names,
+    /// Every local binding of the top-level declaration being lowered, for the unused check.
+    bindings: Vec<(Ident, BindingKind)>,
+    /// The local bindings that some name refers to.
+    used: HashSet<Span>,
+    /// Bindings already part of another error (a name declared twice, or bound again): not
+    /// reported as unused too.
+    excused: HashSet<Span>,
+    /// The declaration being lowered has an unknown name, which may be a misspelled local: its
+    /// unused bindings are not reported.
+    unresolved: bool,
+}
+
+/// What introduced a local name, which decides how an unused one is fixed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BindingKind {
+    Param,
+    Let,
+    LambdaParam,
+    Pattern,
+    /// `..rest` in a list pattern.
+    Rest,
 }
 
 impl Lowerer<'_> {
@@ -554,6 +624,13 @@ impl Lowerer<'_> {
             let body = self.lower_expr(&decl.value);
             let scope = self.scopes.pop().unwrap_or_default();
             self.in_constant = false;
+            self.check_constant_value(&decl.value);
+            // A constant has no parameters or `let`s; the names a wrong value binds (in a lambda
+            // or a `match`, already reported) are not checked for use.
+            self.bindings.clear();
+            self.used.clear();
+            self.excused.clear();
+            self.unresolved = false;
             let constant = &mut self.builder.constants[id as usize];
             if constant.span == decl.span {
                 constant.body = body;
@@ -584,15 +661,119 @@ impl Lowerer<'_> {
                         .with_secondary(*first, "first declared here")
                         .with_help("give each parameter its own name"),
                     );
+                    self.excused.insert(*first);
+                    self.bind_unchecked(&param.name, BindingKind::Param);
+                } else {
+                    self.bind(&param.name, BindingKind::Param);
                 }
                 params.insert(&param.name.name, param.name.span);
-                self.bind(&param.name);
             }
             let body = self.lower_block(&decl.body);
             let scope = self.scopes.pop().unwrap_or_default();
             let function = &mut self.builder.functions[id as usize];
             function.body = body;
             function.frame_size = scope.next_slot;
+            self.report_unused_bindings();
+        }
+    }
+
+    /// Reports the bindings of the declaration just lowered that nothing uses (SPEC 1: nothing
+    /// may be left over), unless the declaration has an unknown name, which may be a misspelled
+    /// use of one of them.
+    fn report_unused_bindings(&mut self) {
+        let bindings = std::mem::take(&mut self.bindings);
+        if !std::mem::take(&mut self.unresolved) {
+            for (ident, kind) in &bindings {
+                if !self.used.contains(&ident.span) && !self.excused.contains(&ident.span) {
+                    self.diagnostics.push(unused_binding(ident, *kind));
+                }
+            }
+        }
+        self.used.clear();
+        self.excused.clear();
+    }
+
+    /// A constant is made of literals, constructors and operators over other constants (SPEC
+    /// 4.9): no calls, lambdas, `match`, field reads or functions as values. Reports the
+    /// outermost part of the value that is not.
+    fn check_constant_value(&mut self, expr: &ast::Expr) {
+        let reason = match &expr.kind {
+            ExprKind::Int(_) | ExprKind::Float(_) | ExprKind::Error | ExprKind::Try(_) => None,
+            ExprKind::String(parts) => {
+                for part in parts {
+                    if let ast::StringPart::Interpolation(inner) = part {
+                        self.check_constant_value(inner);
+                    }
+                }
+                None
+            }
+            ExprKind::Name(ident) | ExprKind::Qualified { name: ident, .. } => {
+                match self.names.get(&ident.span) {
+                    Some(NameRef::Function(_) | NameRef::Native(_)) => Some((
+                        format!("`{}` is a function, not a constant", self.text(expr.span)),
+                        "a function",
+                    )),
+                    _ => None,
+                }
+            }
+            ExprKind::Constructor { args, .. } => {
+                match args {
+                    ast::ConstructorArgs::None => {}
+                    ast::ConstructorArgs::Positional(value) => self.check_constant_value(value),
+                    ast::ConstructorArgs::Fields { base, fields } => {
+                        if let Some(base) = base {
+                            self.check_constant_value(base);
+                        }
+                        for field in fields {
+                            self.check_constant_value(&field.value);
+                        }
+                    }
+                }
+                None
+            }
+            ExprKind::List { items, rest } => {
+                for item in items {
+                    self.check_constant_value(item);
+                }
+                if let Some(rest) = rest {
+                    self.check_constant_value(rest);
+                }
+                None
+            }
+            ExprKind::Unary { operand, .. } => {
+                self.check_constant_value(operand);
+                None
+            }
+            ExprKind::Binary { left, right, .. } => {
+                self.check_constant_value(left);
+                self.check_constant_value(right);
+                None
+            }
+            ExprKind::Group(inner) => {
+                self.check_constant_value(inner);
+                None
+            }
+            ExprKind::Call { .. } => {
+                Some(("a constant cannot call a function".to_string(), "a call"))
+            }
+            ExprKind::Lambda { .. } => {
+                Some(("a constant cannot be a lambda".to_string(), "a lambda"))
+            }
+            ExprKind::Match { .. } => {
+                Some(("a constant cannot use `match`".to_string(), "a `match`"))
+            }
+            ExprKind::Field { .. } => {
+                Some(("a constant cannot read a field".to_string(), "a field read"))
+            }
+        };
+        if let Some((message, label)) = reason {
+            self.error(
+                Diagnostic::new(message, expr.span)
+                    .with_label(format!("{label} in a constant"))
+                    .with_help(
+                        "a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function",
+                    ),
+            );
         }
     }
 
@@ -643,11 +824,67 @@ impl Lowerer<'_> {
             .expect("lowering always happens inside a scope")
     }
 
-    fn bind(&mut self, name: &Ident) -> Slot {
+    /// Binds a local name, reporting it when the name is already in scope (SPEC 5.2: no
+    /// shadowing, not even in lambdas and `match` arms).
+    fn bind(&mut self, name: &Ident, kind: BindingKind) -> Slot {
+        let local = self
+            .scopes
+            .iter()
+            .rev()
+            .find_map(|scope| {
+                scope
+                    .bindings
+                    .iter()
+                    .rev()
+                    .find(|(n, _, _)| *n == name.name)
+            })
+            .map(|(_, _, span)| *span);
+        if let Some(first) = local {
+            self.excused.insert(first);
+            self.error(
+                Diagnostic::new(format!("`{}` is already bound", name.name), name.span)
+                    .with_label("bound again")
+                    .with_secondary(first, "first bound here")
+                    .with_help(
+                        "choose another name: a name cannot be bound again while it is in scope, not even in a lambda or a `match` arm (SPEC 5.2)",
+                    ),
+            );
+        } else if let Some((what, span)) = self.top_level_named(&name.name) {
+            self.error(
+                Diagnostic::new(
+                    format!("`{}` is already the name of a {what} of this module", name.name),
+                    name.span,
+                )
+                .with_label("bound again")
+                .with_secondary(span, format!("{what} declared here"))
+                .with_help(
+                    "choose another name: a local name cannot hide a function or constant of its module (SPEC 5.2)",
+                ),
+            );
+        }
+        self.bind_unchecked(name, kind)
+    }
+
+    /// Binds a local name whose clash is already reported.
+    fn bind_unchecked(&mut self, name: &Ident, kind: BindingKind) -> Slot {
+        self.bindings.push((name.clone(), kind));
         let scope = self.scope();
         let slot = scope.new_slot();
         scope.bindings.push((name.name.clone(), slot, name.span));
         slot
+    }
+
+    /// A function or constant of the current module called `name`: what it is and where its
+    /// name is declared.
+    fn top_level_named(&self, name: &str) -> Option<(&'static str, Span)> {
+        let ast = &self.current().ast;
+        if let Some(decl) = ast.functions.iter().find(|f| f.name.name == name) {
+            return Some(("function", decl.name.span));
+        }
+        ast.consts
+            .iter()
+            .find(|c| c.name.name == name)
+            .map(|decl| ("constant", decl.name.span))
     }
 
     fn mark(&mut self) -> usize {
@@ -692,7 +929,7 @@ impl Lowerer<'_> {
             match line {
                 ast::Line::Let { name, value, .. } => {
                     let value = self.lower_expr(value);
-                    let slot = self.bind(name);
+                    let slot = self.bind(name, BindingKind::Let);
                     lines.push(Line::Let(slot, value));
                 }
                 ast::Line::Expr(expr) => lines.push(Line::Expr(self.lower_expr(expr))),
@@ -943,6 +1180,7 @@ impl Lowerer<'_> {
     fn lower_name(&mut self, ident: &Ident) -> Expr {
         let depth = self.scopes.len() - 1;
         if let Some((slot, binding)) = self.lookup_local(&ident.name, depth) {
+            self.used.insert(binding);
             self.names.insert(ident.span, NameRef::Local(binding));
             return Expr::Local(slot);
         }
@@ -960,6 +1198,7 @@ impl Lowerer<'_> {
         if self.own_symbols().incomplete {
             return self.placeholder();
         }
+        self.unresolved = true;
         let mut diagnostic = Diagnostic::new(format!("unknown name `{}`", ident.name), ident.span)
             .with_label("not defined");
         if let Some(module) = self.imported_module_with(&ident.name) {
@@ -1467,9 +1706,12 @@ impl Lowerer<'_> {
                             .with_secondary(*first, "first declared here")
                             .with_help("give each parameter its own name"),
                         );
+                        self.excused.insert(*first);
+                        self.bind_unchecked(ident, BindingKind::LambdaParam);
+                    } else {
+                        self.bind(ident, BindingKind::LambdaParam);
                     }
                     names.insert(&ident.name, ident.span);
-                    self.bind(ident);
                 }
                 ast::LambdaParam::Ignored(_) => {
                     self.scope().new_slot();
@@ -1536,19 +1778,28 @@ impl Lowerer<'_> {
 
     // ----- Patterns -------------------------------------------------------------------------
 
-    fn bind_pattern_name(&mut self, ident: &Ident, bound: &mut HashMap<String, Span>) -> Slot {
-        if let Some(first) = bound.get(&ident.name) {
+    fn bind_pattern_name(
+        &mut self,
+        ident: &Ident,
+        kind: BindingKind,
+        bound: &mut HashMap<String, Span>,
+    ) -> Slot {
+        let slot = if let Some(&first) = bound.get(&ident.name) {
             self.error(
                 Diagnostic::new(
                     format!("`{}` is bound twice in this arm", ident.name),
                     ident.span,
                 )
-                .with_secondary(*first, "first bound here")
+                .with_secondary(first, "first bound here")
                 .with_help("give each binding its own name"),
             );
-        }
+            self.excused.insert(first);
+            self.bind_unchecked(ident, kind)
+        } else {
+            self.bind(ident, kind)
+        };
         bound.insert(ident.name.clone(), ident.span);
-        self.bind(ident)
+        slot
     }
 
     fn lower_pattern(
@@ -1558,7 +1809,9 @@ impl Lowerer<'_> {
     ) -> Pattern {
         match &pattern.kind {
             PatternKind::Wildcard | PatternKind::Error => Pattern::Wildcard,
-            PatternKind::Bind(ident) => Pattern::Bind(self.bind_pattern_name(ident, bound)),
+            PatternKind::Bind(ident) => {
+                Pattern::Bind(self.bind_pattern_name(ident, BindingKind::Pattern, bound))
+            }
             PatternKind::Int(digits) => match BigInt::from_str(digits) {
                 Ok(n) => Pattern::Literal(self.builder.literal(Literal::Int(n))),
                 Err(_) => {
@@ -1572,7 +1825,9 @@ impl Lowerer<'_> {
             PatternKind::List { items, rest } => {
                 let items = items.iter().map(|p| self.lower_pattern(p, bound)).collect();
                 let rest = rest.as_ref().map(|rest| match &rest.kind {
-                    PatternKind::Bind(ident) => Rest::Bind(self.bind_pattern_name(ident, bound)),
+                    PatternKind::Bind(ident) => {
+                        Rest::Bind(self.bind_pattern_name(ident, BindingKind::Rest, bound))
+                    }
                     _ => Rest::Ignore,
                 });
                 Pattern::List { items, rest }
@@ -1750,6 +2005,38 @@ fn unknown_field(ctor: &str, field: &str, span: Span, fields: &[String]) -> Diag
 fn field_list(fields: &[String], suffix: &str) -> String {
     let parts: Vec<String> = fields.iter().map(|f| format!("{f}{suffix}")).collect();
     parts.join(", ")
+}
+
+/// An unused local name, with the fix that fits what introduced it.
+fn unused_binding(ident: &Ident, kind: BindingKind) -> Diagnostic {
+    let name = &ident.name;
+    let (message, help) = match kind {
+        BindingKind::Param => (
+            format!("parameter `{name}` is never used"),
+            "remove it, or use it: a top-level function has no unused parameters (SPEC 1)"
+                .to_string(),
+        ),
+        BindingKind::Let => (
+            format!("`{name}` is never used"),
+            format!("remove the `let`, or use `{name}`"),
+        ),
+        BindingKind::LambdaParam => (
+            format!("parameter `{name}` is never used"),
+            "rename it to `_`: a lambda names the parameters it does not use `_` (SPEC 4.8)"
+                .to_string(),
+        ),
+        BindingKind::Pattern => (
+            format!("`{name}` is never used"),
+            format!("write `_` instead of `{name}`, or use it"),
+        ),
+        BindingKind::Rest => (
+            format!("`{name}` is never used"),
+            format!("write `.._` instead of `..{name}`, or use it"),
+        ),
+    };
+    Diagnostic::new(message, ident.span)
+        .with_label("never used")
+        .with_help(help)
 }
 
 fn plural(count: usize, word: &str) -> String {

@@ -102,7 +102,6 @@ fn name(day: Weekday) -> String {
 #[test]
 fn instants_convert_to_local_dates_and_times_with_a_zone() {
     let source = "\
-import date
 import duration
 import instant
 import io

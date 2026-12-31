@@ -1,0 +1,24 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: forwardingLambda
+---
+main.ifx:5:10: this lambda only passes its parameters on to `double`
+   |   xs.map(fn(x) { double(x) })
+   |          ^^^^^^^^^^^^^^^^^^^ the same as `double`
+   = help: pass `double` directly (SPEC 4.8)
+main.ifx:9:73: this lambda only passes its parameters on to `flat`
+   |   xs.map(fn(n) { list::range(0, n) }).map(fn(r) { r }).append([[1]].map(fn(ys) { flat(ys) }))
+   |                                                                         ^^^^^^^^^^^^^^^^^^^ the same as `flat`
+   = help: pass `flat` directly (SPEC 4.8)
+main.ifx:14:13: this lambda only passes its parameters on to `list::range`
+   |     True -> fn(start, end) { list::range(start, end) }
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same as `list::range`
+   = help: pass `list::range` directly (SPEC 4.8)
+main.ifx:20:10: this lambda only passes its parameters on to `int::toString`
+   |   xs.map(fn(n) { n.toString() })
+   |          ^^^^^^^^^^^^^^^^^^^^^^ the same as `int::toString`
+   = help: pass `int::toString` directly (SPEC 4.8)
+main.ifx:24:11: this lambda only passes its parameters on to `int::compare`
+   |   xs.sort(fn(a, b) { a.compare(b) })
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^ the same as `int::compare`
+   = help: pass `int::compare` directly (SPEC 4.8)

@@ -1,0 +1,13 @@
+pub fn total(prices: List(Int)) -> Int {
+  let count = prices.length()
+  let sum = prices.fold(0, fn(acc, price) { acc + price })
+  sum
+}
+
+pub fn nested(xs: List(Int)) -> List(Int) {
+  xs.map(fn(x) {
+    let doubled = x * 2
+    let tripled = x * 3
+    doubled
+  })
+}

@@ -169,12 +169,12 @@ fn a_file_with_the_name_of_a_stdlib_module_is_reported() {
 #[test]
 fn type_names_are_unique_in_the_whole_project() {
     let errors = check_all(&[
-        ("tests/aTest.ifx", "type Fixture {\n  Fixture\n}\n"),
-        ("tests/bTest.ifx", "type Fixture {\n  Fixture\n}\n"),
+        ("a/fixture.ifx", "pub type Fixture {\n  Fixture\n}\n"),
+        ("b/fixture.ifx", "pub type Fixture {\n  Fixture\n}\n"),
     ]);
     assert_eq!(
         render(&errors),
-        ["tests/bTest.ifx:1:6: type `Fixture` is also declared in module `tests::aTest`"]
+        ["b/fixture.ifx:1:10: type `Fixture` is also declared in module `a::fixture`"]
     );
 }
 

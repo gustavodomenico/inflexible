@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedPatternBinding
+---
+main.ifx:3:10: `value` is never used
+   |     Some(value) -> True
+   |          ^^^^^ never used
+   = help: write `_` instead of `value`, or use it
+main.ifx:11:14: `rest` is never used
+   |     [head, ..rest] -> head
+   |              ^^^^ never used
+   = help: write `.._` instead of `..rest`, or use it
+main.ifx:18:9: `reason` is never used
+   |     Err(reason) -> "failed"
+   |         ^^^^^^ never used
+   = help: write `_` instead of `reason`, or use it

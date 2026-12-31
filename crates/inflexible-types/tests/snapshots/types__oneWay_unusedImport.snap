@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedImport
+---
+main.ifx:1:1: `int` is imported but never used
+   | import int
+   | ^^^^^^^^^^ never used
+   = help: remove this import (method calls need no import, SPEC 4.3)
+main.ifx:3:1: `list` is imported but never used
+   | import list
+   | ^^^^^^^^^^^ never used
+   = help: remove this import (method calls need no import, SPEC 4.3)

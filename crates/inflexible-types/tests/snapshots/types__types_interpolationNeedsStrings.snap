@@ -2,15 +2,15 @@
 source: crates/inflexible-types/tests/types.rs
 description: interpolationNeedsStrings
 ---
-main.ifx:6:5: interpolated values must be `String`, found `Int`
+point.ifx:6:5: interpolated values must be `String`, found `Int`
    |   "{age} years at {p} ({ok})"
    |     ^^^ `Int`
    = help: convert it with `.toString()`
-main.ifx:6:20: interpolated values must be `String`, found `Point`
+point.ifx:6:20: interpolated values must be `String`, found `Point`
    |   "{age} years at {p} ({ok})"
    |                    ^ `Point`
    = help: convert it with `.toString()`
-main.ifx:6:25: interpolated values must be `String`, found `Bool`
+point.ifx:6:25: interpolated values must be `String`, found `Bool`
    |   "{age} years at {p} ({ok})"
    |                         ^^ `Bool`
    = help: there is no implicit conversion to `String`

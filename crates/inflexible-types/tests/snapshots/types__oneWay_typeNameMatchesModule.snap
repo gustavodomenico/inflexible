@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: typeNameMatchesModule
+---
+user.ifx:1:10: the type of module `user` must be named `User`
+   | pub type Person {
+   |          ^^^^^^ not `User`
+   = help: a module's type has the module's name (SPEC 4.1): rename it to `User`, or move it to its own file, `person.ifx`

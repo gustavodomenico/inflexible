@@ -1,0 +1,49 @@
+import int
+import list
+
+pub fn doubled(xs: List(Int)) -> List(Int) {
+  xs.map(fn(x) { double(x) })
+}
+
+pub fn ranges(xs: List(Int)) -> List(List(Int)) {
+  xs.map(fn(n) { list::range(0, n) }).map(fn(r) { r }).append([[1]].map(fn(ys) { flat(ys) }))
+}
+
+pub fn spans(a: Int, b: Int) -> fn(Int, Int) -> List(Int) {
+  match a < b {
+    True -> fn(start, end) { list::range(start, end) }
+    False -> fn(start, end) { list::range(end, start) }
+  }
+}
+
+pub fn texts(xs: List(Int)) -> List(String) {
+  xs.map(fn(n) { n.toString() })
+}
+
+pub fn order(xs: List(Int)) -> List(Int) {
+  xs.sort(fn(a, b) { a.compare(b) })
+}
+
+// Not forwarding: arguments in another order, extra arguments, a call on the result, the
+// function being a parameter, and a parameter named `_`.
+pub fn others(xs: List(Int), f: fn(Int) -> Int) -> List(Int) {
+  let reversed = xs.sort(fn(a, b) { b.compare(a) })
+  let lengths = xs.map(fn(n) { n.toString().length() })
+  let applied = [f].map(fn(g) { g(1) })
+  let shifted = xs.map(fn(n) { add(n, 1) })
+  let ignored = xs.fold(0, fn(_, x) { double(x) })
+  let absolute = xs.map(int::absolute)
+  reversed.append(lengths).append(applied).append(shifted).append(absolute).append([ignored])
+}
+
+fn double(x: Int) -> Int {
+  x * 2
+}
+
+fn add(a: Int, b: Int) -> Int {
+  a + b
+}
+
+fn flat(ys: List(Int)) -> List(Int) {
+  ys
+}

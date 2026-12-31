@@ -1,0 +1,27 @@
+import list
+
+pub let name: String = "inflexible"
+
+pub let banner: String = "{name}!"
+
+pub let sizes: List(Int) = [1, 2, -3 * 4]
+
+pub let some: Option(Int) = Some(1 + 2)
+
+pub let computed: Int = double(2)
+
+pub let counted: Int = sizes.length()
+
+pub let twice: fn(Int) -> Int = double
+
+pub let adder: fn(Int) -> Int = fn(x) { x + 1 }
+
+pub let picked: Int = match 1 {
+  _ -> 2
+}
+
+pub let range: List(Int) = list::range(0, 3)
+
+pub fn double(x: Int) -> Int {
+  x * 2
+}

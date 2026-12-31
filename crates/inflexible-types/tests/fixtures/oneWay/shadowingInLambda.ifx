@@ -1,0 +1,13 @@
+pub fn scale(xs: List(Int), factor: Int) -> List(Int) {
+  xs.map(fn(factor) { factor * 2 })
+}
+
+pub fn sums(xss: List(List(Int))) -> List(Int) {
+  let total = 0
+  xss.map(fn(xs) { xs.fold(total, fn(total, x) { total + x }) })
+}
+
+// Two lambdas side by side may use the same name: neither is in the other's scope.
+pub fn both(xs: List(Int)) -> List(Int) {
+  xs.map(fn(x) { x + 1 }).map(fn(x) { x * 2 })
+}

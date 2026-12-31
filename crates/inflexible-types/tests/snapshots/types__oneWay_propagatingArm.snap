@@ -1,0 +1,20 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: propagatingArm
+---
+main.ifx:4:5: the arm `Err(reason) -> Err(reason)` only propagates the failure
+   |     Err(reason) -> Err(reason)
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^ rebuilds the failure it matched
+   = help: use `?` instead: `let value = subject?` returns the failure from the function and gives the value inside (SPEC 5.6)
+main.ifx:11:5: the arm `None -> None` only propagates the failure
+   |     None -> None
+   |     ^^^^^^^^^^^^ rebuilds the failure it matched
+   = help: use `?` instead: `let value = subject?` returns the failure from the function and gives the value inside (SPEC 5.6)
+main.ifx:18:5: the arm `Err(e), _ -> Err(e)` only propagates the failure
+   |     Err(e), _ -> Err(e)
+   |     ^^^^^^^^^^^^^^^^^^^ rebuilds the failure it matched
+   = help: use `?` instead: `let value = subject?` returns the failure from the function and gives the value inside (SPEC 5.6)
+main.ifx:19:5: the arm `_, Err(e) -> Err(e)` only propagates the failure
+   |     _, Err(e) -> Err(e)
+   |     ^^^^^^^^^^^^^^^^^^^ rebuilds the failure it matched
+   = help: use `?` instead: `let value = subject?` returns the failure from the function and gives the value inside (SPEC 5.6)

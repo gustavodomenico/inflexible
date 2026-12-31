@@ -1,0 +1,7 @@
+pub type Person {
+  Person(name: String)
+}
+
+pub fn new(name: String) -> Person {
+  Person(name: name)
+}

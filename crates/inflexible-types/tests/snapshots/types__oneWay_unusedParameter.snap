@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedParameter
+---
+main.ifx:1:28: parameter `age` is never used
+   | pub fn greet(name: String, age: Int) -> String {
+   |                            ^^^ never used
+   = help: remove it, or use it: a top-level function has no unused parameters (SPEC 1)
+main.ifx:6:17: parameter `xs` is never used
+   | pub fn constant(xs: List(Int)) -> Int {
+   |                 ^^ never used
+   = help: remove it, or use it: a top-level function has no unused parameters (SPEC 1)

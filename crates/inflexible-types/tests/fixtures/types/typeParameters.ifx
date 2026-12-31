@@ -7,7 +7,9 @@ pub fn wrap(n: Int) -> Box(String) {
 }
 
 pub fn bad(xs: List, n: Int(String)) -> Option(Int, Int) {
-  None
+  match xs, n {
+    _, _ -> None
+  }
 }
 
 pub fn generic(x: T) -> Int {
@@ -15,5 +17,7 @@ pub fn generic(x: T) -> Int {
 }
 
 pub fn same(x: T, y: U) -> T {
-  y
+  match x {
+    _ -> y
+  }
 }

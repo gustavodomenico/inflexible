@@ -63,9 +63,11 @@ fn key(e: Entry(String, Int)) -> String {
 #[test]
 fn errors_inside_callbacks_point_at_the_lambda() {
     let source = "\
+import io
+
 pub fn main() -> Unit {
   let xs = [1, 0].map(fn(x) { 10 / x })
-  Unit
+  io::print(xs.length().toString())
 }
 ";
     let (_, result) = run(source, &RunOptions::default());
@@ -80,12 +82,13 @@ pub fn main() -> Unit {
 fn native_errors_point_at_the_call() {
     let source = "\
 import date
+import io
 
 pub fn main() -> Unit {
   match date::new(9999, 12, 31) {
     Ok(last) -> {
       let next = last.addDays(1)
-      Unit
+      io::print(next.toString())
     }
     Err(_) -> Unit
   }
@@ -106,9 +109,10 @@ pub fn main() -> Unit {
 #[test]
 fn recursion_through_natives_counts_depth() {
     let source = "\
+import io
+
 pub fn main() -> Unit {
-  let n = depth(1000)
-  Unit
+  io::print(depth(1000).toString())
 }
 
 fn depth(n: Int) -> Int {
@@ -279,7 +283,7 @@ fn errorOf(r: Result(Int, Int)) -> Int {
 import io
 
 pub fn main() -> Unit {
-  let found = [1, 2, 3].map(fn(x) { half(x) })
+  let found = [1, 2, 3].map(half)
   io::print(found.map(fn(o) { o.withDefault(-1).toString() }).join(\",\"))
 }
 
@@ -335,23 +339,18 @@ fn nested_native_callbacks_are_limited() {
     // `sort` calls its comparison natively: sorting inside the comparison nests callbacks.
     let source = "\
 import io
-import list
-import order
 
 pub fn main() -> Unit {
   io::print(depth(150).toString())
   io::print(depth(300).toString())
 }
 
+// The comparison sorts again, one level down (and ignores the result).
 fn depth(n: Int) -> Int {
   match n {
     0 -> 0
-    _ -> [n, n - 1].sort(fn(a, b) { compare(a, b, depth(n - 1)) }).length()
+    _ -> [n, n - 1].sort(fn(a, b) { a.compare(b + depth(n - 1) * 0) }).length()
   }
-}
-
-fn compare(a: Int, b: Int, ignored: Int) -> Order {
-  a.compare(b)
 }
 ";
     assert_eq!(inflexible_eval::MAX_CALLBACK_DEPTH, 200);

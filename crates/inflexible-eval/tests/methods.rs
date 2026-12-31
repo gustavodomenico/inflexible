@@ -189,17 +189,27 @@ pub fn checks() -> List(Bool) {
 
 #[test]
 fn a_function_in_a_field_is_called_like_a_method() {
-    let main = "\
-type Counter {
+    let counter = "\
+pub type Counter {
   Counter(step: fn(Int) -> Int, start: Int)
 }
 
+pub fn new(step: fn(Int) -> Int, start: Int) -> Counter {
+  Counter(step: step, start: start)
+}
+";
+    let main = "\
+import counter
+
 pub fn next() -> Int {
-  let c = Counter(step: fn(n) { n + 2 }, start: 1)
+  let c = counter::new(fn(n) { n + 2 }, 1)
   c.step(c.start)
 }
 ";
-    assert_eq!(value(&[("main.ifx", main)], "next"), Value::int(3));
+    assert_eq!(
+        value(&[("main.ifx", main), ("counter.ifx", counter)], "next"),
+        Value::int(3)
+    );
 }
 
 #[test]

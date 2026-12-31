@@ -1,0 +1,19 @@
+import int
+import io
+import list
+import order
+import shape
+
+// `int` is only used by a method call, which needs no import; `list` is not used at all.
+pub fn main() -> Unit {
+  io::print(describe(shape::square(2)))
+  io::print(3.toString())
+}
+
+// `shape` is used as a prefix and as a type name; `order` only in a pattern.
+fn describe(s: Shape) -> String {
+  match s.side.compare(2) {
+    order::Less -> "small"
+    _ -> "large"
+  }
+}

@@ -1,0 +1,28 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: constantValues
+---
+main.ifx:11:25: a constant cannot call a function
+   | pub let computed: Int = double(2)
+   |                         ^^^^^^^^^ a call in a constant
+   = help: a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function
+main.ifx:13:24: a constant cannot call a function
+   | pub let counted: Int = sizes.length()
+   |                        ^^^^^^^^^^^^^^ a call in a constant
+   = help: a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function
+main.ifx:15:33: `double` is a function, not a constant
+   | pub let twice: fn(Int) -> Int = double
+   |                                 ^^^^^^ a function in a constant
+   = help: a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function
+main.ifx:17:33: a constant cannot be a lambda
+   | pub let adder: fn(Int) -> Int = fn(x) { x + 1 }
+   |                                 ^^^^^^^^^^^^^^^ a lambda in a constant
+   = help: a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function
+main.ifx:19:23: a constant cannot use `match`
+   | pub let picked: Int = match 1 {
+   |                       ^^^^^^^^^ a `match` in a constant
+   = help: a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function
+main.ifx:23:28: a constant cannot call a function
+   | pub let range: List(Int) = list::range(0, 3)
+   |                            ^^^^^^^^^^^^^^^^^ a call in a constant
+   = help: a constant is made only of literals, constructors and operators over other constants (SPEC 4.9); to compute a value, write a function

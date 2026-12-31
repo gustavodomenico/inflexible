@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: redundantNesting
+---
+main.ifx:3:19: every arm of this `match` matches `b` again
+   |     True -> match b {
+   |                   ^ the same `match` in every arm
+   = at 2:9: the outer `match`
+   = help: write a single `match` with multiple subjects: `match a, b { ... }` (SPEC 5.3)
+main.ifx:16:16: every arm of this `match` matches `n % 5` again
+   |     0 -> match n % 5 {
+   |                ^^^^^ the same `match` in every arm
+   = at 15:9: the outer `match`
+   = help: write a single `match` with multiple subjects: `match n % 3, n % 5 { ... }` (SPEC 5.3)

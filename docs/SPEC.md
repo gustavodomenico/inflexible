@@ -19,7 +19,12 @@ Source files use the `.ifx` extension.
 Direct consequences:
 
 - **There are no warnings.** Code is either correct or a compile error.
-- **Nothing may be left over.** An unused variable, parameter or import is an error.
+- **Nothing may be left over.** An unused `let`, parameter, pattern binding or import is an
+  error, and so is a private function or constant that no public declaration of its module uses,
+  directly or through other declarations (a function that only calls itself is unused). A lambda
+  names a parameter it does not use `_` (4.8), and a pattern writes `_` for a value it does not
+  use (5.4); a top-level function has no unused parameters. Public declarations are the module's
+  interface and are never reported (decision 0021).
 - **Layout is unique too.** Code that is not in canonical format does not compile (section 8).
 - When a future decision has two reasonable alternatives, the one that keeps a single way of
   expressing the idea wins.
@@ -221,7 +226,8 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
 - The project root is the folder of the file passed to `inflexible run`.
 - Subfolders form paths: `geometry/shape.ifx` is imported as `import geometry::shape`.
 - A module has **at most one type**, and that type has the module name in PascalCase
-  (`user.ifx` defines `User`). A module may have no type at all.
+  (`user.ifx` defines `User`). This holds for every file, `main.ifx` and tests included. A module
+  may have no type at all.
 
 ### 4.2 Imports
 
@@ -240,6 +246,9 @@ import user
   a stdlib module.
 - Circular imports are an error: dependencies form a tree.
 - `import user` also makes the type name `User` available, without prefix, in type positions.
+- An import that is never used is an error. A module is used when one of its names is written
+  with its prefix (`list::range`, `shape::Circle(...)` in a pattern) or when its type is named
+  in a type position. A method call does not use an import (4.3).
 
 ### 4.3 How names are written: context decides
 
@@ -341,8 +350,14 @@ xs.map(fn(x) { x * 2 })
   value is an error, there is no other way.
 - The body is always a block in braces.
 - Lambdas capture variables from the enclosing scope (closures).
-- A lambda whose body is only a call to a function with the same parameters, in the same order,
-  is an error: pass the function directly (`xs.map(int::toString)`).
+- A lambda whose body is only a call that receives the lambda's parameters, all of them,
+  unchanged and in the same order, is an error: pass the function directly. This covers a
+  function by name (`fn(x) { double(x) }` is `double`, `fn(a, b) { list::range(a, b) }` is
+  `list::range`), a local function value, a method called on the first parameter
+  (`fn(n) { n.toString() }` is `int::toString`, `fn(a, b) { a.compare(b) }` is `int::compare`)
+  and a function stored in a field (`fn(x) { counter.step(x) }` is `counter.step`). It does not
+  cover arguments in another order (`fn(a, b) { b.compare(a) }`), extra arguments, a parameter
+  named `_`, or a function that is itself a parameter.
 
 ### 4.9 Constants
 
@@ -351,7 +366,10 @@ pub let maxAge: Int = 150
 ```
 
 A top-level `let`, with a mandatory type and a value made only of literals, constructors and
-operators over other constants.
+operators over other constants. Literals include lists and strings that interpolate constants;
+the other constants may belong to the module, to another module or to the stdlib
+(`float::pi`). A call (a method call included), a lambda, a `match`, a field read or a function
+used as a value is an error: to compute a value, write a function.
 
 ### 4.10 Entry point
 
@@ -381,7 +399,10 @@ let total = price * quantity
 - Every binding is immutable. There is no `mut` and no assignment.
 - `let` binds a single name; taking values apart is the job of `match`.
 - **No shadowing:** a name cannot be bound again in the same function, not even in inner scopes
-  (lambdas, `match` arms).
+  (lambdas, `match` arms). A parameter, `let`, lambda parameter or pattern binding cannot have
+  the name of one that is in scope where it is bound, nor of a function or constant of its
+  module. Names in sibling scopes do not clash: two lambdas side by side, or two arms of a
+  `match`, may each bind `x`.
 
 ### 5.3 `match`
 
@@ -426,7 +447,8 @@ match age >= 18 {
   least one `let`; a block with a single expression is an error.
 - **Redundant nesting is an error:** when every arm of a `match` is a `match` on the same
   expression, and that expression uses nothing bound by the outer pattern, the compiler requires
-  a single `match` with multiple subjects.
+  a single `match` with multiple subjects. "The same" means written the same, apart from spaces,
+  line breaks and parentheses; an arm whose body is a block is not a `match`.
 
 ### 5.4 Patterns
 
@@ -442,6 +464,7 @@ match age >= 18 {
 
 - Constructor patterns list **every** field, always by name. Use `_` to ignore a field:
   `Rect(width: w, height: _)`.
+- A name bound by a pattern must be used in its arm; otherwise write `_` (`.._` for a rest).
 - Prelude constructors have positional fields: `Some(x)`, `Ok(v)`, `Err(e)`.
 - In lists, `..` only appears at the end and is always followed by a name or `_`.
 - For exhaustiveness, lists are told apart by length: `[]` and `[first, ..rest]` together match
@@ -480,7 +503,9 @@ let text = file::read(path)?
 - It does not mix `Option` and `Result`; convert with `option::toResult`.
 - A lambda is a function of its own: `?` inside it returns from the lambda.
 - `?` is the only way to propagate a failure. A `match` arm that only rebuilds the failure it
-  matched (`Err(e) -> Err(e)` or `None -> None`) is an error; the compiler suggests `?`.
+  matched (`Err(e) -> Err(e)` or `None -> None`) is an error; the compiler suggests `?`. This is
+  an arm whose body is `Err(e)` while one of its patterns, for any subject, is `Err(e)` with the
+  same name, or whose body is `None` while one of its patterns is `None`.
 
 ```
 // error: the `Err(reason) -> Err(reason)` arm only propagates the failure; use `?`

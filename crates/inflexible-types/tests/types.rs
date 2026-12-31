@@ -1,9 +1,11 @@
 //! Type checking of whole projects:
 //!
 //! - every example in `examples/` type checks, with all its files (`tests/` included);
-//! - every fixture in `tests/fixtures/types/` exercises one type rule and must have errors,
-//!   whose rendering is snapshotted. A fixture is a single `.ifx` file (checked as `main.ifx`)
-//!   or a folder holding a project.
+//! - every fixture in `tests/fixtures/types/` exercises one type rule, and every fixture in
+//!   `tests/fixtures/oneWay/` one "one way" rule (decision 0021); each must have errors,
+//!   whose rendering is snapshotted. A fixture is a single `.ifx` file (checked as `main.ifx`,
+//!   or as the file of the type it declares: `type Shape` lives in `shape.ifx`, SPEC 4.1) or a
+//!   folder holding a project.
 //!
 //! Review snapshot changes with `cargo insta review`.
 
@@ -45,6 +47,25 @@ fn project(root: &Path) -> BTreeMap<String, String> {
             (name, text)
         })
         .collect()
+}
+
+/// The file a one-file fixture is checked as: the file of the type it declares, or `main.ifx`.
+fn file_for(text: &str) -> String {
+    text.lines()
+        .find_map(|line| {
+            let rest = line.strip_prefix("pub ").unwrap_or(line);
+            let name = rest.strip_prefix("type ")?;
+            let name: String = name
+                .chars()
+                .take_while(char::is_ascii_alphanumeric)
+                .collect();
+            Some(format!(
+                "{}{}.ifx",
+                name[..1].to_ascii_lowercase(),
+                &name[1..]
+            ))
+        })
+        .unwrap_or_else(|| "main.ifx".to_string())
 }
 
 fn check_all(sources: &BTreeMap<String, String>) -> Vec<FileErrors> {
@@ -125,7 +146,18 @@ fn examples_type_check() {
 
 #[test]
 fn type_error_fixtures() {
-    let root = manifest_dir().join("tests/fixtures/types");
+    snapshot_fixtures("types");
+}
+
+#[test]
+fn one_way_fixtures() {
+    snapshot_fixtures("oneWay");
+}
+
+/// Checks every fixture in `tests/fixtures/<suite>/`, which must have errors, and snapshots
+/// them as `<suite>_<fixture>`.
+fn snapshot_fixtures(suite: &str) {
+    let root = manifest_dir().join("tests/fixtures").join(suite);
     let mut entries: Vec<PathBuf> = fs::read_dir(&root)
         .expect("fixtures folder")
         .map(|entry| entry.expect("entry").path())
@@ -142,12 +174,12 @@ fn type_error_fixtures() {
             project(&entry)
         } else {
             let text = fs::read_to_string(&entry).expect("readable fixture");
-            BTreeMap::from([("main.ifx".to_string(), text)])
+            BTreeMap::from([(file_for(&text), text)])
         };
         let errors = check_all(&sources);
         assert!(!errors.is_empty(), "fixture {name} should have errors");
         insta::with_settings!({ description => name.clone(), omit_expression => true }, {
-            insta::assert_snapshot!(format!("types_{name}"), render(&errors));
+            insta::assert_snapshot!(format!("{suite}_{name}"), render(&errors));
         });
     }
 }

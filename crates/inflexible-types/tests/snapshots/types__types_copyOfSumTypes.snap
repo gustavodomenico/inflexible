@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: copyOfSumTypes
 ---
-main.ifx:7:3: a copy with changes needs a type with one constructor, but `Shape` has 2
+shape.ifx:7:3: a copy with changes needs a type with one constructor, but `Shape` has 2
    |   Circle(..s, radius: 2.0)
    |   ^^^^^^^^^^ the value may not be a `Circle`
    = help: `match` on the value and build the new one with every field: `Circle(...) -> Circle(...)`

@@ -8,5 +8,5 @@ main.ifx:2:10: this element is `String`, but the first element is `Int`
    = at 2:4: the first element is `Int`
    = help: all the elements of a list have the same type
 main.ifx:6:15: the list after `..` must be `List(String)`, found `List(Int)`
-   |   ["first", ..[1, 2]]
+   |   ["first", ..[1, 2]].append(xs)
    |               ^^^^^^ `List(Int)`

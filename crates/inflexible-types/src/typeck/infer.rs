@@ -13,7 +13,7 @@ use num_bigint::BigInt;
 use super::convert::plural;
 use super::exhaustive::{self, Pat, Printer};
 use super::ty::{FieldInfo, Methods, Type, TypeInfo, builtin};
-use super::{Comparable, Env, holds_function, show_type};
+use super::{Comparable, Env, MethodTarget, holds_function, show_type};
 use crate::ir::{ConstId, FunctionId, NativeId};
 use crate::resolve::{NameRef, Names};
 use crate::stdlib::{self, MODULES};
@@ -158,6 +158,8 @@ pub(super) struct Checker<'e, 'a> {
     names: &'a Names,
     source: &'a str,
     pub diagnostics: Vec<Diagnostic>,
+    /// What each method call of the module resolved to, by the span of the method's name.
+    pub method_targets: HashMap<Span, MethodTarget>,
     comparable: &'e mut Comparable,
 
     // State of the top-level declaration being checked.
@@ -189,6 +191,7 @@ impl<'e, 'a> Checker<'e, 'a> {
             names: &input.names[module],
             source: input.modules[module].source.text(),
             diagnostics: Vec::new(),
+            method_targets: HashMap::new(),
             comparable,
             current: None,
             rigid: Vec::new(),
@@ -2089,6 +2092,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                     .iter()
                     .all(|c| c.fields.iter().any(|f| f.name == name.name));
             if in_every {
+                self.method_targets.insert(name.span, MethodTarget::Field);
                 let field = self.field_on(receiver, target, name);
                 let callee = Expr {
                     kind: ExprKind::Error,
@@ -2109,6 +2113,8 @@ impl<'e, 'a> Checker<'e, 'a> {
                         module: m as u16,
                         index: index as u16,
                     };
+                    self.method_targets
+                        .insert(name.span, MethodTarget::Native(id));
                     let callee = native_name(id);
                     let ty = self.instantiate_native(id, name.span, callee.clone());
                     if function.name == "map"
@@ -2126,6 +2132,8 @@ impl<'e, 'a> Checker<'e, 'a> {
                 if let Some(&(id, public)) = symbols.functions.get(&name.name)
                     && input.functions[id as usize].method
                 {
+                    self.method_targets
+                        .insert(name.span, MethodTarget::Function(id));
                     let module = &input.modules[m];
                     if !public && m != self.module {
                         self.error(

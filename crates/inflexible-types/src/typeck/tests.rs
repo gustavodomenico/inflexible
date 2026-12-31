@@ -14,8 +14,26 @@ fn check_files(files: &[(&str, &str)]) -> Vec<String> {
     render(&check(&paths, &sources))
 }
 
+/// Checks a one-file program: `main.ifx`, or the file of the type it declares (SPEC 4.1:
+/// `type User` lives in `user.ifx`).
 fn check_one(source: &str) -> Vec<String> {
-    check_files(&[("main.ifx", source)])
+    let file = source
+        .lines()
+        .find_map(|line| {
+            let rest = line.strip_prefix("pub ").unwrap_or(line);
+            let name = rest.strip_prefix("type ")?;
+            let name: String = name
+                .chars()
+                .take_while(char::is_ascii_alphanumeric)
+                .collect();
+            Some(format!(
+                "{}{}.ifx",
+                name[..1].to_ascii_lowercase(),
+                &name[1..]
+            ))
+        })
+        .unwrap_or_else(|| "main.ifx".to_string());
+    check_files(&[(&file, source)])
 }
 
 /// `file:line: message` for every error.
@@ -73,7 +91,7 @@ pub type User {
 
 pub fn shout(u: User) -> String {
   let name = fn(p) { p.name }
-  let loud = fn(p) { p.uppercase() }
+  let loud = fn(p) { \"{p.uppercase()}!\" }
   loud(name(u))
 }
 ",
@@ -141,7 +159,7 @@ fn methods_are_resolved_from_the_receiver_type() {
 import order
 
 pub fn f(xs: List(Int), text: String, o: Option(Int)) -> Int {
-  let sorted = xs.sort(fn(a, b) { a.compare(b) })
+  let sorted = xs.sort(fn(a, b) { b.compare(a) })
   let parsed = text.trim().toInt().withDefault(0)
   let first = sorted.at(0).withDefault(o.withDefault(parsed))
   match first.compare(parsed) {

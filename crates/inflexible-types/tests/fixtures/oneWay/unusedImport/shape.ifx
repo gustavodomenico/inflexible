@@ -1,0 +1,7 @@
+pub type Shape {
+  Shape(side: Int)
+}
+
+pub fn square(side: Int) -> Shape {
+  Shape(side: side)
+}

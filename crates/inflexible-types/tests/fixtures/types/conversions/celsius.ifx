@@ -9,7 +9,7 @@ pub fn toFahrenheit(c: Celsius) -> Fahrenheit {
 }
 
 pub fn toString(c: Celsius) -> Int {
-  1
+  c.degrees.round()
 }
 
 pub fn toFloat(degrees: Float) -> Float {
@@ -17,5 +17,5 @@ pub fn toFloat(degrees: Float) -> Float {
 }
 
 pub fn fromInt(a: Int, b: Int) -> Celsius {
-  Celsius(degrees: 0.0)
+  Celsius(degrees: (a + b).toFloat())
 }

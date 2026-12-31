@@ -1,0 +1,6 @@
+import io
+import user
+
+pub fn main() -> Unit {
+  io::print(user::new("Ana").name)
+}
