@@ -97,7 +97,7 @@ The site is served by Firebase Hosting from `playground/dist` and deployed by
   `INFLEXIBLE_RELEASES_URL` points at a mirror (it is also how it was tested, against a local
   fake release). It refuses Windows, Alpine (musl) and other architectures with a message.
   `shellcheck` runs on it in the deploy workflow.
-- **Targets.** `aarch64-apple-darwin` and `x86_64-apple-darwin` (both built on `macos-14`; the
+- **Targets.** `aarch64-apple-darwin` and `x86_64-apple-darwin` (both built on `macos-latest`; the
   Intel build is cross-compiled, because the Intel runners are being retired),
   `x86_64-unknown-linux-gnu` (ubuntu-22.04), `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) and
   `x86_64-pc-windows-msvc`. The Linux builds are dynamically linked against glibc 2.35 or newer;

@@ -103,7 +103,7 @@ is marked experimental.
 | Job | What it does |
 |---|---|
 | `verify` | Fails if the tag is not `v<workspace version>`; then `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` |
-| `build` (five in parallel) | `cargo build --release --locked -p inflexible-cli --target <target>` for `aarch64-apple-darwin` (macos-14), `x86_64-apple-darwin` (cross-built on macos-14), `x86_64-unknown-linux-gnu` (ubuntu-22.04), `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) and `x86_64-pc-windows-msvc` (windows-latest). Runs `inflexible --version` where the binary can run, packs `inflexible-<version>-<target>.tar.gz` (`.zip` on Windows) holding a folder of the same name with the `inflexible` binary, and uploads it as an artifact |
+| `build` (five in parallel) | `cargo build --release --locked -p inflexible-cli --target <target>` for `aarch64-apple-darwin` (macos-latest), `x86_64-apple-darwin` (cross-built on macos-latest), `x86_64-unknown-linux-gnu` (ubuntu-22.04), `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) and `x86_64-pc-windows-msvc` (windows-latest). Runs `inflexible --version` where the binary can run, packs `inflexible-<version>-<target>.tar.gz` (`.zip` on Windows) holding a folder of the same name with the `inflexible` binary, and uploads it as an artifact |
 | `release` | The only job with `contents: write`. Collects the five archives, writes `SHA256SUMS`, and runs `gh release create vX.Y.Z` with the archives, the checksums and notes that say the release is experimental. A version with a `-` (for example `0.2.0-rc1`) is marked as a pre-release |
 
 The Linux binaries are built on Ubuntu 22.04 so that they run on systems with glibc 2.35 or newer;

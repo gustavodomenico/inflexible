@@ -65,14 +65,14 @@ jobs:
           # Native runners where there are some. The Linux builds use Ubuntu 22.04 so that the
           # binaries run on systems with an older glibc (2.35).
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-latest
             archive: tar.gz
             smoke: true
           # Built on the Apple Silicon runner: the Intel runners are being retired, and the
           # Rust toolchain cross-compiles between the two Apple architectures without extra
           # tools. It cannot be run there, so it gets no smoke test.
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-latest
             archive: tar.gz
             smoke: false
           - target: x86_64-unknown-linux-gnu
