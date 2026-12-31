@@ -78,15 +78,25 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   next to the first.
 - **What would decide it:** how the stdlib and the exercises are tested once they are large.
 
-### Compilation
+### Rust code generation
 
-- **Problem:** the interpreter is enough for now, but a program cannot be shipped without it.
-- **Proposal:** one of C, Cranelift, LLVM, WebAssembly, or an `inflexible build` that bundles the
-  interpreter with the program.
-- **Costs:** a native backend needs a memory model and a runtime (see the bytecode VM, M7 in the
-  roadmap) and does not run in the playground; bundling is cheap but ships the interpreter.
-- **What would decide it:** the first need to distribute a program, such as a web server (an
-  `extern` for host functions is a separate question).
+- **Problem:** the interpreter is fast enough today (`fib(30)` in about 0.5 s), but it limits
+  programs that need more speed, and a program cannot be shipped without it.
+- **Proposal:** `inflexible` emits a Rust project from the IR, and the developer builds it with
+  `cargo` if they want a native executable. The interpreter stays the default and the reference,
+  and the same tests run against both. The standard library natives become a runtime crate
+  shared by the interpreter and the generated code. Deep recursion needs three techniques: a
+  self tail call becomes a `loop`, other tail calls use a trampoline, and non-tail recursion runs
+  on a thread with a large stack. It replaces the bytecode VM planned before (M7), which, without
+  a JIT, would gain little.
+- **Costs:** the Rust toolchain is needed, but only by those who choose this path, and every
+  build takes seconds to minutes. Errors of the generated code must be reported against the
+  `.ifx` source. A second way to run a program has to keep the same behavior as the first.
+  Other backends stay possible and are not planned: C, Cranelift, LLVM, WebAssembly, or an
+  `inflexible build` that bundles the interpreter with the program.
+- **What would decide it:** an experiment on recursion (tail calls, the 2,000,000 nested calls of
+  the interpreter, cost per call), and the first program that needs the speed or a single
+  executable, such as a web server.
 
 ### Packages and external dependencies
 
@@ -103,7 +113,7 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 - **Proposal:** write them in inflexible, now that the type checker exists.
 - **Costs:** the interpreter runs them slower than the natives, and the stdlib would depend on
   its own bugs.
-- **What would decide it:** after the bytecode VM, or if natives become hard to keep in sync with
+- **What would decide it:** after the Rust code generator, or if natives become hard to keep in sync with
   their declarations.
 
 ## Rejected

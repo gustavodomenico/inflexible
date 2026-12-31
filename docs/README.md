@@ -42,20 +42,20 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 ```
 source -> lexer -> parser -> AST -> resolver -> type checker -> IR -> backend
                                          │                       ├─ tree-walk (now)
-                                         └─ names + IR           └─ bytecode VM (later)
+                                         └─ names + IR           └─ Rust code (candidate)
 ```
 
 | Crate | Responsibility |
 |---|---|
 | `crates/inflexible-syntax` | tokens, lexer, parser, AST with spans, the canonical formatter |
 | `crates/inflexible-types` | loading, module and name resolution into the IR, the type checker, the semantic "one way only" rules, stdlib declarations with their signatures |
-| `crates/inflexible-eval` | interpreter and stdlib implementations; `Backend` trait shared with the future VM |
+| `crates/inflexible-eval` | interpreter and stdlib implementations; `Backend` trait shared with a possible Rust code generator |
 | `crates/inflexible-cli` | `inflexible` binary (`run`, `test`, `check`, `fmt`, `debug`) |
 | `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `checkProject`, `format`, `run`, `dumpAst`, `version`) |
 
 The resolver (`inflexible-types`) produces an IR in which local values are frame slots and
-top-level names are table indices; the interpreter runs it (decision 0014), and the future
-bytecode compiler can start from it. The resolver also records what each name means, and the
+top-level names are table indices; the interpreter runs it (decision 0014), and a possible
+Rust code generator can start from it. The resolver also records what each name means, and the
 type checker reads that table while it checks the syntax tree, so every error points at what was
 written (decision 0018). The "one way" rules that need scopes (shadowing, unused locals) live in
 the resolver; those that need the method each call resolves to (unused private declarations and

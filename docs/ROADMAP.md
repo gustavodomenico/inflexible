@@ -17,7 +17,6 @@
 | M6c | `Json` and `Resource` documents: strict YAML subset, JSON parser and serializer, `decode` and `serialize` for data types, compile-time `resource::load` (decision 0024) | done |
 | M6d | Playground exercises: an "Exercises" tab with twenty problems ordered by difficulty, a statement, hints, hidden cases, a per-case test report and a step limit for programs run as exercises (decision 0025) | done |
 | M6e | Landing page at `inflexible.dev/` (the playground moves to `/playground/`), `inflexible --version`, a release workflow that builds the binary for macOS, Linux and Windows on a version tag, and `install.sh` (decision 0026). Built and tested locally; the release workflow has not run yet, since no tag was pushed | done (first release not cut yet) |
-| M7 | Bytecode VM: compile the IR to bytecode for speed, keeping the interpreter's semantics, limits and error locations (decisions 0014, 0019). Not scheduled: the interpreter is fast enough for now (`fib(30)` in about 0.5 s) | later |
 
 ## Planned, not scheduled
 
