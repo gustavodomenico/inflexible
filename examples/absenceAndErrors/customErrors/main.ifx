@@ -1,0 +1,33 @@
+import io
+import sizeError
+
+pub fn main() -> Unit {
+  let inputs = ["3x4", "7", "ax4", "3x-2"]
+  inputs.each(report)
+}
+
+// The caller decides what to do with each kind of error; the rest get the general message.
+fn report(text: String) -> Unit {
+  match area(text) {
+    Ok(n) -> io::print("{text}: area {n.toString()}")
+    Err(sizeError::MissingSide(label: _)) -> io::print("{text}: write two sides, like 3x4")
+    Err(error) -> io::print("{text}: {error.toString()}")
+  }
+}
+
+fn area(text: String) -> Result(Int, SizeError) {
+  let sides = text.split("x")
+  let width = side(sides, 0, "width")?
+  let height = side(sides, 1, "height")?
+  Ok(width * height)
+}
+
+// mapError turns the String error of toInt into a SizeError, so ? can return it.
+fn side(sides: List(String), index: Int, label: String) -> Result(Int, SizeError) {
+  let digits = sides.at(index).toResult(sizeError::missingSide(label))?
+  let n = digits.toInt().mapError(fn(_) { sizeError::badNumber(label, digits) })?
+  match n < 0 {
+    True -> Err(sizeError::negative(label, n))
+    False -> Ok(n)
+  }
+}

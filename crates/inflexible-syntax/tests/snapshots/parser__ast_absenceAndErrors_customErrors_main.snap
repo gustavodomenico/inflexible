@@ -1,0 +1,121 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: absenceAndErrors/customErrors/main.ifx
+---
+import io @1:1-1:10
+import sizeError @2:1-2:17
+pub fn main() -> Unit @4:1-7:2
+  block @4:23-7:2
+    let inputs @5:3-5:43
+      list @5:16-5:43
+        string @5:17-5:22
+          text "3x4"
+        string @5:24-5:27
+          text "7"
+        string @5:29-5:34
+          text "ax4"
+        string @5:36-5:42
+          text "3x-2"
+    call @6:3-6:22
+      field .each @6:3-6:14
+        name inputs @6:3-6:9
+      name report @6:15-6:21
+fn report(text: String) -> Unit @10:1-16:2
+  doc "The caller decides what to do with each kind of error; the rest get the general message."
+  block @10:33-16:2
+    match @11:3-15:4
+      call @11:9-11:19
+        name area @11:9-11:13
+        name text @11:14-11:18
+      arm Ok(n) -> @12:5-12:54
+        call @12:14-12:54
+          name io::print @12:14-12:23
+          string @12:24-12:53
+            name text @12:26-12:30
+            text ": area "
+            call @12:39-12:51
+              field .toString @12:39-12:49
+                name n @12:39-12:40
+      arm Err(sizeError::MissingSide(label: _)) -> @13:5-13:92
+        call @13:46-13:92
+          name io::print @13:46-13:55
+          string @13:56-13:91
+            name text @13:58-13:62
+            text ": write two sides, like 3x4"
+      arm Err(error) -> @14:5-14:58
+        call @14:19-14:58
+          name io::print @14:19-14:28
+          string @14:29-14:57
+            name text @14:31-14:35
+            text ": "
+            call @14:39-14:55
+              field .toString @14:39-14:53
+                name error @14:39-14:44
+fn area(text: String) -> Result(Int, SizeError) @18:1-23:2
+  block @18:49-23:2
+    let sides @19:3-19:30
+      call @19:15-19:30
+        field .split @19:15-19:25
+          name text @19:15-19:19
+        string @19:26-19:29
+          text "x"
+    let width @20:3-20:39
+      try ? @20:15-20:39
+        call @20:15-20:38
+          name side @20:15-20:19
+          name sides @20:20-20:25
+          int 0 @20:27-20:28
+          string @20:30-20:37
+            text "width"
+    let height @21:3-21:41
+      try ? @21:16-21:41
+        call @21:16-21:40
+          name side @21:16-21:20
+          name sides @21:21-21:26
+          int 1 @21:28-21:29
+          string @21:31-21:39
+            text "height"
+    constructor Ok @22:3-22:21
+      binary * @22:6-22:20
+        name width @22:6-22:11
+        name height @22:14-22:20
+fn side(sides: List(String), index: Int, label: String) -> Result(Int, SizeError) @26:1-33:2
+  doc "mapError turns the String error of toInt into a SizeError, so ? can return it."
+  block @26:83-33:2
+    let digits @27:3-27:72
+      try ? @27:16-27:72
+        call @27:16-27:71
+          field .toResult @27:16-27:40
+            call @27:16-27:31
+              field .at @27:16-27:24
+                name sides @27:16-27:21
+              name index @27:25-27:30
+          call @27:41-27:70
+            name sizeError::missingSide @27:41-27:63
+            name label @27:64-27:69
+    let n @28:3-28:82
+      try ? @28:11-28:82
+        call @28:11-28:81
+          field .mapError @28:11-28:34
+            call @28:11-28:25
+              field .toInt @28:11-28:23
+                name digits @28:11-28:17
+          lambda(_) @28:35-28:80
+            block @28:41-28:80
+              call @28:43-28:78
+                name sizeError::badNumber @28:43-28:63
+                name label @28:64-28:69
+                name digits @28:71-28:77
+    match @29:3-32:4
+      binary < @29:9-29:14
+        name n @29:9-29:10
+        int 0 @29:13-29:14
+      arm True -> @30:5-30:47
+        constructor Err @30:13-30:47
+          call @30:17-30:46
+            name sizeError::negative @30:17-30:36
+            name label @30:37-30:42
+            name n @30:44-30:45
+      arm False -> @31:5-31:19
+        constructor Ok @31:14-31:19
+          name n @31:17-31:18

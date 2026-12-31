@@ -1,0 +1,53 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: absenceAndErrors/customErrors/sizeError.ifx
+---
+pub type SizeError @2:1-6:2
+  doc "Why a size is invalid. Each case carries what the caller may need to react to it."
+  constructor MissingSide(label: String) @3:3-3:29
+  constructor BadNumber(label: String, text: String) @4:3-4:41
+  constructor Negative(label: String, value: Int) @5:3-5:38
+pub fn missingSide(label: String) -> SizeError @9:1-11:2
+  doc "Values of a type are built only inside its module, so it offers a function for each case."
+  block @9:48-11:2
+    constructor MissingSide @10:3-10:28
+      field label @10:15-10:27
+        name label @10:22-10:27
+pub fn badNumber(label: String, text: String) -> SizeError @13:1-15:2
+  block @13:60-15:2
+    constructor BadNumber @14:3-14:38
+      field label @14:13-14:25
+        name label @14:20-14:25
+      field text @14:27-14:37
+        name text @14:33-14:37
+pub fn negative(label: String, value: Int) -> SizeError @17:1-19:2
+  block @17:57-19:2
+    constructor Negative @18:3-18:39
+      field label @18:12-18:24
+        name label @18:19-18:24
+      field value @18:26-18:38
+        name value @18:33-18:38
+pub fn toString(error: SizeError) -> String @21:1-27:2
+  block @21:45-27:2
+    match @22:3-26:4
+      name error @22:9-22:14
+      arm MissingSide(label: label) -> @23:5-23:58
+        string @23:34-23:58
+          text "the "
+          name label @23:40-23:45
+          text " is missing"
+      arm BadNumber(label: label, text: text) -> @24:5-24:82
+        string @24:44-24:82
+          text "the "
+          name label @24:50-24:55
+          text " `"
+          name text @24:59-24:63
+          text "` is not a number"
+      arm Negative(label: label, value: value) -> @25:5-25:87
+        string @25:45-25:87
+          text "the "
+          name label @25:51-25:56
+          text " cannot be "
+          call @25:69-25:85
+            field .toString @25:69-25:83
+              name value @25:69-25:74

@@ -1,0 +1,9 @@
+<p>The sizes of <em>Result and ?</em> again, now with an error type of our own instead of a <code>String</code>.</p>
+<h2>What to notice</h2>
+<ul>
+  <li>The error of a <code>Result(T, E)</code> can be any type. A <code>String</code> is enough when the error is only shown; a type of your own lets the caller react to each kind of error.</li>
+  <li><code>SizeError</code> lives in its own file, and only its module builds its values, so it offers a function for each case (<code>sizeError::missingSide(label)</code>).</li>
+  <li>The caller matches the cases it cares about (<code>Err(sizeError::MissingSide(label: _))</code>) and handles the rest together (<code>Err(error)</code>). Add a case to <code>SizeError</code> and every <code>match</code> that misses it stops compiling.</li>
+  <li><code>mapError</code> turns the <code>String</code> error of <code>toInt</code> into a <code>SizeError</code>, so <code>?</code> can return it.</li>
+  <li><code>toString</code> in the module of the type is its conversion to text: <code>error.toString()</code>.</li>
+</ul>

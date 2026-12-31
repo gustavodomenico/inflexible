@@ -1,0 +1,4 @@
+3x4: area 12
+7: write two sides, like 3x4
+ax4: the width `a` is not a number
+3x-2: the height cannot be -2

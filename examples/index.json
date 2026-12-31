@@ -26,7 +26,8 @@
       "title": "Absence and errors",
       "examples": [
         { "id": "option", "title": "Option" },
-        { "id": "resultAndQuestionMark", "title": "Result and ?" }
+        { "id": "resultAndQuestionMark", "title": "Result and ?" },
+        { "id": "customErrors", "title": "Custom error types" }
       ]
     },
     {
