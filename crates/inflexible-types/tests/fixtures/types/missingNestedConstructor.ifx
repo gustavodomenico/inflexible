@@ -1,0 +1,13 @@
+pub fn describe(x: Option(Result(Int, String))) -> String {
+  match x {
+    Some(Ok(_)) -> "a number"
+    None -> "nothing"
+  }
+}
+
+pub fn deep(x: Option(Option(Bool))) -> String {
+  match x {
+    Some(Some(True)) -> "yes"
+    None -> "nothing"
+  }
+}

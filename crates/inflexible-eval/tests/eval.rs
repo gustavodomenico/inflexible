@@ -346,7 +346,9 @@ pub fn twoSubjects() -> String {
 }
 
 #[test]
-fn non_exhaustive_match_is_a_type_error() {
+fn non_exhaustive_match_does_not_load() {
+    // A `match` that misses a case is a compile error (decision 0020), so the interpreter's
+    // "no arm matches" check is only a safety net.
     let source = "\
 pub fn f() -> Int {
   match 3 {
@@ -354,9 +356,12 @@ pub fn f() -> Int {
   }
 }
 ";
-    let fatal = call(source, "f").unwrap_err();
-    assert!(fatal.internal);
-    assert!(fatal.message.contains("no arm"), "{}", fatal.message);
+    let errors = load("main.ifx", &project(&[("main.ifx", source)])).unwrap_err();
+    let rendered = render(&errors);
+    assert!(
+        rendered.contains("this `match` does not cover every `Int`"),
+        "{rendered}"
+    );
 }
 
 // ----- Functions ------------------------------------------------------------------------------

@@ -43,7 +43,9 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
   (decision 0016)
 - [x] Static type checker: type errors in `inflexible check`, `run`, `test` and the playground's
   live errors (decision 0018)
-- [ ] Exhaustiveness of `match` (next)
+- [x] Exhaustiveness of `match`: a `match` that misses a case or has an arm that can never match
+  is a compile error (decision 0020)
+- [ ] "One way only" semantic rules, `inflexible fmt` (next)
 
 The full list of milestones is in [ROADMAP.md](ROADMAP.md).
 
@@ -118,9 +120,9 @@ cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
 - `inflexible run <file.ifx> [args...]` compiles the project whose root is the folder of the file
   (SPEC 4.1), loading every module it imports, and runs `main`. Exit codes: `0` success, `1`
   compile errors (every file's errors are reported, followed by `found N errors in M files`),
-  `2` a fatal runtime error (SPEC 7.3), shown with its location. Until exhaustiveness is
-  checked (M5c), a `match` that misses a case also stops the program as a fatal error, with a
-  note saying so.
+  `2` a fatal runtime error (SPEC 7.3), shown with its location. A fatal error that the
+  compiler is meant to prevent (the interpreter's safety net, such as a `match` with no arm for
+  a value) comes with a note saying it is a bug in inflexible.
 - `inflexible test [project]` (default: the current folder) runs every public function of every
   `.ifx` file under `<project>/tests/`, in alphabetical order of file and function, each with
   a fresh host whose clock reads 2000-01-01T00:00:00Z in UTC (SPEC 12.2). It prints `PASS`/`FAIL <file> <function>` per test, with the reason
@@ -129,8 +131,8 @@ cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
 - `inflexible check [path]` reports syntax, import, name resolution and type errors (unknown
   names, modules that are not imported, private members, `user::contact(u)` instead of
   `u.contact()`, `1 + 2.0`, a wrong argument, a method the value's type does not have, `?` with
-  the wrong error type, ...) without running anything, then `found N errors in M files` (exit
-  code `1`) or
+  the wrong error type, a `match` that misses a case or has an arm that can never match, ...)
+  without running anything, then `found N errors in M files` (exit code `1`) or
   `checked N files: no errors`. A folder (default: the current one) is a project root: every
   `.ifx` file under it is checked, `tests/` included, even files no `main` imports. A file is
   checked with the modules it imports; its folder is the project root (for a test file, the
@@ -171,8 +173,8 @@ end and the interpreter run in the browser as WebAssembly:
 
 - errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next):
   syntax, resolution and type errors across the files of the example (unknown names, missing
-  imports, `1 + 2.0`, a wrong argument, a method the value does not have...), checked together
-  as you type;
+  imports, `1 + 2.0`, a wrong argument, a method the value does not have, a `match` that misses
+  a case...), checked together as you type;
 - the **Problems** tab lists the errors of every file of the example and jumps to them on click;
 - the **Syntax tree** tab shows the parsed tree of the current file;
 - **Run** (`Ctrl/Cmd + Enter`) sends every file of the example to the interpreter and runs `main`
@@ -190,8 +192,8 @@ unlimited.
 
 Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
 last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It
-reports the same errors as `inflexible check`, type errors included; checking an example takes
-about a millisecond.
+reports the same errors as `inflexible check`, type and `match` errors included; checking an
+example takes about a millisecond.
 
 ```sh
 cd playground

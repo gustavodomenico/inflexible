@@ -15,8 +15,11 @@
 //! - `==` on a type variable makes the variable *comparable*; the constraint flows through
 //!   generic calls, and instantiating a comparable variable with a type that holds a function
 //!   is an error at that call (SPEC 3.5).
+//! - At the end of each top-level function, every `match` whose subjects and patterns have no
+//!   errors is checked for missing cases and unreachable arms ([`exhaustive`], decision 0020).
 
 mod convert;
+mod exhaustive;
 mod infer;
 mod natives;
 mod ty;

@@ -121,8 +121,8 @@ pub enum RunResult {
     FatalError {
         output: String,
         message: String,
-        /// Whether the compiler is meant to prevent this error: a non-exhaustive `match` until
-        /// exhaustiveness is checked (M5c), otherwise a bug.
+        /// Whether the compiler is meant to prevent this error (a bug in inflexible if it
+        /// happens).
         internal: bool,
         location: Option<WasmLocation>,
     },

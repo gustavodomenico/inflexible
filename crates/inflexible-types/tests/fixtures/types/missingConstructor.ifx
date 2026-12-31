@@ -1,0 +1,35 @@
+import order
+import weekday
+
+pub type Main {
+  Circle(radius: Int)
+  Square(side: Int)
+  Rect(width: Int, height: Int)
+}
+
+pub fn name(shape: Main) -> String {
+  match shape {
+    Circle(radius: _) -> "circle"
+    Square(side: _) -> "square"
+  }
+}
+
+pub fn round(shape: Main) -> Bool {
+  match shape {
+    Circle(radius: _) -> True
+  }
+}
+
+pub fn sign(o: Order) -> Int {
+  match o {
+    order::Less -> -1
+    order::Greater -> 1
+  }
+}
+
+pub fn weekend(day: Weekday) -> Bool {
+  match day {
+    weekday::Saturday -> True
+    weekday::Sunday -> True
+  }
+}

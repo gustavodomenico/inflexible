@@ -1,0 +1,15 @@
+pub fn size(xs: List(Int)) -> String {
+  match xs {
+    [] -> "empty"
+    [_, .._] -> "some"
+    [_, _] -> "two"
+  }
+}
+
+pub fn head(xs: List(Int)) -> Int {
+  match xs {
+    [x, .._] -> x
+    [x] -> x
+    [] -> 0
+  }
+}

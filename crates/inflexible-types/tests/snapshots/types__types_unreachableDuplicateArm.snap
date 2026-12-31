@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unreachableDuplicateArm
+---
+main.ifx:5:5: this arm can never match: earlier arms cover every value it matches
+   |     Some(0) -> "zero again"
+   |     ^^^^^^^ unreachable arm
+   = at 3:5: this arm already matches all of them
+   = help: remove the arm; if it should handle some values differently, move it above the arms that match them
+main.ifx:14:5: this arm can never match: earlier arms cover every value it matches
+   |     False, True -> "only b"
+   |     ^^^^^^^^^^^ unreachable arm
+   = at 12:5: this arm already matches all of them
+   = help: remove the arm; if it should handle some values differently, move it above the arms that match them

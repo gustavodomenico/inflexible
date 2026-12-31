@@ -1,0 +1,17 @@
+pub fn name(x: Option(Int)) -> String {
+  match x {
+    Some(0) -> "zero"
+    None -> "nothing"
+    Some(0) -> "zero again"
+    Some(_) -> "other"
+  }
+}
+
+pub fn both(a: Bool, b: Bool) -> String {
+  match a, b {
+    _, True -> "b"
+    True, _ -> "a"
+    False, True -> "only b"
+    False, False -> "none"
+  }
+}

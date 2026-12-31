@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: optionAndResult
+---
+main.ifx:2:3: this `match` does not cover `None`
+   |   match x {
+   |   ^^^^^^^ no arm matches `None`
+   = help: add an arm `None -> ...`
+main.ifx:8:3: this `match` does not cover `Err(_)`
+   |   match r {
+   |   ^^^^^^^ no arm matches `Err(_)`
+   = help: add an arm `Err(_) -> ...`
+main.ifx:14:3: this `match` does not cover `Ok(_)`
+   |   match r {
+   |   ^^^^^^^ no arm matches `Ok(_)`
+   = help: add an arm `Ok(_) -> ...`

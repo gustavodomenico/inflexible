@@ -8,7 +8,10 @@ use inflexible_syntax::ast::{
 };
 use inflexible_syntax::{Diagnostic, Span};
 
+use num_bigint::BigInt;
+
 use super::convert::plural;
+use super::exhaustive::{self, Pat, Printer};
 use super::ty::{FieldInfo, Methods, Type, TypeInfo, builtin};
 use super::{Comparable, Env, holds_function, show_type};
 use crate::ir::{ConstId, FunctionId, NativeId};
@@ -133,6 +136,16 @@ struct Instance {
     name: String,
 }
 
+/// A `match` without errors in its subjects and patterns, checked for exhaustiveness and
+/// reachability at the end of the top-level function, when the subjects' types are known.
+struct MatchSite<'a> {
+    /// From `match` to the last subject.
+    head: Span,
+    subjects: Vec<Type>,
+    arms: &'a [ast::Arm],
+    rows: Vec<Vec<Pat>>,
+}
+
 struct Var {
     value: Option<Type>,
     /// The name of the type variable this one instantiates, to show it while unsolved.
@@ -162,6 +175,7 @@ pub(super) struct Checker<'e, 'a> {
     /// `map` calls: what the function returns, the method name and the stdlib module.
     maps: Vec<(Type, Span, &'static str)>,
     instances: Vec<Instance>,
+    matches: Vec<MatchSite<'a>>,
     /// Set when unification fails because a type would contain itself.
     infinite: bool,
 }
@@ -186,6 +200,7 @@ impl<'e, 'a> Checker<'e, 'a> {
             numeric: Vec::new(),
             maps: Vec::new(),
             instances: Vec::new(),
+            matches: Vec::new(),
             infinite: false,
         }
     }
@@ -221,6 +236,7 @@ impl<'e, 'a> Checker<'e, 'a> {
         self.numeric.clear();
         self.maps.clear();
         self.instances.clear();
+        self.matches.clear();
     }
 
     fn check_function(&mut self, id: FunctionId, decl: &'a FnDecl) {
@@ -642,6 +658,10 @@ impl<'e, 'a> Checker<'e, 'a> {
         for instance in std::mem::take(&mut self.instances) {
             self.settle_instance(instance);
         }
+
+        for site in std::mem::take(&mut self.matches) {
+            self.check_match(site);
+        }
     }
 
     /// Records that the current function compares values of the type variables inside `ty`.
@@ -844,7 +864,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                 // Arms are checked against a known expected type, so each wrong arm is
                 // reported; otherwise against the first arm.
                 let pushed = expected.filter(|e| !matches!(self.resolve(&e.ty), Type::Var(_)));
-                let ty = self.match_expr(subjects, arms, pushed);
+                let ty = self.match_expr(subjects, arms, pushed, expr.span);
                 if pushed.is_none()
                     && let Some(expected) = expected
                 {
@@ -1189,16 +1209,24 @@ impl<'e, 'a> Checker<'e, 'a> {
         subjects: &'a [Expr],
         arms: &'a [ast::Arm],
         expected: Option<&Expected>,
+        span: Span,
     ) -> Type {
+        let before = self.diagnostics.len();
         let subject_types: Vec<Type> = subjects.iter().map(|s| self.expr(s, None)).collect();
+        // A mistake in the subjects or the patterns is reported once, not again as a missing
+        // case or an unreachable arm.
+        let mut clean = self.diagnostics.len() == before;
         let mut first: Option<(Type, Span)> = None;
         for arm in arms {
+            clean &= arm.patterns.len() == subjects.len();
             for (index, pattern) in arm.patterns.iter().enumerate() {
                 let (ty, span) = match subject_types.get(index) {
                     Some(ty) => (ty.clone(), Some(subjects[index].span)),
                     None => (Type::Error, None),
                 };
+                let before = self.diagnostics.len();
                 self.pattern(pattern, &ty, span);
+                clean &= self.diagnostics.len() == before;
             }
             let result_span = match &arm.body {
                 ArmBody::Expr(expr) => expr.span,
@@ -1216,6 +1244,23 @@ impl<'e, 'a> Checker<'e, 'a> {
                     let expected = Expected::new(ty.clone(), Origin::FirstArm(*span));
                     self.arm_body(&arm.body, Some(&expected));
                 }
+            }
+        }
+        if clean && let Some(last) = subjects.last() {
+            let rows: Option<Vec<Vec<Pat>>> = arms
+                .iter()
+                .map(|arm| arm.patterns.iter().map(|p| self.pat(p)).collect())
+                .collect();
+            if let Some(rows) = rows {
+                self.matches.push(MatchSite {
+                    head: Span {
+                        start: span.start,
+                        end: last.span.end,
+                    },
+                    subjects: subject_types,
+                    arms,
+                    rows,
+                });
             }
         }
         match (expected, first) {
@@ -1335,6 +1380,134 @@ impl<'e, 'a> Checker<'e, 'a> {
                 "floats are not patterns: compare with `<`, `>` or `.compare(...)` and match the result",
             );
         }
+        self.error(diagnostic);
+    }
+
+    // ----- Exhaustiveness and reachability -----------------------------------------------------
+
+    /// The pattern as the exhaustiveness check sees it, or `None` when it has an error that the
+    /// resolver reports (an unknown constructor, fields that do not match its declaration).
+    fn pat(&self, pattern: &ast::Pattern) -> Option<Pat> {
+        Some(match &pattern.kind {
+            PatternKind::Wildcard | PatternKind::Bind(_) => Pat::Wild,
+            PatternKind::Error => return None,
+            PatternKind::Int(digits) => Pat::Int(digits.parse::<BigInt>().ok()?),
+            PatternKind::String(text) => Pat::String(text.clone()),
+            PatternKind::List { items, rest } => {
+                let items = items.iter().map(|p| self.pat(p)).collect::<Option<_>>()?;
+                match rest {
+                    Some(_) => Pat::Rest(items),
+                    None => Pat::List(items),
+                }
+            }
+            PatternKind::Constructor { name, args, .. } => {
+                let Some(NameRef::Constructor(id)) = self.names.get(&name.span) else {
+                    return None;
+                };
+                let &(type_id, index) = self.env.ctors.get(id)?;
+                let fields = &self.env.types[type_id as usize].constructors[index].fields;
+                let args = match args {
+                    PatternArgs::None if fields.is_empty() => Vec::new(),
+                    PatternArgs::Positional(inner) if fields.len() == 1 => vec![self.pat(inner)?],
+                    PatternArgs::Fields(given) if given.len() == fields.len() => {
+                        let mut args = vec![None; fields.len()];
+                        for field in given {
+                            let position = fields.iter().position(|f| f.name == field.name.name)?;
+                            if args[position].is_some() {
+                                return None;
+                            }
+                            args[position] = Some(self.pat(&field.pattern)?);
+                        }
+                        args.into_iter().collect::<Option<_>>()?
+                    }
+                    _ => return None,
+                };
+                Pat::Variant(type_id, index as u32, args)
+            }
+        })
+    }
+
+    /// Reports the values a `match` misses and its arms that can never match (SPEC 5.3).
+    fn check_match(&mut self, site: MatchSite<'a>) {
+        let mut has_error = false;
+        for ty in &site.subjects {
+            self.zonk(ty).visit(&mut |t| has_error |= *t == Type::Error);
+        }
+        if has_error {
+            return;
+        }
+        let env = self.env;
+        let Some(report) = exhaustive::check(&env.types, &site.rows) else {
+            return;
+        };
+        let printer = Printer {
+            types: &env.types,
+            modules: env.input.modules,
+            current: self.module,
+        };
+        let patterns_span = |arm: &ast::Arm| match (arm.patterns.first(), arm.patterns.last()) {
+            (Some(first), Some(last)) => first.span.to(last.span),
+            _ => arm.span,
+        };
+        for &(index, cover) in &report.unreachable {
+            let arm = &site.arms[index];
+            let mut diagnostic = Diagnostic::new(
+                "this arm can never match: earlier arms cover every value it matches",
+                patterns_span(arm),
+            )
+            .with_label("unreachable arm");
+            if let Some(cover) = cover {
+                diagnostic = diagnostic.with_secondary(
+                    patterns_span(&site.arms[cover]),
+                    "this arm already matches all of them",
+                );
+            }
+            self.error(diagnostic.with_help(
+                "remove the arm; if it should handle some values differently, move it above the arms that match them",
+            ));
+        }
+        if report.missing.is_empty() {
+            return;
+        }
+        let catch_all = vec!["_"; site.subjects.len()].join(", ");
+        let shown: Vec<String> = report
+            .missing
+            .iter()
+            .take(3)
+            .map(|row| format!("`{}`", printer.row(row)))
+            .collect();
+        let others = report.missing.len() - shown.len();
+        let list = match (others, report.more) {
+            (0, false) => join_words(&shown),
+            (_, true) => format!("{} and more", shown.join(", ")),
+            (n, false) => format!("{} and {n} more", shown.join(", ")),
+        };
+        let only_wildcards = report.missing.len() == 1
+            && report.missing[0]
+                .iter()
+                .all(|w| *w == exhaustive::Witness::Wild);
+        let diagnostic = if only_wildcards {
+            let message = match site.subjects.as_slice() {
+                [subject] => format!("this `match` does not cover every `{}`", self.show(subject)),
+                _ => "this `match` does not cover every value".to_string(),
+            };
+            Diagnostic::new(message, site.head)
+                .with_label("no arm matches the other values")
+                .with_help(format!(
+                    "add a last arm `{catch_all} -> ...` (or a name instead of `_`) for the values the other arms do not match"
+                ))
+        } else if report.missing.len() == 1 {
+            let case = printer.row(&report.missing[0]);
+            Diagnostic::new(format!("this `match` does not cover `{case}`"), site.head)
+                .with_label(format!("no arm matches `{case}`"))
+                .with_help(format!("add an arm `{case} -> ...`"))
+        } else {
+            Diagnostic::new(format!("this `match` does not cover {list}"), site.head)
+                .with_label("no arm matches these values")
+                .with_help(format!(
+                    "add an arm for each missing case, or a last arm `{catch_all} -> ...` if they are all handled the same way"
+                ))
+        };
         self.error(diagnostic);
     }
 

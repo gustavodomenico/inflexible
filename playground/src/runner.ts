@@ -26,7 +26,7 @@ export type RunResult =
       readonly status: "fatalError";
       readonly output: string;
       readonly message: string;
-      /** An error the compiler is meant to prevent: a non-exhaustive `match` until M5c, otherwise a bug. */
+      /** An error the compiler is meant to prevent: if it happens, it is a bug in inflexible. */
       readonly internal: boolean;
       readonly location: Location | null;
     }

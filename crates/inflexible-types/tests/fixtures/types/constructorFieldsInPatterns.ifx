@@ -1,0 +1,16 @@
+pub type Main {
+  Main(visible: Bool, size: Option(Int))
+}
+
+pub fn describe(m: Main) -> String {
+  match m {
+    Main(visible: True, size: _) -> "visible"
+    Main(visible: False, size: Some(_)) -> "hidden, sized"
+  }
+}
+
+pub fn sized(m: Main) -> Int {
+  match m {
+    Main(visible: _, size: Some(n)) -> n
+  }
+}

@@ -6,9 +6,9 @@ use inflexible_syntax::Span;
 ///
 /// The language only has four: division or remainder by zero, date and time arithmetic that
 /// leaves years 1 to 9999, stack overflow and running out of memory. The interpreter keeps
-/// checking what the compiler already rules out (a value of the wrong type...) as a safety net;
-/// those errors are marked `internal`. Until exhaustiveness is checked (M5c), a `match` that
-/// misses a case is the one such error a program can reach.
+/// checking what the compiler already rules out (a value of the wrong type, a `match` that
+/// misses a case) as a safety net; those errors are marked `internal`, and a program that
+/// compiles cannot reach them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fatal {
     pub message: String,

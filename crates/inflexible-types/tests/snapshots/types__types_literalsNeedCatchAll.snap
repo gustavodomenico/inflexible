@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: literalsNeedCatchAll
+---
+main.ifx:2:3: this `match` does not cover every `Int`
+   |   match n {
+   |   ^^^^^^^ no arm matches the other values
+   = help: add a last arm `_ -> ...` (or a name instead of `_`) for the values the other arms do not match
+main.ifx:9:3: this `match` does not cover every `String`
+   |   match language {
+   |   ^^^^^^^^^^^^^^ no arm matches the other values
+   = help: add a last arm `_ -> ...` (or a name instead of `_`) for the values the other arms do not match
+main.ifx:16:3: this `match` does not cover `Some(_)`
+   |   match x {
+   |   ^^^^^^^ no arm matches `Some(_)`
+   = help: add an arm `Some(_) -> ...`

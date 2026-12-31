@@ -467,9 +467,8 @@ const STATE_LABELS: Record<ConsoleState, string> = {
   unavailable: "interpreter unavailable",
 };
 
-/** Note shown under fatal errors that the compiler is meant to prevent (today only a non-exhaustive `match`, M5c). */
-const INTERNAL_NOTE =
-  "note: a `match` that misses a case will be a compile error once exhaustiveness is checked (M5c); any other error of this kind is a bug in inflexible";
+/** Note shown under fatal errors that the compiler is meant to prevent: a program that compiles cannot reach them. */
+const INTERNAL_NOTE = "note: the compiler is meant to prevent this error, so it is a bug in inflexible; please report it";
 
 function showConsole(state: ConsoleState, ...content: (Node | string)[]): void {
   consoleStatus.textContent = STATE_LABELS[state];

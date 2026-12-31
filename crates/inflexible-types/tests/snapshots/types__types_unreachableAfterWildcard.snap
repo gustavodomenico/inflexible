@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unreachableAfterWildcard
+---
+main.ifx:5:5: this arm can never match: earlier arms cover every value it matches
+   |     1 -> "one"
+   |     ^ unreachable arm
+   = at 4:5: this arm already matches all of them
+   = help: remove the arm; if it should handle some values differently, move it above the arms that match them
+main.ifx:13:5: this arm can never match: earlier arms cover every value it matches
+   |     _ -> "unknown"
+   |     ^ unreachable arm
+   = help: remove the arm; if it should handle some values differently, move it above the arms that match them

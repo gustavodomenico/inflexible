@@ -1,0 +1,17 @@
+pub fn orZero(x: Option(Int)) -> Int {
+  match x {
+    Some(n) -> n
+  }
+}
+
+pub fn message(r: Result(Int, String)) -> String {
+  match r {
+    Ok(_) -> "ok"
+  }
+}
+
+pub fn errorOnly(r: Result(Int, String)) -> String {
+  match r {
+    Err(e) -> e
+  }
+}

@@ -1,0 +1,15 @@
+pub fn name(n: Int) -> String {
+  match n {
+    0 -> "zero"
+    _ -> "other"
+    1 -> "one"
+  }
+}
+
+pub fn flag(b: Bool) -> String {
+  match b {
+    True -> "yes"
+    False -> "no"
+    _ -> "unknown"
+  }
+}

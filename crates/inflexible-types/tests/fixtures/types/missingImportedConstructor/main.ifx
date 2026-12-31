@@ -1,0 +1,7 @@
+import shape
+
+pub fn name(s: Shape) -> String {
+  match s {
+    shape::Circle(radius: _) -> "circle"
+  }
+}

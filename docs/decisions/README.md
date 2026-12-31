@@ -49,3 +49,4 @@ Template:
 | [0017](0017-dates-and-times.md) | Dates and times: one type per concept, explicit time zones |
 | [0018](0018-static-type-checker.md) | Static type checker on the syntax tree: names resolved once, local inference, comparable type variables |
 | [0019](0019-interpreter-frames-on-the-heap.md) | Interpreter frames on the heap: non-tail recursion limited by memory, the same in every host |
+| [0020](0020-match-exhaustiveness-and-reachability.md) | Exhaustiveness and reachability of `match`: Maranget's usefulness, missing cases written as patterns, unreachable arms are errors |

@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: multipleSubjects
+---
+main.ifx:2:3: this `match` does not cover `True, False`
+   |   match a, b {
+   |   ^^^^^^^^^^ no arm matches `True, False`
+   = help: add an arm `True, False -> ...`
+main.ifx:9:3: this `match` does not cover `None, None`
+   |   match x, y {
+   |   ^^^^^^^^^^ no arm matches `None, None`
+   = help: add an arm `None, None -> ...`
+main.ifx:16:3: this `match` does not cover every value
+   |   match n % 3, n % 5 {
+   |   ^^^^^^^^^^^^^^^^^^ no arm matches the other values
+   = help: add a last arm `_, _ -> ...` (or a name instead of `_`) for the values the other arms do not match

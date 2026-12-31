@@ -256,6 +256,32 @@ fn check_project_columns_count_utf16_code_units() {
 }
 
 #[test]
+fn check_project_reports_missing_cases_and_unreachable_arms() {
+    let main = "pub fn name(x: Option(Int)) -> String {\n  match x {\n    Some(_) -> \"some\"\n  }\n}\n\npub fn flag(b: Bool) -> String {\n  match b {\n    _ -> \"any\"\n    True -> \"yes\"\n  }\n}\n";
+    let value = check_project_value(&[("main.ifx", main)]);
+    let diagnostics = &value["files"][0]["diagnostics"];
+    assert_eq!(
+        diagnostics[0],
+        json!({
+            "message": "this `match` does not cover `None`",
+            "help": "add an arm `None -> ...`",
+            "primary": {
+                "message": "no arm matches `None`",
+                "startLine": 2, "startColumn": 3, "endLine": 2, "endColumn": 10
+            },
+            "secondary": []
+        }),
+        "{value}"
+    );
+    assert_eq!(
+        diagnostics[1]["message"],
+        "this arm can never match: earlier arms cover every value it matches"
+    );
+    assert_eq!(diagnostics[1]["primary"]["startLine"], 10);
+    assert_eq!(diagnostics[1]["secondary"][0]["startLine"], 9);
+}
+
+#[test]
 fn check_project_rejects_malformed_requests() {
     let value: Value = serde_json::from_str(&check_project_json("{}")).expect("valid JSON");
     assert_eq!(value["files"], json!([]));

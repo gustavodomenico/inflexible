@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: constructorFieldsInPatterns
+---
+main.ifx:6:3: this `match` does not cover `Main(visible: False, size: None)`
+   |   match m {
+   |   ^^^^^^^ no arm matches `Main(visible: False, size: None)`
+   = help: add an arm `Main(visible: False, size: None) -> ...`
+main.ifx:13:3: this `match` does not cover `Main(visible: _, size: None)`
+   |   match m {
+   |   ^^^^^^^ no arm matches `Main(visible: _, size: None)`
+   = help: add an arm `Main(visible: _, size: None) -> ...`

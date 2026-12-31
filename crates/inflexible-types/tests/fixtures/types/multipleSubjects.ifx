@@ -1,0 +1,21 @@
+pub fn both(a: Bool, b: Bool) -> String {
+  match a, b {
+    True, True -> "both"
+    False, _ -> "not a"
+  }
+}
+
+pub fn pick(x: Option(Int), y: Option(Int)) -> Int {
+  match x, y {
+    Some(a), _ -> a
+    None, Some(b) -> b
+  }
+}
+
+pub fn fizz(n: Int) -> String {
+  match n % 3, n % 5 {
+    0, 0 -> "FizzBuzz"
+    0, _ -> "Fizz"
+    _, 0 -> "Buzz"
+  }
+}

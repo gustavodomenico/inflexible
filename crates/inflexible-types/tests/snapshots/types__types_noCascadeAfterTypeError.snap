@@ -1,0 +1,22 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: noCascadeAfterTypeError
+---
+main.ifx:4:5: this pattern matches `String` values, but the value matched is `Int`
+   |     "one" -> "one"
+   |     ^^^^^ `String`
+   = at 2:9: this is `Int`
+main.ifx:9:13: `+` needs two values of the same type, found `Int` and `String`
+   |   match x + "one" {
+   |             ^^^^^ `String`
+   = at 9:9: `Int`
+main.ifx:17:5: unknown constructor `Nothing`
+   |     Nothing -> 0
+   |     ^^^^^^^ not defined
+main.ifx:23:3: this `match` does not cover `None`
+   |   match x {
+   |   ^^^^^^^ no arm matches `None`
+   = help: add an arm `None -> ...`
+main.ifx:24:18: `Int` has no field `size`
+   |     Some(n) -> n.size
+   |                  ^^^^ unknown field

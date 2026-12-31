@@ -1,0 +1,11 @@
+pub fn adult(age: Int) -> String {
+  match age >= 18 {
+    True -> "adult"
+  }
+}
+
+pub fn unit(u: Unit) -> Int {
+  match u {
+    Unit -> 1
+  }
+}

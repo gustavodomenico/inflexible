@@ -394,7 +394,13 @@ match n {
 }
 ```
 
-- It must be exhaustive: every possible case must be covered.
+- It must be exhaustive: every value of the subjects is matched by some arm. A `match` that
+  misses a case is a compile error that names the missing cases as patterns (`None`,
+  `Some(Err(_))`, `[_, .._]`, `shape::Rect(width: _, height: _)`). `Int` and `String` have too
+  many values to list, so a `match` on them ends with `_` or a name.
+- Every arm must be able to match: an arm whose values are all matched by earlier arms is a
+  compile error. This covers a repeated arm, an arm after `_`, and a `_` after arms that
+  already match every value (`True`, `False`, `_`).
 - **Multiple subjects**, separated by commas:
 
 ```
@@ -438,6 +444,8 @@ match age >= 18 {
   `Rect(width: w, height: _)`.
 - Prelude constructors have positional fields: `Some(x)`, `Ok(v)`, `Err(e)`.
 - In lists, `..` only appears at the end and is always followed by a name or `_`.
+- For exhaustiveness, lists are told apart by length: `[]` and `[first, ..rest]` together match
+  every list, and so do `[]`, `[x]` and `[x, y, .._]`.
 
 ### 5.5 Operators
 
@@ -547,7 +555,9 @@ no way to abort the program. The runtime aborts, reporting file, line and messag
 - stack overflow caused by recursion outside tail position;
 - running out of memory.
 
-Fatal errors cannot be caught.
+Fatal errors cannot be caught. A `match` with no arm for a value is not one of them: it does
+not compile (5.3). The interpreter still checks for it as a safety net; if a program ever stops
+there, the error is marked internal, because it is a bug in inflexible.
 
 ---
 

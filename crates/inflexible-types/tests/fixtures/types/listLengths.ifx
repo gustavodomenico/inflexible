@@ -1,0 +1,32 @@
+pub fn first(xs: List(Int)) -> Int {
+  match xs {
+    [x, .._] -> x
+  }
+}
+
+pub fn isEmpty(xs: List(Int)) -> Bool {
+  match xs {
+    [] -> True
+  }
+}
+
+pub fn short(xs: List(Int)) -> String {
+  match xs {
+    [] -> "none"
+    [_] -> "one"
+  }
+}
+
+pub fn gaps(xs: List(Int)) -> String {
+  match xs {
+    [] -> "none"
+    [_, _] -> "two"
+  }
+}
+
+pub fn flags(xs: List(Bool)) -> String {
+  match xs {
+    [] -> "none"
+    [True, .._] -> "starts true"
+  }
+}

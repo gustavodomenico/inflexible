@@ -1420,6 +1420,7 @@ impl<'p, 'h> Interp<'p, 'h> {
                 Err(fatal) => return self.fail(fatal, m.span),
             }
         }
+        // The checker rejects a `match` that misses a case (decision 0020): a safety net.
         let message = format!("no arm of this `match` matches {}", short_show(&value));
         self.fail(Fatal::type_error(message), m.span)
     }
@@ -1447,6 +1448,7 @@ impl<'p, 'h> Interp<'p, 'h> {
                 return self.eval(&arm.body);
             }
         }
+        // The checker rejects a `match` that misses a case (decision 0020): a safety net.
         let values: Vec<String> = self.stack[at..].iter().map(short_show).collect();
         self.stack.truncate(at);
         let message = format!("no arm of this `match` matches {}", values.join(", "));

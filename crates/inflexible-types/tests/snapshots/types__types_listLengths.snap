@@ -1,0 +1,24 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: listLengths
+---
+main.ifx:2:3: this `match` does not cover `[]`
+   |   match xs {
+   |   ^^^^^^^^ no arm matches `[]`
+   = help: add an arm `[] -> ...`
+main.ifx:8:3: this `match` does not cover `[_, .._]`
+   |   match xs {
+   |   ^^^^^^^^ no arm matches `[_, .._]`
+   = help: add an arm `[_, .._] -> ...`
+main.ifx:14:3: this `match` does not cover `[_, _, .._]`
+   |   match xs {
+   |   ^^^^^^^^ no arm matches `[_, _, .._]`
+   = help: add an arm `[_, _, .._] -> ...`
+main.ifx:21:3: this `match` does not cover `[_]` and `[_, _, _, .._]`
+   |   match xs {
+   |   ^^^^^^^^ no arm matches these values
+   = help: add an arm for each missing case, or a last arm `_ -> ...` if they are all handled the same way
+main.ifx:28:3: this `match` does not cover `[False, .._]`
+   |   match xs {
+   |   ^^^^^^^^ no arm matches `[False, .._]`
+   = help: add an arm `[False, .._] -> ...`

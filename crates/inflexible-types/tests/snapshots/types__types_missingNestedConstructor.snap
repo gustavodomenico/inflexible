@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: missingNestedConstructor
+---
+main.ifx:2:3: this `match` does not cover `Some(Err(_))`
+   |   match x {
+   |   ^^^^^^^ no arm matches `Some(Err(_))`
+   = help: add an arm `Some(Err(_)) -> ...`
+main.ifx:9:3: this `match` does not cover `Some(None)` and `Some(Some(False))`
+   |   match x {
+   |   ^^^^^^^ no arm matches these values
+   = help: add an arm for each missing case, or a last arm `_ -> ...` if they are all handled the same way

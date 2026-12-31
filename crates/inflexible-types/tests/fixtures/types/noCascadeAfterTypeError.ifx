@@ -1,0 +1,26 @@
+pub fn name(n: Int) -> String {
+  match n {
+    0 -> "zero"
+    "one" -> "one"
+  }
+}
+
+pub fn subject(x: Int) -> String {
+  match x + "one" {
+    0 -> "zero"
+  }
+}
+
+pub fn unknown(x: Option(Int)) -> Int {
+  match x {
+    Some(n) -> n
+    Nothing -> 0
+  }
+}
+
+// An error in an arm's body says nothing about the patterns: the missing case is reported.
+pub fn body(x: Option(Int)) -> Int {
+  match x {
+    Some(n) -> n.size
+  }
+}

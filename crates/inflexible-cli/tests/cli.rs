@@ -357,18 +357,16 @@ fn test_requires_a_tests_folder() {
 }
 
 #[test]
-fn run_marks_errors_the_compiler_will_catch() {
+fn run_refuses_a_match_that_misses_a_case() {
     let output = inflexible(&["run", "tests/fixtures/run/nonExhaustiveMatch.ifx"]);
-    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
     let errors = stderr(&output);
     assert!(
-        errors.contains("error: fatal error: no arm of this `match` matches 3"),
+        errors.contains("error: this `match` does not cover every `Int`"),
         "{errors}"
     );
-    assert!(
-        errors.contains("note: a `match` that misses a case will be a compile error"),
-        "{errors}"
-    );
+    assert!(errors.contains("nonExhaustiveMatch.ifx:8:3"), "{errors}");
+    assert!(stdout(&output).is_empty(), "nothing runs");
 }
 
 #[test]

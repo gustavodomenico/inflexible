@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: boolNeedsBothValues
+---
+main.ifx:2:3: this `match` does not cover `False`
+   |   match age >= 18 {
+   |   ^^^^^^^^^^^^^^^ no arm matches `False`
+   = help: add an arm `False -> ...`
