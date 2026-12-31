@@ -368,3 +368,84 @@ fn depth(n: Int) -> Int {
     let (_, span) = fatal.location.expect("location");
     assert!(source[span.range()].starts_with("[n, n - 1].sort("));
 }
+
+#[test]
+fn pairs_zip_indexed_take_while_drop_while_and_padding() {
+    let source = "\
+import date
+import int
+import io
+import pair
+
+pub fn main() -> Unit {
+  let names = [\"Ana\", \"Bruno\", \"Carla\"]
+  let scores = [7, 12, 103, 99]
+  names.zip(scores).map(row).each(io::print)
+  names.indexed().each(fn(p) { io::print(\"{p.first.toString()}: {p.second}\") })
+  let limit = 50
+  io::print(show(scores.takeWhile(fn(n) { n < limit })))
+  io::print(show(scores.dropWhile(fn(n) { n < limit })))
+  io::print(show(scores.takeWhile(fn(n) { n > limit })))
+  io::print(show(scores.dropWhile(fn(n) { n > 0 })))
+  io::print(\"{names.zip([]).length().toString()} {[].indexed().length().toString()}\")
+  io::print(describe(pair::new(\"x\", 1)))
+  io::print(\"[{\"ab\".padStart(7, \"-=\")}] [{\"ab\".padEnd(1, \"-\")}] [{\"ab\".padEnd(4, \"\")}]\")
+  match date::new(2026, 12, 31) {
+    Ok(d) -> io::print(d.weekday().toString())
+    Err(reason) -> io::print(reason)
+  }
+}
+
+fn show(xs: List(Int)) -> String {
+  \"[{xs.map(int::toString).join(\", \")}]\"
+}
+
+fn row(p: Pair(String, Int)) -> String {
+  \"{p.first.padEnd(6, \".\")}{p.second.toString().padStart(4, \" \")}\"
+}
+
+fn describe(p: Pair(String, Int)) -> String {
+  match p {
+    pair::Pair(first: f, second: s) -> \"{f} and {s.toString()}\"
+  }
+}
+";
+    let (output, result) = run(source, &RunOptions::default());
+    assert_eq!(result, Ok(()));
+    assert_eq!(
+        output,
+        "\
+Ana...   7
+Bruno.  12
+Carla. 103
+0: Ana
+1: Bruno
+2: Carla
+[7, 12]
+[103, 99]
+[]
+[]
+0 0
+x and 1
+[-=-=-ab] [ab] [ab]
+Thursday
+"
+    );
+}
+
+#[test]
+fn errors_inside_take_while_point_at_the_lambda() {
+    let source = "\
+import io
+
+pub fn main() -> Unit {
+  let xs = [1, 0].takeWhile(fn(x) { 10 / x > 0 })
+  io::print(xs.length().toString())
+}
+";
+    let (_, result) = run(source, &RunOptions::default());
+    let fatal = result.unwrap_err();
+    assert_eq!(fatal.message, "division by zero");
+    let (_, span) = fatal.location.expect("location");
+    assert_eq!(&source[span.range()], "10 / x");
+}

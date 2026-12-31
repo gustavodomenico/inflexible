@@ -1,0 +1,8 @@
+ 1. Ana.....  1250
+ 2. Bruno...   980
+ 3. Carla...   310
+ 4. Duda....    75
+ 5. Eva.....     4
+qualified: Ana, Bruno, Carla
+out: Duda, Eva
+[-=-=-7] [Bruno] [Eva]

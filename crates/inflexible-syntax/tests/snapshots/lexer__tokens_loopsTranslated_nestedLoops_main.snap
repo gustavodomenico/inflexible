@@ -190,43 +190,21 @@ description: loopsTranslated/nestedLoops/main.ifx
  21:25  UpperIdent("String")
  21:32  LeftBrace
  21:33  Newline { blank_line_after: false }
- 22:3   Let
- 22:7   LowerIdent("text")
- 22:12  Equals
- 22:14  LowerIdent("product")
+ 22:3   LowerIdent("product")
+ 22:10  Dot
+ 22:11  LowerIdent("toString")
+ 22:19  LeftParen
+ 22:20  RightParen
  22:21  Dot
- 22:22  LowerIdent("toString")
+ 22:22  LowerIdent("padStart")
  22:30  LeftParen
- 22:31  RightParen
- 22:32  Newline { blank_line_after: false }
- 23:3   Match
- 23:9   LowerIdent("text")
- 23:13  Dot
- 23:14  LowerIdent("length")
- 23:20  LeftParen
- 23:21  RightParen
- 23:23  LeftBrace
- 23:24  Newline { blank_line_after: false }
- 24:5   Int("1")
- 24:7   Arrow
- 24:10  StringStart
- 24:11  StringText("  ")
- 24:13  InterpolationStart
- 24:14  LowerIdent("text")
- 24:18  InterpolationEnd
- 24:19  StringEnd
- 24:20  Newline { blank_line_after: false }
- 25:5   Underscore
- 25:7   Arrow
- 25:10  StringStart
- 25:11  StringText(" ")
- 25:12  InterpolationStart
- 25:13  LowerIdent("text")
- 25:17  InterpolationEnd
- 25:18  StringEnd
- 25:19  Newline { blank_line_after: false }
- 26:3   RightBrace
- 26:4   Newline { blank_line_after: false }
- 27:1   RightBrace
- 27:2   Newline { blank_line_after: false }
- 28:1   Eof
+ 22:31  Int("3")
+ 22:32  Comma
+ 22:34  StringStart
+ 22:35  StringText(" ")
+ 22:36  StringEnd
+ 22:37  RightParen
+ 22:38  Newline { blank_line_after: false }
+ 23:1   RightBrace
+ 23:2   Newline { blank_line_after: false }
+ 24:1   Eof

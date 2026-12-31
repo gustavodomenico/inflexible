@@ -1,0 +1,30 @@
+import io
+import pair
+
+pub fn main() -> Unit {
+  let names = ["Ana", "Bruno", "Carla", "Duda", "Eva"]
+  let points = [1250, 980, 310, 75, 4, 0]
+  // zip stops at the shorter list: the last score, 0, has no name and is left out.
+  let ranking = names.zip(points)
+  ranking.indexed().each(printRow)
+  let split = cut(ranking, 100)
+  io::print("qualified: {split.first.join(", ")}")
+  io::print("out: {split.second.join(", ")}")
+  // Padding repeats the fill and cuts it to the graphemes missing; it never shortens the text.
+  io::print("[{"7".padStart(6, "-=")}] [{"Bruno".padEnd(3, ".")}] [{"Eva".padEnd(6, "")}]")
+}
+
+// Each row is a position, counted from 0, paired with a name and its score.
+fn printRow(row: Pair(Int, Pair(String, Int))) -> Unit {
+  let position = (row.first + 1).toString().padStart(2, " ")
+  let name = row.second.first.padEnd(8, ".")
+  let score = row.second.second.toString().padStart(6, " ")
+  io::print("{position}. {name}{score}")
+}
+
+// The ranking goes from best to worst, so it splits at the first score below the minimum.
+fn cut(ranking: List(Pair(String, Int)), minimum: Int) -> Pair(List(String), List(String)) {
+  let qualified = ranking.takeWhile(fn(entry) { entry.second >= minimum })
+  let out = ranking.dropWhile(fn(entry) { entry.second >= minimum })
+  pair::new(qualified.map(fn(entry) { entry.first }), out.map(fn(entry) { entry.first }))
+}

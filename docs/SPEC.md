@@ -711,11 +711,13 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | `null`, `nil`, `undefined` | `Option(T)` |
 | exceptions, `try`/`catch`, `throw`, `panic`, `todo`, `assert` | `Result(T, E)` and `?` |
 | warnings | errors only |
-| tuples | records |
+| tuples | records (`pair::Pair` for what `list::zip` and `list::indexed` return) |
 | `Char` | `String` (graphemes) |
 | arrays, `Dict`/`Set` literals | `List`, `dict::fromList`, `set::fromList` |
 | `xs[i]`, `xs[a:b]` | `xs.at(i)`, `xs.slice(a, b)` |
 | `take`, `drop`, `reduce`, `parse`, `first`, `sum` | `list::slice`, `list::fold`, `string::toInt` |
+| an inclusive range (`a..=b`, `rangeInclusive`) | `list::range(a, b + 1)` |
+| an instant shown in local time (`toLocalString`) | `i.toDate(zone)` and `i.toTime(zone)` |
 | pipe `|>` | method calls: `xs.filter(f).length()` |
 | `module::f(x)` when `f` takes the module's type first | `x.f()` (rule 4.3) |
 | calling any function as a method (`x.f()` for an unrelated `f`) | `module::f(x)` |
@@ -1141,6 +1143,7 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 | `trim` | `(s: String) -> String` |
 | `uppercase` / `lowercase` | `(s: String) -> String` |
 | `replace` | `(s: String, old: String, new: String) -> String` |
+| `padStart` / `padEnd` | `(s: String, length: Int, fill: String) -> String` (adds `fill` at the start or the end until `s` has `length` graphemes: `fill` repeats and is cut to the graphemes missing, so `"7".padStart(3, "ab")` is `ab7`; `s` is returned unchanged when it already has `length` graphemes or more, or when `fill` is empty) |
 | `toInt` | `(s: String) -> Result(Int, String)` |
 | `toFloat` | `(s: String) -> Result(Float, String)` |
 | `compare` | `(a: String, b: String) -> Order` |
@@ -1160,10 +1163,13 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 | `reverse` | `(xs: List(T)) -> List(T)` |
 | `join` | `(parts: List(String), separator: String) -> String` |
 | `range` | `(start: Int, end: Int) -> List(Int)` (exclusive end) |
+| `zip` | `(xs: List(T), ys: List(U)) -> List(Pair(T, U))` (stops at the end of the shorter list) |
+| `indexed` | `(xs: List(T)) -> List(Pair(Int, T))` (each element with its index, from 0) |
 | `each` | `(xs: List(T), f: fn(T) -> Unit) -> Unit` |
 | `map` | `(xs: List(T), f: fn(T) -> U) -> List(U)` (`U` cannot be `Unit`) |
 | `filter` | `(xs: List(T), f: fn(T) -> Bool) -> List(T)` |
 | `find` | `(xs: List(T), f: fn(T) -> Bool) -> Option(T)` |
+| `takeWhile` / `dropWhile` | `(xs: List(T), f: fn(T) -> Bool) -> List(T)` (the elements before the first one for which `f` is `False` / that element and the ones after it; `f` is not called past it) |
 | `fold` | `(xs: List(T), initial: A, f: fn(A, T) -> A) -> A` |
 | `sort` | `(xs: List(T), compare: fn(T, T) -> Order) -> List(T)` |
 
@@ -1190,6 +1196,9 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 
 **`entry`**: defines `type Entry(K, V) { Entry(key: K, value: V) }` and
 `new(key: K, value: V) -> Entry(K, V)`, used by `dict`.
+
+**`pair`**: defines `type Pair(A, B) { Pair(first: A, second: B) }` and
+`new(first: A, second: B) -> Pair(A, B)`, used by `list::zip` and `list::indexed`.
 
 **`dict`**
 
@@ -1276,6 +1285,10 @@ to 12.
 
 **`weekday`**: defines `type Weekday { Monday Tuesday Wednesday Thursday Friday Saturday Sunday }`,
 returned by `date::weekday`.
+
+| Function | Signature |
+|---|---|
+| `toString` | `(w: Weekday) -> String` (the name of the constructor: `Monday`) |
 
 **`clock`**: reading the clock, through the host. `inflexible test` gives every test the same
 clock: 2000-01-01T00:00:00Z in UTC.

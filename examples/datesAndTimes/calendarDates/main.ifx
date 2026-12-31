@@ -16,10 +16,15 @@ pub fn main() -> Unit {
 // Fields are read like those of any record; addDays crosses months and years.
 fn describe(d: Date) -> Unit {
   io::print("day {d.day.toString()}, month {d.month.toString()}, year {d.year.toString()}")
-  io::print("{d.toString()} is {kind(d.weekday())}")
-  let later = d.addDays(2)
-  io::print("{later.toString()} is {kind(later.weekday())}")
+  io::print(dayOf(d))
+  io::print(dayOf(d.addDays(2)))
   io::print(countdown(d))
+}
+
+// toString gives the name of the day; a match decides something from it.
+fn dayOf(d: Date) -> String {
+  let day = d.weekday()
+  "{d.toString()} is a {day.toString()}, {kind(day)}"
 }
 
 // weekday() returns a Weekday, matched by name like any sum type.

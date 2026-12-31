@@ -34,7 +34,7 @@
 //!
 //! # Native callbacks
 //!
-//! Native functions such as `list::sort` call back into the program through [`Context::call`],
+//! Native functions such as `list::sort` and `list::takeWhile` call back into the program through [`Context::call`],
 //! which runs a nested [`Interp::run`] that returns when it reaches its own [`Kont::Exit`]. Each
 //! nesting keeps a few Rust frames alive (the native function and the nested loop), so the
 //! number of callbacks in progress has its own limit, [`RunOptions::max_callback_depth`], also

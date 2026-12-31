@@ -6,7 +6,8 @@ for (const [i, name] of podium.entries()) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li>The index is one more piece of loop state, so it travels as a parameter of a tail-recursive function, next to the rest of the list.</li>
+  <li><code>indexed()</code> is the counterpart of <code>entries()</code>: it turns each element into a <code>Pair(Int, String)</code>, whose <code>first</code> is the index, counted from 0, and whose <code>second</code> is the element.</li>
+  <li>The index travels with its element, so the loop body is an ordinary function given to <code>each</code>, with no counter to carry.</li>
+  <li><code>Pair</code> belongs to the <code>pair</code> module, so naming the type needs <code>import pair</code>, like any other stdlib type.</li>
   <li>The alternative, <code>list::range(0, names.length())</code> with <code>names.at(i)</code>, reads worse: <code>at</code> returns an <code>Option</code>, so it needs a <code>None</code> arm that can never happen.</li>
-  <li>The list pattern <code>[name, ..rest]</code> takes the current element apart from the rest, and <code>[]</code> is where the loop ends.</li>
 </ul>

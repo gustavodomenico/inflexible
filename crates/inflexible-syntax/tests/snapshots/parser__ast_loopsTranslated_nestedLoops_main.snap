@@ -72,22 +72,14 @@ fn printRow(n: Int) -> Unit @16:1-18:2
                 name n @17:17-17:18
             name pad @17:24-17:27
         string @17:34-17:36
-fn pad(product: Int) -> String @21:1-27:2
+fn pad(product: Int) -> String @21:1-23:2
   doc "Right-aligns a product in three columns."
-  block @21:32-27:2
-    let text @22:3-22:32
-      call @22:14-22:32
-        field .toString @22:14-22:30
-          name product @22:14-22:21
-    match @23:3-26:4
-      call @23:9-23:22
-        field .length @23:9-23:20
-          name text @23:9-23:13
-      arm 1 -> @24:5-24:20
-        string @24:10-24:20
-          text "  "
-          name text @24:14-24:18
-      arm _ -> @25:5-25:19
-        string @25:10-25:19
-          text " "
-          name text @25:13-25:17
+  block @21:32-23:2
+    call @22:3-22:38
+      field .padStart @22:3-22:30
+        call @22:3-22:21
+          field .toString @22:3-22:19
+            name product @22:3-22:10
+      int 3 @22:31-22:32
+      string @22:34-22:37
+        text " "

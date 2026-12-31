@@ -37,9 +37,9 @@ pub fn main() -> Unit @5:1-14:2
         call @12:20-12:37
           name io::print @12:20-12:29
           name reason @12:30-12:36
-fn describe(d: Date) -> Unit @17:1-23:2
+fn describe(d: Date) -> Unit @17:1-22:2
   doc "Fields are read like those of any record; addDays crosses months and years."
-  block @17:30-23:2
+  block @17:30-22:2
     call @18:3-18:92
       name io::print @18:3-18:12
       string @18:13-18:91
@@ -58,76 +58,79 @@ fn describe(d: Date) -> Unit @17:1-23:2
           field .toString @18:72-18:87
             field .year @18:72-18:78
               name d @18:72-18:73
-    call @19:3-19:53
+    call @19:3-19:22
       name io::print @19:3-19:12
-      string @19:13-19:52
-        call @19:15-19:27
-          field .toString @19:15-19:25
-            name d @19:15-19:16
-        text " is "
-        call @19:33-19:50
-          name kind @19:33-19:37
-          call @19:38-19:49
-            field .weekday @19:38-19:47
-              name d @19:38-19:39
-    let later @20:3-20:27
-      call @20:15-20:27
-        field .addDays @20:15-20:24
-          name d @20:15-20:16
-        int 2 @20:25-20:26
-    call @21:3-21:61
+      call @19:13-19:21
+        name dayOf @19:13-19:18
+        name d @19:19-19:20
+    call @20:3-20:33
+      name io::print @20:3-20:12
+      call @20:13-20:32
+        name dayOf @20:13-20:18
+        call @20:19-20:31
+          field .addDays @20:19-20:28
+            name d @20:19-20:20
+          int 2 @20:29-20:30
+    call @21:3-21:26
       name io::print @21:3-21:12
-      string @21:13-21:60
-        call @21:15-21:31
-          field .toString @21:15-21:29
-            name later @21:15-21:20
-        text " is "
-        call @21:37-21:58
-          name kind @21:37-21:41
-          call @21:42-21:57
-            field .weekday @21:42-21:55
-              name later @21:42-21:47
-    call @22:3-22:26
-      name io::print @22:3-22:12
-      call @22:13-22:25
-        name countdown @22:13-22:22
-        name d @22:23-22:24
-fn kind(day: Weekday) -> String @26:1-32:2
+      call @21:13-21:25
+        name countdown @21:13-21:22
+        name d @21:23-21:24
+fn dayOf(d: Date) -> String @25:1-28:2
+  doc "toString gives the name of the day; a match decides something from it."
+  block @25:29-28:2
+    let day @26:3-26:24
+      call @26:13-26:24
+        field .weekday @26:13-26:22
+          name d @26:13-26:14
+    string @27:3-27:54
+      call @27:5-27:17
+        field .toString @27:5-27:15
+          name d @27:5-27:6
+      text " is a "
+      call @27:25-27:39
+        field .toString @27:25-27:37
+          name day @27:25-27:28
+      text ", "
+      call @27:43-27:52
+        name kind @27:43-27:47
+        name day @27:48-27:51
+fn kind(day: Weekday) -> String @31:1-37:2
   doc "weekday() returns a Weekday, matched by name like any sum type."
-  block @26:33-32:2
-    match @27:3-31:4
-      name day @27:9-27:12
-      arm weekday::Saturday -> @28:5-28:42
-        string @28:26-28:42
+  block @31:33-37:2
+    match @32:3-36:4
+      name day @32:9-32:12
+      arm weekday::Saturday -> @33:5-33:42
+        string @33:26-33:42
           text "on the weekend"
-      arm weekday::Sunday -> @29:5-29:40
-        string @29:24-29:40
+      arm weekday::Sunday -> @34:5-34:40
+        string @34:24-34:40
           text "on the weekend"
-      arm _ -> @30:5-30:21
-        string @30:10-30:21
+      arm _ -> @35:5-35:21
+        string @35:10-35:21
           text "a workday"
-fn countdown(today: Date) -> String @34:1-39:2
-  block @34:37-39:2
-    match @35:3-38:4
-      call @35:9-35:40
-        name date::new @35:9-35:18
-        binary + @35:19-35:33
-          field .year @35:19-35:29
-            name today @35:19-35:24
-          int 1 @35:32-35:33
-        int 1 @35:35-35:36
-        int 1 @35:38-35:39
-      arm Ok(newYear) -> @36:5-36:91
-        string @36:20-36:91
-          call @36:22-36:57
-            field .toString @36:22-36:55
-              call @36:22-36:46
-                field .daysUntil @36:22-36:37
-                  name today @36:22-36:27
-                name newYear @36:38-36:45
+fn countdown(today: Date) -> String @39:1-44:2
+  block @39:37-44:2
+    match @40:3-43:4
+      call @40:9-40:40
+        name date::new @40:9-40:18
+        binary + @40:19-40:33
+          field .year @40:19-40:29
+            name today @40:19-40:24
+          int 1 @40:32-40:33
+        int 1 @40:35-40:36
+        int 1 @40:38-40:39
+      arm Ok(newYear) -> @41:5-41:91
+        string @41:20-41:91
+          call @41:22-41:57
+            field .toString @41:22-41:55
+              call @41:22-41:46
+                field .daysUntil @41:22-41:37
+                  name today @41:22-41:27
+                name newYear @41:38-41:45
           text " days until "
-          call @36:71-36:89
-            field .toString @36:71-36:87
-              name newYear @36:71-36:78
-      arm Err(reason) -> @37:5-37:26
-        name reason @37:20-37:26
+          call @41:71-41:89
+            field .toString @41:71-41:87
+              name newYear @41:71-41:78
+      arm Err(reason) -> @42:5-42:26
+        name reason @42:20-42:26

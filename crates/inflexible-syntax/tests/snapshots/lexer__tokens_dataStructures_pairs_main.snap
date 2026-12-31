@@ -1,0 +1,414 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: dataStructures/pairs/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("pair")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("names")
+  5:13  Equals
+  5:15  LeftBracket
+  5:16  StringStart
+  5:17  StringText("Ana")
+  5:20  StringEnd
+  5:21  Comma
+  5:23  StringStart
+  5:24  StringText("Bruno")
+  5:29  StringEnd
+  5:30  Comma
+  5:32  StringStart
+  5:33  StringText("Carla")
+  5:38  StringEnd
+  5:39  Comma
+  5:41  StringStart
+  5:42  StringText("Duda")
+  5:46  StringEnd
+  5:47  Comma
+  5:49  StringStart
+  5:50  StringText("Eva")
+  5:53  StringEnd
+  5:54  RightBracket
+  5:55  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("points")
+  6:14  Equals
+  6:16  LeftBracket
+  6:17  Int("1250")
+  6:21  Comma
+  6:23  Int("980")
+  6:26  Comma
+  6:28  Int("310")
+  6:31  Comma
+  6:33  Int("75")
+  6:35  Comma
+  6:37  Int("4")
+  6:38  Comma
+  6:40  Int("0")
+  6:41  RightBracket
+  6:42  Newline { blank_line_after: false }
+  7:3   Comment("zip stops at the shorter list: the last score, 0, has no name and is left out.")
+  7:84  Newline { blank_line_after: false }
+  8:3   Let
+  8:7   LowerIdent("ranking")
+  8:15  Equals
+  8:17  LowerIdent("names")
+  8:22  Dot
+  8:23  LowerIdent("zip")
+  8:26  LeftParen
+  8:27  LowerIdent("points")
+  8:33  RightParen
+  8:34  Newline { blank_line_after: false }
+  9:3   LowerIdent("ranking")
+  9:10  Dot
+  9:11  LowerIdent("indexed")
+  9:18  LeftParen
+  9:19  RightParen
+  9:20  Dot
+  9:21  LowerIdent("each")
+  9:25  LeftParen
+  9:26  LowerIdent("printRow")
+  9:34  RightParen
+  9:35  Newline { blank_line_after: false }
+ 10:3   Let
+ 10:7   LowerIdent("split")
+ 10:13  Equals
+ 10:15  LowerIdent("cut")
+ 10:18  LeftParen
+ 10:19  LowerIdent("ranking")
+ 10:26  Comma
+ 10:28  Int("100")
+ 10:31  RightParen
+ 10:32  Newline { blank_line_after: false }
+ 11:3   LowerIdent("io")
+ 11:5   ColonColon
+ 11:7   LowerIdent("print")
+ 11:12  LeftParen
+ 11:13  StringStart
+ 11:14  StringText("qualified: ")
+ 11:25  InterpolationStart
+ 11:26  LowerIdent("split")
+ 11:31  Dot
+ 11:32  LowerIdent("first")
+ 11:37  Dot
+ 11:38  LowerIdent("join")
+ 11:42  LeftParen
+ 11:43  StringStart
+ 11:44  StringText(", ")
+ 11:46  StringEnd
+ 11:47  RightParen
+ 11:48  InterpolationEnd
+ 11:49  StringEnd
+ 11:50  RightParen
+ 11:51  Newline { blank_line_after: false }
+ 12:3   LowerIdent("io")
+ 12:5   ColonColon
+ 12:7   LowerIdent("print")
+ 12:12  LeftParen
+ 12:13  StringStart
+ 12:14  StringText("out: ")
+ 12:19  InterpolationStart
+ 12:20  LowerIdent("split")
+ 12:25  Dot
+ 12:26  LowerIdent("second")
+ 12:32  Dot
+ 12:33  LowerIdent("join")
+ 12:37  LeftParen
+ 12:38  StringStart
+ 12:39  StringText(", ")
+ 12:41  StringEnd
+ 12:42  RightParen
+ 12:43  InterpolationEnd
+ 12:44  StringEnd
+ 12:45  RightParen
+ 12:46  Newline { blank_line_after: false }
+ 13:3   Comment("Padding repeats the fill and cuts it to the graphemes missing; it never shortens the text.")
+ 13:96  Newline { blank_line_after: false }
+ 14:3   LowerIdent("io")
+ 14:5   ColonColon
+ 14:7   LowerIdent("print")
+ 14:12  LeftParen
+ 14:13  StringStart
+ 14:14  StringText("[")
+ 14:15  InterpolationStart
+ 14:16  StringStart
+ 14:17  StringText("7")
+ 14:18  StringEnd
+ 14:19  Dot
+ 14:20  LowerIdent("padStart")
+ 14:28  LeftParen
+ 14:29  Int("6")
+ 14:30  Comma
+ 14:32  StringStart
+ 14:33  StringText("-=")
+ 14:35  StringEnd
+ 14:36  RightParen
+ 14:37  InterpolationEnd
+ 14:38  StringText("] [")
+ 14:41  InterpolationStart
+ 14:42  StringStart
+ 14:43  StringText("Bruno")
+ 14:48  StringEnd
+ 14:49  Dot
+ 14:50  LowerIdent("padEnd")
+ 14:56  LeftParen
+ 14:57  Int("3")
+ 14:58  Comma
+ 14:60  StringStart
+ 14:61  StringText(".")
+ 14:62  StringEnd
+ 14:63  RightParen
+ 14:64  InterpolationEnd
+ 14:65  StringText("] [")
+ 14:68  InterpolationStart
+ 14:69  StringStart
+ 14:70  StringText("Eva")
+ 14:73  StringEnd
+ 14:74  Dot
+ 14:75  LowerIdent("padEnd")
+ 14:81  LeftParen
+ 14:82  Int("6")
+ 14:83  Comma
+ 14:85  StringStart
+ 14:86  StringEnd
+ 14:87  RightParen
+ 14:88  InterpolationEnd
+ 14:89  StringText("]")
+ 14:90  StringEnd
+ 14:91  RightParen
+ 14:92  Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Comment("Each row is a position, counted from 0, paired with a name and its score.")
+ 17:77  Newline { blank_line_after: false }
+ 18:1   Fn
+ 18:4   LowerIdent("printRow")
+ 18:12  LeftParen
+ 18:13  LowerIdent("row")
+ 18:16  Colon
+ 18:18  UpperIdent("Pair")
+ 18:22  LeftParen
+ 18:23  UpperIdent("Int")
+ 18:26  Comma
+ 18:28  UpperIdent("Pair")
+ 18:32  LeftParen
+ 18:33  UpperIdent("String")
+ 18:39  Comma
+ 18:41  UpperIdent("Int")
+ 18:44  RightParen
+ 18:45  RightParen
+ 18:46  RightParen
+ 18:48  Arrow
+ 18:51  UpperIdent("Unit")
+ 18:56  LeftBrace
+ 18:57  Newline { blank_line_after: false }
+ 19:3   Let
+ 19:7   LowerIdent("position")
+ 19:16  Equals
+ 19:18  LeftParen
+ 19:19  LowerIdent("row")
+ 19:22  Dot
+ 19:23  LowerIdent("first")
+ 19:29  Plus
+ 19:31  Int("1")
+ 19:32  RightParen
+ 19:33  Dot
+ 19:34  LowerIdent("toString")
+ 19:42  LeftParen
+ 19:43  RightParen
+ 19:44  Dot
+ 19:45  LowerIdent("padStart")
+ 19:53  LeftParen
+ 19:54  Int("2")
+ 19:55  Comma
+ 19:57  StringStart
+ 19:58  StringText(" ")
+ 19:59  StringEnd
+ 19:60  RightParen
+ 19:61  Newline { blank_line_after: false }
+ 20:3   Let
+ 20:7   LowerIdent("name")
+ 20:12  Equals
+ 20:14  LowerIdent("row")
+ 20:17  Dot
+ 20:18  LowerIdent("second")
+ 20:24  Dot
+ 20:25  LowerIdent("first")
+ 20:30  Dot
+ 20:31  LowerIdent("padEnd")
+ 20:37  LeftParen
+ 20:38  Int("8")
+ 20:39  Comma
+ 20:41  StringStart
+ 20:42  StringText(".")
+ 20:43  StringEnd
+ 20:44  RightParen
+ 20:45  Newline { blank_line_after: false }
+ 21:3   Let
+ 21:7   LowerIdent("score")
+ 21:13  Equals
+ 21:15  LowerIdent("row")
+ 21:18  Dot
+ 21:19  LowerIdent("second")
+ 21:25  Dot
+ 21:26  LowerIdent("second")
+ 21:32  Dot
+ 21:33  LowerIdent("toString")
+ 21:41  LeftParen
+ 21:42  RightParen
+ 21:43  Dot
+ 21:44  LowerIdent("padStart")
+ 21:52  LeftParen
+ 21:53  Int("6")
+ 21:54  Comma
+ 21:56  StringStart
+ 21:57  StringText(" ")
+ 21:58  StringEnd
+ 21:59  RightParen
+ 21:60  Newline { blank_line_after: false }
+ 22:3   LowerIdent("io")
+ 22:5   ColonColon
+ 22:7   LowerIdent("print")
+ 22:12  LeftParen
+ 22:13  StringStart
+ 22:14  InterpolationStart
+ 22:15  LowerIdent("position")
+ 22:23  InterpolationEnd
+ 22:24  StringText(". ")
+ 22:26  InterpolationStart
+ 22:27  LowerIdent("name")
+ 22:31  InterpolationEnd
+ 22:32  InterpolationStart
+ 22:33  LowerIdent("score")
+ 22:38  InterpolationEnd
+ 22:39  StringEnd
+ 22:40  RightParen
+ 22:41  Newline { blank_line_after: false }
+ 23:1   RightBrace
+ 23:2   Newline { blank_line_after: true }
+ 25:1   Comment("The ranking goes from best to worst, so it splits at the first score below the minimum.")
+ 25:91  Newline { blank_line_after: false }
+ 26:1   Fn
+ 26:4   LowerIdent("cut")
+ 26:7   LeftParen
+ 26:8   LowerIdent("ranking")
+ 26:15  Colon
+ 26:17  UpperIdent("List")
+ 26:21  LeftParen
+ 26:22  UpperIdent("Pair")
+ 26:26  LeftParen
+ 26:27  UpperIdent("String")
+ 26:33  Comma
+ 26:35  UpperIdent("Int")
+ 26:38  RightParen
+ 26:39  RightParen
+ 26:40  Comma
+ 26:42  LowerIdent("minimum")
+ 26:49  Colon
+ 26:51  UpperIdent("Int")
+ 26:54  RightParen
+ 26:56  Arrow
+ 26:59  UpperIdent("Pair")
+ 26:63  LeftParen
+ 26:64  UpperIdent("List")
+ 26:68  LeftParen
+ 26:69  UpperIdent("String")
+ 26:75  RightParen
+ 26:76  Comma
+ 26:78  UpperIdent("List")
+ 26:82  LeftParen
+ 26:83  UpperIdent("String")
+ 26:89  RightParen
+ 26:90  RightParen
+ 26:92  LeftBrace
+ 26:93  Newline { blank_line_after: false }
+ 27:3   Let
+ 27:7   LowerIdent("qualified")
+ 27:17  Equals
+ 27:19  LowerIdent("ranking")
+ 27:26  Dot
+ 27:27  LowerIdent("takeWhile")
+ 27:36  LeftParen
+ 27:37  Fn
+ 27:39  LeftParen
+ 27:40  LowerIdent("entry")
+ 27:45  RightParen
+ 27:47  LeftBrace
+ 27:49  LowerIdent("entry")
+ 27:54  Dot
+ 27:55  LowerIdent("second")
+ 27:62  GreaterEqual
+ 27:65  LowerIdent("minimum")
+ 27:73  RightBrace
+ 27:74  RightParen
+ 27:75  Newline { blank_line_after: false }
+ 28:3   Let
+ 28:7   LowerIdent("out")
+ 28:11  Equals
+ 28:13  LowerIdent("ranking")
+ 28:20  Dot
+ 28:21  LowerIdent("dropWhile")
+ 28:30  LeftParen
+ 28:31  Fn
+ 28:33  LeftParen
+ 28:34  LowerIdent("entry")
+ 28:39  RightParen
+ 28:41  LeftBrace
+ 28:43  LowerIdent("entry")
+ 28:48  Dot
+ 28:49  LowerIdent("second")
+ 28:56  GreaterEqual
+ 28:59  LowerIdent("minimum")
+ 28:67  RightBrace
+ 28:68  RightParen
+ 28:69  Newline { blank_line_after: false }
+ 29:3   LowerIdent("pair")
+ 29:7   ColonColon
+ 29:9   LowerIdent("new")
+ 29:12  LeftParen
+ 29:13  LowerIdent("qualified")
+ 29:22  Dot
+ 29:23  LowerIdent("map")
+ 29:26  LeftParen
+ 29:27  Fn
+ 29:29  LeftParen
+ 29:30  LowerIdent("entry")
+ 29:35  RightParen
+ 29:37  LeftBrace
+ 29:39  LowerIdent("entry")
+ 29:44  Dot
+ 29:45  LowerIdent("first")
+ 29:51  RightBrace
+ 29:52  RightParen
+ 29:53  Comma
+ 29:55  LowerIdent("out")
+ 29:58  Dot
+ 29:59  LowerIdent("map")
+ 29:62  LeftParen
+ 29:63  Fn
+ 29:65  LeftParen
+ 29:66  LowerIdent("entry")
+ 29:71  RightParen
+ 29:73  LeftBrace
+ 29:75  LowerIdent("entry")
+ 29:80  Dot
+ 29:81  LowerIdent("first")
+ 29:87  RightBrace
+ 29:88  RightParen
+ 29:89  RightParen
+ 29:90  Newline { blank_line_after: false }
+ 30:1   RightBrace
+ 30:2   Newline { blank_line_after: false }
+ 31:1   Eof

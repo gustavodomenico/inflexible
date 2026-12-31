@@ -7,6 +7,7 @@
 use std::str::FromStr;
 
 use num_bigint::BigInt;
+use num_traits::ToPrimitive;
 use unicode_segmentation::UnicodeSegmentation;
 
 use super::{method, position, slice_bounds, take};
@@ -30,6 +31,8 @@ pub static MODULE: NativeModule = NativeModule {
         method("string", "uppercase", 1, uppercase),
         method("string", "lowercase", 1, lowercase),
         method("string", "replace", 3, replace),
+        method("string", "padStart", 3, pad_start),
+        method("string", "padEnd", 3, pad_end),
         method("string", "toInt", 1, to_int),
         method("string", "toFloat", 1, to_float),
         method("string", "compare", 2, compare),
@@ -168,6 +171,48 @@ fn replace(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
         return Ok(s);
     }
     Ok(Value::string(split_whole(text, old).join(new)))
+}
+
+/// The graphemes that `padStart` and `padEnd` add so that `s` has `length` graphemes: `fill`
+/// repeated and cut to the graphemes that are missing. `None` when nothing is added: `s` already
+/// has `length` graphemes or more, or `fill` is empty.
+fn padding(s: &str, length: &BigInt, fill: &str) -> Result<Option<String>, Fatal> {
+    let fill: Vec<&str> = fill.graphemes(true).collect();
+    let missing = length - s.graphemes(true).count();
+    if fill.is_empty() || missing <= BigInt::ZERO {
+        return Ok(None);
+    }
+    // Padding that does not fit in memory is the "out of memory" fatal error (SPEC 7.3).
+    let out_of_memory = || Fatal::new("out of memory");
+    let missing = missing.to_usize().ok_or_else(out_of_memory)?;
+    let whole = fill.concat();
+    let rest = fill[..missing % fill.len()].concat();
+    (missing / fill.len())
+        .checked_mul(whole.len())
+        .and_then(|bytes| bytes.checked_add(rest.len()))
+        .filter(|&bytes| bytes <= isize::MAX as usize)
+        .ok_or_else(out_of_memory)?;
+    Ok(Some(whole.repeat(missing / fill.len()) + &rest))
+}
+
+/// `s` with `fill` added at the start until it has `length` graphemes (see [`padding`]).
+fn pad_start(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [s, length, fill] = take(args)?;
+    let added = padding(s.as_str()?, length.as_int()?, fill.as_str()?)?;
+    Ok(match added {
+        Some(added) => Value::string(added + s.as_str()?),
+        None => s,
+    })
+}
+
+/// `s` with `fill` added at the end until it has `length` graphemes (see [`padding`]).
+fn pad_end(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [s, length, fill] = take(args)?;
+    let added = padding(s.as_str()?, length.as_int()?, fill.as_str()?)?;
+    Ok(match added {
+        Some(added) => Value::string(format!("{}{added}", s.as_str()?)),
+        None => s,
+    })
 }
 
 /// An optional `-` followed by one or more ASCII digits.
@@ -363,5 +408,61 @@ mod tests {
     #[test]
     fn wrong_types_are_type_errors() {
         assert!(call(&MODULE, "length", vec![int(1)]).is_err());
+    }
+
+    fn pad(name: &str, s: &str, length: i64, fill: &str) -> Value {
+        call(&MODULE, name, vec![string(s), int(length), string(fill)]).expect("no fatal error")
+    }
+
+    #[test]
+    fn padding_adds_fill_up_to_the_length() {
+        assert_eq!(pad("padStart", "7", 3, " "), string("  7"));
+        assert_eq!(pad("padEnd", "7", 3, " "), string("7  "));
+        assert_eq!(pad("padStart", "", 2, "0"), string("00"));
+        assert_eq!(pad("padEnd", "ab", 3, "."), string("ab."));
+    }
+
+    #[test]
+    fn padding_never_shortens() {
+        for name in ["padStart", "padEnd"] {
+            assert_eq!(pad(name, "hello", 3, " "), string("hello"), "{name}");
+            assert_eq!(pad(name, "hello", 5, " "), string("hello"), "{name}");
+            assert_eq!(pad(name, "hello", -1, " "), string("hello"), "{name}");
+        }
+    }
+
+    #[test]
+    fn an_empty_fill_changes_nothing() {
+        assert_eq!(pad("padStart", "ab", 5, ""), string("ab"));
+        assert_eq!(pad("padEnd", "ab", 5, ""), string("ab"));
+    }
+
+    #[test]
+    fn a_long_fill_repeats_and_is_cut_to_the_missing_graphemes() {
+        assert_eq!(pad("padStart", "abc", 8, "123"), string("12312abc"));
+        assert_eq!(pad("padEnd", "abc", 8, "123"), string("abc12312"));
+        assert_eq!(pad("padStart", "abc", 4, "123"), string("1abc"));
+        assert_eq!(pad("padEnd", "abc", 4, "-="), string("abc-"));
+    }
+
+    #[test]
+    fn padding_counts_graphemes() {
+        // "café" written with a combining accent has 4 graphemes, so one more is missing.
+        let cafe = format!("caf{E_ACUTE}");
+        assert_eq!(pad("padStart", &cafe, 5, "*"), string(&format!("*{cafe}")));
+        // A fill grapheme made of several code points counts as one.
+        let fill = format!("{FAMILY}{E_ACUTE}");
+        let padded = pad("padEnd", "x", 4, &fill);
+        assert_eq!(padded, string(&format!("x{FAMILY}{E_ACUTE}{FAMILY}")));
+        assert_eq!(call1("length", padded.as_str().expect("a string")), int(4));
+    }
+
+    #[test]
+    fn padding_that_does_not_fit_in_memory_is_fatal() {
+        let huge = Value::int(BigInt::from(10).pow(30));
+        let error =
+            call(&MODULE, "padStart", vec![string("a"), huge, string(" ")]).expect_err("too large");
+        assert_eq!(error.message, "out of memory");
+        assert!(!error.internal);
     }
 }

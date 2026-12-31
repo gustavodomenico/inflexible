@@ -201,16 +201,16 @@ pub fn twice() -> Int {
 fn generic_types_and_their_constructors() {
     accepts(
         "\
-pub type Pair(A, B) {
-  Pair(first: A, second: B)
+pub type Couple(A, B) {
+  Couple(left: A, right: B)
 }
 
-pub fn swap(p: Pair(A, B)) -> Pair(B, A) {
-  Pair(first: p.second, second: p.first)
+pub fn swap(c: Couple(A, B)) -> Couple(B, A) {
+  Couple(left: c.right, right: c.left)
 }
 
-pub fn example() -> Pair(String, Int) {
-  Pair(first: 1, second: \"one\").swap()
+pub fn example() -> Couple(String, Int) {
+  Couple(left: 1, right: \"one\").swap()
 }
 ",
     );
@@ -424,4 +424,92 @@ pub fn wrong() -> Int {
 fn natives_are_checked_against_their_declarations() {
     let natives = super::natives::natives();
     assert!(natives.types.len() > 10);
+}
+
+#[test]
+fn pairs_zip_indexed_and_padding() {
+    accepts(
+        "\
+import date
+import list
+import pair
+import weekday
+
+pub fn rows(names: List(String), scores: List(Int)) -> List(String) {
+  names.zip(scores).map(fn(p) { \"{p.first.padEnd(8, \".\")}{p.second.toString().padStart(4, \" \")}\" })
+}
+
+pub fn numbered(people: List(String)) -> List(String) {
+  people.indexed().map(fn(p) { \"{(p.first + 1).toString()}. {p.second}\" })
+}
+
+pub fn split(xs: List(Int)) -> Pair(List(Int), List(Int)) {
+  pair::new(xs.takeWhile(fn(x) { x < 3 }), xs.dropWhile(fn(x) { x < 3 }))
+}
+
+pub fn swap(p: Pair(A, B)) -> Pair(B, A) {
+  match p {
+    pair::Pair(first: a, second: b) -> pair::new(b, a)
+  }
+}
+
+pub fn days(dates: List(Date)) -> List(String) {
+  dates.map(date::weekday).map(weekday::toString)
+}
+
+pub fn upTo(n: Int) -> List(Pair(Int, Int)) {
+  list::range(0, n).indexed()
+}
+",
+    );
+}
+
+#[test]
+fn the_new_functions_have_their_declared_types() {
+    rejects(
+        "\
+pub fn f(xs: List(Int)) -> List(Int) {
+  xs.zip([\"a\"])
+}
+",
+        "List(Pair(Int, String))",
+    );
+    rejects(
+        "\
+pub fn f(xs: List(Int)) -> List(Int) {
+  xs.takeWhile(fn(x) { x })
+}
+",
+        "Bool",
+    );
+    rejects(
+        "\
+pub fn f(s: String) -> String {
+  s.padStart(\"3\", \" \")
+}
+",
+        "argument 1 of `string::padStart` must be `Int`, found `String`",
+    );
+}
+
+#[test]
+fn pairs_are_built_only_by_their_module() {
+    rejects(
+        "\
+import pair
+
+pub fn f() -> Pair(Int, Int) {
+  pair::Pair(first: 1, second: 2)
+}
+",
+        "values of type `Pair` can only be constructed inside module `pair`",
+    );
+    rejects(
+        "\
+pub type Pair {
+  Pair(first: Int)
+}
+",
+        "type `Pair` already exists in the standard library",
+    );
 }

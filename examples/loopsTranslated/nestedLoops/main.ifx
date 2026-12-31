@@ -19,9 +19,5 @@ fn printRow(n: Int) -> Unit {
 
 // Right-aligns a product in three columns.
 fn pad(product: Int) -> String {
-  let text = product.toString()
-  match text.length() {
-    1 -> "  {text}"
-    _ -> " {text}"
-  }
+  product.toString().padStart(3, " ")
 }

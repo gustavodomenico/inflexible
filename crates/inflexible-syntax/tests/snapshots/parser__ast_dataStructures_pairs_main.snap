@@ -1,0 +1,173 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: dataStructures/pairs/main.ifx
+---
+import io @1:1-1:10
+import pair @2:1-2:12
+pub fn main() -> Unit @4:1-15:2
+  block @4:23-15:2
+    let names @5:3-5:55
+      list @5:15-5:55
+        string @5:16-5:21
+          text "Ana"
+        string @5:23-5:30
+          text "Bruno"
+        string @5:32-5:39
+          text "Carla"
+        string @5:41-5:47
+          text "Duda"
+        string @5:49-5:54
+          text "Eva"
+    let points @6:3-6:42
+      list @6:16-6:42
+        int 1250 @6:17-6:21
+        int 980 @6:23-6:26
+        int 310 @6:28-6:31
+        int 75 @6:33-6:35
+        int 4 @6:37-6:38
+        int 0 @6:40-6:41
+    let ranking @8:3-8:34
+      call @8:17-8:34
+        field .zip @8:17-8:26
+          name names @8:17-8:22
+        name points @8:27-8:33
+    call @9:3-9:35
+      field .each @9:3-9:25
+        call @9:3-9:20
+          field .indexed @9:3-9:18
+            name ranking @9:3-9:10
+      name printRow @9:26-9:34
+    let split @10:3-10:32
+      call @10:15-10:32
+        name cut @10:15-10:18
+        name ranking @10:19-10:26
+        int 100 @10:28-10:31
+    call @11:3-11:51
+      name io::print @11:3-11:12
+      string @11:13-11:50
+        text "qualified: "
+        call @11:26-11:48
+          field .join @11:26-11:42
+            field .first @11:26-11:37
+              name split @11:26-11:31
+          string @11:43-11:47
+            text ", "
+    call @12:3-12:46
+      name io::print @12:3-12:12
+      string @12:13-12:45
+        text "out: "
+        call @12:20-12:43
+          field .join @12:20-12:37
+            field .second @12:20-12:32
+              name split @12:20-12:25
+          string @12:38-12:42
+            text ", "
+    call @14:3-14:92
+      name io::print @14:3-14:12
+      string @14:13-14:91
+        text "["
+        call @14:16-14:37
+          field .padStart @14:16-14:28
+            string @14:16-14:19
+              text "7"
+          int 6 @14:29-14:30
+          string @14:32-14:36
+            text "-="
+        text "] ["
+        call @14:42-14:64
+          field .padEnd @14:42-14:56
+            string @14:42-14:49
+              text "Bruno"
+          int 3 @14:57-14:58
+          string @14:60-14:63
+            text "."
+        text "] ["
+        call @14:69-14:88
+          field .padEnd @14:69-14:81
+            string @14:69-14:74
+              text "Eva"
+          int 6 @14:82-14:83
+          string @14:85-14:87
+        text "]"
+fn printRow(row: Pair(Int, Pair(String, Int))) -> Unit @18:1-23:2
+  doc "Each row is a position, counted from 0, paired with a name and its score."
+  block @18:56-23:2
+    let position @19:3-19:61
+      call @19:18-19:61
+        field .padStart @19:18-19:53
+          call @19:18-19:44
+            field .toString @19:18-19:42
+              group @19:18-19:33
+                binary + @19:19-19:32
+                  field .first @19:19-19:28
+                    name row @19:19-19:22
+                  int 1 @19:31-19:32
+        int 2 @19:54-19:55
+        string @19:57-19:60
+          text " "
+    let name @20:3-20:45
+      call @20:14-20:45
+        field .padEnd @20:14-20:37
+          field .first @20:14-20:30
+            field .second @20:14-20:24
+              name row @20:14-20:17
+        int 8 @20:38-20:39
+        string @20:41-20:44
+          text "."
+    let score @21:3-21:60
+      call @21:15-21:60
+        field .padStart @21:15-21:52
+          call @21:15-21:43
+            field .toString @21:15-21:41
+              field .second @21:15-21:32
+                field .second @21:15-21:25
+                  name row @21:15-21:18
+        int 6 @21:53-21:54
+        string @21:56-21:59
+          text " "
+    call @22:3-22:41
+      name io::print @22:3-22:12
+      string @22:13-22:40
+        name position @22:15-22:23
+        text ". "
+        name name @22:27-22:31
+        name score @22:33-22:38
+fn cut(ranking: List(Pair(String, Int)), minimum: Int) -> Pair(List(String), List(String)) @26:1-30:2
+  doc "The ranking goes from best to worst, so it splits at the first score below the minimum."
+  block @26:92-30:2
+    let qualified @27:3-27:75
+      call @27:19-27:75
+        field .takeWhile @27:19-27:36
+          name ranking @27:19-27:26
+        lambda(entry) @27:37-27:74
+          block @27:47-27:74
+            binary >= @27:49-27:72
+              field .second @27:49-27:61
+                name entry @27:49-27:54
+              name minimum @27:65-27:72
+    let out @28:3-28:69
+      call @28:13-28:69
+        field .dropWhile @28:13-28:30
+          name ranking @28:13-28:20
+        lambda(entry) @28:31-28:68
+          block @28:41-28:68
+            binary >= @28:43-28:66
+              field .second @28:43-28:55
+                name entry @28:43-28:48
+              name minimum @28:59-28:66
+    call @29:3-29:90
+      name pair::new @29:3-29:12
+      call @29:13-29:53
+        field .map @29:13-29:26
+          name qualified @29:13-29:22
+        lambda(entry) @29:27-29:52
+          block @29:37-29:52
+            field .first @29:39-29:50
+              name entry @29:39-29:44
+      call @29:55-29:89
+        field .map @29:55-29:62
+          name out @29:55-29:58
+        lambda(entry) @29:63-29:88
+          block @29:73-29:88
+            field .first @29:75-29:86
+              name entry @29:75-29:80

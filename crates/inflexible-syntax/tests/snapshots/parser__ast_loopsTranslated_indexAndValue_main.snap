@@ -3,42 +3,36 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/indexAndValue/main.ifx
 ---
 import io @1:1-1:10
-pub fn main() -> Unit @3:1-6:2
-  block @3:23-6:2
-    let podium @4:3-4:41
-      list @4:16-4:41
-        string @4:17-4:22
+import pair @2:1-2:12
+pub fn main() -> Unit @4:1-7:2
+  block @4:23-7:2
+    let podium @5:3-5:41
+      list @5:16-5:41
+        string @5:17-5:22
           text "Ana"
-        string @4:24-4:31
+        string @5:24-5:31
           text "Bruno"
-        string @4:33-4:40
+        string @5:33-5:40
           text "Carla"
-    call @5:3-5:27
-      name printNumbered @5:3-5:16
-      name podium @5:17-5:23
-      int 1 @5:25-5:26
-fn printNumbered(names: List(String), position: Int) -> Unit @9:1-18:2
-  doc "Carries the position next to the rest of the list; each call handles one name."
-  block @9:62-18:2
-    match @10:3-17:4
-      name names @10:9-10:14
-      arm [] -> @11:5-11:15
-        constructor Unit @11:11-11:15
-      arm [name, ..rest] -> @12:5-16:6
-        block @12:23-16:6
-          let line @13:7-13:49
-            string @13:18-13:49
-              call @13:20-13:39
-                field .toString @13:20-13:37
-                  name position @13:20-13:28
-              text ". "
-              name name @13:43-13:47
-          call @14:7-14:22
-            name io::print @14:7-14:16
-            name line @14:17-14:21
-          call @15:7-15:40
-            name printNumbered @15:7-15:20
-            name rest @15:21-15:25
-            binary + @15:27-15:39
-              name position @15:27-15:35
-              int 1 @15:38-15:39
+    call @6:3-6:36
+      field .each @6:3-6:24
+        call @6:3-6:19
+          field .indexed @6:3-6:17
+            name podium @6:3-6:9
+      name printPlace @6:25-6:35
+fn printPlace(place: Pair(Int, String)) -> Unit @10:1-12:2
+  doc "indexed pairs each name with its index, counted from 0: first is the index, second the name."
+  block @10:49-12:2
+    call @11:3-11:62
+      name io::print @11:3-11:12
+      string @11:13-11:61
+        call @11:15-11:43
+          field .toString @11:15-11:41
+            group @11:15-11:32
+              binary + @11:16-11:31
+                field .first @11:16-11:27
+                  name place @11:16-11:21
+                int 1 @11:30-11:31
+        text ". "
+        field .second @11:47-11:59
+          name place @11:47-11:52

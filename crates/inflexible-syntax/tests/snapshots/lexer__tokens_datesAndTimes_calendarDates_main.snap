@@ -156,184 +156,196 @@ description: datesAndTimes/calendarDates/main.ifx
  19:5   ColonColon
  19:7   LowerIdent("print")
  19:12  LeftParen
- 19:13  StringStart
- 19:14  InterpolationStart
- 19:15  LowerIdent("d")
- 19:16  Dot
- 19:17  LowerIdent("toString")
- 19:25  LeftParen
- 19:26  RightParen
- 19:27  InterpolationEnd
- 19:28  StringText(" is ")
- 19:32  InterpolationStart
- 19:33  LowerIdent("kind")
- 19:37  LeftParen
- 19:38  LowerIdent("d")
- 19:39  Dot
- 19:40  LowerIdent("weekday")
- 19:47  LeftParen
- 19:48  RightParen
- 19:49  RightParen
- 19:50  InterpolationEnd
- 19:51  StringEnd
- 19:52  RightParen
- 19:53  Newline { blank_line_after: false }
- 20:3   Let
- 20:7   LowerIdent("later")
- 20:13  Equals
- 20:15  LowerIdent("d")
- 20:16  Dot
- 20:17  LowerIdent("addDays")
- 20:24  LeftParen
- 20:25  Int("2")
- 20:26  RightParen
- 20:27  Newline { blank_line_after: false }
+ 19:13  LowerIdent("dayOf")
+ 19:18  LeftParen
+ 19:19  LowerIdent("d")
+ 19:20  RightParen
+ 19:21  RightParen
+ 19:22  Newline { blank_line_after: false }
+ 20:3   LowerIdent("io")
+ 20:5   ColonColon
+ 20:7   LowerIdent("print")
+ 20:12  LeftParen
+ 20:13  LowerIdent("dayOf")
+ 20:18  LeftParen
+ 20:19  LowerIdent("d")
+ 20:20  Dot
+ 20:21  LowerIdent("addDays")
+ 20:28  LeftParen
+ 20:29  Int("2")
+ 20:30  RightParen
+ 20:31  RightParen
+ 20:32  RightParen
+ 20:33  Newline { blank_line_after: false }
  21:3   LowerIdent("io")
  21:5   ColonColon
  21:7   LowerIdent("print")
  21:12  LeftParen
- 21:13  StringStart
- 21:14  InterpolationStart
- 21:15  LowerIdent("later")
- 21:20  Dot
- 21:21  LowerIdent("toString")
- 21:29  LeftParen
- 21:30  RightParen
- 21:31  InterpolationEnd
- 21:32  StringText(" is ")
- 21:36  InterpolationStart
- 21:37  LowerIdent("kind")
- 21:41  LeftParen
- 21:42  LowerIdent("later")
- 21:47  Dot
- 21:48  LowerIdent("weekday")
- 21:55  LeftParen
- 21:56  RightParen
- 21:57  RightParen
- 21:58  InterpolationEnd
- 21:59  StringEnd
- 21:60  RightParen
- 21:61  Newline { blank_line_after: false }
- 22:3   LowerIdent("io")
- 22:5   ColonColon
- 22:7   LowerIdent("print")
- 22:12  LeftParen
- 22:13  LowerIdent("countdown")
- 22:22  LeftParen
- 22:23  LowerIdent("d")
- 22:24  RightParen
- 22:25  RightParen
- 22:26  Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: true }
- 25:1   Comment("weekday() returns a Weekday, matched by name like any sum type.")
- 25:67  Newline { blank_line_after: false }
- 26:1   Fn
- 26:4   LowerIdent("kind")
- 26:8   LeftParen
- 26:9   LowerIdent("day")
- 26:12  Colon
- 26:14  UpperIdent("Weekday")
- 26:21  RightParen
- 26:23  Arrow
- 26:26  UpperIdent("String")
- 26:33  LeftBrace
- 26:34  Newline { blank_line_after: false }
- 27:3   Match
- 27:9   LowerIdent("day")
- 27:13  LeftBrace
- 27:14  Newline { blank_line_after: false }
- 28:5   LowerIdent("weekday")
- 28:12  ColonColon
- 28:14  UpperIdent("Saturday")
- 28:23  Arrow
- 28:26  StringStart
- 28:27  StringText("on the weekend")
- 28:41  StringEnd
- 28:42  Newline { blank_line_after: false }
- 29:5   LowerIdent("weekday")
- 29:12  ColonColon
- 29:14  UpperIdent("Sunday")
- 29:21  Arrow
- 29:24  StringStart
- 29:25  StringText("on the weekend")
- 29:39  StringEnd
- 29:40  Newline { blank_line_after: false }
- 30:5   Underscore
- 30:7   Arrow
- 30:10  StringStart
- 30:11  StringText("a workday")
- 30:20  StringEnd
- 30:21  Newline { blank_line_after: false }
- 31:3   RightBrace
- 31:4   Newline { blank_line_after: false }
- 32:1   RightBrace
- 32:2   Newline { blank_line_after: true }
- 34:1   Fn
- 34:4   LowerIdent("countdown")
- 34:13  LeftParen
- 34:14  LowerIdent("today")
- 34:19  Colon
- 34:21  UpperIdent("Date")
- 34:25  RightParen
- 34:27  Arrow
- 34:30  UpperIdent("String")
- 34:37  LeftBrace
- 34:38  Newline { blank_line_after: false }
- 35:3   Match
- 35:9   LowerIdent("date")
- 35:13  ColonColon
- 35:15  LowerIdent("new")
- 35:18  LeftParen
- 35:19  LowerIdent("today")
- 35:24  Dot
- 35:25  LowerIdent("year")
- 35:30  Plus
- 35:32  Int("1")
- 35:33  Comma
- 35:35  Int("1")
- 35:36  Comma
- 35:38  Int("1")
- 35:39  RightParen
- 35:41  LeftBrace
- 35:42  Newline { blank_line_after: false }
- 36:5   UpperIdent("Ok")
- 36:7   LeftParen
- 36:8   LowerIdent("newYear")
- 36:15  RightParen
- 36:17  Arrow
- 36:20  StringStart
- 36:21  InterpolationStart
- 36:22  LowerIdent("today")
- 36:27  Dot
- 36:28  LowerIdent("daysUntil")
- 36:37  LeftParen
- 36:38  LowerIdent("newYear")
- 36:45  RightParen
- 36:46  Dot
- 36:47  LowerIdent("toString")
- 36:55  LeftParen
- 36:56  RightParen
- 36:57  InterpolationEnd
- 36:58  StringText(" days until ")
- 36:70  InterpolationStart
- 36:71  LowerIdent("newYear")
- 36:78  Dot
- 36:79  LowerIdent("toString")
- 36:87  LeftParen
- 36:88  RightParen
- 36:89  InterpolationEnd
- 36:90  StringEnd
- 36:91  Newline { blank_line_after: false }
- 37:5   UpperIdent("Err")
- 37:8   LeftParen
- 37:9   LowerIdent("reason")
- 37:15  RightParen
- 37:17  Arrow
- 37:20  LowerIdent("reason")
- 37:26  Newline { blank_line_after: false }
- 38:3   RightBrace
- 38:4   Newline { blank_line_after: false }
- 39:1   RightBrace
- 39:2   Newline { blank_line_after: false }
- 40:1   Eof
+ 21:13  LowerIdent("countdown")
+ 21:22  LeftParen
+ 21:23  LowerIdent("d")
+ 21:24  RightParen
+ 21:25  RightParen
+ 21:26  Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: true }
+ 24:1   Comment("toString gives the name of the day; a match decides something from it.")
+ 24:74  Newline { blank_line_after: false }
+ 25:1   Fn
+ 25:4   LowerIdent("dayOf")
+ 25:9   LeftParen
+ 25:10  LowerIdent("d")
+ 25:11  Colon
+ 25:13  UpperIdent("Date")
+ 25:17  RightParen
+ 25:19  Arrow
+ 25:22  UpperIdent("String")
+ 25:29  LeftBrace
+ 25:30  Newline { blank_line_after: false }
+ 26:3   Let
+ 26:7   LowerIdent("day")
+ 26:11  Equals
+ 26:13  LowerIdent("d")
+ 26:14  Dot
+ 26:15  LowerIdent("weekday")
+ 26:22  LeftParen
+ 26:23  RightParen
+ 26:24  Newline { blank_line_after: false }
+ 27:3   StringStart
+ 27:4   InterpolationStart
+ 27:5   LowerIdent("d")
+ 27:6   Dot
+ 27:7   LowerIdent("toString")
+ 27:15  LeftParen
+ 27:16  RightParen
+ 27:17  InterpolationEnd
+ 27:18  StringText(" is a ")
+ 27:24  InterpolationStart
+ 27:25  LowerIdent("day")
+ 27:28  Dot
+ 27:29  LowerIdent("toString")
+ 27:37  LeftParen
+ 27:38  RightParen
+ 27:39  InterpolationEnd
+ 27:40  StringText(", ")
+ 27:42  InterpolationStart
+ 27:43  LowerIdent("kind")
+ 27:47  LeftParen
+ 27:48  LowerIdent("day")
+ 27:51  RightParen
+ 27:52  InterpolationEnd
+ 27:53  StringEnd
+ 27:54  Newline { blank_line_after: false }
+ 28:1   RightBrace
+ 28:2   Newline { blank_line_after: true }
+ 30:1   Comment("weekday() returns a Weekday, matched by name like any sum type.")
+ 30:67  Newline { blank_line_after: false }
+ 31:1   Fn
+ 31:4   LowerIdent("kind")
+ 31:8   LeftParen
+ 31:9   LowerIdent("day")
+ 31:12  Colon
+ 31:14  UpperIdent("Weekday")
+ 31:21  RightParen
+ 31:23  Arrow
+ 31:26  UpperIdent("String")
+ 31:33  LeftBrace
+ 31:34  Newline { blank_line_after: false }
+ 32:3   Match
+ 32:9   LowerIdent("day")
+ 32:13  LeftBrace
+ 32:14  Newline { blank_line_after: false }
+ 33:5   LowerIdent("weekday")
+ 33:12  ColonColon
+ 33:14  UpperIdent("Saturday")
+ 33:23  Arrow
+ 33:26  StringStart
+ 33:27  StringText("on the weekend")
+ 33:41  StringEnd
+ 33:42  Newline { blank_line_after: false }
+ 34:5   LowerIdent("weekday")
+ 34:12  ColonColon
+ 34:14  UpperIdent("Sunday")
+ 34:21  Arrow
+ 34:24  StringStart
+ 34:25  StringText("on the weekend")
+ 34:39  StringEnd
+ 34:40  Newline { blank_line_after: false }
+ 35:5   Underscore
+ 35:7   Arrow
+ 35:10  StringStart
+ 35:11  StringText("a workday")
+ 35:20  StringEnd
+ 35:21  Newline { blank_line_after: false }
+ 36:3   RightBrace
+ 36:4   Newline { blank_line_after: false }
+ 37:1   RightBrace
+ 37:2   Newline { blank_line_after: true }
+ 39:1   Fn
+ 39:4   LowerIdent("countdown")
+ 39:13  LeftParen
+ 39:14  LowerIdent("today")
+ 39:19  Colon
+ 39:21  UpperIdent("Date")
+ 39:25  RightParen
+ 39:27  Arrow
+ 39:30  UpperIdent("String")
+ 39:37  LeftBrace
+ 39:38  Newline { blank_line_after: false }
+ 40:3   Match
+ 40:9   LowerIdent("date")
+ 40:13  ColonColon
+ 40:15  LowerIdent("new")
+ 40:18  LeftParen
+ 40:19  LowerIdent("today")
+ 40:24  Dot
+ 40:25  LowerIdent("year")
+ 40:30  Plus
+ 40:32  Int("1")
+ 40:33  Comma
+ 40:35  Int("1")
+ 40:36  Comma
+ 40:38  Int("1")
+ 40:39  RightParen
+ 40:41  LeftBrace
+ 40:42  Newline { blank_line_after: false }
+ 41:5   UpperIdent("Ok")
+ 41:7   LeftParen
+ 41:8   LowerIdent("newYear")
+ 41:15  RightParen
+ 41:17  Arrow
+ 41:20  StringStart
+ 41:21  InterpolationStart
+ 41:22  LowerIdent("today")
+ 41:27  Dot
+ 41:28  LowerIdent("daysUntil")
+ 41:37  LeftParen
+ 41:38  LowerIdent("newYear")
+ 41:45  RightParen
+ 41:46  Dot
+ 41:47  LowerIdent("toString")
+ 41:55  LeftParen
+ 41:56  RightParen
+ 41:57  InterpolationEnd
+ 41:58  StringText(" days until ")
+ 41:70  InterpolationStart
+ 41:71  LowerIdent("newYear")
+ 41:78  Dot
+ 41:79  LowerIdent("toString")
+ 41:87  LeftParen
+ 41:88  RightParen
+ 41:89  InterpolationEnd
+ 41:90  StringEnd
+ 41:91  Newline { blank_line_after: false }
+ 42:5   UpperIdent("Err")
+ 42:8   LeftParen
+ 42:9   LowerIdent("reason")
+ 42:15  RightParen
+ 42:17  Arrow
+ 42:20  LowerIdent("reason")
+ 42:26  Newline { blank_line_after: false }
+ 43:3   RightBrace
+ 43:4   Newline { blank_line_after: false }
+ 44:1   RightBrace
+ 44:2   Newline { blank_line_after: false }
+ 45:1   Eof

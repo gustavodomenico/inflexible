@@ -1,5 +1,5 @@
 2026-02-30: day must be between 1 and 28 in 2026-02, found 30
 day 26, month 12, year 2026
-2026-12-26 is on the weekend
-2026-12-28 is a workday
+2026-12-26 is a Saturday, on the weekend
+2026-12-28 is a Monday, a workday
 6 days until 2027-01-01

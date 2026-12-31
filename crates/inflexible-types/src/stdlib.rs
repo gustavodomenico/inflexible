@@ -97,7 +97,7 @@ impl Module {
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&Module] = &[
     &CLOCK, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILE, &FLOAT, &INSTANT, &INT, &IO, &LIST,
-    &OPTION, &ORDER, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY, &ZONE,
+    &OPTION, &ORDER, &PAIR, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY, &ZONE,
 ];
 
 /// The stdlib module imported as `name` and its index in [`MODULES`], if any.
@@ -373,6 +373,10 @@ pub static LIST: Module = Module {
         method("find", 2, "fn(List(T), fn(T) -> Bool) -> Option(T)"),
         method("fold", 3, "fn(List(T), A, fn(A, T) -> A) -> A"),
         method("sort", 2, "fn(List(T), fn(T, T) -> Order) -> List(T)"),
+        method("zip", 2, "fn(List(T), List(U)) -> List(Pair(T, U))"),
+        method("indexed", 1, "fn(List(T)) -> List(Pair(Int, T))"),
+        method("takeWhile", 2, "fn(List(T), fn(T) -> Bool) -> List(T)"),
+        method("dropWhile", 2, "fn(List(T), fn(T) -> Bool) -> List(T)"),
     ],
     constants: &[],
     types: &[],
@@ -400,6 +404,18 @@ pub static ORDER: Module = Module {
         name: "Order",
         constructors: &[("Less", &[]), ("Equal", &[]), ("Greater", &[])],
         definition: "type Order {\n  Less\n  Equal\n  Greater\n}\n",
+    }],
+    tests_only: false,
+};
+
+pub static PAIR: Module = Module {
+    name: "pair",
+    functions: &[function("new", 2, "fn(A, B) -> Pair(A, B)")],
+    constants: &[],
+    types: &[Type {
+        name: "Pair",
+        constructors: &[("Pair", &["first", "second"])],
+        definition: "type Pair(A, B) {\n  Pair(first: A, second: B)\n}\n",
     }],
     tests_only: false,
 };
@@ -458,6 +474,8 @@ pub static STRING: Module = Module {
         method("uppercase", 1, "fn(String) -> String"),
         method("lowercase", 1, "fn(String) -> String"),
         method("replace", 3, "fn(String, String, String) -> String"),
+        method("padStart", 3, "fn(String, Int, String) -> String"),
+        method("padEnd", 3, "fn(String, Int, String) -> String"),
         method("toInt", 1, "fn(String) -> Result(Int, String)"),
         method("toFloat", 1, "fn(String) -> Result(Float, String)"),
         method("compare", 2, "fn(String, String) -> Order"),
@@ -494,7 +512,7 @@ pub static TIME: Module = Module {
 
 pub static WEEKDAY: Module = Module {
     name: "weekday",
-    functions: &[],
+    functions: &[method("toString", 1, "fn(Weekday) -> String")],
     constants: &[],
     types: &[Type {
         name: "Weekday",

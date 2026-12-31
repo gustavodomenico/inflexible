@@ -62,7 +62,8 @@
       "examples": [
         { "id": "lists", "title": "Lists" },
         { "id": "dict", "title": "Dict" },
-        { "id": "set", "title": "Set" }
+        { "id": "set", "title": "Set" },
+        { "id": "pairs", "title": "Pairs, zip and indexed" }
       ]
     },
     {

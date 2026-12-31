@@ -6,7 +6,7 @@ use imbl::Vector;
 use num_bigint::BigInt;
 use num_traits::{Signed, ToPrimitive};
 
-use super::{method, native, position, slice_bounds, take};
+use super::{method, native, pair, position, slice_bounds, take};
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -31,6 +31,10 @@ pub static MODULE: NativeModule = NativeModule {
         method("list", "find", 2, find),
         method("list", "fold", 3, fold),
         method("list", "sort", 2, sort),
+        method("list", "zip", 2, zip),
+        method("list", "indexed", 1, indexed),
+        method("list", "takeWhile", 2, take_while),
+        method("list", "dropWhile", 2, drop_while),
     ],
     constants: &[],
     types: &[],
@@ -225,6 +229,64 @@ fn merge_sort(
     merged.extend_from_slice(&left[i..]);
     merged.extend_from_slice(&right[j..]);
     Ok(merged)
+}
+
+/// `Pair(first: x, second: y)` for the elements at the same position; it stops at the end of
+/// the shorter list.
+fn zip(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [xs, ys] = take(args)?;
+    let pairs = xs
+        .as_list()?
+        .iter()
+        .zip(ys.as_list()?)
+        .map(|(x, y)| pair::make(x.clone(), y.clone()))
+        .collect();
+    Ok(Value::List(pairs))
+}
+
+/// `Pair(first: index, second: x)` for each element, with indexes from 0.
+fn indexed(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [xs] = take(args)?;
+    let pairs = xs
+        .as_list()?
+        .iter()
+        .enumerate()
+        .map(|(index, x)| pair::make(Value::int(index), x.clone()))
+        .collect();
+    Ok(Value::List(pairs))
+}
+
+/// The number of leading elements for which `f` returns `True`. `f` is not called past the
+/// first `False`.
+fn leading(ctx: &mut dyn Context, items: &Vector<Value>, f: &Value) -> Result<usize, Fatal> {
+    for (index, x) in items.iter().enumerate() {
+        if !ctx.call(f, vec![x.clone()])?.as_bool()? {
+            return Ok(index);
+        }
+    }
+    Ok(items.len())
+}
+
+/// The elements before the first one for which `f` returns `False`.
+fn take_while(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [xs, f] = take(args)?;
+    let items = xs.as_list()?;
+    let count = leading(ctx, items, &f)?;
+    if count == items.len() {
+        return Ok(xs);
+    }
+    Ok(Value::List(items.take(count)))
+}
+
+/// The elements from the first one for which `f` returns `False` on.
+fn drop_while(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [xs, f] = take(args)?;
+    let items = xs.as_list()?;
+    let count = leading(ctx, items, &f)?;
+    if count == 0 {
+        return Ok(xs);
+    }
+    Ok(Value::List(items.skip(count)))
 }
 
 #[cfg(test)]
@@ -429,5 +491,80 @@ mod tests {
         assert!(error.internal);
         // A non-function comparator is a type error too.
         assert!(call(&MODULE, "sort", vec![ints(&[2, 1]), string("f")]).is_err());
+    }
+
+    fn pairs(items: Vec<(Value, Value)>) -> Value {
+        list(
+            items
+                .into_iter()
+                .map(|(first, second)| pair::make(first, second))
+                .collect(),
+        )
+    }
+
+    #[test]
+    fn zip_stops_at_the_shorter_list() {
+        let zip = |xs: Value, ys: Value| call(&MODULE, "zip", vec![xs, ys]);
+        let expected = pairs(vec![(int(1), string("a")), (int(2), string("b"))]);
+        assert_eq!(
+            zip(ints(&[1, 2]), strings(&["a", "b"])),
+            Ok(expected.clone())
+        );
+        assert_eq!(
+            zip(ints(&[1, 2, 3]), strings(&["a", "b"])),
+            Ok(expected.clone())
+        );
+        assert_eq!(zip(ints(&[1, 2]), strings(&["a", "b", "c"])), Ok(expected));
+        assert_eq!(zip(ints(&[]), strings(&["a"])), Ok(list(vec![])));
+        assert_eq!(zip(ints(&[1]), strings(&[])), Ok(list(vec![])));
+        assert!(zip(ints(&[1]), int(1)).is_err());
+    }
+
+    #[test]
+    fn indexed_counts_from_zero() {
+        assert_eq!(
+            call(&MODULE, "indexed", vec![strings(&["a", "b", "c"])]),
+            Ok(pairs(vec![
+                (int(0), string("a")),
+                (int(1), string("b")),
+                (int(2), string("c")),
+            ]))
+        );
+        assert_eq!(call(&MODULE, "indexed", vec![ints(&[])]), Ok(list(vec![])));
+    }
+
+    #[test]
+    fn take_while_and_drop_while_split_at_the_first_false() {
+        let take = |xs: &[i64]| call(&MODULE, "takeWhile", vec![ints(xs), native(&IS_EVEN)]);
+        let drop = |xs: &[i64]| call(&MODULE, "dropWhile", vec![ints(xs), native(&IS_EVEN)]);
+        // Elements after the first odd one are not taken, even when they are even.
+        assert_eq!(take(&[2, 4, 5, 6]), Ok(ints(&[2, 4])));
+        assert_eq!(drop(&[2, 4, 5, 6]), Ok(ints(&[5, 6])));
+        // Always true.
+        assert_eq!(take(&[2, 4]), Ok(ints(&[2, 4])));
+        assert_eq!(drop(&[2, 4]), Ok(ints(&[])));
+        // Never true.
+        assert_eq!(take(&[1, 2]), Ok(ints(&[])));
+        assert_eq!(drop(&[1, 2]), Ok(ints(&[1, 2])));
+        assert_eq!(take(&[]), Ok(ints(&[])));
+        assert_eq!(drop(&[]), Ok(ints(&[])));
+    }
+
+    #[test]
+    fn take_while_stops_calling_at_the_first_false() {
+        // IS_EVEN fails on a string, which comes after the first False and is never tested.
+        let xs = list(vec![int(2), int(1), string("x")]);
+        assert_eq!(
+            call(&MODULE, "takeWhile", vec![xs.clone(), native(&IS_EVEN)]),
+            Ok(ints(&[2]))
+        );
+        assert_eq!(
+            call(&MODULE, "dropWhile", vec![xs, native(&IS_EVEN)]),
+            Ok(list(vec![int(1), string("x")]))
+        );
+        // A predicate that does not return a Bool is a type error.
+        let error = call(&MODULE, "dropWhile", vec![ints(&[2, 1]), native(&DOUBLE)])
+            .expect_err("type error");
+        assert!(error.internal);
     }
 }

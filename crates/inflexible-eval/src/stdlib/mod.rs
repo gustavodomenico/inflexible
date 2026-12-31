@@ -32,6 +32,7 @@ pub mod io;
 pub mod list;
 pub mod option;
 pub mod order;
+pub mod pair;
 pub mod result;
 pub mod set;
 pub mod string;
@@ -59,6 +60,7 @@ pub static MODULES: &[&NativeModule] = &[
     &list::MODULE,
     &option::MODULE,
     &order::MODULE,
+    &pair::MODULE,
     &result::MODULE,
     &set::MODULE,
     &string::MODULE,
