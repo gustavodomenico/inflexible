@@ -55,3 +55,4 @@ Template:
 | [0023](0023-pairs-zip-padding-and-weekday-names.md) | `pair`, `list::zip`, `indexed`, `takeWhile`/`dropWhile`, `string::padStart`/`padEnd` and `weekday::toString`; no inclusive range and no local-time `toLocalString` |
 | [0024](0024-json-and-yaml-resources.md) | `Json` and `Resource` documents, read into a type by `fromJson`/`fromResource` with automatic decoding inside its module; compact JSON; resources are strict-subset YAML checked at compile time |
 | [0025](0025-playground-exercises.md) | Playground exercises: one flat list ordered by difficulty (no themes), statement, starter, visible and hidden tests run in the browser, hints and solution unlocked by attempts, local progress |
+| [0026](0026-landing-page-and-binary-releases.md) | Landing page at `/` with the playground under `/playground/`, plain static HTML; binaries published as GitHub Releases by tag, with a one-line `install.sh`; no signing at first |
