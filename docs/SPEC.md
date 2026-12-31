@@ -3,7 +3,7 @@
 The reasons behind each rule are in [decisions/](decisions/); open questions and milestones are
 in [ROADMAP.md](ROADMAP.md). The history of this document is its git history.
 
-Inflexible is a functional, statically typed and fully immutable language built for learning.
+Inflexible is a functional, statically typed and fully immutable language.
 The name comes from its central rule: **there is exactly one way to do each thing**.
 
 Source files use the `.ifx` extension.

@@ -1,6 +1,6 @@
 # <img src="../playground/public/favicon.svg" alt="" width="40" height="40" align="top"> inflexible
 
-A functional, statically typed and fully immutable programming language built for learning.
+A functional, statically typed and fully immutable programming language.
 Its central rule: **there is exactly one way to do each thing**. There is no `if` (only
 `match`), no loops (only recursion and stdlib functions), no `null` (only `Option`), no
 exceptions (only `Result`), no warnings (only errors), and even the formatting is unique.
