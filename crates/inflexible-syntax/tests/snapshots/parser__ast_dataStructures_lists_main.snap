@@ -3,9 +3,12 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: dataStructures/lists/main.ifx
 ---
 import int @1:1-1:11
-import io @2:1-2:10
-pub fn main() -> Unit @4:1-15:2
-  block @4:23-15:2
+pub fn main(system: System) -> Unit @3:1-15:2
+  block @3:37-15:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let scores @5:3-5:27
       list @5:16-5:27
         int 42 @5:17-5:19
@@ -16,75 +19,83 @@ pub fn main() -> Unit @4:1-15:2
         int 100 @6:15-6:18
         rest
           name scores @6:22-6:28
-    call @7:3-7:38
-      name io::print @7:3-7:12
-      string @7:13-7:37
+    call @7:3-7:42
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:41
         text "scores: "
-        call @7:23-7:35
-          name show @7:23-7:27
-          name scores @7:28-7:34
-    call @8:3-8:34
-      name io::print @8:3-8:12
-      string @8:13-8:33
+        call @7:27-7:39
+          name show @7:27-7:31
+          name scores @7:32-7:38
+    call @8:3-8:38
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      string @8:17-8:37
         text "more: "
-        call @8:21-8:31
-          name show @8:21-8:25
-          name more @8:26-8:30
-    call @9:3-9:55
-      name io::print @9:3-9:12
-      string @9:13-9:54
+        call @8:25-8:35
+          name show @8:25-8:29
+          name more @8:30-8:34
+    call @9:3-9:59
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      string @9:17-9:58
         text "sorted: "
-        call @9:23-9:52
-          name show @9:23-9:27
-          call @9:28-9:51
-            field .sort @9:28-9:37
-              name more @9:28-9:32
-            name int::compare @9:38-9:50
-    call @10:3-10:53
-      name io::print @10:3-10:12
-      string @10:13-10:52
+        call @9:27-9:56
+          name show @9:27-9:31
+          call @9:32-9:55
+            field .sort @9:32-9:41
+              name more @9:32-9:36
+            name int::compare @9:42-9:54
+    call @10:3-10:57
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      string @10:17-10:56
         text "slice(1, 3): "
-        call @10:28-10:50
-          name show @10:28-10:32
-          call @10:33-10:49
-            field .slice @10:33-10:43
-              name more @10:33-10:37
-            int 1 @10:44-10:45
-            int 3 @10:47-10:48
-    call @11:3-11:45
-      name io::print @11:3-11:12
-      string @11:13-11:44
+        call @10:32-10:54
+          name show @10:32-10:36
+          call @10:37-10:53
+            field .slice @10:37-10:47
+              name more @10:37-10:41
+            int 1 @10:48-10:49
+            int 3 @10:51-10:52
+    call @11:3-11:49
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:48
         text "at(0): "
-        call @11:22-11:42
-          name describe @11:22-11:30
-          call @11:31-11:41
-            field .at @11:31-11:38
-              name more @11:31-11:35
-            int 0 @11:39-11:40
-    call @12:3-12:45
-      name io::print @12:3-12:12
-      string @12:13-12:44
+        call @11:26-11:46
+          name describe @11:26-11:34
+          call @11:35-11:45
+            field .at @11:35-11:42
+              name more @11:35-11:39
+            int 0 @11:43-11:44
+    call @12:3-12:49
+      field .print @12:3-12:16
+        name console @12:3-12:10
+      string @12:17-12:48
         text "at(9): "
-        call @12:22-12:42
-          name describe @12:22-12:30
-          call @12:31-12:41
-            field .at @12:31-12:38
-              name more @12:31-12:35
-            int 9 @12:39-12:40
-    call @13:3-13:44
-      name io::print @13:3-13:12
-      string @13:13-13:43
+        call @12:26-12:46
+          name describe @12:26-12:34
+          call @12:35-12:45
+            field .at @12:35-12:42
+              name more @12:35-12:39
+            int 9 @12:43-12:44
+    call @13:3-13:48
+      field .print @13:3-13:16
+        name console @13:3-13:10
+      string @13:17-13:47
         text "takeApart: "
-        call @13:26-13:41
-          name takeApart @13:26-13:35
-          name more @13:36-13:40
-    call @14:3-14:42
-      name io::print @14:3-14:12
-      string @14:13-14:41
+        call @13:30-13:45
+          name takeApart @13:30-13:39
+          name more @13:40-13:44
+    call @14:3-14:46
+      field .print @14:3-14:16
+        name console @14:3-14:10
+      string @14:17-14:45
         text "takeApart: "
-        call @14:26-14:39
-          name takeApart @14:26-14:35
-          list @14:36-14:38
+        call @14:30-14:43
+          name takeApart @14:30-14:39
+          list @14:40-14:42
 fn show(xs: List(Int)) -> String @17:1-19:2
   block @17:34-19:2
     string @18:3-18:41

@@ -1,16 +1,16 @@
 import dict
 import entry
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let capitals = dict::fromList([entry::new("France", "Paris"), entry::new("Japan", "Tokyo")])
   let more = capitals.insert("Brazil", "Brasília")
-  io::print(capitalOf(more, "Japan"))
-  io::print(capitalOf(more, "Brazil"))
-  io::print(capitalOf(capitals, "Brazil"))
-  io::print("before insert: {capitals.length().toString()} countries")
-  io::print("after insert: {more.length().toString()} countries")
-  io::print("keys: {more.keys().join(", ")}")
+  console.print(capitalOf(more, "Japan"))
+  console.print(capitalOf(more, "Brazil"))
+  console.print(capitalOf(capitals, "Brazil"))
+  console.print("before insert: {capitals.length().toString()} countries")
+  console.print("after insert: {more.length().toString()} countries")
+  console.print("keys: {more.keys().join(", ")}")
 }
 
 // get returns an Option: the key may be missing.

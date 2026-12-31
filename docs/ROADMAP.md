@@ -16,7 +16,8 @@
 | M6b | Canonical formatting (SPEC 8: indentation, 100 columns, blank lines, trailing commas) checked at compile time in `check`, `run`, `test` and the playground's live errors, `inflexible fmt` and the playground's Format button (decision 0022) | done |
 | M6c | `Json` and `Resource` documents: strict YAML subset, JSON parser and serializer, `decode` and `serialize` for data types, compile-time `resource::load` (decision 0024) | done |
 | M6d | Playground exercises: an "Exercises" tab with twenty problems ordered by difficulty, a statement, hints, hidden cases, a per-case test report and a step limit for programs run as exercises (decision 0025) | done |
-| M6e | Landing page at `inflexible.dev/` (the playground moves to `/playground/`), `inflexible --version`, a release workflow that builds the binary for macOS, Linux and Windows on a version tag, and `install.sh` (decision 0026). Built and tested locally; the release workflow has not run yet, since no tag was pushed | done (first release not cut yet) |
+| M6e | Landing page at `inflexible.dev/` (the playground moves to `/playground/`), `inflexible --version`, a release workflow that builds the binary for macOS, Linux and Windows on a version tag, and `install.sh` (decision 0026). The first release, v0.1.0, was published: the workflow run succeeded, produced six assets, and `install.sh` was verified against it | done |
+| M6f | Effects as capability values: `main(system: System)` is the only entry point, and `Console`, `Files`, `Env` and `Clock` come from the `System` (`system.console().print(...)`), replacing the free functions `io`, `file`, `env` and `clock`; capabilities are not data; `test::system()` gives tests a `System` with the fixed clock; every example, the SPEC and the landing page migrated (decision 0027) | done |
 
 ## Planned, not scheduled
 

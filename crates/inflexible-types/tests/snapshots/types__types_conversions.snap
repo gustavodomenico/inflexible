@@ -22,7 +22,7 @@ fahrenheit.ifx:9:20: `fromCelsius` is a conversion from `Celsius`, so it takes o
    | pub fn fromCelsius(degrees: Float) -> Fahrenheit {
    |                    ^^^^^^^^^^^^^^ must be one `Celsius`
    = help: a function named `fromCelsius` converts from `Celsius` to the module's own type (SPEC 3.4); rename it if it does something else
-main.ifx:7:8: `toUpper` is named like a conversion, but `Upper` is not a type
+main.ifx:5:8: `toUpper` is named like a conversion, but `Upper` is not a type
    | pub fn toUpper(text: String) -> String {
    |        ^^^^^^^ conversion name
    = help: names that start with `to` and a capital letter are conversions to the type that follows (SPEC 3.4); a function that keeps the type is named without `to`, as `string::uppercase`

@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: mainWithoutSystem
+---
+main.ifx:1:8: `main` must have the signature `(System) -> Unit`
+   | pub fn main() -> Unit {
+   |        ^^^^ the entry point
+   = help: `main` receives the `System`, the way to reach the world (decision 0027): write `pub fn main(system: System) -> Unit`, and use `system.console()` to print, `system.files()`, `system.env()` for the arguments and `system.clock()` for the time

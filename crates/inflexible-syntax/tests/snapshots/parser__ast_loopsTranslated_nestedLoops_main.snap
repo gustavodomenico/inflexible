@@ -2,17 +2,33 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/nestedLoops/main.ifx
 ---
-import io @1:1-1:10
-import list @2:1-2:12
-pub fn main() -> Unit @4:1-9:2
-  block @4:23-9:2
-    call @5:3-5:35
+import list @1:1-1:12
+pub fn main(system: System) -> Unit @3:1-9:2
+  block @3:37-9:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
+    call @5:3-5:76
       field .each @5:3-5:25
         call @5:3-5:20
           name list::range @5:3-5:14
           int 1 @5:15-5:16
           int 4 @5:18-5:19
-      name printRow @5:26-5:34
+      lambda(n) @5:26-5:75
+        block @5:32-5:75
+          call @5:34-5:73
+            field .print @5:34-5:47
+              name console @5:34-5:41
+            call @5:48-5:72
+              field .join @5:48-5:68
+                call @5:48-5:63
+                  field .map @5:48-5:58
+                    call @5:48-5:54
+                      name row @5:48-5:51
+                      name n @5:52-5:53
+                  name pad @5:59-5:62
+              string @5:69-5:71
     let products @6:3-6:54
       call @6:18-6:54
         field .flatten @6:18-6:52
@@ -33,18 +49,19 @@ pub fn main() -> Unit @4:1-9:2
             binary + @7:51-7:64
               name sum @7:51-7:54
               name product @7:57-7:64
-    call @8:3-8:88
-      name io::print @8:3-8:12
-      string @8:13-8:87
-        call @8:15-8:43
-          field .toString @8:15-8:41
-            call @8:15-8:32
-              field .length @8:15-8:30
-                name products @8:15-8:23
+    call @8:3-8:92
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      string @8:17-8:91
+        call @8:19-8:47
+          field .toString @8:19-8:45
+            call @8:19-8:36
+              field .length @8:19-8:34
+                name products @8:19-8:27
         text " products, adding up to "
-        call @8:69-8:85
-          field .toString @8:69-8:83
-            name total @8:69-8:74
+        call @8:73-8:89
+          field .toString @8:73-8:87
+            name total @8:73-8:78
 fn row(n: Int) -> List(Int) @12:1-14:2
   doc "One row of the table: n times 1 to 5."
   block @12:29-14:2
@@ -59,27 +76,14 @@ fn row(n: Int) -> List(Int) @12:1-14:2
           binary * @13:35-13:42
             name n @13:35-13:36
             name col @13:39-13:42
-fn printRow(n: Int) -> Unit @16:1-18:2
-  block @16:29-18:2
-    call @17:3-17:38
-      name io::print @17:3-17:12
-      call @17:13-17:37
-        field .join @17:13-17:33
-          call @17:13-17:28
-            field .map @17:13-17:23
-              call @17:13-17:19
-                name row @17:13-17:16
-                name n @17:17-17:18
-            name pad @17:24-17:27
-        string @17:34-17:36
-fn pad(product: Int) -> String @21:1-23:2
+fn pad(product: Int) -> String @17:1-19:2
   doc "Right-aligns a product in three columns."
-  block @21:32-23:2
-    call @22:3-22:38
-      field .padStart @22:3-22:30
-        call @22:3-22:21
-          field .toString @22:3-22:19
-            name product @22:3-22:10
-      int 3 @22:31-22:32
-      string @22:34-22:37
+  block @17:32-19:2
+    call @18:3-18:38
+      field .padStart @18:3-18:30
+        call @18:3-18:21
+          field .toString @18:3-18:19
+            name product @18:3-18:10
+      int 3 @18:31-18:32
+      string @18:34-18:37
         text " "

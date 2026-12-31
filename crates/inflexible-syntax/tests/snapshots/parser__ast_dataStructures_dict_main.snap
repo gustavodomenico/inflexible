@@ -4,9 +4,12 @@ description: dataStructures/dict/main.ifx
 ---
 import dict @1:1-1:12
 import entry @2:1-2:13
-import io @3:1-3:10
-pub fn main() -> Unit @5:1-14:2
-  block @5:23-14:2
+pub fn main(system: System) -> Unit @4:1-14:2
+  block @4:37-14:2
+    let console @5:3-5:33
+      call @5:17-5:33
+        field .console @5:17-5:31
+          name system @5:17-5:23
     let capitals @6:3-6:95
       call @6:18-6:95
         name dict::fromList @6:18-6:32
@@ -31,57 +34,63 @@ pub fn main() -> Unit @5:1-14:2
           text "Brazil"
         string @7:40-7:50
           text "Brasília"
-    call @8:3-8:38
-      name io::print @8:3-8:12
-      call @8:13-8:37
-        name capitalOf @8:13-8:22
-        name more @8:23-8:27
-        string @8:29-8:36
+    call @8:3-8:42
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      call @8:17-8:41
+        name capitalOf @8:17-8:26
+        name more @8:27-8:31
+        string @8:33-8:40
           text "Japan"
-    call @9:3-9:39
-      name io::print @9:3-9:12
-      call @9:13-9:38
-        name capitalOf @9:13-9:22
-        name more @9:23-9:27
-        string @9:29-9:37
+    call @9:3-9:43
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      call @9:17-9:42
+        name capitalOf @9:17-9:26
+        name more @9:27-9:31
+        string @9:33-9:41
           text "Brazil"
-    call @10:3-10:43
-      name io::print @10:3-10:12
-      call @10:13-10:42
-        name capitalOf @10:13-10:22
-        name capitals @10:23-10:31
-        string @10:33-10:41
+    call @10:3-10:47
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      call @10:17-10:46
+        name capitalOf @10:17-10:26
+        name capitals @10:27-10:35
+        string @10:37-10:45
           text "Brazil"
-    call @11:3-11:71
-      name io::print @11:3-11:12
-      string @11:13-11:70
+    call @11:3-11:75
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:74
         text "before insert: "
-        call @11:30-11:58
-          field .toString @11:30-11:56
-            call @11:30-11:47
-              field .length @11:30-11:45
-                name capitals @11:30-11:38
+        call @11:34-11:62
+          field .toString @11:34-11:60
+            call @11:34-11:51
+              field .length @11:34-11:49
+                name capitals @11:34-11:42
         text " countries"
-    call @12:3-12:66
-      name io::print @12:3-12:12
-      string @12:13-12:65
+    call @12:3-12:70
+      field .print @12:3-12:16
+        name console @12:3-12:10
+      string @12:17-12:69
         text "after insert: "
-        call @12:29-12:53
-          field .toString @12:29-12:51
-            call @12:29-12:42
-              field .length @12:29-12:40
-                name more @12:29-12:33
+        call @12:33-12:57
+          field .toString @12:33-12:55
+            call @12:33-12:46
+              field .length @12:33-12:44
+                name more @12:33-12:37
         text " countries"
-    call @13:3-13:46
-      name io::print @13:3-13:12
-      string @13:13-13:45
+    call @13:3-13:50
+      field .print @13:3-13:16
+        name console @13:3-13:10
+      string @13:17-13:49
         text "keys: "
-        call @13:21-13:43
-          field .join @13:21-13:37
-            call @13:21-13:32
-              field .keys @13:21-13:30
-                name more @13:21-13:25
-          string @13:38-13:42
+        call @13:25-13:47
+          field .join @13:25-13:41
+            call @13:25-13:36
+              field .keys @13:25-13:34
+                name more @13:25-13:29
+          string @13:42-13:46
             text ", "
 fn capitalOf(capitals: Dict(String, String), country: String) -> String @17:1-22:2
   doc "get returns an Option: the key may be missing."

@@ -100,7 +100,7 @@ pub(crate) fn load(roots: &[&str], sources: &dyn SourceProvider) -> Loaded {
                             ),
                             Span::empty(0),
                         )
-                        .with_help(format!("rename `{root}`")),
+                        .with_help(reserved_help(&name, root)),
                     );
                 }
             }
@@ -234,9 +234,7 @@ impl Loader<'_> {
                             import.span,
                         )
                         .with_label("this imports the stdlib module")
-                        .with_help(format!(
-                            "a project module cannot have the name of a stdlib module: rename `{file}`"
-                        )),
+                        .with_help(reserved_help(&text, &file)),
                     ),
                 );
             }
@@ -258,7 +256,7 @@ impl Loader<'_> {
                         ),
                         import.span,
                     )
-                    .with_help(format!("rename `{}`", file_path(&text))),
+                    .with_help(reserved_help(last, &file_path(&text))),
                 ),
             );
         }
@@ -296,11 +294,23 @@ impl Loader<'_> {
                 Some(
                     Diagnostic::new(format!("unknown module `{text}`"), import.span)
                         .with_label("not found")
-                        .with_help(format!(
-                            "there is no stdlib module `{text}` and no file `{file}` in the project"
-                        )),
+                        .with_help(match text.as_str() {
+                            "io" | "file" => format!(
+                                "there is no module `{text}` any more: the world is reached through the `System` that `main` receives (decision 0027): `system.console()` prints and reads lines, `system.files()` reads and writes files"
+                            ),
+                            _ => format!(
+                                "there is no stdlib module `{text}` and no file `{file}` in the project"
+                            ),
+                        }),
                 ),
             ),
         }
     }
+}
+
+/// Why a project file cannot be called `name`, and what to do about it.
+fn reserved_help(name: &str, file: &str) -> String {
+    format!(
+        "`{name}` is the name of a module of the standard library (`system`, `console`, `files`, `env`, `clock`, `list`, ...): choose another name for `{file}`"
+    )
 }

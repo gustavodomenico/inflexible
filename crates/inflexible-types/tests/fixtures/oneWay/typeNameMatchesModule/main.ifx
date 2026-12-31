@@ -1,6 +1,5 @@
-import io
 import user
 
-pub fn main() -> Unit {
-  io::print(user::new("Ana").name)
+pub fn main(system: System) -> Unit {
+  system.console().print(user::new("Ana").name)
 }

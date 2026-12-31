@@ -1,8 +1,7 @@
-import io
-
-pub fn main() -> Unit {
-  io::print("before")
-  io::print(divide(10, 0).toString())
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print("before")
+  console.print(divide(10, 0).toString())
 }
 
 fn divide(a: Int, b: Int) -> Int {

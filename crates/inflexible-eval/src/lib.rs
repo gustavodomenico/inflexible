@@ -3,7 +3,7 @@
 //! - [`load`] reads the entry file and every module it imports, parses and resolves them
 //!   (both done by `inflexible-types`) and returns a [`Program`], or the compile errors per
 //!   file.
-//! - [`run_main`] runs `pub fn main() -> Unit`; [`call_function`] runs any function (used by the
+//! - [`run_main`] runs `pub fn main(system: System) -> Unit`; [`call_function`] runs any function (used by the
 //!   test runner).
 //! - The outside world is reached through a [`Host`]; the standard library is implemented in
 //!   Rust (`stdlib`) on top of [`native`].
@@ -82,13 +82,15 @@ impl Default for RunOptions {
     }
 }
 
-/// Runs `pub fn main() -> Unit` of the entry module.
+/// Runs `pub fn main(system: System) -> Unit` of the entry module. The `System` it receives is
+/// the way into `host`: the program can only reach the world through the capabilities derived
+/// from it (decision 0027).
 pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) -> Result<(), Fatal> {
     let entry = &program.modules[program.entry as usize];
     let path = entry.path.as_str();
     let Some(&main) = entry.functions.get("main") else {
         return Err(Fatal::type_error(format!(
-            "`{}` has no `pub fn main() -> Unit`",
+            "`{}` has no `pub fn main(system: System) -> Unit`",
             program.source(path).map_or(path, |source| source.name())
         ))
         .at(path, inflexible_syntax::Span::empty(0)));
@@ -98,7 +100,9 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
         return Err(Fatal::type_error("`main` must be `pub`").at(path, span));
     }
     let mut interp = interp::Interp::new(program, host, options);
-    interp.call_top_level(main, Vec::new()).map(|_| ())
+    interp
+        .call_top_level(main, vec![stdlib::system::capability("System")])
+        .map(|_| ())
 }
 
 /// Calls the function `name` of the module `module` (a module path such as `user`, or

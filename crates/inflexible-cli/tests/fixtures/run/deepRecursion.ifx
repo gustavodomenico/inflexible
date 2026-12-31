@@ -1,9 +1,7 @@
-import io
-
 // Recursion outside tail position: every call keeps a frame, so 3,000,000 of them go past the
 // limit of 2,000,000 nested calls.
-pub fn main() -> Unit {
-  io::print(sum(3_000_000).toString())
+pub fn main(system: System) -> Unit {
+  system.console().print(sum(3_000_000).toString())
 }
 
 fn sum(n: Int) -> Int {

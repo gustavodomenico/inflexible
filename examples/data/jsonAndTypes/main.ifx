@@ -1,8 +1,7 @@
-import io
 import json
 import user
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   let inputs = [
     "\{\"name\": \"Ana\", \"age\": 30, \"address\": \{\"city\": \"Lisbon\"}}",
     "\{\"name\": \"Bia\", \"age\": 25, \"email\": \"b@x.pt\", \"address\": \{\"city\": \"Rio\"}}",
@@ -12,13 +11,13 @@ pub fn main() -> Unit {
     "\{\"name\": \"Eva\", \"age\": \"old\", \"address\": \{\"city\": \"Braga\"}}",
     "\{\"name\": \"Filipe\"",
   ]
-  inputs.each(handle)
+  inputs.each(fn(text) { handle(system.console(), text) })
 }
 
-fn handle(text: String) -> Unit {
+fn handle(console: Console, text: String) -> Unit {
   match read(text) {
-    Ok(u) -> io::print(json::serialize(u))
-    Err(reason) -> io::print("error: {reason}")
+    Ok(u) -> console.print(json::serialize(u))
+    Err(reason) -> console.print("error: {reason}")
   }
 }
 

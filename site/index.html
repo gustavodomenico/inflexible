@@ -136,15 +136,11 @@
           <div class="pair">
             <figure>
               <figcaption>main.ifx</figcaption>
-              <pre><code><span class="k">import</span> io
-<span class="k">import</span> list
+              <pre><code><span class="k">import</span> list
 
-<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
-  list::range(<span class="n">1</span>, <span class="n">16</span>).each(printFizzBuzz)
-}
-
-<span class="k">fn</span> printFizzBuzz(n: <span class="t">Int</span>) -&gt; <span class="t">Unit</span> {
-  io::print(fizzBuzz(n))
+<span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
+  <span class="k">let</span> console = system.console()
+  list::range(<span class="n">1</span>, <span class="n">16</span>).each(<span class="k">fn</span>(n) { console.print(fizzBuzz(n)) })
 }
 
 <span class="k">fn</span> fizzBuzz(n: <span class="t">Int</span>) -&gt; <span class="t">String</span> {
@@ -195,21 +191,19 @@ FizzBuzz</code></pre>
               </p>
               <figure>
                 <figcaption>main.ifx</figcaption>
-                <pre><code><span class="k">import</span> io
-
-<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
+                <pre><code><span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
   <span class="k">let</span> n = <span class="n">4</span>
   if n &gt; <span class="n">3</span> {
-    io::print(<span class="s">"big"</span>)
+    system.console().print(<span class="s">"big"</span>)
   }
 }</code></pre>
               </figure>
               <figure>
                 <figcaption>$ inflexible check main.ifx</figcaption>
                 <pre><code><span class="err">error:</span> expected end of line or an operator, found `n`
-  ┌─ main.ifx:5:6
+  ┌─ main.ifx:3:6
   │
-5 │   if n &gt; 3 {
+3 │   if n &gt; 3 {
   │      ^ expected end of line or an operator
   │
   = help: inflexible has no `if`: branch with `match` (use `True`/`False` for conditions)</code></pre>
@@ -225,11 +219,9 @@ FizzBuzz</code></pre>
               </p>
               <figure>
                 <figcaption>main.ifx</figcaption>
-                <pre><code><span class="k">import</span> io
-
-<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
+                <pre><code><span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
   <span class="k">let</span> age = <span class="s">"42"</span>
-  io::print(double(age).toString())
+  system.console().print(double(age).toString())
 }
 
 <span class="k">fn</span> double(n: <span class="t">Int</span>) -&gt; <span class="t">Int</span> {
@@ -239,12 +231,12 @@ FizzBuzz</code></pre>
               <figure>
                 <figcaption>$ inflexible check main.ifx</figcaption>
                 <pre><code><span class="err">error:</span> argument 1 of `double` must be `Int`, found `String`
-  ┌─ main.ifx:5:20
+  ┌─ main.ifx:3:33
   │
-5 │   io::print(double(age).toString())
-  │                    ^^^ `String`
+3 │   system.console().print(double(age).toString())
+  │                                 ^^^ `String`
   ·
-8 │ fn double(n: Int) -&gt; Int {
+6 │ fn double(n: Int) -&gt; Int {
   │           - parameter `n`</code></pre>
               </figure>
             </article>

@@ -1,0 +1,8 @@
+import test
+
+pub fn showsWhatItPrinted() -> Result(Unit, String) {
+  let console = test::system().console()
+  console.print("first line")
+  console.print("second line")
+  test::equal(1 + 1, 3)
+}

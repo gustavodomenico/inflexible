@@ -2,10 +2,13 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/buildingAList/main.ifx
 ---
-import io @1:1-1:10
-import string @2:1-2:14
-pub fn main() -> Unit @4:1-10:2
-  block @4:23-10:2
+import string @1:1-1:14
+pub fn main(system: System) -> Unit @3:1-10:2
+  block @3:37-10:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let words @5:3-5:41
       list @5:15-5:41
         string @5:16-5:21
@@ -34,17 +37,19 @@ pub fn main() -> Unit @4:1-10:2
                     field .length @7:49-7:60
                       name word @7:49-7:53
               text " letters"
-    call @8:3-8:32
-      name io::print @8:3-8:12
-      call @8:13-8:31
-        field .join @8:13-8:25
-          name shouted @8:13-8:20
-        string @8:26-8:30
+    call @8:3-8:36
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      call @8:17-8:35
+        field .join @8:17-8:29
+          name shouted @8:17-8:24
+        string @8:30-8:34
           text ", "
-    call @9:3-9:30
-      name io::print @9:3-9:12
-      call @9:13-9:29
-        field .join @9:13-9:23
-          name sizes @9:13-9:18
-        string @9:24-9:28
+    call @9:3-9:34
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      call @9:17-9:33
+        field .join @9:17-9:27
+          name sizes @9:17-9:22
+        string @9:28-9:32
           text ", "

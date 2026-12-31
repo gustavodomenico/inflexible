@@ -1,19 +1,19 @@
 import date
-import io
 import order
 
-pub fn main() -> Unit {
-  show(afterJanuary31(2026))
-  show(afterJanuary31(2028))
-  show(invoiceStatus(2026, 12, 30))
-  show(invoiceStatus(2027, 2, 28))
-  show(invoiceStatus(2027, 3, 5))
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  show(console, afterJanuary31(2026))
+  show(console, afterJanuary31(2028))
+  show(console, invoiceStatus(2026, 12, 30))
+  show(console, invoiceStatus(2027, 2, 28))
+  show(console, invoiceStatus(2027, 3, 5))
 }
 
-fn show(line: Result(String, String)) -> Unit {
+fn show(console: Console, line: Result(String, String)) -> Unit {
   match line {
-    Ok(text) -> io::print(text)
-    Err(reason) -> io::print(reason)
+    Ok(text) -> console.print(text)
+    Err(reason) -> console.print(reason)
   }
 }
 

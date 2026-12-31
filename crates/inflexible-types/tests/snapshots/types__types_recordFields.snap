@@ -18,4 +18,4 @@ user.ifx:14:5: `User` has no field `nmae`
 user.ifx:18:5: `User` has no field `loud`
    |   u.loud
    |     ^^^^ unknown field
-   = help: `loud` is a method: call it, `u.loud()`
+   = help: `loud` is a method: call it, `u.loud()`; to pass it to another function, wrap the call in a lambda

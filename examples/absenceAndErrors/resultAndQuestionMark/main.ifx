@@ -1,14 +1,12 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   let inputs = ["3x4", "10x25", "7", "ax4", "3x-"]
-  inputs.each(report)
+  inputs.each(fn(text) { report(system.console(), text) })
 }
 
-fn report(text: String) -> Unit {
+fn report(console: Console, text: String) -> Unit {
   match area(text) {
-    Ok(n) -> io::print("{text}: area {n.toString()}")
-    Err(reason) -> io::print("{text}: error: {reason}")
+    Ok(n) -> console.print("{text}: area {n.toString()}")
+    Err(reason) -> console.print("{text}: error: {reason}")
   }
 }
 

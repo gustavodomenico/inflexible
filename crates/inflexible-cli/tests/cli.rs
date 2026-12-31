@@ -99,7 +99,7 @@ fn check_reports_resolution_errors_across_files() {
     );
     assert!(errors.contains("help: write `u.contact()`"), "{errors}");
     assert!(
-        errors.contains("tests/fixtures/check/broken/main.ifx:6:13"),
+        errors.contains("tests/fixtures/check/broken/main.ifx:6:17"),
         "{errors}"
     );
     assert!(
@@ -107,7 +107,7 @@ fn check_reports_resolution_errors_across_files() {
         "{errors}"
     );
     assert!(
-        errors.contains("tests/fixtures/check/broken/main.ifx:7:13"),
+        errors.contains("tests/fixtures/check/broken/main.ifx:7:17"),
         "{errors}"
     );
     // `report.ifx` is not imported by any other file: a check covers it anyway.
@@ -170,7 +170,7 @@ fn debug_tokens_prints_one_token_per_line() {
     ]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let tokens = stdout(&output);
-    assert!(tokens.starts_with("   1:1    Import\n"));
+    assert!(tokens.starts_with("   1:1    Pub\n"));
     assert!(tokens.contains("LowerIdent(\"fibStep\")"));
     assert!(tokens.trim_end().ends_with("Eof"));
 }
@@ -197,9 +197,9 @@ fn debug_ast_prints_the_tree() {
     ]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let tree = stdout(&output);
-    assert!(tree.starts_with("import io @1:1-1:10\n"));
+    assert!(tree.starts_with("pub fn main(system: System) -> Unit @1:1-3:2\n"));
     assert!(tree.contains("  doc \"Computes the n-th Fibonacci number.\""));
-    assert!(tree.contains("arm _ -> @15:5-15:34"));
+    assert!(tree.contains("arm _ -> @13:5-13:34"));
 }
 
 fn exit_code(output: &Output) -> Option<i32> {
@@ -247,7 +247,7 @@ fn run_reports_fatal_errors_with_exit_code_2() {
         "{errors}"
     );
     assert!(
-        errors.contains("tests/fixtures/run/divisionByZero.ifx:9:3"),
+        errors.contains("tests/fixtures/run/divisionByZero.ifx:8:3"),
         "{errors}"
     );
     assert!(errors.contains("a / b"), "{errors}");
@@ -261,7 +261,7 @@ fn run_reports_compile_errors_with_exit_code_1() {
     let errors = stderr(&output);
     assert!(errors.contains("greeting"), "{errors}");
     assert!(
-        errors.contains("tests/fixtures/run/unknownName.ifx:4:13"),
+        errors.contains("tests/fixtures/run/unknownName.ifx:2:26"),
         "{errors}"
     );
     assert!(errors.contains("found 1 error in 1 file"), "{errors}");
@@ -277,7 +277,7 @@ fn run_stops_deep_recursion_with_a_stack_overflow() {
         "stderr:\n{errors}"
     );
     assert!(
-        errors.contains("tests/fixtures/run/deepRecursion.ifx:12:14"),
+        errors.contains("tests/fixtures/run/deepRecursion.ifx:10:14"),
         "stderr:\n{errors}"
     );
 }
@@ -384,7 +384,7 @@ fn run_refuses_a_match_that_misses_a_case() {
         errors.contains("error: this `match` does not cover every `Int`"),
         "{errors}"
     );
-    assert!(errors.contains("nonExhaustiveMatch.ifx:8:3"), "{errors}");
+    assert!(errors.contains("nonExhaustiveMatch.ifx:6:3"), "{errors}");
     assert!(stdout(&output).is_empty(), "nothing runs");
 }
 
@@ -394,10 +394,10 @@ fn run_refuses_a_program_with_type_errors() {
     assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
     let errors = stderr(&output);
     assert!(
-        errors.contains("error: argument 1 of `io::print` must be `String`, found `Int`"),
+        errors.contains("error: argument 1 of `console::print` must be `String`, found `Int`"),
         "{errors}"
     );
-    assert!(errors.contains("typeError.ifx:4:13"), "{errors}");
+    assert!(errors.contains("typeError.ifx:2:26"), "{errors}");
     assert!(stdout(&output).is_empty(), "nothing runs");
 }
 
@@ -463,7 +463,7 @@ fn fmt_rewrites_files_in_place() {
     assert!(stdout(&output).ends_with("2 files checked, 2 rewritten\n"));
     assert_eq!(
         std::fs::read_to_string(folder.join("main.ifx")).expect("main.ifx"),
-        "import greeting\nimport io\n\npub fn main() -> Unit {\n  io::print(greeting::hello(\"world\"))\n}\n"
+        "import greeting\n\npub fn main(system: System) -> Unit {\n  system.console().print(greeting::hello(\"world\"))\n}\n"
     );
     let output = inflexible(&["check", &path]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
@@ -561,4 +561,152 @@ fn a_missing_resource_is_a_compile_error() {
         "{errors}"
     );
     let _ = std::fs::remove_dir_all(&project);
+}
+
+// ----- the world outside the program: output, input, files, environment ------------------------
+
+/// Runs `file` (a path inside this crate) with `args`, feeding `input` to its standard input.
+fn run_with_input(file: &str, args: &[&str], input: &str) -> Output {
+    use std::io::Write;
+    use std::process::Stdio;
+    let mut child = Command::new(env!("CARGO_BIN_EXE_inflexible"))
+        .arg("run")
+        .arg(file)
+        .args(args)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("inflexible binary runs");
+    let mut stdin = child.stdin.take().expect("piped stdin");
+    stdin.write_all(input.as_bytes()).expect("write stdin");
+    drop(stdin);
+    child.wait_with_output().expect("inflexible finishes")
+}
+
+#[test]
+fn run_prints_lines_to_standard_output() {
+    let output = inflexible(&["run", "tests/fixtures/run/print.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "hello\n\ntab\there\nolá, mundo\na\nb\n");
+}
+
+#[test]
+fn run_reads_lines_until_the_end_of_input() {
+    let output = run_with_input(
+        "tests/fixtures/run/readLine.ifx",
+        &[],
+        "one\n\r\ntwo\r\nlast",
+    );
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "1: [one]\n2: []\n3: [two]\n4: [last]\nend of input\n"
+    );
+    let output = run_with_input("tests/fixtures/run/readLine.ifx", &[], "");
+    assert_eq!(stdout(&output), "end of input\n");
+}
+
+#[test]
+fn run_writes_and_reads_files_and_reports_failures_as_err() {
+    let folder = std::env::temp_dir().join(format!("inflexible-cli-files-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).expect("temporary folder");
+    let output = inflexible(&[
+        "run",
+        "tests/fixtures/run/fileAccess.ifx",
+        &folder.to_string_lossy(),
+    ]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "written\nfirst line\nsecond line\nreplaced\nreplaced\n\
+         error message ok\nerror message ok\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(folder.join("note.txt")).expect("the file was written"),
+        "replaced"
+    );
+    let _ = std::fs::remove_dir_all(&folder);
+}
+
+#[test]
+fn run_reads_environment_variables() {
+    let run = |set: Option<&str>| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_inflexible"));
+        command
+            .args([
+                "run",
+                "tests/fixtures/run/variable.ifx",
+                "INFLEXIBLE_TEST_VARIABLE",
+            ])
+            .current_dir(env!("CARGO_MANIFEST_DIR"));
+        match set {
+            Some(value) => command.env("INFLEXIBLE_TEST_VARIABLE", value),
+            None => command.env_remove("INFLEXIBLE_TEST_VARIABLE"),
+        };
+        command.output().expect("inflexible binary runs")
+    };
+    let output = run(Some("blue"));
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "INFLEXIBLE_TEST_VARIABLE is blue\n");
+    let output = run(None);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "INFLEXIBLE_TEST_VARIABLE is not set\n");
+}
+
+// ----- the System of a test (decision 0027) --------------------------------------------------
+
+#[test]
+fn test_gives_each_test_a_system_with_no_input_and_captured_output() {
+    let output = inflexible(&["test", "tests/fixtures/testSystem"]);
+    assert!(output.status.success(), "stdout:\n{}", stdout(&output));
+    assert_eq!(
+        stdout(&output),
+        "PASS tests/systemTest.ifx argumentsAreEmpty\n\
+         PASS tests/systemTest.ifx consoleHasNoInput\n\
+         PASS tests/systemTest.ifx filesAreTheRealOnes\n\
+         PASS tests/systemTest.ifx printingDoesNotReachTheTerminal\n\
+         4 passed, 0 failed\n"
+    );
+}
+
+#[test]
+fn test_shows_the_output_of_a_failing_test() {
+    let output = inflexible(&["test", "tests/fixtures/failingOutput"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "FAIL tests/printingTest.ifx showsWhatItPrinted\n\
+         \x20 expected 3, found 2\n\
+         \x20 output:\n\
+         \x20   first line\n\
+         \x20   second line\n\
+         0 passed, 1 failed\n"
+    );
+}
+
+#[test]
+fn run_explains_the_old_entry_point_and_the_removed_modules() {
+    let folder = scratch_copy("tests/fixtures/run", "old-main");
+    std::fs::write(
+        folder.join("old.ifx"),
+        "import io\n\npub fn main() -> Unit {\n  io::print(\"hi\")\n}\n",
+    )
+    .expect("write");
+    let output = inflexible(&["run", &folder.join("old.ifx").to_string_lossy()]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: `main` must have the signature `(System) -> Unit`"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("write `pub fn main(system: System) -> Unit`"),
+        "{errors}"
+    );
+    assert!(errors.contains("error: unknown module `io`"), "{errors}");
+    assert!(errors.contains("`system.console()` prints"), "{errors}");
+    let _ = std::fs::remove_dir_all(&folder);
 }

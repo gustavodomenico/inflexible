@@ -1,7 +1,7 @@
 <p>Read the current instant and the machine's time zone, and turn them into today's date and the local time.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>Reading the clock is an effect, like printing: <code>clock::now()</code> gives an <code>Instant</code> and <code>clock::zone()</code> the zone of the browser or system.</li>
-  <li>There is no <code>today()</code>: today is <code>clock::now().toDate(zone)</code>, because the date depends on where you are.</li>
+  <li>Reading the clock is an effect, like printing, so it goes through a capability: <code>system.clock()</code> gives the <code>Clock</code>, <code>clock.now()</code> an <code>Instant</code> and <code>clock.zone()</code> the zone of the browser or system.</li>
+  <li>There is no <code>today()</code>: today is <code>clock.now().toDate(zone)</code>, because the date depends on where you are.</li>
   <li>In the playground this shows the real time. Tests always see the same clock, 2000-01-01T00:00:00Z in UTC, so they never depend on when they run.</li>
 </ul>

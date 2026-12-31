@@ -3,20 +3,29 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: types/records/main.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("user")
-  2:12  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:8   LowerIdent("user")
+  1:12  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("inputs")
   5:14  Equals
@@ -42,22 +51,37 @@ description: types/records/main.ifx
   6:9   Dot
   6:10  LowerIdent("each")
   6:14  LeftParen
-  6:15  LowerIdent("handle")
-  6:21  RightParen
-  6:22  Newline { blank_line_after: false }
+  6:15  Fn
+  6:17  LeftParen
+  6:18  LowerIdent("line")
+  6:22  RightParen
+  6:24  LeftBrace
+  6:26  LowerIdent("handle")
+  6:32  LeftParen
+  6:33  LowerIdent("console")
+  6:40  Comma
+  6:42  LowerIdent("line")
+  6:46  RightParen
+  6:48  RightBrace
+  6:49  RightParen
+  6:50  Newline { blank_line_after: false }
   7:1   RightBrace
   7:2   Newline { blank_line_after: true }
   9:1   Fn
   9:4   LowerIdent("handle")
   9:10  LeftParen
-  9:11  LowerIdent("line")
-  9:15  Colon
-  9:17  UpperIdent("String")
-  9:23  RightParen
-  9:25  Arrow
-  9:28  UpperIdent("Unit")
-  9:33  LeftBrace
-  9:34  Newline { blank_line_after: false }
+  9:11  LowerIdent("console")
+  9:18  Colon
+  9:20  UpperIdent("Console")
+  9:27  Comma
+  9:29  LowerIdent("line")
+  9:33  Colon
+  9:35  UpperIdent("String")
+  9:41  RightParen
+  9:43  Arrow
+  9:46  UpperIdent("Unit")
+  9:51  LeftBrace
+  9:52  Newline { blank_line_after: false }
  10:3   Match
  10:9   LowerIdent("user")
  10:13  ColonColon
@@ -72,34 +96,34 @@ description: types/records/main.ifx
  11:8   LowerIdent("u")
  11:9   RightParen
  11:11  Arrow
- 11:14  LowerIdent("io")
- 11:16  ColonColon
- 11:18  LowerIdent("print")
- 11:23  LeftParen
- 11:24  LowerIdent("u")
- 11:25  Dot
- 11:26  LowerIdent("contact")
- 11:33  LeftParen
- 11:34  RightParen
- 11:35  RightParen
- 11:36  Newline { blank_line_after: false }
+ 11:14  LowerIdent("console")
+ 11:21  Dot
+ 11:22  LowerIdent("print")
+ 11:27  LeftParen
+ 11:28  LowerIdent("u")
+ 11:29  Dot
+ 11:30  LowerIdent("contact")
+ 11:37  LeftParen
+ 11:38  RightParen
+ 11:39  RightParen
+ 11:40  Newline { blank_line_after: false }
  12:5   UpperIdent("Err")
  12:8   LeftParen
  12:9   LowerIdent("reason")
  12:15  RightParen
  12:17  Arrow
- 12:20  LowerIdent("io")
- 12:22  ColonColon
- 12:24  LowerIdent("print")
- 12:29  LeftParen
- 12:30  StringStart
- 12:31  StringText("error: ")
- 12:38  InterpolationStart
- 12:39  LowerIdent("reason")
- 12:45  InterpolationEnd
- 12:46  StringEnd
- 12:47  RightParen
- 12:48  Newline { blank_line_after: false }
+ 12:20  LowerIdent("console")
+ 12:27  Dot
+ 12:28  LowerIdent("print")
+ 12:33  LeftParen
+ 12:34  StringStart
+ 12:35  StringText("error: ")
+ 12:42  InterpolationStart
+ 12:43  LowerIdent("reason")
+ 12:49  InterpolationEnd
+ 12:50  StringEnd
+ 12:51  RightParen
+ 12:52  Newline { blank_line_after: false }
  13:3   RightBrace
  13:4   Newline { blank_line_after: false }
  14:1   RightBrace

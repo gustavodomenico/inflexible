@@ -3,9 +3,12 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: repetition/fold/main.ifx
 ---
 import int @1:1-1:11
-import io @2:1-2:10
-pub fn main() -> Unit @4:1-15:2
-  block @4:23-15:2
+pub fn main(system: System) -> Unit @3:1-15:2
+  block @3:37-15:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let prices @5:3-5:30
       list @5:16-5:30
         int 12 @5:17-5:19
@@ -56,32 +59,36 @@ pub fn main() -> Unit @4:1-15:2
           name words @10:17-10:22
         string @10:28-10:30
         name longer @10:32-10:38
-    call @11:3-11:41
-      name io::print @11:3-11:12
-      string @11:13-11:40
+    call @11:3-11:45
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:44
         text "total: "
-        call @11:22-11:38
-          field .toString @11:22-11:36
-            name total @11:22-11:27
-    call @12:3-12:45
-      name io::print @12:3-12:12
-      string @12:13-12:44
+        call @11:26-11:42
+          field .toString @11:26-11:40
+            name total @11:26-11:31
+    call @12:3-12:49
+      field .print @12:3-12:16
+        name console @12:3-12:10
+      string @12:17-12:48
         text "highest: "
-        call @12:24-12:42
-          field .toString @12:24-12:40
-            name highest @12:24-12:31
-    call @13:3-13:45
-      name io::print @13:3-13:12
-      string @13:13-13:44
+        call @12:28-12:46
+          field .toString @12:28-12:44
+            name highest @12:28-12:35
+    call @13:3-13:49
+      field .print @13:3-13:16
+        name console @13:3-13:10
+      string @13:17-13:48
         text "letters: "
-        call @13:24-13:42
-          field .toString @13:24-13:40
-            name letters @13:24-13:31
-    call @14:3-14:34
-      name io::print @14:3-14:12
-      string @14:13-14:33
+        call @13:28-13:46
+          field .toString @13:28-13:44
+            name letters @13:28-13:35
+    call @14:3-14:38
+      field .print @14:3-14:16
+        name console @14:3-14:10
+      string @14:17-14:37
         text "longest: "
-        name longest @14:24-14:31
+        name longest @14:28-14:35
 fn longer(best: String, word: String) -> String @18:1-23:2
   doc "Keeps the longest word seen so far; on a tie, the first one wins."
   block @18:49-23:2

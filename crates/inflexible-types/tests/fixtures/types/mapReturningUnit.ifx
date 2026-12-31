@@ -1,8 +1,7 @@
-import io
-
-pub fn main() -> Unit {
-  let printed = ["a", "b"].map(fn(x) { io::print("{x}!") })
-  let maybe = Some("c").map(io::print)
-  io::print(printed.length().toString())
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let printed = ["a", "b"].map(fn(x) { console.print("{x}!") })
+  let maybe = Some("c").map(fn(c) { console.print(c) })
+  console.print(printed.length().toString())
   maybe.withDefault(Unit)
 }

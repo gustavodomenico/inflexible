@@ -1,8 +1,7 @@
-import io
-
-pub fn main() -> Unit {
-  io::print("6 reaches 1 in {collatzSteps(6, 0).toString()} steps")
-  io::print("27 reaches 1 in {collatzSteps(27, 0).toString()} steps")
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print("6 reaches 1 in {collatzSteps(6, 0).toString()} steps")
+  console.print("27 reaches 1 in {collatzSteps(27, 0).toString()} steps")
 }
 
 // The parameters are the loop's state: the current number and the steps taken so far.

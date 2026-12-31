@@ -124,6 +124,7 @@ pub(crate) fn resolve(
             used: HashSet::new(),
             excused: HashSet::new(),
             unresolved: false,
+            main_system: None,
         };
         lowerer.lower_module();
         let diagnostics = lowerer.diagnostics;
@@ -225,6 +226,14 @@ fn type_modules(modules: &mut [ParsedModule]) -> HashMap<String, TypeModule> {
         "Result".into(),
         TypeModule::Native(native_module_id("result")),
     );
+    // The capabilities have no module of their own to import: their methods are always there.
+    for name in stdlib::CAPABILITIES {
+        let module = name.to_ascii_lowercase();
+        table.insert(
+            (*name).into(),
+            TypeModule::Native(native_module_id(&module)),
+        );
+    }
     for (index, native) in stdlib::MODULES.iter().enumerate() {
         for ty in native.types {
             table.insert(
@@ -627,6 +636,8 @@ struct Lowerer<'a> {
     /// The declaration being lowered has an unknown name, which may be a misspelled local: its
     /// unused bindings are not reported.
     unresolved: bool,
+    /// The `system` parameter of the `main` being lowered, which has its own unused message.
+    main_system: Option<Span>,
 }
 
 /// What introduced a local name, which decides how an unused one is fixed.
@@ -698,6 +709,19 @@ impl Lowerer<'_> {
                 continue;
             }
             self.function_name = decl.name.name.clone();
+            self.main_system = match decl.params.as_slice() {
+                [param]
+                    if decl.name.name == "main"
+                        && matches!(
+                            &param.ty.kind,
+                            ast::TypeExprKind::Named { name, args }
+                                if name.name == "System" && args.is_empty()
+                        ) =>
+                {
+                    Some(param.name.span)
+                }
+                _ => None,
+            };
             self.scopes.push(FnScope::default());
             let mut params: HashMap<&str, Span> = HashMap::new();
             for param in &decl.params {
@@ -734,7 +758,12 @@ impl Lowerer<'_> {
         if !std::mem::take(&mut self.unresolved) {
             for (ident, kind) in &bindings {
                 if !self.used.contains(&ident.span) && !self.excused.contains(&ident.span) {
-                    self.diagnostics.push(unused_binding(ident, *kind));
+                    let diagnostic = if self.main_system == Some(ident.span) {
+                        unused_main_system(ident)
+                    } else {
+                        unused_binding(ident, *kind)
+                    };
+                    self.diagnostics.push(diagnostic);
                 }
             }
         }
@@ -1594,7 +1623,12 @@ impl Lowerer<'_> {
             let mut diagnostic =
                 Diagnostic::new(format!("unknown constructor `{}`", name.name), name.span)
                     .with_label("not defined");
-            if let Some(owner) = self.imported_module_with_constructor(&name.name) {
+            if stdlib::CAPABILITIES.contains(&name.name.as_str()) {
+                diagnostic = diagnostic.with_help(format!(
+                    "`{}` is a capability, and no program can build one: the host gives `main` a `System`, and every other capability comes from it (SPEC 4.6)",
+                    name.name
+                ));
+            } else if let Some(owner) = self.imported_module_with_constructor(&name.name) {
                 diagnostic = diagnostic.with_help(if in_pattern {
                     format!("constructors of other modules take the module prefix: `{owner}::{}`", name.name)
                 } else {
@@ -2225,6 +2259,19 @@ fn unknown_field(ctor: &str, field: &str, span: Span, fields: &[String]) -> Diag
 fn field_list(fields: &[String], suffix: &str) -> String {
     let parts: Vec<String> = fields.iter().map(|f| format!("{f}{suffix}")).collect();
     parts.join(", ")
+}
+
+/// `main` takes a `System` because it must, so "remove the parameter" is not the fix.
+fn unused_main_system(ident: &Ident) -> Diagnostic {
+    let name = &ident.name;
+    Diagnostic::new(
+        format!("`main` receives a `System` but never uses `{name}`"),
+        ident.span,
+    )
+    .with_label("never used")
+    .with_help(format!(
+        "a program that touches nothing outside itself has nothing observable to do: take a capability from `{name}`, as in `let console = {name}.console()` and then `console.print(\"hello\")` (SPEC 4.10)"
+    ))
 }
 
 /// An unused local name, with the fix that fits what introduced it.

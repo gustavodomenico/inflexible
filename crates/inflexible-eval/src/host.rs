@@ -18,19 +18,19 @@ pub const FIXED_NOW: Timestamp = Timestamp::constant(946_684_800, 0);
 pub const FIXED_ZONE: &str = "UTC";
 
 pub trait Host {
-    /// Writes a line of output (`io::print`); `text` has no trailing newline.
+    /// Writes a line of output (`console.print`); `text` has no trailing newline.
     fn print(&mut self, text: &str);
-    /// Reads a line of input without its line break (`io::readLine`); `None` at end of input.
+    /// Reads a line of input without its line break (`console.readLine`); `None` at end of input.
     fn read_line(&mut self) -> Option<String>;
     fn read_file(&mut self, path: &str) -> Result<String, String>;
     fn write_file(&mut self, path: &str, content: &str) -> Result<(), String>;
-    /// Command line arguments given to the program (`env::args`).
+    /// Command line arguments given to the program (`env.args`).
     fn args(&self) -> Vec<String>;
     fn variable(&self, name: &str) -> Option<String>;
-    /// The current instant (`clock::now`).
+    /// The current instant (`clock.now`).
     fn now(&self) -> Timestamp;
-    /// The IANA name of the current time zone (`clock::zone`), such as `America/Sao_Paulo`.
-    /// `clock::zone` reads a name the time zone database does not know as UTC.
+    /// The IANA name of the current time zone (`clock.zone`), such as `America/Sao_Paulo`.
+    /// `clock.zone` reads a name the time zone database does not know as UTC.
     fn zone(&self) -> String;
 }
 

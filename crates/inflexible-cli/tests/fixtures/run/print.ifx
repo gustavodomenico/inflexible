@@ -1,0 +1,8 @@
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print("hello")
+  console.print("")
+  console.print("tab\there")
+  console.print("olá, mundo")
+  ["a", "b"].each(fn(line) { console.print(line) })
+}

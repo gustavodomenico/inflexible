@@ -1,10 +1,9 @@
-import io
-
-pub fn main() -> Unit {
-  io::print(greet("Ana", 30))
-  io::print(greet(30))
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(greet("Ana", 30))
+  console.print(greet(30))
   let n = 3
-  io::print(n(1))
+  console.print(n(1))
 }
 
 fn greet(name: String) -> String {

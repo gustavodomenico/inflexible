@@ -1,20 +1,16 @@
-import io
 import list
 
-pub fn main() -> Unit {
-  list::range(1, 4).each(printRow)
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  list::range(1, 4).each(fn(n) { console.print(row(n).map(pad).join("")) })
   let products = list::range(1, 4).map(row).flatten()
   let total = products.fold(0, fn(sum, product) { sum + product })
-  io::print("{products.length().toString()} products, adding up to {total.toString()}")
+  console.print("{products.length().toString()} products, adding up to {total.toString()}")
 }
 
 // One row of the table: n times 1 to 5.
 fn row(n: Int) -> List(Int) {
   list::range(1, 6).map(fn(col) { n * col })
-}
-
-fn printRow(n: Int) -> Unit {
-  io::print(row(n).map(pad).join(""))
 }
 
 // Right-aligns a product in three columns.

@@ -3,320 +3,339 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: absenceAndErrors/customErrors/main.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("sizeError")
-  2:17  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("inputs")
-  5:14  Equals
-  5:16  LeftBracket
-  5:17  StringStart
-  5:18  StringText("3x4")
-  5:21  StringEnd
-  5:22  Comma
-  5:24  StringStart
-  5:25  StringText("7")
-  5:26  StringEnd
-  5:27  Comma
-  5:29  StringStart
-  5:30  StringText("ax4")
-  5:33  StringEnd
-  5:34  Comma
-  5:36  StringStart
-  5:37  StringText("3x-2")
-  5:41  StringEnd
-  5:42  RightBracket
-  5:43  Newline { blank_line_after: false }
-  6:3   LowerIdent("inputs")
-  6:9   Dot
-  6:10  LowerIdent("each")
-  6:14  LeftParen
-  6:15  LowerIdent("report")
-  6:21  RightParen
-  6:22  Newline { blank_line_after: false }
-  7:1   RightBrace
-  7:2   Newline { blank_line_after: true }
-  9:1   Comment("The caller decides what to do with each kind of error; the rest get the general message.")
-  9:92  Newline { blank_line_after: false }
- 10:1   Fn
- 10:4   LowerIdent("report")
- 10:10  LeftParen
- 10:11  LowerIdent("text")
- 10:15  Colon
- 10:17  UpperIdent("String")
- 10:23  RightParen
- 10:25  Arrow
- 10:28  UpperIdent("Unit")
- 10:33  LeftBrace
- 10:34  Newline { blank_line_after: false }
- 11:3   Match
- 11:9   LowerIdent("area")
- 11:13  LeftParen
- 11:14  LowerIdent("text")
- 11:18  RightParen
- 11:20  LeftBrace
- 11:21  Newline { blank_line_after: false }
- 12:5   UpperIdent("Ok")
- 12:7   LeftParen
- 12:8   LowerIdent("n")
- 12:9   RightParen
- 12:11  Arrow
- 12:14  LowerIdent("io")
- 12:16  ColonColon
- 12:18  LowerIdent("print")
- 12:23  LeftParen
- 12:24  StringStart
- 12:25  InterpolationStart
- 12:26  LowerIdent("text")
- 12:30  InterpolationEnd
- 12:31  StringText(": area ")
- 12:38  InterpolationStart
- 12:39  LowerIdent("n")
- 12:40  Dot
- 12:41  LowerIdent("toString")
- 12:49  LeftParen
- 12:50  RightParen
- 12:51  InterpolationEnd
- 12:52  StringEnd
- 12:53  RightParen
- 12:54  Newline { blank_line_after: false }
+  1:8   LowerIdent("sizeError")
+  1:17  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("inputs")
+  4:14  Equals
+  4:16  LeftBracket
+  4:17  StringStart
+  4:18  StringText("3x4")
+  4:21  StringEnd
+  4:22  Comma
+  4:24  StringStart
+  4:25  StringText("7")
+  4:26  StringEnd
+  4:27  Comma
+  4:29  StringStart
+  4:30  StringText("ax4")
+  4:33  StringEnd
+  4:34  Comma
+  4:36  StringStart
+  4:37  StringText("3x-2")
+  4:41  StringEnd
+  4:42  RightBracket
+  4:43  Newline { blank_line_after: false }
+  5:3   LowerIdent("inputs")
+  5:9   Dot
+  5:10  LowerIdent("each")
+  5:14  LeftParen
+  5:15  Fn
+  5:17  LeftParen
+  5:18  LowerIdent("text")
+  5:22  RightParen
+  5:24  LeftBrace
+  5:26  LowerIdent("report")
+  5:32  LeftParen
+  5:33  LowerIdent("system")
+  5:39  Dot
+  5:40  LowerIdent("console")
+  5:47  LeftParen
+  5:48  RightParen
+  5:49  Comma
+  5:51  LowerIdent("text")
+  5:55  RightParen
+  5:57  RightBrace
+  5:58  RightParen
+  5:59  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Comment("The caller decides what to do with each kind of error; the rest get the general message.")
+  8:92  Newline { blank_line_after: false }
+  9:1   Fn
+  9:4   LowerIdent("report")
+  9:10  LeftParen
+  9:11  LowerIdent("console")
+  9:18  Colon
+  9:20  UpperIdent("Console")
+  9:27  Comma
+  9:29  LowerIdent("text")
+  9:33  Colon
+  9:35  UpperIdent("String")
+  9:41  RightParen
+  9:43  Arrow
+  9:46  UpperIdent("Unit")
+  9:51  LeftBrace
+  9:52  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("area")
+ 10:13  LeftParen
+ 10:14  LowerIdent("text")
+ 10:18  RightParen
+ 10:20  LeftBrace
+ 10:21  Newline { blank_line_after: false }
+ 11:5   UpperIdent("Ok")
+ 11:7   LeftParen
+ 11:8   LowerIdent("n")
+ 11:9   RightParen
+ 11:11  Arrow
+ 11:14  LowerIdent("console")
+ 11:21  Dot
+ 11:22  LowerIdent("print")
+ 11:27  LeftParen
+ 11:28  StringStart
+ 11:29  InterpolationStart
+ 11:30  LowerIdent("text")
+ 11:34  InterpolationEnd
+ 11:35  StringText(": area ")
+ 11:42  InterpolationStart
+ 11:43  LowerIdent("n")
+ 11:44  Dot
+ 11:45  LowerIdent("toString")
+ 11:53  LeftParen
+ 11:54  RightParen
+ 11:55  InterpolationEnd
+ 11:56  StringEnd
+ 11:57  RightParen
+ 11:58  Newline { blank_line_after: false }
+ 12:5   UpperIdent("Err")
+ 12:8   LeftParen
+ 12:9   LowerIdent("sizeError")
+ 12:18  ColonColon
+ 12:20  UpperIdent("MissingSide")
+ 12:31  LeftParen
+ 12:32  LowerIdent("label")
+ 12:37  Colon
+ 12:39  Underscore
+ 12:40  RightParen
+ 12:41  RightParen
+ 12:43  Arrow
+ 12:46  LowerIdent("console")
+ 12:53  Dot
+ 12:54  LowerIdent("print")
+ 12:59  LeftParen
+ 12:60  StringStart
+ 12:61  InterpolationStart
+ 12:62  LowerIdent("text")
+ 12:66  InterpolationEnd
+ 12:67  StringText(": write two sides, like 3x4")
+ 12:94  StringEnd
+ 12:95  RightParen
+ 12:96  Newline { blank_line_after: false }
  13:5   UpperIdent("Err")
  13:8   LeftParen
- 13:9   LowerIdent("sizeError")
- 13:18  ColonColon
- 13:20  UpperIdent("MissingSide")
- 13:31  LeftParen
- 13:32  LowerIdent("label")
- 13:37  Colon
- 13:39  Underscore
- 13:40  RightParen
- 13:41  RightParen
- 13:43  Arrow
- 13:46  LowerIdent("io")
- 13:48  ColonColon
- 13:50  LowerIdent("print")
- 13:55  LeftParen
- 13:56  StringStart
- 13:57  InterpolationStart
- 13:58  LowerIdent("text")
- 13:62  InterpolationEnd
- 13:63  StringText(": write two sides, like 3x4")
- 13:90  StringEnd
- 13:91  RightParen
- 13:92  Newline { blank_line_after: false }
- 14:5   UpperIdent("Err")
- 14:8   LeftParen
- 14:9   LowerIdent("error")
- 14:14  RightParen
- 14:16  Arrow
- 14:19  LowerIdent("io")
- 14:21  ColonColon
- 14:23  LowerIdent("print")
- 14:28  LeftParen
- 14:29  StringStart
- 14:30  InterpolationStart
- 14:31  LowerIdent("text")
- 14:35  InterpolationEnd
- 14:36  StringText(": ")
- 14:38  InterpolationStart
- 14:39  LowerIdent("error")
- 14:44  Dot
- 14:45  LowerIdent("toString")
- 14:53  LeftParen
- 14:54  RightParen
- 14:55  InterpolationEnd
- 14:56  StringEnd
- 14:57  RightParen
- 14:58  Newline { blank_line_after: false }
- 15:3   RightBrace
- 15:4   Newline { blank_line_after: false }
- 16:1   RightBrace
- 16:2   Newline { blank_line_after: true }
- 18:1   Fn
- 18:4   LowerIdent("area")
- 18:8   LeftParen
- 18:9   LowerIdent("text")
- 18:13  Colon
- 18:15  UpperIdent("String")
- 18:21  RightParen
- 18:23  Arrow
- 18:26  UpperIdent("Result")
- 18:32  LeftParen
- 18:33  UpperIdent("Int")
- 18:36  Comma
- 18:38  UpperIdent("SizeError")
- 18:47  RightParen
- 18:49  LeftBrace
- 18:50  Newline { blank_line_after: false }
+ 13:9   LowerIdent("error")
+ 13:14  RightParen
+ 13:16  Arrow
+ 13:19  LowerIdent("console")
+ 13:26  Dot
+ 13:27  LowerIdent("print")
+ 13:32  LeftParen
+ 13:33  StringStart
+ 13:34  InterpolationStart
+ 13:35  LowerIdent("text")
+ 13:39  InterpolationEnd
+ 13:40  StringText(": ")
+ 13:42  InterpolationStart
+ 13:43  LowerIdent("error")
+ 13:48  Dot
+ 13:49  LowerIdent("toString")
+ 13:57  LeftParen
+ 13:58  RightParen
+ 13:59  InterpolationEnd
+ 13:60  StringEnd
+ 13:61  RightParen
+ 13:62  Newline { blank_line_after: false }
+ 14:3   RightBrace
+ 14:4   Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Fn
+ 17:4   LowerIdent("area")
+ 17:8   LeftParen
+ 17:9   LowerIdent("text")
+ 17:13  Colon
+ 17:15  UpperIdent("String")
+ 17:21  RightParen
+ 17:23  Arrow
+ 17:26  UpperIdent("Result")
+ 17:32  LeftParen
+ 17:33  UpperIdent("Int")
+ 17:36  Comma
+ 17:38  UpperIdent("SizeError")
+ 17:47  RightParen
+ 17:49  LeftBrace
+ 17:50  Newline { blank_line_after: false }
+ 18:3   Let
+ 18:7   LowerIdent("sides")
+ 18:13  Equals
+ 18:15  LowerIdent("text")
+ 18:19  Dot
+ 18:20  LowerIdent("split")
+ 18:25  LeftParen
+ 18:26  StringStart
+ 18:27  StringText("x")
+ 18:28  StringEnd
+ 18:29  RightParen
+ 18:30  Newline { blank_line_after: false }
  19:3   Let
- 19:7   LowerIdent("sides")
+ 19:7   LowerIdent("width")
  19:13  Equals
- 19:15  LowerIdent("text")
- 19:19  Dot
- 19:20  LowerIdent("split")
- 19:25  LeftParen
- 19:26  StringStart
- 19:27  StringText("x")
- 19:28  StringEnd
- 19:29  RightParen
- 19:30  Newline { blank_line_after: false }
+ 19:15  LowerIdent("side")
+ 19:19  LeftParen
+ 19:20  LowerIdent("sides")
+ 19:25  Comma
+ 19:27  Int("0")
+ 19:28  Comma
+ 19:30  StringStart
+ 19:31  StringText("width")
+ 19:36  StringEnd
+ 19:37  RightParen
+ 19:38  Question
+ 19:39  Newline { blank_line_after: false }
  20:3   Let
- 20:7   LowerIdent("width")
- 20:13  Equals
- 20:15  LowerIdent("side")
- 20:19  LeftParen
- 20:20  LowerIdent("sides")
- 20:25  Comma
- 20:27  Int("0")
- 20:28  Comma
- 20:30  StringStart
- 20:31  StringText("width")
- 20:36  StringEnd
- 20:37  RightParen
- 20:38  Question
- 20:39  Newline { blank_line_after: false }
- 21:3   Let
- 21:7   LowerIdent("height")
- 21:14  Equals
- 21:16  LowerIdent("side")
- 21:20  LeftParen
- 21:21  LowerIdent("sides")
- 21:26  Comma
- 21:28  Int("1")
- 21:29  Comma
- 21:31  StringStart
- 21:32  StringText("height")
- 21:38  StringEnd
- 21:39  RightParen
- 21:40  Question
- 21:41  Newline { blank_line_after: false }
- 22:3   UpperIdent("Ok")
- 22:5   LeftParen
- 22:6   LowerIdent("width")
- 22:12  Star
- 22:14  LowerIdent("height")
- 22:20  RightParen
- 22:21  Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: true }
- 25:1   Comment("mapError turns the String error of toInt into a SizeError, so ? can return it.")
- 25:82  Newline { blank_line_after: false }
- 26:1   Fn
- 26:4   LowerIdent("side")
- 26:8   LeftParen
- 26:9   LowerIdent("sides")
- 26:14  Colon
- 26:16  UpperIdent("List")
- 26:20  LeftParen
- 26:21  UpperIdent("String")
- 26:27  RightParen
- 26:28  Comma
- 26:30  LowerIdent("index")
- 26:35  Colon
- 26:37  UpperIdent("Int")
- 26:40  Comma
- 26:42  LowerIdent("label")
- 26:47  Colon
- 26:49  UpperIdent("String")
- 26:55  RightParen
- 26:57  Arrow
- 26:60  UpperIdent("Result")
- 26:66  LeftParen
- 26:67  UpperIdent("Int")
- 26:70  Comma
- 26:72  UpperIdent("SizeError")
- 26:81  RightParen
- 26:83  LeftBrace
- 26:84  Newline { blank_line_after: false }
+ 20:7   LowerIdent("height")
+ 20:14  Equals
+ 20:16  LowerIdent("side")
+ 20:20  LeftParen
+ 20:21  LowerIdent("sides")
+ 20:26  Comma
+ 20:28  Int("1")
+ 20:29  Comma
+ 20:31  StringStart
+ 20:32  StringText("height")
+ 20:38  StringEnd
+ 20:39  RightParen
+ 20:40  Question
+ 20:41  Newline { blank_line_after: false }
+ 21:3   UpperIdent("Ok")
+ 21:5   LeftParen
+ 21:6   LowerIdent("width")
+ 21:12  Star
+ 21:14  LowerIdent("height")
+ 21:20  RightParen
+ 21:21  Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: true }
+ 24:1   Comment("mapError turns the String error of toInt into a SizeError, so ? can return it.")
+ 24:82  Newline { blank_line_after: false }
+ 25:1   Fn
+ 25:4   LowerIdent("side")
+ 25:8   LeftParen
+ 25:9   LowerIdent("sides")
+ 25:14  Colon
+ 25:16  UpperIdent("List")
+ 25:20  LeftParen
+ 25:21  UpperIdent("String")
+ 25:27  RightParen
+ 25:28  Comma
+ 25:30  LowerIdent("index")
+ 25:35  Colon
+ 25:37  UpperIdent("Int")
+ 25:40  Comma
+ 25:42  LowerIdent("label")
+ 25:47  Colon
+ 25:49  UpperIdent("String")
+ 25:55  RightParen
+ 25:57  Arrow
+ 25:60  UpperIdent("Result")
+ 25:66  LeftParen
+ 25:67  UpperIdent("Int")
+ 25:70  Comma
+ 25:72  UpperIdent("SizeError")
+ 25:81  RightParen
+ 25:83  LeftBrace
+ 25:84  Newline { blank_line_after: false }
+ 26:3   Let
+ 26:7   LowerIdent("digits")
+ 26:14  Equals
+ 26:16  LowerIdent("sides")
+ 26:21  Dot
+ 26:22  LowerIdent("at")
+ 26:24  LeftParen
+ 26:25  LowerIdent("index")
+ 26:30  RightParen
+ 26:31  Dot
+ 26:32  LowerIdent("toResult")
+ 26:40  LeftParen
+ 26:41  LowerIdent("sizeError")
+ 26:50  ColonColon
+ 26:52  LowerIdent("missingSide")
+ 26:63  LeftParen
+ 26:64  LowerIdent("label")
+ 26:69  RightParen
+ 26:70  RightParen
+ 26:71  Question
+ 26:72  Newline { blank_line_after: false }
  27:3   Let
- 27:7   LowerIdent("digits")
- 27:14  Equals
- 27:16  LowerIdent("sides")
- 27:21  Dot
- 27:22  LowerIdent("at")
- 27:24  LeftParen
- 27:25  LowerIdent("index")
- 27:30  RightParen
- 27:31  Dot
- 27:32  LowerIdent("toResult")
- 27:40  LeftParen
- 27:41  LowerIdent("sizeError")
- 27:50  ColonColon
- 27:52  LowerIdent("missingSide")
+ 27:7   LowerIdent("n")
+ 27:9   Equals
+ 27:11  LowerIdent("digits")
+ 27:17  Dot
+ 27:18  LowerIdent("toInt")
+ 27:23  LeftParen
+ 27:24  RightParen
+ 27:25  Dot
+ 27:26  LowerIdent("mapError")
+ 27:34  LeftParen
+ 27:35  Fn
+ 27:37  LeftParen
+ 27:38  Underscore
+ 27:39  RightParen
+ 27:41  LeftBrace
+ 27:43  LowerIdent("sizeError")
+ 27:52  ColonColon
+ 27:54  LowerIdent("badNumber")
  27:63  LeftParen
  27:64  LowerIdent("label")
- 27:69  RightParen
- 27:70  RightParen
- 27:71  Question
- 27:72  Newline { blank_line_after: false }
- 28:3   Let
- 28:7   LowerIdent("n")
- 28:9   Equals
- 28:11  LowerIdent("digits")
- 28:17  Dot
- 28:18  LowerIdent("toInt")
- 28:23  LeftParen
- 28:24  RightParen
- 28:25  Dot
- 28:26  LowerIdent("mapError")
- 28:34  LeftParen
- 28:35  Fn
- 28:37  LeftParen
- 28:38  Underscore
- 28:39  RightParen
- 28:41  LeftBrace
- 28:43  LowerIdent("sizeError")
- 28:52  ColonColon
- 28:54  LowerIdent("badNumber")
- 28:63  LeftParen
- 28:64  LowerIdent("label")
- 28:69  Comma
- 28:71  LowerIdent("digits")
- 28:77  RightParen
- 28:79  RightBrace
- 28:80  RightParen
- 28:81  Question
- 28:82  Newline { blank_line_after: false }
- 29:3   Match
- 29:9   LowerIdent("n")
- 29:11  Less
- 29:13  Int("0")
- 29:15  LeftBrace
- 29:16  Newline { blank_line_after: false }
- 30:5   UpperIdent("True")
- 30:10  Arrow
- 30:13  UpperIdent("Err")
+ 27:69  Comma
+ 27:71  LowerIdent("digits")
+ 27:77  RightParen
+ 27:79  RightBrace
+ 27:80  RightParen
+ 27:81  Question
+ 27:82  Newline { blank_line_after: false }
+ 28:3   Match
+ 28:9   LowerIdent("n")
+ 28:11  Less
+ 28:13  Int("0")
+ 28:15  LeftBrace
+ 28:16  Newline { blank_line_after: false }
+ 29:5   UpperIdent("True")
+ 29:10  Arrow
+ 29:13  UpperIdent("Err")
+ 29:16  LeftParen
+ 29:17  LowerIdent("sizeError")
+ 29:26  ColonColon
+ 29:28  LowerIdent("negative")
+ 29:36  LeftParen
+ 29:37  LowerIdent("label")
+ 29:42  Comma
+ 29:44  LowerIdent("n")
+ 29:45  RightParen
+ 29:46  RightParen
+ 29:47  Newline { blank_line_after: false }
+ 30:5   UpperIdent("False")
+ 30:11  Arrow
+ 30:14  UpperIdent("Ok")
  30:16  LeftParen
- 30:17  LowerIdent("sizeError")
- 30:26  ColonColon
- 30:28  LowerIdent("negative")
- 30:36  LeftParen
- 30:37  LowerIdent("label")
- 30:42  Comma
- 30:44  LowerIdent("n")
- 30:45  RightParen
- 30:46  RightParen
- 30:47  Newline { blank_line_after: false }
- 31:5   UpperIdent("False")
- 31:11  Arrow
- 31:14  UpperIdent("Ok")
- 31:16  LeftParen
- 31:17  LowerIdent("n")
- 31:18  RightParen
- 31:19  Newline { blank_line_after: false }
- 32:3   RightBrace
- 32:4   Newline { blank_line_after: false }
- 33:1   RightBrace
- 33:2   Newline { blank_line_after: false }
- 34:1   Eof
+ 30:17  LowerIdent("n")
+ 30:18  RightParen
+ 30:19  Newline { blank_line_after: false }
+ 31:3   RightBrace
+ 31:4   Newline { blank_line_after: false }
+ 32:1   RightBrace
+ 32:2   Newline { blank_line_after: false }
+ 33:1   Eof

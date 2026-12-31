@@ -1,5 +1,4 @@
 import greeting
-import io
-pub fn main() -> Unit {
-    io::print(greeting::hello( "world" ))
+pub fn main(system: System) -> Unit {
+    system.console().print(greeting::hello( "world" ))
 }

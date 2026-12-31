@@ -1,14 +1,13 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let billion = 1_000_000_000
-  io::print("30! = {factorial(30).toString()}")
-  io::print("billion^3 = {(billion * billion * billion).toString()}")
-  io::print("7 / 2 = {(7 / 2).toString()}")
-  io::print("-7 / 2 = {(-7 / 2).toString()}")
-  io::print("7 % 3 = {(7 % 3).toString()}")
-  io::print("-7 % 3 = {(-7 % 3).toString()}")
-  io::print("7 % -3 = {(7 % -3).toString()}")
+  console.print("30! = {factorial(30).toString()}")
+  console.print("billion^3 = {(billion * billion * billion).toString()}")
+  console.print("7 / 2 = {(7 / 2).toString()}")
+  console.print("-7 / 2 = {(-7 / 2).toString()}")
+  console.print("7 % 3 = {(7 % 3).toString()}")
+  console.print("-7 % 3 = {(-7 % 3).toString()}")
+  console.print("7 % -3 = {(7 % -3).toString()}")
 }
 
 // Multiplies 1 * 2 * ... * n. The result never overflows.

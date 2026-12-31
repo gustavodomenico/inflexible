@@ -1,13 +1,12 @@
 import grade
-import io
 
-pub fn main() -> Unit {
-  [95, 72, 50, 12, 101].each(printGrade)
+pub fn main(system: System) -> Unit {
+  [95, 72, 50, 12, 101].each(fn(score) { printGrade(system.console(), score) })
 }
 
-fn printGrade(score: Int) -> Unit {
+fn printGrade(console: Console, score: Int) -> Unit {
   match grade::letter(score) {
-    Ok(letter) -> io::print("{score.toString()}: {letter}")
-    Err(reason) -> io::print("{score.toString()}: {reason}")
+    Ok(letter) -> console.print("{score.toString()}: {letter}")
+    Err(reason) -> console.print("{score.toString()}: {reason}")
   }
 }

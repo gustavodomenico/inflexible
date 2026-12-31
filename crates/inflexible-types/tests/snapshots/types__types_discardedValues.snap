@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: discardedValues
 ---
-main.ifx:4:3: the value of this line is never used: it is `Int`, not `Unit`
+main.ifx:2:3: the value of this line is never used: it is `Int`, not `Unit`
    |   1 + 2
    |   ^^^^^ `Int`
    = help: a line before the last must be a `let` or have type `Unit`: bind the value with `let`, or remove the line

@@ -1,13 +1,16 @@
 import int
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let numbers = [1, 2, 3, 4, 5, 6]
   let evens = numbers.filter(isEven)
   let squares = numbers.map(fn(n) { n * n })
-  io::print("evens: {evens.map(int::toString).join(", ")}")
-  io::print("squares: {squares.map(int::toString).join(", ")}")
-  numbers.filter(isOdd).each(printTriple)
+  console.print("evens: {evens.map(int::toString).join(", ")}")
+  console.print("squares: {squares.map(int::toString).join(", ")}")
+  // each runs an effect and returns Unit; map always builds a new list.
+  numbers.filter(isOdd).each(fn(n) {
+    console.print("{n.toString()} times 3 is {(n * 3).toString()}")
+  })
 }
 
 fn isEven(n: Int) -> Bool {
@@ -16,9 +19,4 @@ fn isEven(n: Int) -> Bool {
 
 fn isOdd(n: Int) -> Bool {
   n % 2 != 0
-}
-
-// each runs an effect and returns Unit; map always builds a new list.
-fn printTriple(n: Int) -> Unit {
-  io::print("{n.toString()} times 3 is {(n * 3).toString()}")
 }

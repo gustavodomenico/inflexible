@@ -1,6 +1,7 @@
 # 0017. Dates and times: one type per concept, explicit time zones
 
-- Status: accepted
+- Status: accepted; the clock as a free function was replaced by [0027](0027-effects-and-resources.md)
+  (`clock.now()` and `clock.zone()` on a `Clock` derived from `System`)
 - Date: 2026-12-30
 
 ## Context

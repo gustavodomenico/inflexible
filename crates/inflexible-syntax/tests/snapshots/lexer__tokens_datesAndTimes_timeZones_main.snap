@@ -6,29 +6,39 @@ description: datesAndTimes/timeZones/main.ifx
   1:8   LowerIdent("instant")
   1:15  Newline { blank_line_after: false }
   2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: false }
+  2:8   LowerIdent("time")
+  2:12  Newline { blank_line_after: false }
   3:1   Import
-  3:8   LowerIdent("time")
-  3:12  Newline { blank_line_after: false }
-  4:1   Import
-  4:8   LowerIdent("zone")
-  4:12  Newline { blank_line_after: true }
-  6:1   Pub
-  6:5   Fn
-  6:8   LowerIdent("main")
-  6:12  LeftParen
-  6:13  RightParen
-  6:15  Arrow
-  6:18  UpperIdent("Unit")
-  6:23  LeftBrace
-  6:24  Newline { blank_line_after: false }
+  3:8   LowerIdent("zone")
+  3:12  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  LowerIdent("system")
+  5:19  Colon
+  5:21  UpperIdent("System")
+  5:27  RightParen
+  5:29  Arrow
+  5:32  UpperIdent("Unit")
+  5:37  LeftBrace
+  5:38  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("console")
+  6:15  Equals
+  6:17  LowerIdent("system")
+  6:23  Dot
+  6:24  LowerIdent("console")
+  6:31  LeftParen
+  6:32  RightParen
+  6:33  Newline { blank_line_after: false }
   7:3   Match
   7:9   LowerIdent("tour")
   7:13  LeftParen
-  7:14  RightParen
-  7:16  LeftBrace
-  7:17  Newline { blank_line_after: false }
+  7:14  LowerIdent("console")
+  7:21  RightParen
+  7:23  LeftBrace
+  7:24  Newline { blank_line_after: false }
   8:5   UpperIdent("Ok")
   8:7   LeftParen
   8:8   Underscore
@@ -41,13 +51,13 @@ description: datesAndTimes/timeZones/main.ifx
   9:9   LowerIdent("reason")
   9:15  RightParen
   9:17  Arrow
-  9:20  LowerIdent("io")
-  9:22  ColonColon
-  9:24  LowerIdent("print")
-  9:29  LeftParen
-  9:30  LowerIdent("reason")
-  9:36  RightParen
-  9:37  Newline { blank_line_after: false }
+  9:20  LowerIdent("console")
+  9:27  Dot
+  9:28  LowerIdent("print")
+  9:33  LeftParen
+  9:34  LowerIdent("reason")
+  9:40  RightParen
+  9:41  Newline { blank_line_after: false }
  10:3   RightBrace
  10:4   Newline { blank_line_after: false }
  11:3   Match
@@ -66,27 +76,27 @@ description: datesAndTimes/timeZones/main.ifx
  12:8   LowerIdent("place")
  12:13  RightParen
  12:15  Arrow
- 12:18  LowerIdent("io")
- 12:20  ColonColon
- 12:22  LowerIdent("print")
- 12:27  LeftParen
- 12:28  LowerIdent("place")
- 12:33  Dot
- 12:34  LowerIdent("name")
- 12:38  RightParen
- 12:39  Newline { blank_line_after: false }
+ 12:18  LowerIdent("console")
+ 12:25  Dot
+ 12:26  LowerIdent("print")
+ 12:31  LeftParen
+ 12:32  LowerIdent("place")
+ 12:37  Dot
+ 12:38  LowerIdent("name")
+ 12:42  RightParen
+ 12:43  Newline { blank_line_after: false }
  13:5   UpperIdent("Err")
  13:8   LeftParen
  13:9   LowerIdent("reason")
  13:15  RightParen
  13:17  Arrow
- 13:20  LowerIdent("io")
- 13:22  ColonColon
- 13:24  LowerIdent("print")
- 13:29  LeftParen
- 13:30  LowerIdent("reason")
- 13:36  RightParen
- 13:37  Newline { blank_line_after: false }
+ 13:20  LowerIdent("console")
+ 13:27  Dot
+ 13:28  LowerIdent("print")
+ 13:33  LeftParen
+ 13:34  LowerIdent("reason")
+ 13:40  RightParen
+ 13:41  Newline { blank_line_after: false }
  14:3   RightBrace
  14:4   Newline { blank_line_after: false }
  15:1   RightBrace
@@ -96,16 +106,19 @@ description: datesAndTimes/timeZones/main.ifx
  18:1   Fn
  18:4   LowerIdent("tour")
  18:8   LeftParen
- 18:9   RightParen
- 18:11  Arrow
- 18:14  UpperIdent("Result")
- 18:20  LeftParen
- 18:21  UpperIdent("Unit")
- 18:25  Comma
- 18:27  UpperIdent("String")
- 18:33  RightParen
- 18:35  LeftBrace
- 18:36  Newline { blank_line_after: false }
+ 18:9   LowerIdent("console")
+ 18:16  Colon
+ 18:18  UpperIdent("Console")
+ 18:25  RightParen
+ 18:27  Arrow
+ 18:30  UpperIdent("Result")
+ 18:36  LeftParen
+ 18:37  UpperIdent("Unit")
+ 18:41  Comma
+ 18:43  UpperIdent("String")
+ 18:49  RightParen
+ 18:51  LeftBrace
+ 18:52  Newline { blank_line_after: false }
  19:3   Let
  19:7   LowerIdent("launch")
  19:14  Equals
@@ -145,22 +158,22 @@ description: datesAndTimes/timeZones/main.ifx
  21:42  RightParen
  21:43  Question
  21:44  Newline { blank_line_after: false }
- 22:3   LowerIdent("io")
- 22:5   ColonColon
- 22:7   LowerIdent("print")
- 22:12  LeftParen
- 22:13  StringStart
- 22:14  StringText("launch: ")
- 22:22  InterpolationStart
- 22:23  LowerIdent("launch")
- 22:29  Dot
- 22:30  LowerIdent("toString")
- 22:38  LeftParen
- 22:39  RightParen
- 22:40  InterpolationEnd
- 22:41  StringEnd
- 22:42  RightParen
- 22:43  Newline { blank_line_after: false }
+ 22:3   LowerIdent("console")
+ 22:10  Dot
+ 22:11  LowerIdent("print")
+ 22:16  LeftParen
+ 22:17  StringStart
+ 22:18  StringText("launch: ")
+ 22:26  InterpolationStart
+ 22:27  LowerIdent("launch")
+ 22:33  Dot
+ 22:34  LowerIdent("toString")
+ 22:42  LeftParen
+ 22:43  RightParen
+ 22:44  InterpolationEnd
+ 22:45  StringEnd
+ 22:46  RightParen
+ 22:47  Newline { blank_line_after: false }
  23:3   LeftBracket
  23:4   LowerIdent("zone")
  23:8   ColonColon
@@ -178,20 +191,20 @@ description: datesAndTimes/timeZones/main.ifx
  23:40  LowerIdent("place")
  23:45  RightParen
  23:47  LeftBrace
- 23:49  LowerIdent("io")
- 23:51  ColonColon
- 23:53  LowerIdent("print")
- 23:58  LeftParen
- 23:59  LowerIdent("local")
- 23:64  LeftParen
- 23:65  LowerIdent("launch")
- 23:71  Comma
- 23:73  LowerIdent("place")
- 23:78  RightParen
- 23:79  RightParen
- 23:81  RightBrace
+ 23:49  LowerIdent("console")
+ 23:56  Dot
+ 23:57  LowerIdent("print")
+ 23:62  LeftParen
+ 23:63  LowerIdent("local")
+ 23:68  LeftParen
+ 23:69  LowerIdent("launch")
+ 23:75  Comma
+ 23:77  LowerIdent("place")
  23:82  RightParen
- 23:83  Newline { blank_line_after: false }
+ 23:83  RightParen
+ 23:85  RightBrace
+ 23:86  RightParen
+ 23:87  Newline { blank_line_after: false }
  24:3   Let
  24:7   LowerIdent("call")
  24:12  Equals
@@ -219,31 +232,31 @@ description: datesAndTimes/timeZones/main.ifx
  24:63  LowerIdent("saoPaulo")
  24:71  RightParen
  24:72  Newline { blank_line_after: false }
- 25:3   LowerIdent("io")
- 25:5   ColonColon
- 25:7   LowerIdent("print")
- 25:12  LeftParen
- 25:13  StringStart
- 25:14  StringText("18:00 in Sao Paulo is ")
- 25:36  InterpolationStart
- 25:37  LowerIdent("call")
- 25:41  Dot
- 25:42  LowerIdent("toString")
- 25:50  LeftParen
- 25:51  RightParen
- 25:52  InterpolationEnd
- 25:53  StringText(", ")
- 25:55  InterpolationStart
- 25:56  LowerIdent("local")
- 25:61  LeftParen
- 25:62  LowerIdent("call")
- 25:66  Comma
- 25:68  LowerIdent("tokyo")
- 25:73  RightParen
- 25:74  InterpolationEnd
- 25:75  StringEnd
- 25:76  RightParen
- 25:77  Newline { blank_line_after: false }
+ 25:3   LowerIdent("console")
+ 25:10  Dot
+ 25:11  LowerIdent("print")
+ 25:16  LeftParen
+ 25:17  StringStart
+ 25:18  StringText("18:00 in Sao Paulo is ")
+ 25:40  InterpolationStart
+ 25:41  LowerIdent("call")
+ 25:45  Dot
+ 25:46  LowerIdent("toString")
+ 25:54  LeftParen
+ 25:55  RightParen
+ 25:56  InterpolationEnd
+ 25:57  StringText(", ")
+ 25:59  InterpolationStart
+ 25:60  LowerIdent("local")
+ 25:65  LeftParen
+ 25:66  LowerIdent("call")
+ 25:70  Comma
+ 25:72  LowerIdent("tokyo")
+ 25:77  RightParen
+ 25:78  InterpolationEnd
+ 25:79  StringEnd
+ 25:80  RightParen
+ 25:81  Newline { blank_line_after: false }
  26:3   UpperIdent("Ok")
  26:5   LeftParen
  26:6   UpperIdent("Unit")

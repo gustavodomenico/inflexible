@@ -141,10 +141,16 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Unit` | `type Unit { Unit }`: the "nothing useful" value |
 | `Dict(K, V)` | immutable dictionary; built with the `dict` module (13.2) |
 | `Set(T)` | immutable set; built with the `set` module (13.2) |
+| `System` | the program's way into the world outside it; only `main` receives one (4.10) |
+| `Console` | standard output and input; `system.console()` (13.2) |
+| `Files` | reading and writing text files; `system.files()` (13.2) |
+| `Env` | command line arguments and environment variables; `system.env()` (13.2) |
+| `Clock` | the current instant and time zone; `system.clock()` (13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
 prefix. `Dict` and `Set` have no constructors: their values come from `dict` and `set`
-functions.
+functions. The last five are *capabilities* (4.10): they have no constructors either, no
+program can build one, and their methods need no import.
 
 There are no tuples (use records), no `Char` (use `String`), no arrays (use `List`) and no
 `null`.
@@ -314,6 +320,9 @@ pub type Box(T) {
   a function of the module. This guarantees the type's invariants hold forever.
 - Reading a field (`s.radius`) needs every constructor of the type to have it; otherwise the
   value is read in a `match` arm.
+- A type with no constructor at all can never be built by a program. The capabilities `System`,
+  `Console`, `Files`, `Env` and `Clock` (3.1) are such types: only the host makes them, and
+  having one is the permission to use it. Writing `Console()` is an error that says so.
 
 Construction, always with every field named:
 
@@ -369,7 +378,9 @@ xs.map(fn(x) { x * 2 })
   (`fn(n) { n.toString() }` is `int::toString`, `fn(a, b) { a.compare(b) }` is `int::compare`)
   and a function stored in a field (`fn(x) { counter.step(x) }` is `counter.step`). It does not
   cover arguments in another order (`fn(a, b) { b.compare(a) }`), extra arguments, a parameter
-  named `_`, or a function that is itself a parameter.
+  named `_`, or a function that is itself a parameter. A method called on a value the lambda
+  captures (`fn(line) { console.print(line) }`) is not covered either: a method has no value
+  bound to its receiver that could be passed instead (4.3), so the lambda is the one way.
 
 ### 4.9 Constants
 
@@ -385,8 +396,49 @@ used as a value is an error: to compute a value, write a function.
 
 ### 4.10 Entry point
 
-A program starts at `pub fn main() -> Unit`, in the file passed to `inflexible run`.
-Command line arguments are read with `env::args()`.
+A program starts at `pub fn main(system: System) -> Unit`, in the file passed to `inflexible run`
+(decision 0027). There is no other form: `main()` without the parameter is an error, and so is a
+`main` that never uses its `system`: a program that touches nothing outside itself has nothing
+observable to do, so the error says to take a capability from it (and does not suggest removing
+the parameter, as it would for any other unused parameter, section 1).
+
+`System` is the only way to reach anything outside the program: the terminal, files, environment
+variables and arguments, the clock. It has four methods that hand over narrower capabilities:
+
+| Method | Gives |
+|---|---|
+| `system.console()` | the `Console`: `print`, `readLine` |
+| `system.files()` | the `Files`: `read`, `write` |
+| `system.env()` | the `Env`: `args`, `variable` |
+| `system.clock()` | the `Clock`: `now`, `zone` |
+
+A capability is an ordinary value of a type with no constructor (4.6). It is passed down as an
+ordinary argument, and a lambda captures it like any other variable:
+
+```
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let names = ["Ana", "Bia"]
+  names.each(fn(name) { console.print(greeting(name)) })
+}
+
+fn greeting(name: String) -> String {
+  "hello, {name}"
+}
+```
+
+A function that takes no capability cannot print, read a file or ask the time: given the same
+arguments it gives the same result. `greeting` above is such a function, and most functions
+of a program are. A capability is never data: it cannot be written or read as JSON, and no data
+type (13.2) can hold one.
+
+Convention: when what is printed takes more than one line (formatting, deciding what to print,
+reuse), write a function whose first parameter is `console: Console`; when it is a single line in
+a short `each` or `map` callback, use a lambda that captures the `console`.
+
+A method has no value of its own to pass (4.3), so `names.each(console.print)` is an error; the
+lambda above is the one way to pass the effect on (and it is not a forwarding lambda, 4.8: the
+function it calls takes the `console` captured from outside).
 
 ---
 
@@ -504,7 +556,7 @@ match age >= 18 {
 ### 5.6 The `?` operator
 
 ```
-let text = file::read(path)?
+let text = files.read(path)?
 ```
 
 - On `Result`: if it is `Err(e)`, the current function returns `Err(e)`; if it is `Ok(x)`, the
@@ -578,7 +630,7 @@ Use `Option(T)` when a missing value is normal and there is nothing to explain (
 ### 7.2 Failure: `Result`
 
 Use `Result(T, E)` when something went wrong and there is a reason (`string::toInt`,
-`file::read`).
+`files.read`).
 
 ### 7.3 Fatal errors
 
@@ -684,7 +736,7 @@ let capitals = dict::fromList([
 ])
 orders.each(fn(order) {
   let line = describe(order)
-  io::print(line)
+  console.print(line)
 })
 ```
 
@@ -870,10 +922,8 @@ fieldPattern = lowerIdent ":" pattern ;
 
 ```
 // fib.ifx
-import io
-
-pub fn main() -> Unit {
-  io::print(fib(10).toString())
+pub fn main(system: System) -> Unit {
+  system.console().print(fib(10).toString())
 }
 
 // Computes the n-th Fibonacci number.
@@ -893,15 +943,11 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 
 ```
 // fizzBuzz.ifx
-import io
 import list
 
-pub fn main() -> Unit {
-  list::range(1, 16).each(printFizzBuzz)
-}
-
-fn printFizzBuzz(n: Int) -> Unit {
-  io::print(fizzBuzz(n))
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  list::range(1, 16).each(fn(n) { console.print(fizzBuzz(n)) })
 }
 
 fn fizzBuzz(n: Int) -> String {
@@ -971,18 +1017,18 @@ fn validateAge(age: Int) -> Result(Int, String) {
 
 ```
 // main.ifx
-import io
 import user
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let inputs = ["Ana;30;ana@email.com", "Bia;25", "Caio;abc", ";40"]
-  inputs.each(handle)
+  inputs.each(fn(line) { handle(console, line) })
 }
 
-fn handle(line: String) -> Unit {
+fn handle(console: Console, line: String) -> Unit {
   match user::fromString(line) {
-    Ok(u) -> io::print(u.contact())
-    Err(reason) -> io::print("error: {reason}")
+    Ok(u) -> console.print(u.contact())
+    Err(reason) -> console.print("error: {reason}")
   }
 }
 ```
@@ -1025,18 +1071,14 @@ pub fn area(s: Shape) -> Float {
 
 ```
 // shapes.ifx
-import io
 import shape
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
   let total = shapes.fold(0.0, fn(acc, s) { acc + s.area() })
-  shapes.each(printName)
-  io::print("total area: {total.toString()}")
-}
-
-fn printName(s: Shape) -> Unit {
-  io::print(name(s))
+  shapes.each(fn(s) { console.print(name(s)) })
+  console.print("total area: {total.toString()}")
 }
 
 fn name(s: Shape) -> String {
@@ -1089,8 +1131,15 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
   of other modules directly.
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each
   other. Only the runner can display values of any type, to show "expected" and "actual".
-- Every test reads the same clock: `clock::now()` is 2000-01-01T00:00:00Z and `clock::zone()`
-  is UTC, so no test depends on when or where it runs (decision 0017).
+- A test that needs the world asks the runner for a `System` with `test::system()` (13.2), and
+  derives the capabilities it needs from it: `test::system().clock()`. There is no second test
+  signature: a test never receives a parameter. The `System` of a test reads the same clock in
+  every test: `clock.now()` is 2000-01-01T00:00:00Z and `clock.zone()` is UTC, so no test depends
+  on when or where it runs (decisions 0017 and 0027). It has no input (`readLine` gives `None`),
+  no arguments, and a console whose output is captured and shown only when the test fails;
+  files and environment variables are the real ones.
+- A function that takes a capability is tested by passing it one from `test::system()`, and a
+  pure function is tested without any (decision 0027).
 
 ---
 
@@ -1239,7 +1288,7 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 `Date` (a calendar date, no zone), `Time` (a time of day, no date), `Duration` (an exact amount of
 time), `Zone` (an IANA time zone) and `Weekday`. There is no `DateTime`: every conversion between
 the timeline and the calendar takes a `Zone`, and there is no implicit local zone
-(`clock::zone()` returns the machine's). Fields can be read and matched anywhere; values are only
+(`clock.zone()` returns the machine's). Fields can be read and matched anywhere; values are only
 built by the functions below, which validate them (4.6). The calendar is the proleptic Gregorian
 one, years 1 to 9999, without leap seconds. Text is ISO 8601 only.
 
@@ -1301,36 +1350,55 @@ returned by `date::weekday`.
 |---|---|
 | `toString` | `(w: Weekday) -> String` (the name of the constructor: `Monday`) |
 
-**`clock`**: reading the clock, through the host. `inflexible test` gives every test the same
-clock: 2000-01-01T00:00:00Z in UTC.
+**The capabilities** (decision 0027): `System`, `Console`, `Files`, `Env` and `Clock` are prelude
+types (3.1) with no constructors. Their methods need no import and are called on a value
+(`console.print(text)`); each table below is the module that holds them, and its name is reserved
+like any stdlib module. They go through the host, which is the real terminal and file system in
+the CLI, and, in the playground, an in-memory one with the browser's clock (below).
+
+**`system`**: the methods of `System`; `main` receives the value (4.10).
 
 | Function | Signature |
 |---|---|
-| `now` | `() -> Instant` |
-| `zone` | `() -> Zone` (the zone of the system in the CLI, of the browser in the playground; UTC when it has no IANA name) |
+| `console` | `(s: System) -> Console` |
+| `files` | `(s: System) -> Files` |
+| `env` | `(s: System) -> Env` |
+| `clock` | `(s: System) -> Clock` |
 
-There is no `today()`: it is `clock::now().toDate(zone)` (13.1, rule 7).
-
-**`io`**
-
-| Function | Signature |
-|---|---|
-| `print` | `(text: String) -> Unit` (always ends with a newline) |
-| `readLine` | `() -> Option(String)` (`None` at end of input) |
-
-**`file`**
+**`console`**: the methods of `Console`.
 
 | Function | Signature |
 |---|---|
-| `read` | `(path: String) -> Result(String, String)` |
-| `write` | `(path: String, content: String) -> Result(Unit, String)` |
+| `print` | `(c: Console, text: String) -> Unit` (always ends with a newline) |
+| `readLine` | `(c: Console) -> Option(String)` (`None` at end of input) |
 
-**`env`**
+**`files`**: the methods of `Files`.
 
 | Function | Signature |
 |---|---|
-| `args` | `() -> List(String)` |
-| `variable` | `(name: String) -> Option(String)` |
+| `read` | `(f: Files, path: String) -> Result(String, String)` |
+| `write` | `(f: Files, path: String, content: String) -> Result(Unit, String)` |
+
+**`env`**: the methods of `Env`.
+
+| Function | Signature |
+|---|---|
+| `args` | `(e: Env) -> List(String)` |
+| `variable` | `(e: Env, name: String) -> Option(String)` |
+
+**`clock`**: the methods of `Clock`: reading the clock, through the host. `inflexible test` gives
+every test the same clock: 2000-01-01T00:00:00Z in UTC.
+
+| Function | Signature |
+|---|---|
+| `now` | `(c: Clock) -> Instant` |
+| `zone` | `(c: Clock) -> Zone` (the zone of the system in the CLI, of the browser in the playground; UTC when it has no IANA name) |
+
+There is no `today()`: it is `clock.now().toDate(zone)` (13.1, rule 7).
+
+In the playground the console writes to the output panel and has no input, the clock and zone
+are the browser's, there are no arguments and no environment variables, and files exist only in
+memory for the length of one run.
 
 **`json`**: defines `type Json { Null, Bool(value), Int(value), Float(value), String(value),
 List(items), Object(fields: List(Entry(String, Json))) }`. Values are built only by this module.
@@ -1375,7 +1443,7 @@ other scalar is a string, so `no`, `yes`, `0755`, `1e3` and `~` stay text.
 **Data types.** `serialize` and `decode` work on data types: `Bool`, `Int`, `Float`, `String`,
 `List`, `Option`, `Dict` with `String` keys, `Pair`, `Entry`, `Date`, `Time`, `Instant`, `Zone`
 (as text), `Json`, `Resource`, `Order`, `Weekday`, and project types made only of data types.
-Functions, `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
+Functions, capabilities (`System`, `Console`, `Files`, `Env`, `Clock`), `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
 JSON: a record is an object; a sum case without fields is a string (`"Red"`); a case with fields
 is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` is `null`; dict
 keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and
@@ -1386,10 +1454,11 @@ unknown keys are ignored.
 | Function | Signature |
 |---|---|
 | `equal` | `(actual: T, expected: T) -> Result(Unit, String)` |
+| `system` | `() -> System` (the `System` of a test, 12.2; decision 0027) |
 
 ### 13.3 Implementation
 
-Primitives that cannot be written in the language itself (`io`, `file`, `env`, the persistent
+Primitives that cannot be written in the language itself (the capabilities, the persistent
 vector, internal `String` operations, arbitrary precision `Int`) are native to the interpreter.
 The rest of the stdlib is written in inflexible. There is no FFI for programmers: when something
 is missing, the answer is a new stdlib module.

@@ -2,11 +2,14 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: basics/customTypes/main.ifx
 ---
-import io @1:1-1:10
-import point @2:1-2:13
-import rectangle @3:1-3:17
-pub fn main() -> Unit @5:1-14:2
-  block @5:23-14:2
+import point @1:1-1:13
+import rectangle @2:1-2:17
+pub fn main(system: System) -> Unit @4:1-14:2
+  block @4:37-14:2
+    let console @5:3-5:33
+      call @5:17-5:33
+        field .console @5:17-5:31
+          name system @5:17-5:23
     let room @6:3-6:52
       call @6:14-6:52
         name rectangle::new @6:14-6:28
@@ -22,55 +25,61 @@ pub fn main() -> Unit @5:1-14:2
           name room @7:17-7:21
         int 2 @7:28-7:29
         int 5 @7:31-7:32
-    call @8:3-8:80
-      name io::print @8:3-8:12
-      string @8:13-8:79
+    call @8:3-8:84
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      string @8:17-8:83
         text "corner: "
-        call @8:23-8:45
-          field .toString @8:23-8:43
-            field .corner @8:23-8:34
-              name room @8:23-8:27
+        call @8:27-8:49
+          field .toString @8:27-8:47
+            field .corner @8:27-8:38
+              name room @8:27-8:31
         text ", x = "
-        call @8:53-8:77
-          field .toString @8:53-8:75
-            field .x @8:53-8:66
-              field .corner @8:53-8:64
-                name room @8:53-8:57
-    call @9:3-9:46
-      name io::print @9:3-9:12
-      string @9:13-9:45
+        call @8:57-8:81
+          field .toString @8:57-8:79
+            field .x @8:57-8:70
+              field .corner @8:57-8:68
+                name room @8:57-8:61
+    call @9:3-9:50
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      string @9:17-9:49
         text "area: "
-        call @9:21-9:43
-          field .toString @9:21-9:41
-            call @9:21-9:32
-              field .area @9:21-9:30
-                name room @9:21-9:25
-    call @10:3-10:57
-      name io::print @10:3-10:12
-      string @10:13-10:56
+        call @9:25-9:47
+          field .toString @9:25-9:45
+            call @9:25-9:36
+              field .area @9:25-9:34
+                name room @9:25-9:29
+    call @10:3-10:61
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      string @10:17-10:60
         text "moved corner: "
-        call @10:29-10:54
-          field .toString @10:29-10:52
-            field .corner @10:29-10:43
-              name shifted @10:29-10:36
-    call @11:3-11:57
-      name io::print @11:3-11:12
-      string @11:13-11:56
+        call @10:33-10:58
+          field .toString @10:33-10:56
+            field .corner @10:33-10:47
+              name shifted @10:33-10:40
+    call @11:3-11:61
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:60
         text "original corner: "
-        call @11:32-11:54
-          field .toString @11:32-11:52
-            field .corner @11:32-11:43
-              name room @11:32-11:36
-    call @12:3-12:28
-      name io::print @12:3-12:12
-      call @12:13-12:27
-        name describe @12:13-12:21
-        name room @12:22-12:26
-    call @13:3-13:31
-      name io::print @13:3-13:12
-      call @13:13-13:30
-        name describe @13:13-13:21
-        name shifted @13:22-13:29
+        call @11:36-11:58
+          field .toString @11:36-11:56
+            field .corner @11:36-11:47
+              name room @11:36-11:40
+    call @12:3-12:32
+      field .print @12:3-12:16
+        name console @12:3-12:10
+      call @12:17-12:31
+        name describe @12:17-12:25
+        name room @12:26-12:30
+    call @13:3-13:35
+      field .print @13:3-13:16
+        name console @13:3-13:10
+      call @13:17-13:34
+        name describe @13:17-13:25
+        name shifted @13:26-13:33
 fn describe(r: Rectangle) -> String @17:1-25:2
   doc "Patterns go inside nested values too."
   block @17:37-25:2

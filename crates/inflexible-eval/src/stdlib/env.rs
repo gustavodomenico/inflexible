@@ -1,7 +1,8 @@
-//! `env`: command line arguments and environment variables, through the
-//! [`Host`](crate::host::Host) (SPEC 13.2).
+//! `env`: the methods of `Env`, command line arguments and environment variables, through the
+//! [`Host`](crate::host::Host) (decision 0027, SPEC 13.2).
 
-use super::{native, take};
+use super::system::expect;
+use super::{method, take};
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -9,8 +10,8 @@ use crate::value::Value;
 pub static MODULE: NativeModule = NativeModule {
     name: "env",
     functions: &[
-        native("env", "args", 0, args),
-        native("env", "variable", 1, variable),
+        method("env", "args", 1, args),
+        method("env", "variable", 2, variable),
     ],
     constants: &[],
     types: &[],
@@ -18,7 +19,8 @@ pub static MODULE: NativeModule = NativeModule {
 };
 
 fn args(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [] = take(args)?;
+    let [env] = take(args)?;
+    expect(&env, "Env")?;
     let arguments = ctx.host().args();
     Ok(Value::List(
         arguments.into_iter().map(Value::string).collect(),
@@ -26,7 +28,8 @@ fn args(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 }
 
 fn variable(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [name] = take(args)?;
+    let [env, name] = take(args)?;
+    expect(&env, "Env")?;
     let value = ctx.host().variable(name.as_str()?);
     Ok(Value::option(value.map(Value::string)))
 }
@@ -34,6 +37,7 @@ fn variable(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::stdlib::system::capability;
     use crate::stdlib::testing::{TestContext, call_in, string, strings};
 
     #[test]
@@ -44,15 +48,25 @@ mod tests {
             .variables
             .insert("HOME".to_string(), "/home/ana".to_string());
         assert_eq!(
-            call_in(&mut ctx, &MODULE, "args", vec![]),
+            call_in(&mut ctx, &MODULE, "args", vec![capability("Env")]),
             Ok(strings(&["one", "two"]))
         );
         assert_eq!(
-            call_in(&mut ctx, &MODULE, "variable", vec![string("HOME")]),
+            call_in(
+                &mut ctx,
+                &MODULE,
+                "variable",
+                vec![capability("Env"), string("HOME")]
+            ),
             Ok(Value::some(string("/home/ana")))
         );
         assert_eq!(
-            call_in(&mut ctx, &MODULE, "variable", vec![string("NOPE")]),
+            call_in(
+                &mut ctx,
+                &MODULE,
+                "variable",
+                vec![capability("Env"), string("NOPE")]
+            ),
             Ok(Value::none())
         );
     }

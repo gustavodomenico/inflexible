@@ -1,6 +1,4 @@
-import env
-import io
-
-pub fn main() -> Unit {
-  env::args().each(io::print)
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  system.env().args().each(fn(argument) { console.print(argument) })
 }

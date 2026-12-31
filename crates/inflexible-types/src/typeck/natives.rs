@@ -90,6 +90,7 @@ fn build() -> Natives {
         });
         decls.push(decl);
     }
+    assert_eq!(types[builtin::SYSTEM as usize].name, "System");
     assert_eq!(types[builtin::BOOL as usize].name, "Bool");
     assert_eq!(types[builtin::UNIT as usize].name, "Unit");
     assert_eq!(types[builtin::OPTION as usize].name, "Option");
@@ -261,6 +262,11 @@ mod tests {
                     "set" => Some(builtin::SET),
                     "option" => Some(builtin::OPTION),
                     "result" => Some(builtin::RESULT),
+                    "system" => Some(natives.by_name["System"]),
+                    "console" => Some(natives.by_name["Console"]),
+                    "files" => Some(natives.by_name["Files"]),
+                    "env" => Some(natives.by_name["Env"]),
+                    "clock" => Some(natives.by_name["Clock"]),
                     _ => None,
                 });
             for (f, function) in module.functions.iter().enumerate() {

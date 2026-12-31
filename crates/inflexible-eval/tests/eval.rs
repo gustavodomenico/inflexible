@@ -767,8 +767,8 @@ fn f(x: Int) -> Int {
 #[test]
 fn run_main_and_program_queries() {
     let source = "\
-pub fn main() -> Unit {
-  Unit
+pub fn main(system: System) -> Unit {
+  system.console().print(\"main\")
 }
 
 pub fn b() -> Unit {
@@ -868,7 +868,10 @@ pub fn area(s: Shape) -> Int {
 #[test]
 fn unknown_names_are_errors() {
     let errors = load_errors(
-        &[("main.ifx", "pub fn main() -> Unit {\n  missing(1)\n}\n")],
+        &[(
+            "main.ifx",
+            "pub fn main(system: System) -> Unit {\n  system.console().print(missing(1))\n}\n",
+        )],
         "main.ifx",
     );
     assert_error(&errors, "main.ifx: unknown name `missing`");
@@ -879,14 +882,17 @@ fn unknown_modules_are_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "import nowhere\n\npub fn main() -> Unit {\n  Unit\n}\n",
+            "import nowhere\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
         )],
         "main.ifx",
     );
     assert_error(&errors, "main.ifx: unknown module `nowhere`");
 
     let errors = load_errors(
-        &[("main.ifx", "pub fn main() -> Unit {\n  user::new()\n}\n")],
+        &[(
+            "main.ifx",
+            "pub fn main(system: System) -> Unit {\n  system.console().print(user::new())\n}\n",
+        )],
         "main.ifx",
     );
     assert_error(&errors, "module `user` is not imported");
@@ -898,7 +904,7 @@ fn private_members_are_not_visible() {
         &[
             (
                 "main.ifx",
-                "import user\n\npub fn main() -> Unit {\n  user::secret()\n}\n",
+                "import user\n\npub fn main(system: System) -> Unit {\n  system.console().print(user::secret())\n}\n",
             ),
             ("user.ifx", "fn secret() -> Unit {\n  Unit\n}\n"),
         ],
@@ -917,7 +923,7 @@ fn constructing_outside_the_module_is_an_error() {
         &[
             (
                 "main.ifx",
-                "import user\n\npub fn main() -> Unit {\n  let u = user::User(name: \"a\")\n  Unit\n}\n",
+                "import user\n\npub fn main(system: System) -> Unit {\n  let u = user::User(name: \"a\")\n  system.console().print(u.name)\n}\n",
             ),
             ("user.ifx", user),
         ],
@@ -962,7 +968,7 @@ fn import_graph_errors() {
         &[
             (
                 "main.ifx",
-                "import a\n\npub fn main() -> Unit {\n  Unit\n}\n",
+                "import a\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
             ),
             ("a.ifx", "import b\n"),
             ("b.ifx", "import a\n"),
@@ -974,7 +980,7 @@ fn import_graph_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "import test\n\npub fn main() -> Unit {\n  Unit\n}\n",
+            "import test\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
         )],
         "main.ifx",
     );
@@ -987,7 +993,7 @@ fn import_graph_errors() {
         &[
             (
                 "main.ifx",
-                "import list\n\npub fn main() -> Unit {\n  Unit\n}\n",
+                "import list\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
             ),
             ("list.ifx", "pub fn x() -> Unit {\n  Unit\n}\n"),
         ],
@@ -1005,7 +1011,7 @@ fn syntax_errors_are_reported_per_file() {
         &[
             (
                 "main.ifx",
-                "import user\n\npub fn main() -> Unit {\n  user::broken()\n}\n",
+                "import user\n\npub fn main(system: System) -> Unit {\n  system.console().print(user::broken())\n}\n",
             ),
             ("user.ifx", "pub fn broken( -> Unit {\n  Unit\n}\n"),
         ],

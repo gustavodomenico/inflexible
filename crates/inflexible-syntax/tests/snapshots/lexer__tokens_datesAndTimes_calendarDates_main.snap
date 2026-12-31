@@ -6,20 +6,29 @@ description: datesAndTimes/calendarDates/main.ifx
   1:8   LowerIdent("date")
   1:12  Newline { blank_line_after: false }
   2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: false }
-  3:1   Import
-  3:8   LowerIdent("weekday")
-  3:15  Newline { blank_line_after: true }
-  5:1   Pub
-  5:5   Fn
-  5:8   LowerIdent("main")
-  5:12  LeftParen
-  5:13  RightParen
-  5:15  Arrow
-  5:18  UpperIdent("Unit")
-  5:23  LeftBrace
-  5:24  Newline { blank_line_after: false }
+  2:8   LowerIdent("weekday")
+  2:15  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  LowerIdent("system")
+  4:19  Colon
+  4:21  UpperIdent("System")
+  4:27  RightParen
+  4:29  Arrow
+  4:32  UpperIdent("Unit")
+  4:37  LeftBrace
+  4:38  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("console")
+  5:15  Equals
+  5:17  LowerIdent("system")
+  5:23  Dot
+  5:24  LowerIdent("console")
+  5:31  LeftParen
+  5:32  RightParen
+  5:33  Newline { blank_line_after: false }
   6:3   Match
   6:9   LowerIdent("date")
   6:13  ColonColon
@@ -40,26 +49,28 @@ description: datesAndTimes/calendarDates/main.ifx
   7:11  Arrow
   7:14  LowerIdent("describe")
   7:22  LeftParen
-  7:23  LowerIdent("d")
-  7:24  RightParen
-  7:25  Newline { blank_line_after: false }
+  7:23  LowerIdent("console")
+  7:30  Comma
+  7:32  LowerIdent("d")
+  7:33  RightParen
+  7:34  Newline { blank_line_after: false }
   8:5   UpperIdent("Err")
   8:8   LeftParen
   8:9   LowerIdent("reason")
   8:15  RightParen
   8:17  Arrow
-  8:20  LowerIdent("io")
-  8:22  ColonColon
-  8:24  LowerIdent("print")
-  8:29  LeftParen
-  8:30  StringStart
-  8:31  StringText("2026-02-30: ")
-  8:43  InterpolationStart
-  8:44  LowerIdent("reason")
-  8:50  InterpolationEnd
-  8:51  StringEnd
-  8:52  RightParen
-  8:53  Newline { blank_line_after: false }
+  8:20  LowerIdent("console")
+  8:27  Dot
+  8:28  LowerIdent("print")
+  8:33  LeftParen
+  8:34  StringStart
+  8:35  StringText("2026-02-30: ")
+  8:47  InterpolationStart
+  8:48  LowerIdent("reason")
+  8:54  InterpolationEnd
+  8:55  StringEnd
+  8:56  RightParen
+  8:57  Newline { blank_line_after: false }
   9:3   RightBrace
   9:4   Newline { blank_line_after: false }
  10:3   Match
@@ -82,21 +93,23 @@ description: datesAndTimes/calendarDates/main.ifx
  11:11  Arrow
  11:14  LowerIdent("describe")
  11:22  LeftParen
- 11:23  LowerIdent("d")
- 11:24  RightParen
- 11:25  Newline { blank_line_after: false }
+ 11:23  LowerIdent("console")
+ 11:30  Comma
+ 11:32  LowerIdent("d")
+ 11:33  RightParen
+ 11:34  Newline { blank_line_after: false }
  12:5   UpperIdent("Err")
  12:8   LeftParen
  12:9   LowerIdent("reason")
  12:15  RightParen
  12:17  Arrow
- 12:20  LowerIdent("io")
- 12:22  ColonColon
- 12:24  LowerIdent("print")
- 12:29  LeftParen
- 12:30  LowerIdent("reason")
- 12:36  RightParen
- 12:37  Newline { blank_line_after: false }
+ 12:20  LowerIdent("console")
+ 12:27  Dot
+ 12:28  LowerIdent("print")
+ 12:33  LeftParen
+ 12:34  LowerIdent("reason")
+ 12:40  RightParen
+ 12:41  Newline { blank_line_after: false }
  13:3   RightBrace
  13:4   Newline { blank_line_after: false }
  14:1   RightBrace
@@ -106,87 +119,91 @@ description: datesAndTimes/calendarDates/main.ifx
  17:1   Fn
  17:4   LowerIdent("describe")
  17:12  LeftParen
- 17:13  LowerIdent("d")
- 17:14  Colon
- 17:16  UpperIdent("Date")
- 17:20  RightParen
- 17:22  Arrow
- 17:25  UpperIdent("Unit")
- 17:30  LeftBrace
- 17:31  Newline { blank_line_after: false }
- 18:3   LowerIdent("io")
- 18:5   ColonColon
- 18:7   LowerIdent("print")
- 18:12  LeftParen
- 18:13  StringStart
- 18:14  StringText("day ")
- 18:18  InterpolationStart
- 18:19  LowerIdent("d")
- 18:20  Dot
- 18:21  LowerIdent("day")
+ 17:13  LowerIdent("console")
+ 17:20  Colon
+ 17:22  UpperIdent("Console")
+ 17:29  Comma
+ 17:31  LowerIdent("d")
+ 17:32  Colon
+ 17:34  UpperIdent("Date")
+ 17:38  RightParen
+ 17:40  Arrow
+ 17:43  UpperIdent("Unit")
+ 17:48  LeftBrace
+ 17:49  Newline { blank_line_after: false }
+ 18:3   LowerIdent("console")
+ 18:10  Dot
+ 18:11  LowerIdent("print")
+ 18:16  LeftParen
+ 18:17  StringStart
+ 18:18  StringText("day ")
+ 18:22  InterpolationStart
+ 18:23  LowerIdent("d")
  18:24  Dot
- 18:25  LowerIdent("toString")
- 18:33  LeftParen
- 18:34  RightParen
- 18:35  InterpolationEnd
- 18:36  StringText(", month ")
- 18:44  InterpolationStart
- 18:45  LowerIdent("d")
- 18:46  Dot
- 18:47  LowerIdent("month")
- 18:52  Dot
- 18:53  LowerIdent("toString")
- 18:61  LeftParen
- 18:62  RightParen
- 18:63  InterpolationEnd
- 18:64  StringText(", year ")
- 18:71  InterpolationStart
- 18:72  LowerIdent("d")
- 18:73  Dot
- 18:74  LowerIdent("year")
- 18:78  Dot
- 18:79  LowerIdent("toString")
- 18:87  LeftParen
- 18:88  RightParen
- 18:89  InterpolationEnd
- 18:90  StringEnd
- 18:91  RightParen
- 18:92  Newline { blank_line_after: false }
- 19:3   LowerIdent("io")
- 19:5   ColonColon
- 19:7   LowerIdent("print")
- 19:12  LeftParen
- 19:13  LowerIdent("dayOf")
- 19:18  LeftParen
- 19:19  LowerIdent("d")
- 19:20  RightParen
- 19:21  RightParen
- 19:22  Newline { blank_line_after: false }
- 20:3   LowerIdent("io")
- 20:5   ColonColon
- 20:7   LowerIdent("print")
- 20:12  LeftParen
- 20:13  LowerIdent("dayOf")
- 20:18  LeftParen
- 20:19  LowerIdent("d")
- 20:20  Dot
- 20:21  LowerIdent("addDays")
- 20:28  LeftParen
- 20:29  Int("2")
- 20:30  RightParen
- 20:31  RightParen
- 20:32  RightParen
- 20:33  Newline { blank_line_after: false }
- 21:3   LowerIdent("io")
- 21:5   ColonColon
- 21:7   LowerIdent("print")
- 21:12  LeftParen
- 21:13  LowerIdent("countdown")
- 21:22  LeftParen
- 21:23  LowerIdent("d")
- 21:24  RightParen
- 21:25  RightParen
- 21:26  Newline { blank_line_after: false }
+ 18:25  LowerIdent("day")
+ 18:28  Dot
+ 18:29  LowerIdent("toString")
+ 18:37  LeftParen
+ 18:38  RightParen
+ 18:39  InterpolationEnd
+ 18:40  StringText(", month ")
+ 18:48  InterpolationStart
+ 18:49  LowerIdent("d")
+ 18:50  Dot
+ 18:51  LowerIdent("month")
+ 18:56  Dot
+ 18:57  LowerIdent("toString")
+ 18:65  LeftParen
+ 18:66  RightParen
+ 18:67  InterpolationEnd
+ 18:68  StringText(", year ")
+ 18:75  InterpolationStart
+ 18:76  LowerIdent("d")
+ 18:77  Dot
+ 18:78  LowerIdent("year")
+ 18:82  Dot
+ 18:83  LowerIdent("toString")
+ 18:91  LeftParen
+ 18:92  RightParen
+ 18:93  InterpolationEnd
+ 18:94  StringEnd
+ 18:95  RightParen
+ 18:96  Newline { blank_line_after: false }
+ 19:3   LowerIdent("console")
+ 19:10  Dot
+ 19:11  LowerIdent("print")
+ 19:16  LeftParen
+ 19:17  LowerIdent("dayOf")
+ 19:22  LeftParen
+ 19:23  LowerIdent("d")
+ 19:24  RightParen
+ 19:25  RightParen
+ 19:26  Newline { blank_line_after: false }
+ 20:3   LowerIdent("console")
+ 20:10  Dot
+ 20:11  LowerIdent("print")
+ 20:16  LeftParen
+ 20:17  LowerIdent("dayOf")
+ 20:22  LeftParen
+ 20:23  LowerIdent("d")
+ 20:24  Dot
+ 20:25  LowerIdent("addDays")
+ 20:32  LeftParen
+ 20:33  Int("2")
+ 20:34  RightParen
+ 20:35  RightParen
+ 20:36  RightParen
+ 20:37  Newline { blank_line_after: false }
+ 21:3   LowerIdent("console")
+ 21:10  Dot
+ 21:11  LowerIdent("print")
+ 21:16  LeftParen
+ 21:17  LowerIdent("countdown")
+ 21:26  LeftParen
+ 21:27  LowerIdent("d")
+ 21:28  RightParen
+ 21:29  RightParen
+ 21:30  Newline { blank_line_after: false }
  22:1   RightBrace
  22:2   Newline { blank_line_after: true }
  24:1   Comment("toString gives the name of the day; a match decides something from it.")

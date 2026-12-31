@@ -1,5 +1,3 @@
-import io
-
-pub fn main() -> Unit {
-  io::print("hi")
+pub fn main(system: System) -> Unit {
+  system.console().print("hi")
 }

@@ -46,25 +46,25 @@ fn errors(source: &str) -> Vec<String> {
 fn dates_use_the_method_form() {
     let source = "\
 import date
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match date::new(2026, 1, 31) {
-    Ok(d) -> show(d)
-    Err(reason) -> io::print(reason)
+    Ok(d) -> show(console, d)
+    Err(reason) -> console.print(reason)
   }
   match date::new(2026, 13, 1) {
-    Ok(d) -> show(d)
-    Err(reason) -> io::print(reason)
+    Ok(d) -> show(console, d)
+    Err(reason) -> console.print(reason)
   }
 }
 
-fn show(d: Date) -> Unit {
+fn show(console: Console, d: Date) -> Unit {
   let next = d.addMonths(1)
-  io::print(next.toString())
-  io::print(d.daysUntil(next).toString())
-  io::print(\"{next.year.toString()}/{next.month.toString()}/{next.day.toString()}\")
-  io::print(d.addDays(-31).toString())
+  console.print(next.toString())
+  console.print(d.daysUntil(next).toString())
+  console.print(\"{next.year.toString()}/{next.month.toString()}/{next.day.toString()}\")
+  console.print(d.addDays(-31).toString())
 }
 ";
     assert_eq!(
@@ -77,13 +77,13 @@ fn show(d: Date) -> Unit {
 fn weekdays_are_matched_by_name() {
     let source = "\
 import date
-import io
 import weekday
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match date::fromString(\"2026-12-30\") {
-    Ok(d) -> io::print(name(d.weekday()))
-    Err(reason) -> io::print(reason)
+    Ok(d) -> console.print(name(d.weekday()))
+    Err(reason) -> console.print(reason)
   }
 }
 
@@ -104,15 +104,15 @@ fn instants_convert_to_local_dates_and_times_with_a_zone() {
     let source = "\
 import duration
 import instant
-import io
 import order
 import time
 import zone
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match parts() {
-    Ok(text) -> io::print(text)
-    Err(reason) -> io::print(reason)
+    Ok(text) -> console.print(text)
+    Err(reason) -> console.print(reason)
   }
 }
 
@@ -144,21 +144,21 @@ fn validation_errors_quote_the_input() {
     let source = "\
 import date
 import instant
-import io
 import time
 import zone
 
-pub fn main() -> Unit {
-  report(date::fromString(\"2026-02-30\"))
-  report(time::fromString(\"9:30\"))
-  report(instant::fromString(\"2026-12-30T10:05:00\"))
-  report(zone::fromName(\"Mars/Olympus\"))
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  report(console, date::fromString(\"2026-02-30\"))
+  report(console, time::fromString(\"9:30\"))
+  report(console, instant::fromString(\"2026-12-30T10:05:00\"))
+  report(console, zone::fromName(\"Mars/Olympus\"))
 }
 
-fn report(r: Result(T, String)) -> Unit {
+fn report(console: Console, r: Result(T, String)) -> Unit {
   match r {
-    Ok(_) -> io::print(\"ok\")
-    Err(reason) -> io::print(reason)
+    Ok(_) -> console.print(\"ok\")
+    Err(reason) -> console.print(reason)
   }
 }
 ";
@@ -175,15 +175,14 @@ fn report(r: Result(T, String)) -> Unit {
 #[test]
 fn the_buffered_host_has_a_fixed_clock() {
     let source = "\
-import clock
-import io
-
-pub fn main() -> Unit {
-  let now = clock::now()
-  let here = clock::zone()
-  io::print(now.toString())
-  io::print(here.name)
-  io::print(now.toDate(here).toString())
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let clock = system.clock()
+  let now = clock.now()
+  let here = clock.zone()
+  console.print(now.toString())
+  console.print(here.name)
+  console.print(now.toDate(here).toString())
 }
 ";
     assert_eq!(output(source), "2000-01-01T00:00:00Z\nUTC\n2000-01-01\n");
@@ -193,12 +192,12 @@ pub fn main() -> Unit {
 fn arithmetic_out_of_range_is_fatal_at_the_call() {
     let source = "\
 import date
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match date::new(9999, 12, 31) {
-    Ok(d) -> io::print(d.addDays(1).toString())
-    Err(reason) -> io::print(reason)
+    Ok(d) -> console.print(d.addDays(1).toString())
+    Err(reason) -> console.print(reason)
   }
 }
 ";
@@ -216,11 +215,11 @@ pub fn main() -> Unit {
 fn methods_cannot_be_called_with_the_prefix_and_values_cannot_be_built() {
     let source = "\
 import date
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let d = date::Date(year: 2026, month: 2, day: 30)
-  io::print(date::toString(d))
+  console.print(date::toString(d))
 }
 ";
     let messages = errors(source);

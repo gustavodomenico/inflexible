@@ -54,18 +54,18 @@ fn lexical_error_with_secondary_label() {
 #[test]
 fn syntax_error_with_help_and_secondary_label() {
     assert_eq!(
-        check_value("import io\nimport io\n"),
+        check_value("import list\nimport list\n"),
         json!({
             "diagnostics": [{
-                "message": "`io` is imported twice",
+                "message": "`list` is imported twice",
                 "help": "remove this line",
                 "primary": {
                     "message": "repeated import",
-                    "startLine": 2, "startColumn": 1, "endLine": 2, "endColumn": 10
+                    "startLine": 2, "startColumn": 1, "endLine": 2, "endColumn": 12
                 },
                 "secondary": [{
                     "message": "first imported here",
-                    "startLine": 1, "startColumn": 1, "endLine": 1, "endColumn": 10
+                    "startLine": 1, "startColumn": 1, "endLine": 1, "endColumn": 12
                 }]
             }]
         })
@@ -159,7 +159,7 @@ const USER: &str = "pub type User {\n  User(name: String)\n}\n\npub fn new(name:
 
 #[test]
 fn check_project_lists_every_file_in_order() {
-    let main = "import io\nimport user\n\npub fn main() -> Unit {\n  io::print(user::new(\"Ana\").greet())\n}\n";
+    let main = "import user\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(user::new(\"Ana\").greet())\n}\n";
     assert_eq!(
         check_project_value(&[("main.ifx", main), ("user.ifx", USER)]),
         json!({
@@ -174,7 +174,7 @@ fn check_project_lists_every_file_in_order() {
 
 #[test]
 fn check_project_reports_resolution_errors_across_files() {
-    let main = "import user\n\npub fn main() -> Unit {\n  let u = user::new(\"Ana\")\n  io::print(user::greet(u))\n  io::print(nobody)\n}\n";
+    let main = "import user\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  let u = user::new(\"Ana\")\n  console.print(user::greet(u))\n  console.print(nobody)\n}\n";
     let value = check_project_value(&[("main.ifx", main), ("user.ifx", USER)]);
     assert_eq!(value["error"], Value::Null, "{value}");
     assert_eq!(
@@ -197,28 +197,25 @@ fn check_project_reports_resolution_errors_across_files() {
     assert_eq!(
         summary,
         [
-            ("module `io` is not imported".to_string(), 5, 3),
             (
                 "`user::greet` is a method: call it on its first argument".to_string(),
-                5,
-                13
+                6,
+                17
             ),
-            ("module `io` is not imported".to_string(), 6, 3),
-            ("unknown name `nobody`".to_string(), 6, 13),
+            ("unknown name `nobody`".to_string(), 7, 17),
         ]
     );
-    assert_eq!(diagnostics[1]["help"], "write `u.greet()`");
-    assert_eq!(diagnostics[1]["primary"]["endColumn"], 24);
-    assert_eq!(
-        diagnostics[0]["help"],
-        "add `import io` at the top of the file"
-    );
+    assert_eq!(diagnostics[0]["help"], "write `u.greet()`");
+    assert_eq!(diagnostics[0]["primary"]["endColumn"], 28);
 }
 
 #[test]
 fn check_project_reports_syntax_errors_and_unimported_files() {
     let value = check_project_value(&[
-        ("main.ifx", "pub fn main() -> Unit {\n  'a'\n}\n"),
+        (
+            "main.ifx",
+            "pub fn main(system: System) -> Unit {\n  'a'\n}\n",
+        ),
         (
             "tests/mainTest.ifx",
             "import test\n\npub fn works() -> Result(Unit, String) {\n  test::equal(1, missing)\n}\n",
@@ -242,7 +239,7 @@ fn check_project_reports_syntax_errors_and_unimported_files() {
 
 #[test]
 fn check_project_columns_count_utf16_code_units() {
-    let main = "pub fn main() -> Unit {\n  let s = \"🎉\"\n  oops\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let s = \"🎉\"\n  oops\n}\n";
     let value = check_project_value(&[("main.ifx", main)]);
     let primary = &value["files"][0]["diagnostics"][0]["primary"];
     assert_eq!(primary["startLine"], 3, "{value}");
@@ -306,8 +303,7 @@ fn run_value(files: &[(&str, &str)], entry: &str) -> Value {
 
 #[test]
 fn run_collects_the_output() {
-    let main =
-        "import io\n\npub fn main() -> Unit {\n  io::print(\"hello\")\n  io::print(\"world\")\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(\"hello\")\n  console.print(\"world\")\n}\n";
     assert_eq!(
         run_value(&[("main.ifx", main)], "main.ifx"),
         json!({ "status": "ok", "output": "hello\nworld\n" })
@@ -316,7 +312,7 @@ fn run_collects_the_output() {
 
 #[test]
 fn run_resolves_imports_between_files() {
-    let main = "import greeting\nimport io\n\npub fn main() -> Unit {\n  io::print(greeting::hello(\"Ana\"))\n}\n";
+    let main = "import greeting\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(greeting::hello(\"Ana\"))\n}\n";
     let greeting = "pub fn hello(name: String) -> String {\n  \"hello, {name}\"\n}\n";
     assert_eq!(
         run_value(
@@ -329,7 +325,7 @@ fn run_resolves_imports_between_files() {
 
 #[test]
 fn run_reports_compile_errors_with_their_file() {
-    let main = "import greeting\nimport io\n\npub fn main() -> Unit {\n  io::print(greeting::hello())\n}\n";
+    let main = "import greeting\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(greeting::hello())\n}\n";
     let greeting = "pub fn hello() -> String {\n  missing\n}\n";
     let value = run_value(
         &[("main.ifx", main), ("greeting.ifx", greeting)],
@@ -347,7 +343,10 @@ fn run_reports_compile_errors_with_their_file() {
 #[test]
 fn run_reports_syntax_errors_in_editor_coordinates() {
     let value = run_value(
-        &[("main.ifx", "pub fn main() -> Unit {\n  'a'\n}\n")],
+        &[(
+            "main.ifx",
+            "pub fn main(system: System) -> Unit {\n  'a'\n}\n",
+        )],
         "main.ifx",
     );
     assert_eq!(value["status"], "compileError", "{value}");
@@ -368,7 +367,7 @@ fn run_reports_syntax_errors_in_editor_coordinates() {
 
 #[test]
 fn run_reports_fatal_errors_with_output_and_location() {
-    let main = "import io\n\npub fn main() -> Unit {\n  io::print(\"before\")\n  io::print(divide(1, 0).toString())\n}\n\nfn divide(a: Int, b: Int) -> Int {\n  a / b\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(\"before\")\n  console.print(divide(1, 0).toString())\n}\n\nfn divide(a: Int, b: Int) -> Int {\n  a / b\n}\n";
     let value = run_value(&[("main.ifx", main)], "main.ifx");
     assert_eq!(value["status"], "fatalError", "{value}");
     assert_eq!(value["output"], "before\n");
@@ -376,7 +375,7 @@ fn run_reports_fatal_errors_with_output_and_location() {
     assert_eq!(value["internal"], false);
     let location = &value["location"];
     assert_eq!(location["file"], "main.ifx", "{value}");
-    assert_eq!(location["startLine"], 9, "{value}");
+    assert_eq!(location["startLine"], 8, "{value}");
     assert_eq!(location["startColumn"], 3, "{value}");
 }
 
@@ -393,7 +392,7 @@ fn run_on_small_stack(main: &'static str) -> Value {
 
 #[test]
 fn run_handles_deep_non_tail_recursion_without_native_stack() {
-    let main = "import io\n\npub fn main() -> Unit {\n  io::print(sum(1_000_000).toString())\n  io::print(viaMap(100_000, [1]).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n\nfn viaMap(n: Int, one: List(Int)) -> Int {\n  match n {\n    0 -> 0\n    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })\n  }\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(sum(1_000_000).toString())\n  console.print(viaMap(100_000, [1]).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n\nfn viaMap(n: Int, one: List(Int)) -> Int {\n  match n {\n    0 -> 0\n    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })\n  }\n}\n";
     assert_eq!(
         run_on_small_stack(main),
         json!({ "status": "ok", "output": "500000500000\n100000\n" })
@@ -402,14 +401,14 @@ fn run_handles_deep_non_tail_recursion_without_native_stack() {
 
 #[test]
 fn run_stops_recursion_past_the_limit_with_a_stack_overflow() {
-    let main = "import io\n\npub fn main() -> Unit {\n  io::print(\"before\")\n  io::print(sum(3_000_000).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(\"before\")\n  console.print(sum(3_000_000).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n";
     let value = run_on_small_stack(main);
     assert_eq!(value["status"], "fatalError", "{value}");
     assert_eq!(value["message"], "stack overflow", "{value}");
     assert_eq!(value["output"], "before\n", "{value}");
     let location = &value["location"];
     assert_eq!(location["file"], "main.ifx", "{value}");
-    assert_eq!(location["startLine"], 11, "{value}");
+    assert_eq!(location["startLine"], 10, "{value}");
     assert_eq!(location["startColumn"], 14, "{value}");
     assert_eq!(location["endColumn"], 24, "{value}");
 }
@@ -423,7 +422,7 @@ fn run_rejects_malformed_requests() {
 
 #[test]
 fn run_reads_the_clock_with_millisecond_precision() {
-    let main = "import clock\nimport io\n\npub fn main() -> Unit {\n  let now = clock::now()\n  io::print(now.toString())\n  io::print(now.nanoseconds.toString())\n  io::print(clock::zone().name)\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let console = system.console()\n  let clock = system.clock()\n  let now = clock.now()\n  console.print(now.toString())\n  console.print(now.nanoseconds.toString())\n  console.print(clock.zone().name)\n}\n";
     let value = run_value(&[("main.ifx", main)], "main.ifx");
     assert_eq!(value["status"], "ok", "{value}");
     let output = value["output"].as_str().expect("output");
@@ -436,6 +435,34 @@ fn run_reads_the_clock_with_millisecond_precision() {
     assert!(text >= "2026-01-01T00:00:00Z", "{text}");
     assert!(nanoseconds.ends_with("000000"), "{nanoseconds}");
     assert!(!zone.is_empty());
+}
+
+#[test]
+fn run_gives_the_playground_a_console_a_clock_and_nothing_else_of_the_world() {
+    // The browser has no stdin, arguments or environment; files only live in memory, for the
+    // length of the run (the host of the playground is a `BufferedHost` with the browser's clock).
+    let main = "pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let files = system.files()
+  let env = system.env()
+  console.print(console.readLine().withDefault(\"no input\"))
+  console.print(env.args().length().toString())
+  console.print(env.variable(\"HOME\").withDefault(\"no variable\"))
+  console.print(files.read(\"note.txt\").withDefault(\"no file\"))
+  match files.write(\"note.txt\", \"kept\") {
+    Ok(_) -> console.print(\"written\")
+    Err(reason) -> console.print(reason)
+  }
+  console.print(files.read(\"note.txt\").withDefault(\"no file\"))
+}
+";
+    assert_eq!(
+        run_value(&[("main.ifx", main)], "main.ifx"),
+        json!({
+            "status": "ok",
+            "output": "no input\n0\nno variable\nno file\nwritten\nkept\n"
+        })
+    );
 }
 
 #[test]
@@ -459,7 +486,7 @@ fn format_refuses_text_with_syntax_errors() {
 fn check_project_reports_formatting_errors() {
     let value = check_project_value(&[(
         "main.ifx",
-        "import io\n\npub fn main() -> Unit {\n   io::print(\"hi\")\n}\n",
+        "pub fn main(system: System) -> Unit {\n   system.console().print(\"hi\")\n}\n",
     )]);
     let diagnostic = &value["files"][0]["diagnostics"][0];
     assert_eq!(diagnostic["message"], "expected 2 spaces of indentation");
@@ -467,7 +494,7 @@ fn check_project_reports_formatting_errors() {
         diagnostic["primary"],
         json!({
             "message": "found 3 spaces",
-            "startLine": 4, "startColumn": 1, "endLine": 4, "endColumn": 4
+            "startLine": 2, "startColumn": 1, "endLine": 2, "endColumn": 4
         })
     );
     assert!(
@@ -481,7 +508,7 @@ fn check_project_reports_formatting_errors() {
 
 #[test]
 fn run_reads_the_resources_of_the_project() {
-    let main = "import io\nimport resource\n\npub fn main() -> Unit {\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> io::print(name.toString().withDefault(\"?\"))\n    Err(e) -> io::print(e)\n  }\n}\n";
+    let main = "import resource\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> console.print(name.toString().withDefault(\"?\"))\n    Err(e) -> console.print(e)\n  }\n}\n";
     assert_eq!(
         run_value(
             &[

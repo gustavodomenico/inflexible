@@ -3,20 +3,29 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: loopsTranslated/countingFor/main.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("list")
-  2:12  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:8   LowerIdent("list")
+  1:12  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   LowerIdent("list")
   5:7   ColonColon
   5:9   LowerIdent("range")
@@ -28,9 +37,40 @@ description: loopsTranslated/countingFor/main.ifx
   5:20  Dot
   5:21  LowerIdent("each")
   5:25  LeftParen
-  5:26  LowerIdent("printSquare")
-  5:37  RightParen
-  5:38  Newline { blank_line_after: false }
+  5:26  Fn
+  5:28  LeftParen
+  5:29  LowerIdent("i")
+  5:30  RightParen
+  5:32  LeftBrace
+  5:34  LowerIdent("console")
+  5:41  Dot
+  5:42  LowerIdent("print")
+  5:47  LeftParen
+  5:48  StringStart
+  5:49  InterpolationStart
+  5:50  LowerIdent("i")
+  5:51  Dot
+  5:52  LowerIdent("toString")
+  5:60  LeftParen
+  5:61  RightParen
+  5:62  InterpolationEnd
+  5:63  StringText(" squared is ")
+  5:75  InterpolationStart
+  5:76  LeftParen
+  5:77  LowerIdent("i")
+  5:79  Star
+  5:81  LowerIdent("i")
+  5:82  RightParen
+  5:83  Dot
+  5:84  LowerIdent("toString")
+  5:92  LeftParen
+  5:93  RightParen
+  5:94  InterpolationEnd
+  5:95  StringEnd
+  5:96  RightParen
+  5:98  RightBrace
+  5:99  RightParen
+  5:100 Newline { blank_line_after: false }
   6:3   LowerIdent("list")
   6:7   ColonColon
   6:9   LowerIdent("range")
@@ -46,78 +86,29 @@ description: loopsTranslated/countingFor/main.ifx
   6:30  Dot
   6:31  LowerIdent("each")
   6:35  LeftParen
-  6:36  LowerIdent("printCountdown")
-  6:50  RightParen
-  6:51  Newline { blank_line_after: false }
+  6:36  Fn
+  6:38  LeftParen
+  6:39  LowerIdent("i")
+  6:40  RightParen
+  6:42  LeftBrace
+  6:44  LowerIdent("console")
+  6:51  Dot
+  6:52  LowerIdent("print")
+  6:57  LeftParen
+  6:58  StringStart
+  6:59  InterpolationStart
+  6:60  LowerIdent("i")
+  6:61  Dot
+  6:62  LowerIdent("toString")
+  6:70  LeftParen
+  6:71  RightParen
+  6:72  InterpolationEnd
+  6:73  StringText("...")
+  6:76  StringEnd
+  6:77  RightParen
+  6:79  RightBrace
+  6:80  RightParen
+  6:81  Newline { blank_line_after: false }
   7:1   RightBrace
-  7:2   Newline { blank_line_after: true }
-  9:1   Fn
-  9:4   LowerIdent("printSquare")
-  9:15  LeftParen
-  9:16  LowerIdent("i")
-  9:17  Colon
-  9:19  UpperIdent("Int")
-  9:22  RightParen
-  9:24  Arrow
-  9:27  UpperIdent("Unit")
-  9:32  LeftBrace
-  9:33  Newline { blank_line_after: false }
- 10:3   LowerIdent("io")
- 10:5   ColonColon
- 10:7   LowerIdent("print")
- 10:12  LeftParen
- 10:13  StringStart
- 10:14  InterpolationStart
- 10:15  LowerIdent("i")
- 10:16  Dot
- 10:17  LowerIdent("toString")
- 10:25  LeftParen
- 10:26  RightParen
- 10:27  InterpolationEnd
- 10:28  StringText(" squared is ")
- 10:40  InterpolationStart
- 10:41  LeftParen
- 10:42  LowerIdent("i")
- 10:44  Star
- 10:46  LowerIdent("i")
- 10:47  RightParen
- 10:48  Dot
- 10:49  LowerIdent("toString")
- 10:57  LeftParen
- 10:58  RightParen
- 10:59  InterpolationEnd
- 10:60  StringEnd
- 10:61  RightParen
- 10:62  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Fn
- 13:4   LowerIdent("printCountdown")
- 13:18  LeftParen
- 13:19  LowerIdent("i")
- 13:20  Colon
- 13:22  UpperIdent("Int")
- 13:25  RightParen
- 13:27  Arrow
- 13:30  UpperIdent("Unit")
- 13:35  LeftBrace
- 13:36  Newline { blank_line_after: false }
- 14:3   LowerIdent("io")
- 14:5   ColonColon
- 14:7   LowerIdent("print")
- 14:12  LeftParen
- 14:13  StringStart
- 14:14  InterpolationStart
- 14:15  LowerIdent("i")
- 14:16  Dot
- 14:17  LowerIdent("toString")
- 14:25  LeftParen
- 14:26  RightParen
- 14:27  InterpolationEnd
- 14:28  StringText("...")
- 14:31  StringEnd
- 14:32  RightParen
- 14:33  Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: false }
- 16:1   Eof
+  7:2   Newline { blank_line_after: false }
+  8:1   Eof

@@ -1,0 +1,15 @@
+pub fn main(system: System) -> Unit {
+  echo(system.console(), 1)
+}
+
+fn echo(console: Console, number: Int) -> Unit {
+  match console.readLine() {
+    Some(line) -> show(console, number, line)
+    None -> console.print("end of input")
+  }
+}
+
+fn show(console: Console, number: Int, line: String) -> Unit {
+  console.print("{number.toString()}: [{line}]")
+  echo(console, number + 1)
+}

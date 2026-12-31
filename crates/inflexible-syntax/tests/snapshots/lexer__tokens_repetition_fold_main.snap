@@ -4,19 +4,28 @@ description: repetition/fold/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("int")
-  1:11  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:11  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("prices")
   5:14  Equals
@@ -126,66 +135,66 @@ description: repetition/fold/main.ifx
  10:32  LowerIdent("longer")
  10:38  RightParen
  10:39  Newline { blank_line_after: false }
- 11:3   LowerIdent("io")
- 11:5   ColonColon
- 11:7   LowerIdent("print")
- 11:12  LeftParen
- 11:13  StringStart
- 11:14  StringText("total: ")
- 11:21  InterpolationStart
- 11:22  LowerIdent("total")
- 11:27  Dot
- 11:28  LowerIdent("toString")
- 11:36  LeftParen
- 11:37  RightParen
- 11:38  InterpolationEnd
- 11:39  StringEnd
- 11:40  RightParen
- 11:41  Newline { blank_line_after: false }
- 12:3   LowerIdent("io")
- 12:5   ColonColon
- 12:7   LowerIdent("print")
- 12:12  LeftParen
- 12:13  StringStart
- 12:14  StringText("highest: ")
- 12:23  InterpolationStart
- 12:24  LowerIdent("highest")
- 12:31  Dot
- 12:32  LowerIdent("toString")
- 12:40  LeftParen
- 12:41  RightParen
- 12:42  InterpolationEnd
- 12:43  StringEnd
- 12:44  RightParen
- 12:45  Newline { blank_line_after: false }
- 13:3   LowerIdent("io")
- 13:5   ColonColon
- 13:7   LowerIdent("print")
- 13:12  LeftParen
- 13:13  StringStart
- 13:14  StringText("letters: ")
- 13:23  InterpolationStart
- 13:24  LowerIdent("letters")
- 13:31  Dot
- 13:32  LowerIdent("toString")
- 13:40  LeftParen
- 13:41  RightParen
- 13:42  InterpolationEnd
- 13:43  StringEnd
- 13:44  RightParen
- 13:45  Newline { blank_line_after: false }
- 14:3   LowerIdent("io")
- 14:5   ColonColon
- 14:7   LowerIdent("print")
- 14:12  LeftParen
- 14:13  StringStart
- 14:14  StringText("longest: ")
- 14:23  InterpolationStart
- 14:24  LowerIdent("longest")
- 14:31  InterpolationEnd
- 14:32  StringEnd
- 14:33  RightParen
- 14:34  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("total: ")
+ 11:25  InterpolationStart
+ 11:26  LowerIdent("total")
+ 11:31  Dot
+ 11:32  LowerIdent("toString")
+ 11:40  LeftParen
+ 11:41  RightParen
+ 11:42  InterpolationEnd
+ 11:43  StringEnd
+ 11:44  RightParen
+ 11:45  Newline { blank_line_after: false }
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  StringText("highest: ")
+ 12:27  InterpolationStart
+ 12:28  LowerIdent("highest")
+ 12:35  Dot
+ 12:36  LowerIdent("toString")
+ 12:44  LeftParen
+ 12:45  RightParen
+ 12:46  InterpolationEnd
+ 12:47  StringEnd
+ 12:48  RightParen
+ 12:49  Newline { blank_line_after: false }
+ 13:3   LowerIdent("console")
+ 13:10  Dot
+ 13:11  LowerIdent("print")
+ 13:16  LeftParen
+ 13:17  StringStart
+ 13:18  StringText("letters: ")
+ 13:27  InterpolationStart
+ 13:28  LowerIdent("letters")
+ 13:35  Dot
+ 13:36  LowerIdent("toString")
+ 13:44  LeftParen
+ 13:45  RightParen
+ 13:46  InterpolationEnd
+ 13:47  StringEnd
+ 13:48  RightParen
+ 13:49  Newline { blank_line_after: false }
+ 14:3   LowerIdent("console")
+ 14:10  Dot
+ 14:11  LowerIdent("print")
+ 14:16  LeftParen
+ 14:17  StringStart
+ 14:18  StringText("longest: ")
+ 14:27  InterpolationStart
+ 14:28  LowerIdent("longest")
+ 14:35  InterpolationEnd
+ 14:36  StringEnd
+ 14:37  RightParen
+ 14:38  Newline { blank_line_after: false }
  15:1   RightBrace
  15:2   Newline { blank_line_after: true }
  17:1   Comment("Keeps the longest word seen so far; on a tie, the first one wins.")

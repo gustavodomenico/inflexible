@@ -1,17 +1,16 @@
-import io
 import sizeError
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   let inputs = ["3x4", "7", "ax4", "3x-2"]
-  inputs.each(report)
+  inputs.each(fn(text) { report(system.console(), text) })
 }
 
 // The caller decides what to do with each kind of error; the rest get the general message.
-fn report(text: String) -> Unit {
+fn report(console: Console, text: String) -> Unit {
   match area(text) {
-    Ok(n) -> io::print("{text}: area {n.toString()}")
-    Err(sizeError::MissingSide(label: _)) -> io::print("{text}: write two sides, like 3x4")
-    Err(error) -> io::print("{text}: {error.toString()}")
+    Ok(n) -> console.print("{text}: area {n.toString()}")
+    Err(sizeError::MissingSide(label: _)) -> console.print("{text}: write two sides, like 3x4")
+    Err(error) -> console.print("{text}: {error.toString()}")
   }
 }
 

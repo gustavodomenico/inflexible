@@ -1,0 +1,41 @@
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  match system.env().args().at(0) {
+    Some(folder) -> roundTrip(console, system.files(), folder)
+    None -> console.print("usage: fileAccess <folder>")
+  }
+}
+
+fn roundTrip(console: Console, files: Files, folder: String) -> Unit {
+  let path = "{folder}/note.txt"
+  match files.write(path, "first line\nsecond line") {
+    Ok(_) -> console.print("written")
+    Err(reason) -> console.print("write failed: {reason}")
+  }
+  match files.read(path) {
+    Ok(text) -> console.print(text)
+    Err(reason) -> console.print("read failed: {reason}")
+  }
+  match files.write(path, "replaced") {
+    Ok(_) -> console.print("replaced")
+    Err(reason) -> console.print("write failed: {reason}")
+  }
+  console.print(files.read(path).withDefault("?"))
+  let missing = "{folder}/missing.txt"
+  match files.read(missing) {
+    Ok(_) -> console.print("unexpected")
+    Err(reason) -> console.print(check(reason, "cannot read {missing}"))
+  }
+  let unwritable = "{folder}/no/such/folder/note.txt"
+  match files.write(unwritable, "x") {
+    Ok(_) -> console.print("unexpected")
+    Err(reason) -> console.print(check(reason, "cannot write {unwritable}"))
+  }
+}
+
+fn check(reason: String, prefix: String) -> String {
+  match reason.hasPrefix(prefix) {
+    True -> "error message ok"
+    False -> "unexpected error message: {reason}"
+  }
+}

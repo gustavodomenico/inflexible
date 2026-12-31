@@ -1,16 +1,18 @@
-import clock
 import test
 import zone
 
 pub fn nowIsTheFixedInstant() -> Result(Unit, String) {
-  test::equal(clock::now().toString(), "2000-01-01T00:00:00Z")
+  let clock = test::system().clock()
+  test::equal(clock.now().toString(), "2000-01-01T00:00:00Z")
 }
 
 pub fn zoneIsUtc() -> Result(Unit, String) {
-  test::equal(clock::zone(), zone::utc)
+  let clock = test::system().clock()
+  test::equal(clock.zone(), zone::utc)
 }
 
 pub fn saoPauloIsStillInTheLastCentury() -> Result(Unit, String) {
+  let clock = test::system().clock()
   let saoPaulo = zone::fromName("America/Sao_Paulo")?
-  test::equal(clock::now().toDate(saoPaulo).toString(), "1999-12-31")
+  test::equal(clock.now().toDate(saoPaulo).toString(), "1999-12-31")
 }

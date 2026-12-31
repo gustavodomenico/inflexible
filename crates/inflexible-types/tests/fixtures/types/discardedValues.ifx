@@ -1,6 +1,4 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   1 + 2
-  io::print("done")
+  system.console().print("done")
 }

@@ -2,68 +2,68 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: loopsTranslated/forEach/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: true }
-  3:1   Pub
-  3:5   Fn
-  3:8   LowerIdent("main")
-  3:12  LeftParen
-  3:13  RightParen
-  3:15  Arrow
-  3:18  UpperIdent("Unit")
-  3:23  LeftBrace
-  3:24  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("names")
-  4:13  Equals
-  4:15  LeftBracket
-  4:16  StringStart
-  4:17  StringText("Ana")
-  4:20  StringEnd
-  4:21  Comma
-  4:23  StringStart
-  4:24  StringText("Bruno")
-  4:29  StringEnd
-  4:30  Comma
-  4:32  StringStart
-  4:33  StringText("Carla")
-  4:38  StringEnd
-  4:39  RightBracket
-  4:40  Newline { blank_line_after: false }
-  5:3   LowerIdent("names")
-  5:8   Dot
-  5:9   LowerIdent("each")
-  5:13  LeftParen
-  5:14  LowerIdent("greet")
-  5:19  RightParen
-  5:20  Newline { blank_line_after: false }
-  6:1   RightBrace
-  6:2   Newline { blank_line_after: true }
-  8:1   Fn
-  8:4   LowerIdent("greet")
-  8:9   LeftParen
-  8:10  LowerIdent("name")
-  8:14  Colon
-  8:16  UpperIdent("String")
-  8:22  RightParen
-  8:24  Arrow
-  8:27  UpperIdent("Unit")
-  8:32  LeftBrace
-  8:33  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("Hello, ")
-  9:21  InterpolationStart
-  9:22  LowerIdent("name")
-  9:26  InterpolationEnd
-  9:27  StringText("!")
-  9:28  StringEnd
-  9:29  RightParen
-  9:30  Newline { blank_line_after: false }
- 10:1   RightBrace
- 10:2   Newline { blank_line_after: false }
- 11:1   Eof
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("names")
+  3:13  Equals
+  3:15  LeftBracket
+  3:16  StringStart
+  3:17  StringText("Ana")
+  3:20  StringEnd
+  3:21  Comma
+  3:23  StringStart
+  3:24  StringText("Bruno")
+  3:29  StringEnd
+  3:30  Comma
+  3:32  StringStart
+  3:33  StringText("Carla")
+  3:38  StringEnd
+  3:39  RightBracket
+  3:40  Newline { blank_line_after: false }
+  4:3   LowerIdent("names")
+  4:8   Dot
+  4:9   LowerIdent("each")
+  4:13  LeftParen
+  4:14  Fn
+  4:16  LeftParen
+  4:17  LowerIdent("name")
+  4:21  RightParen
+  4:23  LeftBrace
+  4:25  LowerIdent("console")
+  4:32  Dot
+  4:33  LowerIdent("print")
+  4:38  LeftParen
+  4:39  StringStart
+  4:40  StringText("Hello, ")
+  4:47  InterpolationStart
+  4:48  LowerIdent("name")
+  4:52  InterpolationEnd
+  4:53  StringText("!")
+  4:54  StringEnd
+  4:55  RightParen
+  4:57  RightBrace
+  4:58  RightParen
+  4:59  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: false }
+  6:1   Eof

@@ -2,37 +2,38 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/indexAndValue/main.ifx
 ---
-import io @1:1-1:10
-import pair @2:1-2:12
-pub fn main() -> Unit @4:1-7:2
-  block @4:23-7:2
-    let podium @5:3-5:41
-      list @5:16-5:41
-        string @5:17-5:22
+pub fn main(system: System) -> Unit @1:1-8:2
+  block @1:37-8:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let podium @3:3-3:41
+      list @3:16-3:41
+        string @3:17-3:22
           text "Ana"
-        string @5:24-5:31
+        string @3:24-3:31
           text "Bruno"
-        string @5:33-5:40
+        string @3:33-3:40
           text "Carla"
-    call @6:3-6:36
-      field .each @6:3-6:24
-        call @6:3-6:19
-          field .indexed @6:3-6:17
-            name podium @6:3-6:9
-      name printPlace @6:25-6:35
-fn printPlace(place: Pair(Int, String)) -> Unit @10:1-12:2
-  doc "indexed pairs each name with its index, counted from 0: first is the index, second the name."
-  block @10:49-12:2
-    call @11:3-11:62
-      name io::print @11:3-11:12
-      string @11:13-11:61
-        call @11:15-11:43
-          field .toString @11:15-11:41
-            group @11:15-11:32
-              binary + @11:16-11:31
-                field .first @11:16-11:27
-                  name place @11:16-11:21
-                int 1 @11:30-11:31
-        text ". "
-        field .second @11:47-11:59
-          name place @11:47-11:52
+    call @5:3-7:5
+      field .each @5:3-5:24
+        call @5:3-5:19
+          field .indexed @5:3-5:17
+            name podium @5:3-5:9
+      lambda(place) @5:25-7:4
+        block @5:35-7:4
+          call @6:5-6:68
+            field .print @6:5-6:18
+              name console @6:5-6:12
+            string @6:19-6:67
+              call @6:21-6:49
+                field .toString @6:21-6:47
+                  group @6:21-6:38
+                    binary + @6:22-6:37
+                      field .first @6:22-6:33
+                        name place @6:22-6:27
+                      int 1 @6:36-6:37
+              text ". "
+              field .second @6:53-6:65
+                name place @6:53-6:58

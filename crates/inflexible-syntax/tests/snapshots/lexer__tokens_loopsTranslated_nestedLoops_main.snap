@@ -3,20 +3,29 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: loopsTranslated/nestedLoops/main.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("list")
-  2:12  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:8   LowerIdent("list")
+  1:12  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   LowerIdent("list")
   5:7   ColonColon
   5:9   LowerIdent("range")
@@ -28,9 +37,34 @@ description: loopsTranslated/nestedLoops/main.ifx
   5:20  Dot
   5:21  LowerIdent("each")
   5:25  LeftParen
-  5:26  LowerIdent("printRow")
-  5:34  RightParen
-  5:35  Newline { blank_line_after: false }
+  5:26  Fn
+  5:28  LeftParen
+  5:29  LowerIdent("n")
+  5:30  RightParen
+  5:32  LeftBrace
+  5:34  LowerIdent("console")
+  5:41  Dot
+  5:42  LowerIdent("print")
+  5:47  LeftParen
+  5:48  LowerIdent("row")
+  5:51  LeftParen
+  5:52  LowerIdent("n")
+  5:53  RightParen
+  5:54  Dot
+  5:55  LowerIdent("map")
+  5:58  LeftParen
+  5:59  LowerIdent("pad")
+  5:62  RightParen
+  5:63  Dot
+  5:64  LowerIdent("join")
+  5:68  LeftParen
+  5:69  StringStart
+  5:70  StringEnd
+  5:71  RightParen
+  5:72  RightParen
+  5:74  RightBrace
+  5:75  RightParen
+  5:76  Newline { blank_line_after: false }
   6:3   Let
   6:7   LowerIdent("products")
   6:16  Equals
@@ -74,33 +108,33 @@ description: loopsTranslated/nestedLoops/main.ifx
   7:65  RightBrace
   7:66  RightParen
   7:67  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  InterpolationStart
-  8:15  LowerIdent("products")
-  8:23  Dot
-  8:24  LowerIdent("length")
-  8:30  LeftParen
-  8:31  RightParen
-  8:32  Dot
-  8:33  LowerIdent("toString")
-  8:41  LeftParen
-  8:42  RightParen
-  8:43  InterpolationEnd
-  8:44  StringText(" products, adding up to ")
-  8:68  InterpolationStart
-  8:69  LowerIdent("total")
-  8:74  Dot
-  8:75  LowerIdent("toString")
-  8:83  LeftParen
-  8:84  RightParen
-  8:85  InterpolationEnd
-  8:86  StringEnd
-  8:87  RightParen
-  8:88  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  InterpolationStart
+  8:19  LowerIdent("products")
+  8:27  Dot
+  8:28  LowerIdent("length")
+  8:34  LeftParen
+  8:35  RightParen
+  8:36  Dot
+  8:37  LowerIdent("toString")
+  8:45  LeftParen
+  8:46  RightParen
+  8:47  InterpolationEnd
+  8:48  StringText(" products, adding up to ")
+  8:72  InterpolationStart
+  8:73  LowerIdent("total")
+  8:78  Dot
+  8:79  LowerIdent("toString")
+  8:87  LeftParen
+  8:88  RightParen
+  8:89  InterpolationEnd
+  8:90  StringEnd
+  8:91  RightParen
+  8:92  Newline { blank_line_after: false }
   9:1   RightBrace
   9:2   Newline { blank_line_after: true }
  11:1   Comment("One row of the table: n times 1 to 5.")
@@ -143,68 +177,34 @@ description: loopsTranslated/nestedLoops/main.ifx
  13:45  Newline { blank_line_after: false }
  14:1   RightBrace
  14:2   Newline { blank_line_after: true }
- 16:1   Fn
- 16:4   LowerIdent("printRow")
- 16:12  LeftParen
- 16:13  LowerIdent("n")
- 16:14  Colon
- 16:16  UpperIdent("Int")
- 16:19  RightParen
- 16:21  Arrow
- 16:24  UpperIdent("Unit")
- 16:29  LeftBrace
- 16:30  Newline { blank_line_after: false }
- 17:3   LowerIdent("io")
- 17:5   ColonColon
- 17:7   LowerIdent("print")
- 17:12  LeftParen
- 17:13  LowerIdent("row")
- 17:16  LeftParen
- 17:17  LowerIdent("n")
- 17:18  RightParen
- 17:19  Dot
- 17:20  LowerIdent("map")
- 17:23  LeftParen
- 17:24  LowerIdent("pad")
- 17:27  RightParen
- 17:28  Dot
- 17:29  LowerIdent("join")
- 17:33  LeftParen
- 17:34  StringStart
- 17:35  StringEnd
- 17:36  RightParen
- 17:37  RightParen
- 17:38  Newline { blank_line_after: false }
- 18:1   RightBrace
- 18:2   Newline { blank_line_after: true }
- 20:1   Comment("Right-aligns a product in three columns.")
- 20:44  Newline { blank_line_after: false }
- 21:1   Fn
- 21:4   LowerIdent("pad")
- 21:7   LeftParen
- 21:8   LowerIdent("product")
- 21:15  Colon
- 21:17  UpperIdent("Int")
- 21:20  RightParen
- 21:22  Arrow
- 21:25  UpperIdent("String")
- 21:32  LeftBrace
- 21:33  Newline { blank_line_after: false }
- 22:3   LowerIdent("product")
- 22:10  Dot
- 22:11  LowerIdent("toString")
- 22:19  LeftParen
- 22:20  RightParen
- 22:21  Dot
- 22:22  LowerIdent("padStart")
- 22:30  LeftParen
- 22:31  Int("3")
- 22:32  Comma
- 22:34  StringStart
- 22:35  StringText(" ")
- 22:36  StringEnd
- 22:37  RightParen
- 22:38  Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: false }
- 24:1   Eof
+ 16:1   Comment("Right-aligns a product in three columns.")
+ 16:44  Newline { blank_line_after: false }
+ 17:1   Fn
+ 17:4   LowerIdent("pad")
+ 17:7   LeftParen
+ 17:8   LowerIdent("product")
+ 17:15  Colon
+ 17:17  UpperIdent("Int")
+ 17:20  RightParen
+ 17:22  Arrow
+ 17:25  UpperIdent("String")
+ 17:32  LeftBrace
+ 17:33  Newline { blank_line_after: false }
+ 18:3   LowerIdent("product")
+ 18:10  Dot
+ 18:11  LowerIdent("toString")
+ 18:19  LeftParen
+ 18:20  RightParen
+ 18:21  Dot
+ 18:22  LowerIdent("padStart")
+ 18:30  LeftParen
+ 18:31  Int("3")
+ 18:32  Comma
+ 18:34  StringStart
+ 18:35  StringText(" ")
+ 18:36  StringEnd
+ 18:37  RightParen
+ 18:38  Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: false }
+ 20:1   Eof

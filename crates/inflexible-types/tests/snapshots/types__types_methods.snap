@@ -13,7 +13,7 @@ main.ifx:6:5: `Bool` has no method `toString`
 main.ifx:10:8: `String` has no method `print`
    |   text.print()
    |        ^^^^^ unknown method
-   = help: `io::print` does not take a receiver: write `io::print(...)`
+   = help: `print` is a method of `Console`
 main.ifx:14:5: a function has no method `call`
    |   f.call(1)
    |     ^^^^ unknown method

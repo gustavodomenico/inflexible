@@ -4,19 +4,28 @@ description: loopsTranslated/continueStatement/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("int")
-  1:11  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:11  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("readings")
   5:16  Equals
@@ -45,9 +54,29 @@ description: loopsTranslated/continueStatement/main.ifx
   6:30  Dot
   6:31  LowerIdent("each")
   6:35  LeftParen
-  6:36  LowerIdent("printReading")
-  6:48  RightParen
-  6:49  Newline { blank_line_after: false }
+  6:36  Fn
+  6:38  LeftParen
+  6:39  LowerIdent("n")
+  6:40  RightParen
+  6:42  LeftBrace
+  6:44  LowerIdent("console")
+  6:51  Dot
+  6:52  LowerIdent("print")
+  6:57  LeftParen
+  6:58  StringStart
+  6:59  StringText("reading: ")
+  6:68  InterpolationStart
+  6:69  LowerIdent("n")
+  6:70  Dot
+  6:71  LowerIdent("toString")
+  6:79  LeftParen
+  6:80  RightParen
+  6:81  InterpolationEnd
+  6:82  StringEnd
+  6:83  RightParen
+  6:85  RightBrace
+  6:86  RightParen
+  6:87  Newline { blank_line_after: false }
   7:3   Let
   7:7   LowerIdent("squares")
   7:15  Equals
@@ -71,32 +100,32 @@ description: loopsTranslated/continueStatement/main.ifx
   7:63  RightBrace
   7:64  RightParen
   7:65  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("squares: ")
-  8:23  InterpolationStart
-  8:24  LowerIdent("squares")
-  8:31  Dot
-  8:32  LowerIdent("map")
-  8:35  LeftParen
-  8:36  LowerIdent("int")
-  8:39  ColonColon
-  8:41  LowerIdent("toString")
-  8:49  RightParen
-  8:50  Dot
-  8:51  LowerIdent("join")
-  8:55  LeftParen
-  8:56  StringStart
-  8:57  StringText(", ")
-  8:59  StringEnd
-  8:60  RightParen
-  8:61  InterpolationEnd
-  8:62  StringEnd
-  8:63  RightParen
-  8:64  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("squares: ")
+  8:27  InterpolationStart
+  8:28  LowerIdent("squares")
+  8:35  Dot
+  8:36  LowerIdent("map")
+  8:39  LeftParen
+  8:40  LowerIdent("int")
+  8:43  ColonColon
+  8:45  LowerIdent("toString")
+  8:53  RightParen
+  8:54  Dot
+  8:55  LowerIdent("join")
+  8:59  LeftParen
+  8:60  StringStart
+  8:61  StringText(", ")
+  8:63  StringEnd
+  8:64  RightParen
+  8:65  InterpolationEnd
+  8:66  StringEnd
+  8:67  RightParen
+  8:68  Newline { blank_line_after: false }
   9:1   RightBrace
   9:2   Newline { blank_line_after: true }
  11:1   Fn
@@ -115,34 +144,5 @@ description: loopsTranslated/continueStatement/main.ifx
  12:7   Int("0")
  12:8   Newline { blank_line_after: false }
  13:1   RightBrace
- 13:2   Newline { blank_line_after: true }
- 15:1   Fn
- 15:4   LowerIdent("printReading")
- 15:16  LeftParen
- 15:17  LowerIdent("n")
- 15:18  Colon
- 15:20  UpperIdent("Int")
- 15:23  RightParen
- 15:25  Arrow
- 15:28  UpperIdent("Unit")
- 15:33  LeftBrace
- 15:34  Newline { blank_line_after: false }
- 16:3   LowerIdent("io")
- 16:5   ColonColon
- 16:7   LowerIdent("print")
- 16:12  LeftParen
- 16:13  StringStart
- 16:14  StringText("reading: ")
- 16:23  InterpolationStart
- 16:24  LowerIdent("n")
- 16:25  Dot
- 16:26  LowerIdent("toString")
- 16:34  LeftParen
- 16:35  RightParen
- 16:36  InterpolationEnd
- 16:37  StringEnd
- 16:38  RightParen
- 16:39  Newline { blank_line_after: false }
- 17:1   RightBrace
- 17:2   Newline { blank_line_after: false }
- 18:1   Eof
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

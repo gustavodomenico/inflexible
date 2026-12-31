@@ -1,0 +1,6 @@
+import files
+
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(files::name())
+}

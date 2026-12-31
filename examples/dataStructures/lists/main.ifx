@@ -1,17 +1,17 @@
 import int
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let scores = [42, 7, 19]
   let more = [100, ..scores]
-  io::print("scores: {show(scores)}")
-  io::print("more: {show(more)}")
-  io::print("sorted: {show(more.sort(int::compare))}")
-  io::print("slice(1, 3): {show(more.slice(1, 3))}")
-  io::print("at(0): {describe(more.at(0))}")
-  io::print("at(9): {describe(more.at(9))}")
-  io::print("takeApart: {takeApart(more)}")
-  io::print("takeApart: {takeApart([])}")
+  console.print("scores: {show(scores)}")
+  console.print("more: {show(more)}")
+  console.print("sorted: {show(more.sort(int::compare))}")
+  console.print("slice(1, 3): {show(more.slice(1, 3))}")
+  console.print("at(0): {describe(more.at(0))}")
+  console.print("at(9): {describe(more.at(9))}")
+  console.print("takeApart: {takeApart(more)}")
+  console.print("takeApart: {takeApart([])}")
 }
 
 fn show(xs: List(Int)) -> String {

@@ -1,0 +1,19 @@
+// A lambda that calls a method of a captured capability is not a forwarding lambda: a method
+// has no value of its own to pass instead (decision 0015), so the lambda is the one way to write
+// it. Only the last lambda, which forwards to a plain function, is reported.
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let names = ["a", "b"]
+  names.each(fn(name) { console.print(name) })
+  [console].each(fn(c) { c.print("x") })
+  names.each(fn(name) { greet(console, name) })
+  names.map(fn(name) { shout(name) }).each(fn(name) { greet(console, name) })
+}
+
+fn greet(console: Console, name: String) -> Unit {
+  console.print("hello {name}")
+}
+
+fn shout(name: String) -> String {
+  name.uppercase()
+}

@@ -1942,7 +1942,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                         .with_label("unknown field");
                 if self.has_method(receiver, name) {
                     diagnostic = diagnostic.with_help(format!(
-                        "`{name}` is a method: call it, `{target_text}.{name}()`"
+                        "`{name}` is a method: call it, `{target_text}.{name}()`; to pass it to another function, wrap the call in a lambda"
                     ));
                 } else if let Some(ctor) = info.constructors.first()
                     && !ctor.fields.is_empty()
@@ -2359,7 +2359,7 @@ impl<'e, 'a> Checker<'e, 'a> {
         {
             return base.with_help(format!("did you mean `{similar}`?"));
         }
-        // A function without a receiver somewhere else, such as `io::print`.
+        // A function without a receiver somewhere else, such as `list::range`.
         let elsewhere = MODULES
             .iter()
             .find(|m| !m.tests_only && m.function(wanted).is_some_and(|(_, f)| !f.method))

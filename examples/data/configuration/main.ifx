@@ -1,20 +1,20 @@
 import config
-import io
 import resource
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match config::fromResource(resource::load("config.yaml")) {
-    Ok(c) -> show(c)
-    Err(reason) -> io::print("error: {reason}")
+    Ok(c) -> show(console, c)
+    Err(reason) -> console.print("error: {reason}")
   }
 }
 
-fn show(c: Config) -> Unit {
-  io::print("{c.name} listens on port {c.port.toString()}")
-  io::print("tags: {c.tags.join(", ")}")
+fn show(console: Console, c: Config) -> Unit {
+  console.print("{c.name} listens on port {c.port.toString()}")
+  console.print("tags: {c.tags.join(", ")}")
   match c.debug {
-    True -> io::print("debug mode is on")
-    False -> io::print("debug mode is off")
+    True -> console.print("debug mode is on")
+    False -> console.print("debug mode is off")
   }
-  io::print(c.welcome)
+  console.print(c.welcome)
 }

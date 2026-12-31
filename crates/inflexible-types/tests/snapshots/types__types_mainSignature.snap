@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: mainSignature
 ---
-main.ifx:1:8: `main` must have the signature `() -> Unit`
+main.ifx:1:8: `main` must have the signature `(System) -> Unit`
    | pub fn main(args: List(String)) -> Int {
    |        ^^^^ the entry point
-   = help: write `pub fn main() -> Unit`; command line arguments come from `env::args()`
+   = help: write `pub fn main(system: System) -> Unit`; command line arguments come from `system.env().args()`

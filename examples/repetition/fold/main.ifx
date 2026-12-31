@@ -1,17 +1,17 @@
 import int
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let prices = [12, 5, 30, 8]
   let words = ["fold", "accumulates", "a", "result"]
   let total = prices.fold(0, fn(sum, price) { sum + price })
   let highest = prices.fold(0, int::max)
   let letters = words.fold(0, fn(count, word) { count + word.length() })
   let longest = words.fold("", longer)
-  io::print("total: {total.toString()}")
-  io::print("highest: {highest.toString()}")
-  io::print("letters: {letters.toString()}")
-  io::print("longest: {longest}")
+  console.print("total: {total.toString()}")
+  console.print("highest: {highest.toString()}")
+  console.print("letters: {letters.toString()}")
+  console.print("longest: {longest}")
 }
 
 // Keeps the longest word seen so far; on a tie, the first one wins.

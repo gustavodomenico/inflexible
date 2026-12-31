@@ -3,20 +3,29 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: basics/strings/main.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("string")
-  2:14  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:8   LowerIdent("string")
+  1:14  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("word")
   5:12  Equals
@@ -50,137 +59,137 @@ description: basics/strings/main.ifx
   7:43  LowerIdent("trim")
   7:47  RightParen
   7:48  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  InterpolationStart
-  8:15  LowerIdent("word")
-  8:19  InterpolationEnd
-  8:20  StringText(" has ")
-  8:25  InterpolationStart
-  8:26  LowerIdent("word")
-  8:30  Dot
-  8:31  LowerIdent("length")
-  8:37  LeftParen
-  8:38  RightParen
-  8:39  Dot
-  8:40  LowerIdent("toString")
-  8:48  LeftParen
-  8:49  RightParen
-  8:50  InterpolationEnd
-  8:51  StringText(" graphemes")
-  8:61  StringEnd
-  8:62  RightParen
-  8:63  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("graphemes: ")
-  9:25  InterpolationStart
-  9:26  LowerIdent("word")
-  9:30  Dot
-  9:31  LowerIdent("graphemes")
-  9:40  LeftParen
-  9:41  RightParen
-  9:42  Dot
-  9:43  LowerIdent("join")
-  9:47  LeftParen
-  9:48  StringStart
-  9:49  StringText(" | ")
-  9:52  StringEnd
-  9:53  RightParen
-  9:54  InterpolationEnd
-  9:55  StringEnd
-  9:56  RightParen
-  9:57  Newline { blank_line_after: false }
- 10:3   LowerIdent("io")
- 10:5   ColonColon
- 10:7   LowerIdent("print")
- 10:12  LeftParen
- 10:13  StringStart
- 10:14  StringText("colors: ")
- 10:22  InterpolationStart
- 10:23  LowerIdent("colors")
- 10:29  Dot
- 10:30  LowerIdent("join")
- 10:34  LeftParen
- 10:35  StringStart
- 10:36  StringText(", ")
- 10:38  StringEnd
- 10:39  RightParen
- 10:40  InterpolationEnd
- 10:41  StringEnd
- 10:42  RightParen
- 10:43  Newline { blank_line_after: false }
- 11:3   LowerIdent("io")
- 11:5   ColonColon
- 11:7   LowerIdent("print")
- 11:12  LeftParen
- 11:13  StringStart
- 11:14  StringText("shout: ")
- 11:21  InterpolationStart
- 11:22  LowerIdent("colors")
- 11:28  Dot
- 11:29  LowerIdent("join")
- 11:33  LeftParen
- 11:34  StringStart
- 11:35  StringText(" ")
- 11:36  StringEnd
- 11:37  RightParen
- 11:38  Dot
- 11:39  LowerIdent("uppercase")
- 11:48  LeftParen
- 11:49  RightParen
- 11:50  InterpolationEnd
- 11:51  StringEnd
- 11:52  RightParen
- 11:53  Newline { blank_line_after: false }
- 12:3   LowerIdent("io")
- 12:5   ColonColon
- 12:7   LowerIdent("print")
- 12:12  LeftParen
- 12:13  StringStart
- 12:14  StringText("\"42\" -> ")
- 12:24  InterpolationStart
- 12:25  LowerIdent("describe")
- 12:33  LeftParen
- 12:34  StringStart
- 12:35  StringText("42")
- 12:37  StringEnd
- 12:38  Dot
- 12:39  LowerIdent("toInt")
- 12:44  LeftParen
- 12:45  RightParen
- 12:46  RightParen
- 12:47  InterpolationEnd
- 12:48  StringEnd
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  InterpolationStart
+  8:19  LowerIdent("word")
+  8:23  InterpolationEnd
+  8:24  StringText(" has ")
+  8:29  InterpolationStart
+  8:30  LowerIdent("word")
+  8:34  Dot
+  8:35  LowerIdent("length")
+  8:41  LeftParen
+  8:42  RightParen
+  8:43  Dot
+  8:44  LowerIdent("toString")
+  8:52  LeftParen
+  8:53  RightParen
+  8:54  InterpolationEnd
+  8:55  StringText(" graphemes")
+  8:65  StringEnd
+  8:66  RightParen
+  8:67  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("graphemes: ")
+  9:29  InterpolationStart
+  9:30  LowerIdent("word")
+  9:34  Dot
+  9:35  LowerIdent("graphemes")
+  9:44  LeftParen
+  9:45  RightParen
+  9:46  Dot
+  9:47  LowerIdent("join")
+  9:51  LeftParen
+  9:52  StringStart
+  9:53  StringText(" | ")
+  9:56  StringEnd
+  9:57  RightParen
+  9:58  InterpolationEnd
+  9:59  StringEnd
+  9:60  RightParen
+  9:61  Newline { blank_line_after: false }
+ 10:3   LowerIdent("console")
+ 10:10  Dot
+ 10:11  LowerIdent("print")
+ 10:16  LeftParen
+ 10:17  StringStart
+ 10:18  StringText("colors: ")
+ 10:26  InterpolationStart
+ 10:27  LowerIdent("colors")
+ 10:33  Dot
+ 10:34  LowerIdent("join")
+ 10:38  LeftParen
+ 10:39  StringStart
+ 10:40  StringText(", ")
+ 10:42  StringEnd
+ 10:43  RightParen
+ 10:44  InterpolationEnd
+ 10:45  StringEnd
+ 10:46  RightParen
+ 10:47  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("shout: ")
+ 11:25  InterpolationStart
+ 11:26  LowerIdent("colors")
+ 11:32  Dot
+ 11:33  LowerIdent("join")
+ 11:37  LeftParen
+ 11:38  StringStart
+ 11:39  StringText(" ")
+ 11:40  StringEnd
+ 11:41  RightParen
+ 11:42  Dot
+ 11:43  LowerIdent("uppercase")
+ 11:52  LeftParen
+ 11:53  RightParen
+ 11:54  InterpolationEnd
+ 11:55  StringEnd
+ 11:56  RightParen
+ 11:57  Newline { blank_line_after: false }
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  StringText("\"42\" -> ")
+ 12:28  InterpolationStart
+ 12:29  LowerIdent("describe")
+ 12:37  LeftParen
+ 12:38  StringStart
+ 12:39  StringText("42")
+ 12:41  StringEnd
+ 12:42  Dot
+ 12:43  LowerIdent("toInt")
+ 12:48  LeftParen
  12:49  RightParen
- 12:50  Newline { blank_line_after: false }
- 13:3   LowerIdent("io")
- 13:5   ColonColon
- 13:7   LowerIdent("print")
- 13:12  LeftParen
- 13:13  StringStart
- 13:14  StringText("\"4x2\" -> ")
- 13:25  InterpolationStart
- 13:26  LowerIdent("describe")
- 13:34  LeftParen
- 13:35  StringStart
- 13:36  StringText("4x2")
- 13:39  StringEnd
- 13:40  Dot
- 13:41  LowerIdent("toInt")
- 13:46  LeftParen
- 13:47  RightParen
- 13:48  RightParen
- 13:49  InterpolationEnd
- 13:50  StringEnd
+ 12:50  RightParen
+ 12:51  InterpolationEnd
+ 12:52  StringEnd
+ 12:53  RightParen
+ 12:54  Newline { blank_line_after: false }
+ 13:3   LowerIdent("console")
+ 13:10  Dot
+ 13:11  LowerIdent("print")
+ 13:16  LeftParen
+ 13:17  StringStart
+ 13:18  StringText("\"4x2\" -> ")
+ 13:29  InterpolationStart
+ 13:30  LowerIdent("describe")
+ 13:38  LeftParen
+ 13:39  StringStart
+ 13:40  StringText("4x2")
+ 13:43  StringEnd
+ 13:44  Dot
+ 13:45  LowerIdent("toInt")
+ 13:50  LeftParen
  13:51  RightParen
- 13:52  Newline { blank_line_after: false }
+ 13:52  RightParen
+ 13:53  InterpolationEnd
+ 13:54  StringEnd
+ 13:55  RightParen
+ 13:56  Newline { blank_line_after: false }
  14:1   RightBrace
  14:2   Newline { blank_line_after: true }
  16:1   Comment("toInt can fail, so it returns a Result instead of a number.")

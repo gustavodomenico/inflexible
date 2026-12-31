@@ -4,19 +4,28 @@ description: loopsTranslated/accumulator/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("int")
-  1:11  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:11  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("prices")
   5:14  Equals
@@ -66,38 +75,38 @@ description: loopsTranslated/accumulator/main.ifx
   7:37  LowerIdent("max")
   7:40  RightParen
   7:41  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("total: ")
-  8:21  InterpolationStart
-  8:22  LowerIdent("total")
-  8:27  Dot
-  8:28  LowerIdent("toString")
-  8:36  LeftParen
-  8:37  RightParen
-  8:38  InterpolationEnd
-  8:39  StringEnd
-  8:40  RightParen
-  8:41  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("highest: ")
-  9:23  InterpolationStart
-  9:24  LowerIdent("highest")
-  9:31  Dot
-  9:32  LowerIdent("toString")
-  9:40  LeftParen
-  9:41  RightParen
-  9:42  InterpolationEnd
-  9:43  StringEnd
-  9:44  RightParen
-  9:45  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("total: ")
+  8:25  InterpolationStart
+  8:26  LowerIdent("total")
+  8:31  Dot
+  8:32  LowerIdent("toString")
+  8:40  LeftParen
+  8:41  RightParen
+  8:42  InterpolationEnd
+  8:43  StringEnd
+  8:44  RightParen
+  8:45  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("highest: ")
+  9:27  InterpolationStart
+  9:28  LowerIdent("highest")
+  9:35  Dot
+  9:36  LowerIdent("toString")
+  9:44  LeftParen
+  9:45  RightParen
+  9:46  InterpolationEnd
+  9:47  StringEnd
+  9:48  RightParen
+  9:49  Newline { blank_line_after: false }
  10:1   RightBrace
  10:2   Newline { blank_line_after: false }
  11:1   Eof

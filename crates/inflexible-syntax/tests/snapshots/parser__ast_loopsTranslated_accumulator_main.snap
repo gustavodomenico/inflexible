@@ -3,9 +3,12 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/accumulator/main.ifx
 ---
 import int @1:1-1:11
-import io @2:1-2:10
-pub fn main() -> Unit @4:1-10:2
-  block @4:23-10:2
+pub fn main(system: System) -> Unit @3:1-10:2
+  block @3:37-10:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let prices @5:3-5:30
       list @5:16-5:30
         int 12 @5:17-5:19
@@ -28,17 +31,19 @@ pub fn main() -> Unit @4:1-10:2
           name prices @7:17-7:23
         int 0 @7:29-7:30
         name int::max @7:32-7:40
-    call @8:3-8:41
-      name io::print @8:3-8:12
-      string @8:13-8:40
+    call @8:3-8:45
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      string @8:17-8:44
         text "total: "
-        call @8:22-8:38
-          field .toString @8:22-8:36
-            name total @8:22-8:27
-    call @9:3-9:45
-      name io::print @9:3-9:12
-      string @9:13-9:44
+        call @8:26-8:42
+          field .toString @8:26-8:40
+            name total @8:26-8:31
+    call @9:3-9:49
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      string @9:17-9:48
         text "highest: "
-        call @9:24-9:42
-          field .toString @9:24-9:40
-            name highest @9:24-9:31
+        call @9:28-9:46
+          field .toString @9:28-9:44
+            name highest @9:28-9:35

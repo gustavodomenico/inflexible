@@ -18,10 +18,11 @@ pub(crate) mod builtin {
     pub const DICT: TypeId = 4;
     #[cfg_attr(not(test), allow(dead_code))]
     pub const SET: TypeId = 5;
-    pub const BOOL: TypeId = 6;
-    pub const UNIT: TypeId = 7;
-    pub const OPTION: TypeId = 8;
-    pub const RESULT: TypeId = 9;
+    pub const SYSTEM: TypeId = 6;
+    pub const BOOL: TypeId = 11;
+    pub const UNIT: TypeId = 12;
+    pub const OPTION: TypeId = 13;
+    pub const RESULT: TypeId = 14;
 
     /// Types without constructors, built into the checker, with their parameters and the stdlib
     /// module that holds their methods. Their ids are their positions.
@@ -32,6 +33,11 @@ pub(crate) mod builtin {
         ("List", &["T"], "list"),
         ("Dict", &["K", "V"], "dict"),
         ("Set", &["T"], "set"),
+        ("System", &[], "system"),
+        ("Console", &[], "console"),
+        ("Files", &[], "files"),
+        ("Env", &[], "env"),
+        ("Clock", &[], "clock"),
     ];
 }
 

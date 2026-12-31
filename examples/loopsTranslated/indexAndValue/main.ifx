@@ -1,12 +1,8 @@
-import io
-import pair
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let podium = ["Ana", "Bruno", "Carla"]
-  podium.indexed().each(printPlace)
-}
-
-// indexed pairs each name with its index, counted from 0: first is the index, second the name.
-fn printPlace(place: Pair(Int, String)) -> Unit {
-  io::print("{(place.first + 1).toString()}. {place.second}")
+  // indexed pairs each name with its index, counted from 0: first is the index, second the name.
+  podium.indexed().each(fn(place) {
+    console.print("{(place.first + 1).toString()}. {place.second}")
+  })
 }

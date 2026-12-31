@@ -10,10 +10,8 @@ playground with examples from the first `print` to custom types, errors, dates a
 home page, [inflexible.dev](https://inflexible.dev), explains the idea and has the downloads.
 
 ```
-import io
-
-pub fn main() -> Unit {
-  io::print(fib(10).toString())
+pub fn main(system: System) -> Unit {
+  system.console().print(fib(10).toString())
 }
 
 pub fn fib(n: Int) -> Int {
@@ -101,7 +99,7 @@ cargo install --path crates/inflexible-cli   # installs to ~/.cargo/bin
 
 ```sh
 inflexible run examples/repetition/fibonacci/main.ifx   # prints 55
-inflexible run app.ifx one two                          # arguments, read with env::args()
+inflexible run app.ifx one two                          # arguments, read with system.env().args()
 inflexible test examples/types/records                  # runs examples/types/records/tests/
 inflexible check examples/types/records                 # every file of the project
 inflexible fmt examples                                 # rewrites in canonical form
@@ -173,7 +171,7 @@ Archives for macOS, Linux and Windows are on the
 
 Every example is a small project of its own in `examples/<category>/<example>/`:
 
-- `main.ifx`, the entry, with `pub fn main() -> Unit`; other modules next to it, and tests in
+- `main.ifx`, the entry, with `pub fn main(system: System) -> Unit`; other modules next to it, and tests in
   `tests/` (SPEC 12.2) if the example has any;
 - `description.html`, a trusted HTML fragment shown in the playground: a `<p>` saying what the
   program does, then `<h2>What to notice</h2>` and a `<ul>`;

@@ -590,7 +590,8 @@ fn decode_needs_a_type_it_can_infer() {
             "\
 import json
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  system.console().print(\"\")
   match json::decode(json::parse(\"1\")?) {
     Ok(_) -> Unit
     Err(_) -> Unit
@@ -704,9 +705,9 @@ pub fn fromJson(j: Json) -> Result(Task, String) {
             "\
 import json
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   let text = json::serialize(fn(n) { n + 1 })
-  main()
+  main(system)
 }
 ",
         )],

@@ -4,5 +4,5 @@ multiples of 5, <code>FizzBuzz</code> for multiples of both, and the number itse
 <ul>
   <li><code>list::range(1, 16)</code> has an exclusive end.</li>
   <li><code>match</code> with two subjects instead of nested <code>if</code>s.</li>
-  <li>The function is passed directly to <code>each</code>, with no lambda.</li>
+  <li>The lambda passed to <code>each</code> captures the <code>Console</code>, so <code>fizzBuzz</code> stays a pure function that only builds the text.</li>
 </ul>

@@ -1,12 +1,12 @@
-import clock
-import io
 import zone
 
-pub fn main() -> Unit {
-  let year = clock::now().toDate(zone::utc).year
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let clock = system.clock()
+  let year = clock.now().toDate(zone::utc).year
   match year >= 2026 {
-    True -> io::print("the clock is the system's")
-    False -> io::print("the clock is fixed")
+    True -> console.print("the clock is the system's")
+    False -> console.print("the clock is fixed")
   }
-  io::print(clock::zone().name)
+  console.print(clock.zone().name)
 }

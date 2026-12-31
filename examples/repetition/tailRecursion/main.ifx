@@ -1,9 +1,8 @@
-import io
-
-pub fn main() -> Unit {
-  io::print("sum from 1 to 10: {sumUpTo(10, 0).toString()}")
-  io::print("sum from 1 to 1000000: {sumUpTo(1_000_000, 0).toString()}")
-  io::print("countdown: {countdown(5, "")}")
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print("sum from 1 to 10: {sumUpTo(10, 0).toString()}")
+  console.print("sum from 1 to 1000000: {sumUpTo(1_000_000, 0).toString()}")
+  console.print("countdown: {countdown(5, "")}")
 }
 
 // The recursive call is the last thing the function does, so it uses no stack.

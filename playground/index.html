@@ -68,7 +68,8 @@
             <li>Everything is immutable; there is no <code>mut</code>.</li>
             <li>Errors with <code>Result</code> and <code>?</code>; absence with <code>Option</code>.</li>
             <li>A function that takes a value first is called on it: <code>n.toString()</code>, <code>text.split(",")</code>.</li>
-            <li>Other functions of other modules take a prefix: <code>io::print(text)</code>, <code>list::range(1, 4)</code>.</li>
+            <li>Other functions of other modules take a prefix: <code>list::range(1, 4)</code>, <code>pair::new(1, 2)</code>.</li>
+            <li>The world is reached through what <code>main</code> receives: <code>pub fn main(system: System)</code> and <code>system.console().print(text)</code>.</li>
             <li>Text with interpolation: <code>"{name} is {age.toString()} years old"</code>.</li>
           </ul>
         </details>

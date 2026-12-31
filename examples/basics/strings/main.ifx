@@ -1,16 +1,16 @@
-import io
 import string
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let word = "café👍🏽"
   let csv = "  red, green ,blue  "
   let colors = csv.split(",").map(string::trim)
-  io::print("{word} has {word.length().toString()} graphemes")
-  io::print("graphemes: {word.graphemes().join(" | ")}")
-  io::print("colors: {colors.join(", ")}")
-  io::print("shout: {colors.join(" ").uppercase()}")
-  io::print("\"42\" -> {describe("42".toInt())}")
-  io::print("\"4x2\" -> {describe("4x2".toInt())}")
+  console.print("{word} has {word.length().toString()} graphemes")
+  console.print("graphemes: {word.graphemes().join(" | ")}")
+  console.print("colors: {colors.join(", ")}")
+  console.print("shout: {colors.join(" ").uppercase()}")
+  console.print("\"42\" -> {describe("42".toInt())}")
+  console.print("\"4x2\" -> {describe("4x2".toInt())}")
 }
 
 // toInt can fail, so it returns a Result instead of a number.

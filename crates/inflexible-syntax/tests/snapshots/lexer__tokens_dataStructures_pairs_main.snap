@@ -3,20 +3,29 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: dataStructures/pairs/main.ifx
 ---
   1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("pair")
-  2:12  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:8   LowerIdent("pair")
+  1:12  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("names")
   5:13  Equals
@@ -79,9 +88,20 @@ description: dataStructures/pairs/main.ifx
   9:20  Dot
   9:21  LowerIdent("each")
   9:25  LeftParen
-  9:26  LowerIdent("printRow")
-  9:34  RightParen
-  9:35  Newline { blank_line_after: false }
+  9:26  Fn
+  9:28  LeftParen
+  9:29  LowerIdent("row")
+  9:32  RightParen
+  9:34  LeftBrace
+  9:36  LowerIdent("printRow")
+  9:44  LeftParen
+  9:45  LowerIdent("console")
+  9:52  Comma
+  9:54  LowerIdent("row")
+  9:57  RightParen
+  9:59  RightBrace
+  9:60  RightParen
+  9:61  Newline { blank_line_after: false }
  10:3   Let
  10:7   LowerIdent("split")
  10:13  Equals
@@ -92,103 +112,103 @@ description: dataStructures/pairs/main.ifx
  10:28  Int("100")
  10:31  RightParen
  10:32  Newline { blank_line_after: false }
- 11:3   LowerIdent("io")
- 11:5   ColonColon
- 11:7   LowerIdent("print")
- 11:12  LeftParen
- 11:13  StringStart
- 11:14  StringText("qualified: ")
- 11:25  InterpolationStart
- 11:26  LowerIdent("split")
- 11:31  Dot
- 11:32  LowerIdent("first")
- 11:37  Dot
- 11:38  LowerIdent("join")
- 11:42  LeftParen
- 11:43  StringStart
- 11:44  StringText(", ")
- 11:46  StringEnd
- 11:47  RightParen
- 11:48  InterpolationEnd
- 11:49  StringEnd
- 11:50  RightParen
- 11:51  Newline { blank_line_after: false }
- 12:3   LowerIdent("io")
- 12:5   ColonColon
- 12:7   LowerIdent("print")
- 12:12  LeftParen
- 12:13  StringStart
- 12:14  StringText("out: ")
- 12:19  InterpolationStart
- 12:20  LowerIdent("split")
- 12:25  Dot
- 12:26  LowerIdent("second")
- 12:32  Dot
- 12:33  LowerIdent("join")
- 12:37  LeftParen
- 12:38  StringStart
- 12:39  StringText(", ")
- 12:41  StringEnd
- 12:42  RightParen
- 12:43  InterpolationEnd
- 12:44  StringEnd
- 12:45  RightParen
- 12:46  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("qualified: ")
+ 11:29  InterpolationStart
+ 11:30  LowerIdent("split")
+ 11:35  Dot
+ 11:36  LowerIdent("first")
+ 11:41  Dot
+ 11:42  LowerIdent("join")
+ 11:46  LeftParen
+ 11:47  StringStart
+ 11:48  StringText(", ")
+ 11:50  StringEnd
+ 11:51  RightParen
+ 11:52  InterpolationEnd
+ 11:53  StringEnd
+ 11:54  RightParen
+ 11:55  Newline { blank_line_after: false }
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  StringText("out: ")
+ 12:23  InterpolationStart
+ 12:24  LowerIdent("split")
+ 12:29  Dot
+ 12:30  LowerIdent("second")
+ 12:36  Dot
+ 12:37  LowerIdent("join")
+ 12:41  LeftParen
+ 12:42  StringStart
+ 12:43  StringText(", ")
+ 12:45  StringEnd
+ 12:46  RightParen
+ 12:47  InterpolationEnd
+ 12:48  StringEnd
+ 12:49  RightParen
+ 12:50  Newline { blank_line_after: false }
  13:3   Comment("Padding repeats the fill and cuts it to the graphemes missing; it never shortens the text.")
  13:96  Newline { blank_line_after: false }
- 14:3   LowerIdent("io")
- 14:5   ColonColon
- 14:7   LowerIdent("print")
- 14:12  LeftParen
- 14:13  StringStart
- 14:14  StringText("[")
- 14:15  InterpolationStart
- 14:16  StringStart
- 14:17  StringText("7")
- 14:18  StringEnd
- 14:19  Dot
- 14:20  LowerIdent("padStart")
- 14:28  LeftParen
- 14:29  Int("6")
- 14:30  Comma
- 14:32  StringStart
- 14:33  StringText("-=")
- 14:35  StringEnd
- 14:36  RightParen
- 14:37  InterpolationEnd
- 14:38  StringText("] [")
- 14:41  InterpolationStart
- 14:42  StringStart
- 14:43  StringText("Bruno")
- 14:48  StringEnd
- 14:49  Dot
- 14:50  LowerIdent("padEnd")
- 14:56  LeftParen
- 14:57  Int("3")
- 14:58  Comma
- 14:60  StringStart
- 14:61  StringText(".")
- 14:62  StringEnd
- 14:63  RightParen
- 14:64  InterpolationEnd
- 14:65  StringText("] [")
- 14:68  InterpolationStart
- 14:69  StringStart
- 14:70  StringText("Eva")
- 14:73  StringEnd
- 14:74  Dot
- 14:75  LowerIdent("padEnd")
- 14:81  LeftParen
- 14:82  Int("6")
- 14:83  Comma
- 14:85  StringStart
- 14:86  StringEnd
- 14:87  RightParen
- 14:88  InterpolationEnd
- 14:89  StringText("]")
+ 14:3   LowerIdent("console")
+ 14:10  Dot
+ 14:11  LowerIdent("print")
+ 14:16  LeftParen
+ 14:17  StringStart
+ 14:18  StringText("[")
+ 14:19  InterpolationStart
+ 14:20  StringStart
+ 14:21  StringText("7")
+ 14:22  StringEnd
+ 14:23  Dot
+ 14:24  LowerIdent("padStart")
+ 14:32  LeftParen
+ 14:33  Int("6")
+ 14:34  Comma
+ 14:36  StringStart
+ 14:37  StringText("-=")
+ 14:39  StringEnd
+ 14:40  RightParen
+ 14:41  InterpolationEnd
+ 14:42  StringText("] [")
+ 14:45  InterpolationStart
+ 14:46  StringStart
+ 14:47  StringText("Bruno")
+ 14:52  StringEnd
+ 14:53  Dot
+ 14:54  LowerIdent("padEnd")
+ 14:60  LeftParen
+ 14:61  Int("3")
+ 14:62  Comma
+ 14:64  StringStart
+ 14:65  StringText(".")
+ 14:66  StringEnd
+ 14:67  RightParen
+ 14:68  InterpolationEnd
+ 14:69  StringText("] [")
+ 14:72  InterpolationStart
+ 14:73  StringStart
+ 14:74  StringText("Eva")
+ 14:77  StringEnd
+ 14:78  Dot
+ 14:79  LowerIdent("padEnd")
+ 14:85  LeftParen
+ 14:86  Int("6")
+ 14:87  Comma
+ 14:89  StringStart
  14:90  StringEnd
  14:91  RightParen
- 14:92  Newline { blank_line_after: false }
+ 14:92  InterpolationEnd
+ 14:93  StringText("]")
+ 14:94  StringEnd
+ 14:95  RightParen
+ 14:96  Newline { blank_line_after: false }
  15:1   RightBrace
  15:2   Newline { blank_line_after: true }
  17:1   Comment("Each row is a position, counted from 0, paired with a name and its score.")
@@ -196,24 +216,28 @@ description: dataStructures/pairs/main.ifx
  18:1   Fn
  18:4   LowerIdent("printRow")
  18:12  LeftParen
- 18:13  LowerIdent("row")
- 18:16  Colon
- 18:18  UpperIdent("Pair")
- 18:22  LeftParen
- 18:23  UpperIdent("Int")
- 18:26  Comma
- 18:28  UpperIdent("Pair")
- 18:32  LeftParen
- 18:33  UpperIdent("String")
- 18:39  Comma
+ 18:13  LowerIdent("console")
+ 18:20  Colon
+ 18:22  UpperIdent("Console")
+ 18:29  Comma
+ 18:31  LowerIdent("row")
+ 18:34  Colon
+ 18:36  UpperIdent("Pair")
+ 18:40  LeftParen
  18:41  UpperIdent("Int")
- 18:44  RightParen
- 18:45  RightParen
- 18:46  RightParen
- 18:48  Arrow
- 18:51  UpperIdent("Unit")
- 18:56  LeftBrace
- 18:57  Newline { blank_line_after: false }
+ 18:44  Comma
+ 18:46  UpperIdent("Pair")
+ 18:50  LeftParen
+ 18:51  UpperIdent("String")
+ 18:57  Comma
+ 18:59  UpperIdent("Int")
+ 18:62  RightParen
+ 18:63  RightParen
+ 18:64  RightParen
+ 18:66  Arrow
+ 18:69  UpperIdent("Unit")
+ 18:74  LeftBrace
+ 18:75  Newline { blank_line_after: false }
  19:3   Let
  19:7   LowerIdent("position")
  19:16  Equals
@@ -278,24 +302,24 @@ description: dataStructures/pairs/main.ifx
  21:58  StringEnd
  21:59  RightParen
  21:60  Newline { blank_line_after: false }
- 22:3   LowerIdent("io")
- 22:5   ColonColon
- 22:7   LowerIdent("print")
- 22:12  LeftParen
- 22:13  StringStart
- 22:14  InterpolationStart
- 22:15  LowerIdent("position")
- 22:23  InterpolationEnd
- 22:24  StringText(". ")
- 22:26  InterpolationStart
- 22:27  LowerIdent("name")
- 22:31  InterpolationEnd
- 22:32  InterpolationStart
- 22:33  LowerIdent("score")
- 22:38  InterpolationEnd
- 22:39  StringEnd
- 22:40  RightParen
- 22:41  Newline { blank_line_after: false }
+ 22:3   LowerIdent("console")
+ 22:10  Dot
+ 22:11  LowerIdent("print")
+ 22:16  LeftParen
+ 22:17  StringStart
+ 22:18  InterpolationStart
+ 22:19  LowerIdent("position")
+ 22:27  InterpolationEnd
+ 22:28  StringText(". ")
+ 22:30  InterpolationStart
+ 22:31  LowerIdent("name")
+ 22:35  InterpolationEnd
+ 22:36  InterpolationStart
+ 22:37  LowerIdent("score")
+ 22:42  InterpolationEnd
+ 22:43  StringEnd
+ 22:44  RightParen
+ 22:45  Newline { blank_line_after: false }
  23:1   RightBrace
  23:2   Newline { blank_line_after: true }
  25:1   Comment("The ranking goes from best to worst, so it splits at the first score below the minimum.")

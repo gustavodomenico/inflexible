@@ -1,8 +1,6 @@
-import io
-
 // A tail-recursive loop runs in constant stack, however many iterations it makes.
-pub fn main() -> Unit {
-  io::print(count(0, 1_000_000).toString())
+pub fn main(system: System) -> Unit {
+  system.console().print(count(0, 1_000_000).toString())
 }
 
 fn count(acc: Int, n: Int) -> Int {

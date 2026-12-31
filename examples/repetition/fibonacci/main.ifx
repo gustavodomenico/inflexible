@@ -1,7 +1,5 @@
-import io
-
-pub fn main() -> Unit {
-  io::print(fib(10).toString())
+pub fn main(system: System) -> Unit {
+  system.console().print(fib(10).toString())
 }
 
 // Computes the n-th Fibonacci number.

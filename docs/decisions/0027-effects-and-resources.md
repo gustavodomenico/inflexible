@@ -1,6 +1,6 @@
 # 0027. Effects and resources
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-31
 
 ## Context
@@ -207,8 +207,7 @@ they become capabilities and the free functions go away:
 
 Each capability is a value that comes from the `System` that `main` receives:
 `system.console()`, `system.files()`, `system.env()`, `system.clock()`. The type names
-(`Console`, `Files`, `Env`, `Clock`) are the ones used here and may change in the
-implementation. `resource::load` is not affected: it runs at compile time and stays a constant.
+(`Console`, `Files`, `Env`, `Clock`) are final. `resource::load` is not affected: it runs at compile time and stays a constant.
 
 What has to be done:
 
@@ -233,3 +232,66 @@ What has to be done:
   asks for files, the environment or the network gets a clear error saying the browser has none.
 - **Not part of this change:** the network (`Net`), `http`, `postgres` and the other libraries
   of the sketch. They come in their own decisions, once there is something to serve.
+
+## As built
+
+- **Types.** `System`, `Console`, `Files`, `Env` and `Clock` are prelude types (SPEC 3.1), always
+  available without an import, with no constructors: no program can build one, so having one is
+  the permission to use it (SPEC 4.6). `Console()` or `System` written in a program is an error
+  that says so. The names are final. If the language ever gets a value for an open file, it
+  takes a different name (such as `Handle`), so it does not sit next to `Files`.
+- **Methods.** `system.console()`, `system.files()`, `system.env()`, `system.clock()`;
+  `console.print(text)`, `console.readLine()`; `files.read(path)`, `files.write(path, text)`;
+  `env.args()`, `env.variable(name)`; `clock.now()`, `clock.zone()`. Signatures and results are
+  those of the free functions they replace. The free functions and the modules `io` and `file`
+  are gone; the stdlib modules `system`, `console`, `files`, `env` and `clock` hold the methods
+  (like `option` holds those of `Option`), so their names are reserved: a project cannot have a
+  module `files.ifx` or `console.ifx`. The rule that a type name means one type in the whole
+  program applies to the five names too.
+- **Convention for code that prints.** When what is printed takes more than one line
+  (formatting, deciding what to print, reuse), the code is a function whose first parameter is
+  `console: Console`; when it is one line in a short `each` or `map` callback, it is a lambda that
+  captures the `console` (`xs.each(fn(x) { console.print(x.toString()) })`). A helper passed to
+  `each` as a lambda only to forward its argument (`fn(x) { printRow(console, x) }`) stays, since
+  methods are not values. SPEC 4.10 states it.
+- **`main` has one form**, `pub fn main(system: System) -> Unit`. Keeping `main()` for programs
+  that need nothing would be two spellings of the entry point, and the rule that the ADR floated
+  ("`main` takes a `System` if and only if it uses one") needs no new check: the existing rule
+  that a parameter is never unused already makes `main(system: System)` that does not use
+  `system` an error, and a program that never uses its `System` does nothing observable, so the
+  case has no real use. The error is its own message, "`main` receives a `System` but never uses
+  it", whose help shows `let console = system.console()` instead of the generic "remove it". The error for the old signature gives the fix in its help text
+  (`pub fn main(system: System) -> Unit`, and the methods to use), and `import io` or
+  `import file` says that the modules are gone and what replaces them.
+- **Data constraint (0024).** A capability is not a data type: `json::serialize(console)` and a
+  record with a `Console` field are errors that say a capability is a permission, not data.
+- **Host.** `System` is a value that carries nothing; the interpreter's `Host` (0014) stays where
+  it was and every capability method reaches it through the interpreter's context. A program can
+  only reach the host through a capability, because the free functions are gone. `run_main`
+  creates the `System` and passes it to `main`. The CLI's host is the real terminal, file system,
+  environment and clock; the playground keeps the host it had (output in memory, no input, no
+  arguments or environment variables, files in memory for one run, the browser's clock), so the
+  browser still has no real files, and nothing silently pretends to.
+- **Tests.** `test::system()` is a function of the tests-only `test` module that returns a
+  `System` (an addition to the ADR). It does not make a different host: `inflexible test` already
+  ran every test on a host with the fixed clock (2000-01-01T00:00:00Z, UTC), no arguments, no
+  input and captured output (SPEC 12.2), so the value only grants the right to use it. The test
+  signature is unchanged, `() -> Result(Unit, String)`, and there is no second one. Files and
+  environment variables are the real ones, as before; a test that needs a fake file system or an
+  environment has no way to ask for one yet.
+- **Methods as values and forwarding lambdas.** `xs.each(console.print)` is not valid (a method
+  keeps the prefix and has no value bound to its receiver, 0015); the help of the error says to
+  wrap the call in a lambda, `fn(x) { console.print(x) }`. The forwarding-lambda rule (0021) did
+  not need to change: it only reports a method called on the lambda's *first parameter*, never
+  on a captured value, so that lambda is accepted and is the one way. A fixture and a SPEC
+  paragraph (4.8) pin this down.
+- **Migration.** Every example, SPEC 11.x, the README, the landing page and the Rust tests were
+  rewritten. A helper that prints takes a `Console` as its first parameter; where the helper
+  was passed to `each` as a value (`xs.each(printRow)`) it is now called in a lambda that captures
+  the console (`xs.each(fn(row) { printRow(console, row) })`), which is the cost the ADR
+  predicted. The twenty exercises are pure and needed no change.
+- **Deviations from the proposal.** (1) `Console` is a fifth narrow capability next to `Files`,
+  `Env` and `Clock` (the ADR's list had it too, "Console" among `Clock`, `Files`, `Env`,
+  `Random`, `Net`). (2) The `System` is a token, not a holder of the host: a later decision
+  that wants several hosts in one program will have to change that. (3) `test::system()` was not
+  in the ADR. (4) `Random`, `Net` and every library capability are not built.

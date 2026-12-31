@@ -4,19 +4,28 @@ description: dataStructures/lists/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("int")
-  1:11  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:11  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("scores")
   5:14  Equals
@@ -38,151 +47,151 @@ description: dataStructures/lists/main.ifx
   6:22  LowerIdent("scores")
   6:28  RightBracket
   6:29  Newline { blank_line_after: false }
-  7:3   LowerIdent("io")
-  7:5   ColonColon
-  7:7   LowerIdent("print")
-  7:12  LeftParen
-  7:13  StringStart
-  7:14  StringText("scores: ")
-  7:22  InterpolationStart
-  7:23  LowerIdent("show")
-  7:27  LeftParen
-  7:28  LowerIdent("scores")
-  7:34  RightParen
-  7:35  InterpolationEnd
-  7:36  StringEnd
-  7:37  RightParen
-  7:38  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("more: ")
-  8:20  InterpolationStart
-  8:21  LowerIdent("show")
-  8:25  LeftParen
-  8:26  LowerIdent("more")
-  8:30  RightParen
-  8:31  InterpolationEnd
-  8:32  StringEnd
-  8:33  RightParen
-  8:34  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("sorted: ")
-  9:22  InterpolationStart
-  9:23  LowerIdent("show")
-  9:27  LeftParen
-  9:28  LowerIdent("more")
-  9:32  Dot
-  9:33  LowerIdent("sort")
-  9:37  LeftParen
-  9:38  LowerIdent("int")
-  9:41  ColonColon
-  9:43  LowerIdent("compare")
-  9:50  RightParen
-  9:51  RightParen
-  9:52  InterpolationEnd
-  9:53  StringEnd
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  StringStart
+  7:18  StringText("scores: ")
+  7:26  InterpolationStart
+  7:27  LowerIdent("show")
+  7:31  LeftParen
+  7:32  LowerIdent("scores")
+  7:38  RightParen
+  7:39  InterpolationEnd
+  7:40  StringEnd
+  7:41  RightParen
+  7:42  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("more: ")
+  8:24  InterpolationStart
+  8:25  LowerIdent("show")
+  8:29  LeftParen
+  8:30  LowerIdent("more")
+  8:34  RightParen
+  8:35  InterpolationEnd
+  8:36  StringEnd
+  8:37  RightParen
+  8:38  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("sorted: ")
+  9:26  InterpolationStart
+  9:27  LowerIdent("show")
+  9:31  LeftParen
+  9:32  LowerIdent("more")
+  9:36  Dot
+  9:37  LowerIdent("sort")
+  9:41  LeftParen
+  9:42  LowerIdent("int")
+  9:45  ColonColon
+  9:47  LowerIdent("compare")
   9:54  RightParen
-  9:55  Newline { blank_line_after: false }
- 10:3   LowerIdent("io")
- 10:5   ColonColon
- 10:7   LowerIdent("print")
- 10:12  LeftParen
- 10:13  StringStart
- 10:14  StringText("slice(1, 3): ")
- 10:27  InterpolationStart
- 10:28  LowerIdent("show")
- 10:32  LeftParen
- 10:33  LowerIdent("more")
- 10:37  Dot
- 10:38  LowerIdent("slice")
- 10:43  LeftParen
- 10:44  Int("1")
- 10:45  Comma
- 10:47  Int("3")
- 10:48  RightParen
- 10:49  RightParen
- 10:50  InterpolationEnd
- 10:51  StringEnd
+  9:55  RightParen
+  9:56  InterpolationEnd
+  9:57  StringEnd
+  9:58  RightParen
+  9:59  Newline { blank_line_after: false }
+ 10:3   LowerIdent("console")
+ 10:10  Dot
+ 10:11  LowerIdent("print")
+ 10:16  LeftParen
+ 10:17  StringStart
+ 10:18  StringText("slice(1, 3): ")
+ 10:31  InterpolationStart
+ 10:32  LowerIdent("show")
+ 10:36  LeftParen
+ 10:37  LowerIdent("more")
+ 10:41  Dot
+ 10:42  LowerIdent("slice")
+ 10:47  LeftParen
+ 10:48  Int("1")
+ 10:49  Comma
+ 10:51  Int("3")
  10:52  RightParen
- 10:53  Newline { blank_line_after: false }
- 11:3   LowerIdent("io")
- 11:5   ColonColon
- 11:7   LowerIdent("print")
- 11:12  LeftParen
- 11:13  StringStart
- 11:14  StringText("at(0): ")
- 11:21  InterpolationStart
- 11:22  LowerIdent("describe")
- 11:30  LeftParen
- 11:31  LowerIdent("more")
- 11:35  Dot
- 11:36  LowerIdent("at")
- 11:38  LeftParen
- 11:39  Int("0")
- 11:40  RightParen
- 11:41  RightParen
- 11:42  InterpolationEnd
- 11:43  StringEnd
+ 10:53  RightParen
+ 10:54  InterpolationEnd
+ 10:55  StringEnd
+ 10:56  RightParen
+ 10:57  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("at(0): ")
+ 11:25  InterpolationStart
+ 11:26  LowerIdent("describe")
+ 11:34  LeftParen
+ 11:35  LowerIdent("more")
+ 11:39  Dot
+ 11:40  LowerIdent("at")
+ 11:42  LeftParen
+ 11:43  Int("0")
  11:44  RightParen
- 11:45  Newline { blank_line_after: false }
- 12:3   LowerIdent("io")
- 12:5   ColonColon
- 12:7   LowerIdent("print")
- 12:12  LeftParen
- 12:13  StringStart
- 12:14  StringText("at(9): ")
- 12:21  InterpolationStart
- 12:22  LowerIdent("describe")
- 12:30  LeftParen
- 12:31  LowerIdent("more")
- 12:35  Dot
- 12:36  LowerIdent("at")
- 12:38  LeftParen
- 12:39  Int("9")
- 12:40  RightParen
- 12:41  RightParen
- 12:42  InterpolationEnd
- 12:43  StringEnd
+ 11:45  RightParen
+ 11:46  InterpolationEnd
+ 11:47  StringEnd
+ 11:48  RightParen
+ 11:49  Newline { blank_line_after: false }
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  StringText("at(9): ")
+ 12:25  InterpolationStart
+ 12:26  LowerIdent("describe")
+ 12:34  LeftParen
+ 12:35  LowerIdent("more")
+ 12:39  Dot
+ 12:40  LowerIdent("at")
+ 12:42  LeftParen
+ 12:43  Int("9")
  12:44  RightParen
- 12:45  Newline { blank_line_after: false }
- 13:3   LowerIdent("io")
- 13:5   ColonColon
- 13:7   LowerIdent("print")
- 13:12  LeftParen
- 13:13  StringStart
- 13:14  StringText("takeApart: ")
- 13:25  InterpolationStart
- 13:26  LowerIdent("takeApart")
- 13:35  LeftParen
- 13:36  LowerIdent("more")
- 13:40  RightParen
- 13:41  InterpolationEnd
- 13:42  StringEnd
- 13:43  RightParen
- 13:44  Newline { blank_line_after: false }
- 14:3   LowerIdent("io")
- 14:5   ColonColon
- 14:7   LowerIdent("print")
- 14:12  LeftParen
- 14:13  StringStart
- 14:14  StringText("takeApart: ")
- 14:25  InterpolationStart
- 14:26  LowerIdent("takeApart")
- 14:35  LeftParen
- 14:36  LeftBracket
- 14:37  RightBracket
- 14:38  RightParen
- 14:39  InterpolationEnd
- 14:40  StringEnd
- 14:41  RightParen
- 14:42  Newline { blank_line_after: false }
+ 12:45  RightParen
+ 12:46  InterpolationEnd
+ 12:47  StringEnd
+ 12:48  RightParen
+ 12:49  Newline { blank_line_after: false }
+ 13:3   LowerIdent("console")
+ 13:10  Dot
+ 13:11  LowerIdent("print")
+ 13:16  LeftParen
+ 13:17  StringStart
+ 13:18  StringText("takeApart: ")
+ 13:29  InterpolationStart
+ 13:30  LowerIdent("takeApart")
+ 13:39  LeftParen
+ 13:40  LowerIdent("more")
+ 13:44  RightParen
+ 13:45  InterpolationEnd
+ 13:46  StringEnd
+ 13:47  RightParen
+ 13:48  Newline { blank_line_after: false }
+ 14:3   LowerIdent("console")
+ 14:10  Dot
+ 14:11  LowerIdent("print")
+ 14:16  LeftParen
+ 14:17  StringStart
+ 14:18  StringText("takeApart: ")
+ 14:29  InterpolationStart
+ 14:30  LowerIdent("takeApart")
+ 14:39  LeftParen
+ 14:40  LeftBracket
+ 14:41  RightBracket
+ 14:42  RightParen
+ 14:43  InterpolationEnd
+ 14:44  StringEnd
+ 14:45  RightParen
+ 14:46  Newline { blank_line_after: false }
  15:1   RightBrace
  15:2   Newline { blank_line_after: true }
  17:1   Fn

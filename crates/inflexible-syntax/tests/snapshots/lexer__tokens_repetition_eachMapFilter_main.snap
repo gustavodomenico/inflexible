@@ -4,19 +4,28 @@ description: repetition/eachMapFilter/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("int")
-  1:11  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  RightParen
-  4:15  Arrow
-  4:18  UpperIdent("Unit")
-  4:23  LeftBrace
-  4:24  Newline { blank_line_after: false }
+  1:11  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
   5:7   LowerIdent("numbers")
   5:15  Equals
@@ -62,150 +71,143 @@ description: repetition/eachMapFilter/main.ifx
   7:43  RightBrace
   7:44  RightParen
   7:45  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("evens: ")
-  8:21  InterpolationStart
-  8:22  LowerIdent("evens")
-  8:27  Dot
-  8:28  LowerIdent("map")
-  8:31  LeftParen
-  8:32  LowerIdent("int")
-  8:35  ColonColon
-  8:37  LowerIdent("toString")
-  8:45  RightParen
-  8:46  Dot
-  8:47  LowerIdent("join")
-  8:51  LeftParen
-  8:52  StringStart
-  8:53  StringText(", ")
-  8:55  StringEnd
-  8:56  RightParen
-  8:57  InterpolationEnd
-  8:58  StringEnd
-  8:59  RightParen
-  8:60  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("squares: ")
-  9:23  InterpolationStart
-  9:24  LowerIdent("squares")
-  9:31  Dot
-  9:32  LowerIdent("map")
-  9:35  LeftParen
-  9:36  LowerIdent("int")
-  9:39  ColonColon
-  9:41  LowerIdent("toString")
-  9:49  RightParen
-  9:50  Dot
-  9:51  LowerIdent("join")
-  9:55  LeftParen
-  9:56  StringStart
-  9:57  StringText(", ")
-  9:59  StringEnd
-  9:60  RightParen
-  9:61  InterpolationEnd
-  9:62  StringEnd
-  9:63  RightParen
-  9:64  Newline { blank_line_after: false }
- 10:3   LowerIdent("numbers")
- 10:10  Dot
- 10:11  LowerIdent("filter")
- 10:17  LeftParen
- 10:18  LowerIdent("isOdd")
- 10:23  RightParen
- 10:24  Dot
- 10:25  LowerIdent("each")
- 10:29  LeftParen
- 10:30  LowerIdent("printTriple")
- 10:41  RightParen
- 10:42  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Fn
- 13:4   LowerIdent("isEven")
- 13:10  LeftParen
- 13:11  LowerIdent("n")
- 13:12  Colon
- 13:14  UpperIdent("Int")
- 13:17  RightParen
- 13:19  Arrow
- 13:22  UpperIdent("Bool")
- 13:27  LeftBrace
- 13:28  Newline { blank_line_after: false }
- 14:3   LowerIdent("n")
- 14:5   Percent
- 14:7   Int("2")
- 14:9   EqualEqual
- 14:12  Int("0")
- 14:13  Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Fn
- 17:4   LowerIdent("isOdd")
- 17:9   LeftParen
- 17:10  LowerIdent("n")
- 17:11  Colon
- 17:13  UpperIdent("Int")
- 17:16  RightParen
- 17:18  Arrow
- 17:21  UpperIdent("Bool")
- 17:26  LeftBrace
- 17:27  Newline { blank_line_after: false }
- 18:3   LowerIdent("n")
- 18:5   Percent
- 18:7   Int("2")
- 18:9   NotEqual
- 18:12  Int("0")
- 18:13  Newline { blank_line_after: false }
- 19:1   RightBrace
- 19:2   Newline { blank_line_after: true }
- 21:1   Comment("each runs an effect and returns Unit; map always builds a new list.")
- 21:71  Newline { blank_line_after: false }
- 22:1   Fn
- 22:4   LowerIdent("printTriple")
- 22:15  LeftParen
- 22:16  LowerIdent("n")
- 22:17  Colon
- 22:19  UpperIdent("Int")
- 22:22  RightParen
- 22:24  Arrow
- 22:27  UpperIdent("Unit")
- 22:32  LeftBrace
- 22:33  Newline { blank_line_after: false }
- 23:3   LowerIdent("io")
- 23:5   ColonColon
- 23:7   LowerIdent("print")
- 23:12  LeftParen
- 23:13  StringStart
- 23:14  InterpolationStart
- 23:15  LowerIdent("n")
- 23:16  Dot
- 23:17  LowerIdent("toString")
- 23:25  LeftParen
- 23:26  RightParen
- 23:27  InterpolationEnd
- 23:28  StringText(" times 3 is ")
- 23:40  InterpolationStart
- 23:41  LeftParen
- 23:42  LowerIdent("n")
- 23:44  Star
- 23:46  Int("3")
- 23:47  RightParen
- 23:48  Dot
- 23:49  LowerIdent("toString")
- 23:57  LeftParen
- 23:58  RightParen
- 23:59  InterpolationEnd
- 23:60  StringEnd
- 23:61  RightParen
- 23:62  Newline { blank_line_after: false }
- 24:1   RightBrace
- 24:2   Newline { blank_line_after: false }
- 25:1   Eof
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("evens: ")
+  8:25  InterpolationStart
+  8:26  LowerIdent("evens")
+  8:31  Dot
+  8:32  LowerIdent("map")
+  8:35  LeftParen
+  8:36  LowerIdent("int")
+  8:39  ColonColon
+  8:41  LowerIdent("toString")
+  8:49  RightParen
+  8:50  Dot
+  8:51  LowerIdent("join")
+  8:55  LeftParen
+  8:56  StringStart
+  8:57  StringText(", ")
+  8:59  StringEnd
+  8:60  RightParen
+  8:61  InterpolationEnd
+  8:62  StringEnd
+  8:63  RightParen
+  8:64  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("squares: ")
+  9:27  InterpolationStart
+  9:28  LowerIdent("squares")
+  9:35  Dot
+  9:36  LowerIdent("map")
+  9:39  LeftParen
+  9:40  LowerIdent("int")
+  9:43  ColonColon
+  9:45  LowerIdent("toString")
+  9:53  RightParen
+  9:54  Dot
+  9:55  LowerIdent("join")
+  9:59  LeftParen
+  9:60  StringStart
+  9:61  StringText(", ")
+  9:63  StringEnd
+  9:64  RightParen
+  9:65  InterpolationEnd
+  9:66  StringEnd
+  9:67  RightParen
+  9:68  Newline { blank_line_after: false }
+ 10:3   Comment("each runs an effect and returns Unit; map always builds a new list.")
+ 10:73  Newline { blank_line_after: false }
+ 11:3   LowerIdent("numbers")
+ 11:10  Dot
+ 11:11  LowerIdent("filter")
+ 11:17  LeftParen
+ 11:18  LowerIdent("isOdd")
+ 11:23  RightParen
+ 11:24  Dot
+ 11:25  LowerIdent("each")
+ 11:29  LeftParen
+ 11:30  Fn
+ 11:32  LeftParen
+ 11:33  LowerIdent("n")
+ 11:34  RightParen
+ 11:36  LeftBrace
+ 11:37  Newline { blank_line_after: false }
+ 12:5   LowerIdent("console")
+ 12:12  Dot
+ 12:13  LowerIdent("print")
+ 12:18  LeftParen
+ 12:19  StringStart
+ 12:20  InterpolationStart
+ 12:21  LowerIdent("n")
+ 12:22  Dot
+ 12:23  LowerIdent("toString")
+ 12:31  LeftParen
+ 12:32  RightParen
+ 12:33  InterpolationEnd
+ 12:34  StringText(" times 3 is ")
+ 12:46  InterpolationStart
+ 12:47  LeftParen
+ 12:48  LowerIdent("n")
+ 12:50  Star
+ 12:52  Int("3")
+ 12:53  RightParen
+ 12:54  Dot
+ 12:55  LowerIdent("toString")
+ 12:63  LeftParen
+ 12:64  RightParen
+ 12:65  InterpolationEnd
+ 12:66  StringEnd
+ 12:67  RightParen
+ 12:68  Newline { blank_line_after: false }
+ 13:3   RightBrace
+ 13:4   RightParen
+ 13:5   Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Fn
+ 16:4   LowerIdent("isEven")
+ 16:10  LeftParen
+ 16:11  LowerIdent("n")
+ 16:12  Colon
+ 16:14  UpperIdent("Int")
+ 16:17  RightParen
+ 16:19  Arrow
+ 16:22  UpperIdent("Bool")
+ 16:27  LeftBrace
+ 16:28  Newline { blank_line_after: false }
+ 17:3   LowerIdent("n")
+ 17:5   Percent
+ 17:7   Int("2")
+ 17:9   EqualEqual
+ 17:12  Int("0")
+ 17:13  Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: true }
+ 20:1   Fn
+ 20:4   LowerIdent("isOdd")
+ 20:9   LeftParen
+ 20:10  LowerIdent("n")
+ 20:11  Colon
+ 20:13  UpperIdent("Int")
+ 20:16  RightParen
+ 20:18  Arrow
+ 20:21  UpperIdent("Bool")
+ 20:26  LeftBrace
+ 20:27  Newline { blank_line_after: false }
+ 21:3   LowerIdent("n")
+ 21:5   Percent
+ 21:7   Int("2")
+ 21:9   NotEqual
+ 21:12  Int("0")
+ 21:13  Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

@@ -1,0 +1,15 @@
+import app
+import json
+
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let forged = System
+  let another = Console()
+  let names = ["a", "b"]
+  names.each(console.print)
+  let text = json::serialize(console)
+  console.print(text)
+  console.print(app::new(console).serialized())
+  console.print(forged.toString())
+  console.print(another.toString())
+}

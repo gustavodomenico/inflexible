@@ -1,14 +1,14 @@
-import io
 import user
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let inputs = ["Ana;30;ana@email.com", "Bia;25", "Caio;abc", ";40"]
-  inputs.each(handle)
+  inputs.each(fn(line) { handle(console, line) })
 }
 
-fn handle(line: String) -> Unit {
+fn handle(console: Console, line: String) -> Unit {
   match user::fromString(line) {
-    Ok(u) -> io::print(u.contact())
-    Err(reason) -> io::print("error: {reason}")
+    Ok(u) -> console.print(u.contact())
+    Err(reason) -> console.print("error: {reason}")
   }
 }

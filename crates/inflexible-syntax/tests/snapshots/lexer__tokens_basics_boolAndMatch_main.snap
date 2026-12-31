@@ -2,236 +2,245 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: basics/boolAndMatch/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: true }
-  3:1   Pub
-  3:5   Fn
-  3:8   LowerIdent("main")
-  3:12  LeftParen
-  3:13  RightParen
-  3:15  Arrow
-  3:18  UpperIdent("Unit")
-  3:23  LeftBrace
-  3:24  Newline { blank_line_after: false }
-  4:3   LowerIdent("io")
-  4:5   ColonColon
-  4:7   LowerIdent("print")
-  4:12  LeftParen
-  4:13  StringStart
-  4:14  StringText("age 8: ")
-  4:21  InterpolationStart
-  4:22  LowerIdent("ticket")
-  4:28  LeftParen
-  4:29  Int("8")
-  4:30  Comma
-  4:32  UpperIdent("False")
-  4:37  RightParen
-  4:38  InterpolationEnd
-  4:39  StringEnd
-  4:40  RightParen
-  4:41  Newline { blank_line_after: false }
-  5:3   LowerIdent("io")
-  5:5   ColonColon
-  5:7   LowerIdent("print")
-  5:12  LeftParen
-  5:13  StringStart
-  5:14  StringText("age 30: ")
-  5:22  InterpolationStart
-  5:23  LowerIdent("ticket")
-  5:29  LeftParen
-  5:30  Int("30")
-  5:32  Comma
-  5:34  UpperIdent("False")
-  5:39  RightParen
-  5:40  InterpolationEnd
-  5:41  StringEnd
-  5:42  RightParen
-  5:43  Newline { blank_line_after: false }
-  6:3   LowerIdent("io")
-  6:5   ColonColon
-  6:7   LowerIdent("print")
-  6:12  LeftParen
-  6:13  StringStart
-  6:14  StringText("age 30, student: ")
-  6:31  InterpolationStart
-  6:32  LowerIdent("ticket")
-  6:38  LeftParen
-  6:39  Int("30")
-  6:41  Comma
-  6:43  UpperIdent("True")
-  6:47  RightParen
-  6:48  InterpolationEnd
-  6:49  StringEnd
-  6:50  RightParen
-  6:51  Newline { blank_line_after: false }
-  7:3   LowerIdent("io")
-  7:5   ColonColon
-  7:7   LowerIdent("print")
-  7:12  LeftParen
-  7:13  StringStart
-  7:14  StringText("age 70, student: ")
-  7:31  InterpolationStart
-  7:32  LowerIdent("ticket")
-  7:38  LeftParen
-  7:39  Int("70")
-  7:41  Comma
-  7:43  UpperIdent("True")
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   LowerIdent("console")
+  3:10  Dot
+  3:11  LowerIdent("print")
+  3:16  LeftParen
+  3:17  StringStart
+  3:18  StringText("age 8: ")
+  3:25  InterpolationStart
+  3:26  LowerIdent("ticket")
+  3:32  LeftParen
+  3:33  Int("8")
+  3:34  Comma
+  3:36  UpperIdent("False")
+  3:41  RightParen
+  3:42  InterpolationEnd
+  3:43  StringEnd
+  3:44  RightParen
+  3:45  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("age 30: ")
+  4:26  InterpolationStart
+  4:27  LowerIdent("ticket")
+  4:33  LeftParen
+  4:34  Int("30")
+  4:36  Comma
+  4:38  UpperIdent("False")
+  4:43  RightParen
+  4:44  InterpolationEnd
+  4:45  StringEnd
+  4:46  RightParen
+  4:47  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  StringText("age 30, student: ")
+  5:35  InterpolationStart
+  5:36  LowerIdent("ticket")
+  5:42  LeftParen
+  5:43  Int("30")
+  5:45  Comma
+  5:47  UpperIdent("True")
+  5:51  RightParen
+  5:52  InterpolationEnd
+  5:53  StringEnd
+  5:54  RightParen
+  5:55  Newline { blank_line_after: false }
+  6:3   LowerIdent("console")
+  6:10  Dot
+  6:11  LowerIdent("print")
+  6:16  LeftParen
+  6:17  StringStart
+  6:18  StringText("age 70, student: ")
+  6:35  InterpolationStart
+  6:36  LowerIdent("ticket")
+  6:42  LeftParen
+  6:43  Int("70")
+  6:45  Comma
+  6:47  UpperIdent("True")
+  6:51  RightParen
+  6:52  InterpolationEnd
+  6:53  StringEnd
+  6:54  RightParen
+  6:55  Newline { blank_line_after: false }
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  StringStart
+  7:18  StringText("age 17: ")
+  7:26  InterpolationStart
+  7:27  LowerIdent("driving")
+  7:34  LeftParen
+  7:35  Int("17")
+  7:37  Comma
+  7:39  UpperIdent("False")
+  7:44  RightParen
+  7:45  InterpolationEnd
+  7:46  StringEnd
   7:47  RightParen
-  7:48  InterpolationEnd
-  7:49  StringEnd
-  7:50  RightParen
-  7:51  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("age 17: ")
-  8:22  InterpolationStart
-  8:23  LowerIdent("driving")
-  8:30  LeftParen
-  8:31  Int("17")
-  8:33  Comma
-  8:35  UpperIdent("False")
-  8:40  RightParen
-  8:41  InterpolationEnd
-  8:42  StringEnd
-  8:43  RightParen
-  8:44  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("age 40: ")
-  9:22  InterpolationStart
-  9:23  LowerIdent("driving")
-  9:30  LeftParen
-  9:31  Int("40")
-  9:33  Comma
-  9:35  UpperIdent("False")
-  9:40  RightParen
-  9:41  InterpolationEnd
-  9:42  StringEnd
-  9:43  RightParen
-  9:44  Newline { blank_line_after: false }
- 10:3   LowerIdent("io")
- 10:5   ColonColon
- 10:7   LowerIdent("print")
- 10:12  LeftParen
- 10:13  StringStart
- 10:14  StringText("age 40, suspended: ")
- 10:33  InterpolationStart
- 10:34  LowerIdent("driving")
- 10:41  LeftParen
- 10:42  Int("40")
- 10:44  Comma
- 10:46  UpperIdent("True")
- 10:50  RightParen
- 10:51  InterpolationEnd
- 10:52  StringEnd
- 10:53  RightParen
- 10:54  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Comment("Two subjects at once replace nested ifs. Arms are tried from top to bottom.")
- 13:79  Newline { blank_line_after: false }
- 14:1   Fn
- 14:4   LowerIdent("ticket")
- 14:10  LeftParen
- 14:11  LowerIdent("age")
- 14:14  Colon
- 14:16  UpperIdent("Int")
- 14:19  Comma
- 14:21  LowerIdent("isStudent")
- 14:30  Colon
- 14:32  UpperIdent("Bool")
- 14:36  RightParen
- 14:38  Arrow
- 14:41  UpperIdent("String")
- 14:48  LeftBrace
- 14:49  Newline { blank_line_after: false }
- 15:3   Match
- 15:9   LowerIdent("age")
- 15:13  Less
- 15:15  Int("12")
- 15:18  Or
- 15:21  LowerIdent("age")
- 15:25  GreaterEqual
- 15:28  Int("65")
- 15:30  Comma
- 15:32  LowerIdent("isStudent")
- 15:42  LeftBrace
- 15:43  Newline { blank_line_after: false }
- 16:5   UpperIdent("True")
- 16:9   Comma
- 16:11  Underscore
- 16:13  Arrow
- 16:16  StringStart
- 16:17  StringText("discount ticket")
- 16:32  StringEnd
- 16:33  Newline { blank_line_after: false }
+  7:48  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("age 40: ")
+  8:26  InterpolationStart
+  8:27  LowerIdent("driving")
+  8:34  LeftParen
+  8:35  Int("40")
+  8:37  Comma
+  8:39  UpperIdent("False")
+  8:44  RightParen
+  8:45  InterpolationEnd
+  8:46  StringEnd
+  8:47  RightParen
+  8:48  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("age 40, suspended: ")
+  9:37  InterpolationStart
+  9:38  LowerIdent("driving")
+  9:45  LeftParen
+  9:46  Int("40")
+  9:48  Comma
+  9:50  UpperIdent("True")
+  9:54  RightParen
+  9:55  InterpolationEnd
+  9:56  StringEnd
+  9:57  RightParen
+  9:58  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Comment("Two subjects at once replace nested ifs. Arms are tried from top to bottom.")
+ 12:79  Newline { blank_line_after: false }
+ 13:1   Fn
+ 13:4   LowerIdent("ticket")
+ 13:10  LeftParen
+ 13:11  LowerIdent("age")
+ 13:14  Colon
+ 13:16  UpperIdent("Int")
+ 13:19  Comma
+ 13:21  LowerIdent("isStudent")
+ 13:30  Colon
+ 13:32  UpperIdent("Bool")
+ 13:36  RightParen
+ 13:38  Arrow
+ 13:41  UpperIdent("String")
+ 13:48  LeftBrace
+ 13:49  Newline { blank_line_after: false }
+ 14:3   Match
+ 14:9   LowerIdent("age")
+ 14:13  Less
+ 14:15  Int("12")
+ 14:18  Or
+ 14:21  LowerIdent("age")
+ 14:25  GreaterEqual
+ 14:28  Int("65")
+ 14:30  Comma
+ 14:32  LowerIdent("isStudent")
+ 14:42  LeftBrace
+ 14:43  Newline { blank_line_after: false }
+ 15:5   UpperIdent("True")
+ 15:9   Comma
+ 15:11  Underscore
+ 15:13  Arrow
+ 15:16  StringStart
+ 15:17  StringText("discount ticket")
+ 15:32  StringEnd
+ 15:33  Newline { blank_line_after: false }
+ 16:5   UpperIdent("False")
+ 16:10  Comma
+ 16:12  UpperIdent("True")
+ 16:17  Arrow
+ 16:20  StringStart
+ 16:21  StringText("student ticket")
+ 16:35  StringEnd
+ 16:36  Newline { blank_line_after: false }
  17:5   UpperIdent("False")
  17:10  Comma
- 17:12  UpperIdent("True")
- 17:17  Arrow
- 17:20  StringStart
- 17:21  StringText("student ticket")
- 17:35  StringEnd
- 17:36  Newline { blank_line_after: false }
- 18:5   UpperIdent("False")
- 18:10  Comma
- 18:12  UpperIdent("False")
- 18:18  Arrow
- 18:21  StringStart
- 18:22  StringText("full ticket")
- 18:33  StringEnd
- 18:34  Newline { blank_line_after: false }
- 19:3   RightBrace
- 19:4   Newline { blank_line_after: false }
- 20:1   RightBrace
- 20:2   Newline { blank_line_after: true }
- 22:1   Comment("and, or and not are words; a Bool is branched with match.")
- 22:61  Newline { blank_line_after: false }
- 23:1   Fn
- 23:4   LowerIdent("driving")
- 23:11  LeftParen
- 23:12  LowerIdent("age")
- 23:15  Colon
- 23:17  UpperIdent("Int")
- 23:20  Comma
- 23:22  LowerIdent("isSuspended")
- 23:33  Colon
- 23:35  UpperIdent("Bool")
- 23:39  RightParen
- 23:41  Arrow
- 23:44  UpperIdent("String")
- 23:51  LeftBrace
- 23:52  Newline { blank_line_after: false }
- 24:3   Match
- 24:9   LowerIdent("age")
- 24:13  GreaterEqual
- 24:16  Int("18")
- 24:19  And
- 24:23  Not
- 24:27  LowerIdent("isSuspended")
- 24:39  LeftBrace
- 24:40  Newline { blank_line_after: false }
- 25:5   UpperIdent("True")
- 25:10  Arrow
- 25:13  StringStart
- 25:14  StringText("may drive")
- 25:23  StringEnd
- 25:24  Newline { blank_line_after: false }
- 26:5   UpperIdent("False")
- 26:11  Arrow
- 26:14  StringStart
- 26:15  StringText("may not drive")
- 26:28  StringEnd
- 26:29  Newline { blank_line_after: false }
- 27:3   RightBrace
- 27:4   Newline { blank_line_after: false }
- 28:1   RightBrace
- 28:2   Newline { blank_line_after: false }
- 29:1   Eof
+ 17:12  UpperIdent("False")
+ 17:18  Arrow
+ 17:21  StringStart
+ 17:22  StringText("full ticket")
+ 17:33  StringEnd
+ 17:34  Newline { blank_line_after: false }
+ 18:3   RightBrace
+ 18:4   Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: true }
+ 21:1   Comment("and, or and not are words; a Bool is branched with match.")
+ 21:61  Newline { blank_line_after: false }
+ 22:1   Fn
+ 22:4   LowerIdent("driving")
+ 22:11  LeftParen
+ 22:12  LowerIdent("age")
+ 22:15  Colon
+ 22:17  UpperIdent("Int")
+ 22:20  Comma
+ 22:22  LowerIdent("isSuspended")
+ 22:33  Colon
+ 22:35  UpperIdent("Bool")
+ 22:39  RightParen
+ 22:41  Arrow
+ 22:44  UpperIdent("String")
+ 22:51  LeftBrace
+ 22:52  Newline { blank_line_after: false }
+ 23:3   Match
+ 23:9   LowerIdent("age")
+ 23:13  GreaterEqual
+ 23:16  Int("18")
+ 23:19  And
+ 23:23  Not
+ 23:27  LowerIdent("isSuspended")
+ 23:39  LeftBrace
+ 23:40  Newline { blank_line_after: false }
+ 24:5   UpperIdent("True")
+ 24:10  Arrow
+ 24:13  StringStart
+ 24:14  StringText("may drive")
+ 24:23  StringEnd
+ 24:24  Newline { blank_line_after: false }
+ 25:5   UpperIdent("False")
+ 25:11  Arrow
+ 25:14  StringStart
+ 25:15  StringText("may not drive")
+ 25:28  StringEnd
+ 25:29  Newline { blank_line_after: false }
+ 26:3   RightBrace
+ 26:4   Newline { blank_line_after: false }
+ 27:1   RightBrace
+ 27:2   Newline { blank_line_after: false }
+ 28:1   Eof

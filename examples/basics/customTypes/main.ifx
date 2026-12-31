@@ -1,16 +1,16 @@
-import io
 import point
 import rectangle
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let room = rectangle::new(point::new(0, 0), 4, 3)
   let shifted = room.moved(2, 5)
-  io::print("corner: {room.corner.toString()}, x = {room.corner.x.toString()}")
-  io::print("area: {room.area().toString()}")
-  io::print("moved corner: {shifted.corner.toString()}")
-  io::print("original corner: {room.corner.toString()}")
-  io::print(describe(room))
-  io::print(describe(shifted))
+  console.print("corner: {room.corner.toString()}, x = {room.corner.x.toString()}")
+  console.print("area: {room.area().toString()}")
+  console.print("moved corner: {shifted.corner.toString()}")
+  console.print("original corner: {room.corner.toString()}")
+  console.print(describe(room))
+  console.print(describe(shifted))
 }
 
 // Patterns go inside nested values too.

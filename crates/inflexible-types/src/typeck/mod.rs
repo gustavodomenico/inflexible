@@ -534,16 +534,23 @@ fn signature_rules(env: &Env, m: usize, errors: &mut Vec<Diagnostic>) {
                     )),
                 );
             }
-        } else if decl.name.name == "main" && !(params.is_empty() && ret.is_con(builtin::UNIT)) {
+        } else if decl.name.name == "main"
+            && !(params.len() == 1
+                && params[0].is_con(builtin::SYSTEM)
+                && ret.is_con(builtin::UNIT))
+        {
+            let old_form = params.is_empty();
             errors.push(
                 Diagnostic::new(
-                    "`main` must have the signature `() -> Unit`",
+                    "`main` must have the signature `(System) -> Unit`",
                     decl.name.span,
                 )
                 .with_label("the entry point")
-                .with_help(
-                    "write `pub fn main() -> Unit`; command line arguments come from `env::args()`",
-                ),
+                .with_help(if old_form {
+                    "`main` receives the `System`, the way to reach the world (decision 0027): write `pub fn main(system: System) -> Unit`, and use `system.console()` to print, `system.files()`, `system.env()` for the arguments and `system.clock()` for the time"
+                } else {
+                    "write `pub fn main(system: System) -> Unit`; command line arguments come from `system.env().args()`"
+                }),
             );
         }
         conversion_rule(env, m, decl, params, ret, errors);

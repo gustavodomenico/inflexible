@@ -21,6 +21,7 @@ use crate::native::{NativeConstant, NativeFn, NativeFunction, NativeModule};
 use crate::value::Value;
 
 pub mod clock;
+pub mod console;
 pub mod date;
 pub mod decode;
 pub mod dict;
@@ -28,11 +29,10 @@ pub mod document;
 pub mod duration;
 pub mod entry;
 pub mod env;
-pub mod file;
+pub mod files;
 pub mod float;
 pub mod instant;
 pub mod int;
-pub mod io;
 pub mod json;
 pub mod list;
 pub mod option;
@@ -42,6 +42,7 @@ pub mod resource;
 pub mod result;
 pub mod set;
 pub mod string;
+pub mod system;
 pub mod test;
 pub mod time;
 pub mod weekday;
@@ -53,16 +54,16 @@ mod testing;
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&NativeModule] = &[
     &clock::MODULE,
+    &console::MODULE,
     &date::MODULE,
     &dict::MODULE,
     &duration::MODULE,
     &entry::MODULE,
     &env::MODULE,
-    &file::MODULE,
+    &files::MODULE,
     &float::MODULE,
     &instant::MODULE,
     &int::MODULE,
-    &io::MODULE,
     &json::MODULE,
     &list::MODULE,
     &option::MODULE,
@@ -72,6 +73,7 @@ pub static MODULES: &[&NativeModule] = &[
     &result::MODULE,
     &set::MODULE,
     &string::MODULE,
+    &system::MODULE,
     &test::MODULE,
     &time::MODULE,
     &weekday::MODULE,

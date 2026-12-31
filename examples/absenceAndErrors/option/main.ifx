@@ -1,13 +1,12 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let names = ["Ana", "Bia", "Caio"]
-  io::print(greet(names.find(fn(name) { name.hasPrefix("B") })))
-  io::print(greet(names.find(fn(candidate) { candidate.hasPrefix("Z") })))
-  io::print("third: {names.at(2).withDefault("nobody")}")
-  io::print("tenth: {names.at(9).withDefault("nobody")}")
-  io::print("length of the first: {lengthOfFirst(names)}")
-  io::print("length of the first: {lengthOfFirst([])}")
+  console.print(greet(names.find(fn(name) { name.hasPrefix("B") })))
+  console.print(greet(names.find(fn(candidate) { candidate.hasPrefix("Z") })))
+  console.print("third: {names.at(2).withDefault("nobody")}")
+  console.print("tenth: {names.at(9).withDefault("nobody")}")
+  console.print("length of the first: {lengthOfFirst(names)}")
+  console.print("length of the first: {lengthOfFirst([])}")
 }
 
 // There is no null: a value that may be missing is an Option, and match covers both cases.

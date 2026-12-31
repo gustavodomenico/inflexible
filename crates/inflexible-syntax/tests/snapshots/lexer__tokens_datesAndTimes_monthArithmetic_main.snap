@@ -6,90 +6,113 @@ description: datesAndTimes/monthArithmetic/main.ifx
   1:8   LowerIdent("date")
   1:12  Newline { blank_line_after: false }
   2:1   Import
-  2:8   LowerIdent("io")
-  2:10  Newline { blank_line_after: false }
-  3:1   Import
-  3:8   LowerIdent("order")
-  3:13  Newline { blank_line_after: true }
-  5:1   Pub
-  5:5   Fn
-  5:8   LowerIdent("main")
-  5:12  LeftParen
-  5:13  RightParen
-  5:15  Arrow
-  5:18  UpperIdent("Unit")
-  5:23  LeftBrace
-  5:24  Newline { blank_line_after: false }
+  2:8   LowerIdent("order")
+  2:13  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  LowerIdent("system")
+  4:19  Colon
+  4:21  UpperIdent("System")
+  4:27  RightParen
+  4:29  Arrow
+  4:32  UpperIdent("Unit")
+  4:37  LeftBrace
+  4:38  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("console")
+  5:15  Equals
+  5:17  LowerIdent("system")
+  5:23  Dot
+  5:24  LowerIdent("console")
+  5:31  LeftParen
+  5:32  RightParen
+  5:33  Newline { blank_line_after: false }
   6:3   LowerIdent("show")
   6:7   LeftParen
-  6:8   LowerIdent("afterJanuary31")
-  6:22  LeftParen
-  6:23  Int("2026")
-  6:27  RightParen
-  6:28  RightParen
-  6:29  Newline { blank_line_after: false }
+  6:8   LowerIdent("console")
+  6:15  Comma
+  6:17  LowerIdent("afterJanuary31")
+  6:31  LeftParen
+  6:32  Int("2026")
+  6:36  RightParen
+  6:37  RightParen
+  6:38  Newline { blank_line_after: false }
   7:3   LowerIdent("show")
   7:7   LeftParen
-  7:8   LowerIdent("afterJanuary31")
-  7:22  LeftParen
-  7:23  Int("2028")
-  7:27  RightParen
-  7:28  RightParen
-  7:29  Newline { blank_line_after: false }
+  7:8   LowerIdent("console")
+  7:15  Comma
+  7:17  LowerIdent("afterJanuary31")
+  7:31  LeftParen
+  7:32  Int("2028")
+  7:36  RightParen
+  7:37  RightParen
+  7:38  Newline { blank_line_after: false }
   8:3   LowerIdent("show")
   8:7   LeftParen
-  8:8   LowerIdent("invoiceStatus")
-  8:21  LeftParen
-  8:22  Int("2026")
-  8:26  Comma
-  8:28  Int("12")
-  8:30  Comma
-  8:32  Int("30")
-  8:34  RightParen
-  8:35  RightParen
-  8:36  Newline { blank_line_after: false }
+  8:8   LowerIdent("console")
+  8:15  Comma
+  8:17  LowerIdent("invoiceStatus")
+  8:30  LeftParen
+  8:31  Int("2026")
+  8:35  Comma
+  8:37  Int("12")
+  8:39  Comma
+  8:41  Int("30")
+  8:43  RightParen
+  8:44  RightParen
+  8:45  Newline { blank_line_after: false }
   9:3   LowerIdent("show")
   9:7   LeftParen
-  9:8   LowerIdent("invoiceStatus")
-  9:21  LeftParen
-  9:22  Int("2027")
-  9:26  Comma
-  9:28  Int("2")
-  9:29  Comma
-  9:31  Int("28")
-  9:33  RightParen
-  9:34  RightParen
-  9:35  Newline { blank_line_after: false }
+  9:8   LowerIdent("console")
+  9:15  Comma
+  9:17  LowerIdent("invoiceStatus")
+  9:30  LeftParen
+  9:31  Int("2027")
+  9:35  Comma
+  9:37  Int("2")
+  9:38  Comma
+  9:40  Int("28")
+  9:42  RightParen
+  9:43  RightParen
+  9:44  Newline { blank_line_after: false }
  10:3   LowerIdent("show")
  10:7   LeftParen
- 10:8   LowerIdent("invoiceStatus")
- 10:21  LeftParen
- 10:22  Int("2027")
- 10:26  Comma
- 10:28  Int("3")
- 10:29  Comma
- 10:31  Int("5")
- 10:32  RightParen
- 10:33  RightParen
- 10:34  Newline { blank_line_after: false }
+ 10:8   LowerIdent("console")
+ 10:15  Comma
+ 10:17  LowerIdent("invoiceStatus")
+ 10:30  LeftParen
+ 10:31  Int("2027")
+ 10:35  Comma
+ 10:37  Int("3")
+ 10:38  Comma
+ 10:40  Int("5")
+ 10:41  RightParen
+ 10:42  RightParen
+ 10:43  Newline { blank_line_after: false }
  11:1   RightBrace
  11:2   Newline { blank_line_after: true }
  13:1   Fn
  13:4   LowerIdent("show")
  13:8   LeftParen
- 13:9   LowerIdent("line")
- 13:13  Colon
- 13:15  UpperIdent("Result")
- 13:21  LeftParen
- 13:22  UpperIdent("String")
- 13:28  Comma
- 13:30  UpperIdent("String")
- 13:36  RightParen
- 13:37  RightParen
- 13:39  Arrow
- 13:42  UpperIdent("Unit")
- 13:47  LeftBrace
- 13:48  Newline { blank_line_after: false }
+ 13:9   LowerIdent("console")
+ 13:16  Colon
+ 13:18  UpperIdent("Console")
+ 13:25  Comma
+ 13:27  LowerIdent("line")
+ 13:31  Colon
+ 13:33  UpperIdent("Result")
+ 13:39  LeftParen
+ 13:40  UpperIdent("String")
+ 13:46  Comma
+ 13:48  UpperIdent("String")
+ 13:54  RightParen
+ 13:55  RightParen
+ 13:57  Arrow
+ 13:60  UpperIdent("Unit")
+ 13:65  LeftBrace
+ 13:66  Newline { blank_line_after: false }
  14:3   Match
  14:9   LowerIdent("line")
  14:14  LeftBrace
@@ -99,25 +122,25 @@ description: datesAndTimes/monthArithmetic/main.ifx
  15:8   LowerIdent("text")
  15:12  RightParen
  15:14  Arrow
- 15:17  LowerIdent("io")
- 15:19  ColonColon
- 15:21  LowerIdent("print")
- 15:26  LeftParen
- 15:27  LowerIdent("text")
- 15:31  RightParen
- 15:32  Newline { blank_line_after: false }
+ 15:17  LowerIdent("console")
+ 15:24  Dot
+ 15:25  LowerIdent("print")
+ 15:30  LeftParen
+ 15:31  LowerIdent("text")
+ 15:35  RightParen
+ 15:36  Newline { blank_line_after: false }
  16:5   UpperIdent("Err")
  16:8   LeftParen
  16:9   LowerIdent("reason")
  16:15  RightParen
  16:17  Arrow
- 16:20  LowerIdent("io")
- 16:22  ColonColon
- 16:24  LowerIdent("print")
- 16:29  LeftParen
- 16:30  LowerIdent("reason")
- 16:36  RightParen
- 16:37  Newline { blank_line_after: false }
+ 16:20  LowerIdent("console")
+ 16:27  Dot
+ 16:28  LowerIdent("print")
+ 16:33  LeftParen
+ 16:34  LowerIdent("reason")
+ 16:40  RightParen
+ 16:41  Newline { blank_line_after: false }
  17:3   RightBrace
  17:4   Newline { blank_line_after: false }
  18:1   RightBrace

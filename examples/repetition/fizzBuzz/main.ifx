@@ -1,12 +1,8 @@
-import io
 import list
 
-pub fn main() -> Unit {
-  list::range(1, 16).each(printFizzBuzz)
-}
-
-fn printFizzBuzz(n: Int) -> Unit {
-  io::print(fizzBuzz(n))
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  list::range(1, 16).each(fn(n) { console.print(fizzBuzz(n)) })
 }
 
 fn fizzBuzz(n: Int) -> String {

@@ -3,9 +3,12 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/continueStatement/main.ifx
 ---
 import int @1:1-1:11
-import io @2:1-2:10
-pub fn main() -> Unit @4:1-9:2
-  block @4:23-9:2
+pub fn main(system: System) -> Unit @3:1-9:2
+  block @3:37-9:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let readings @5:3-5:38
       list @5:18-5:38
         int 4 @5:19-5:20
@@ -16,13 +19,22 @@ pub fn main() -> Unit @4:1-9:2
         negate - @5:32-5:34
           int 3 @5:33-5:34
         int 2 @5:36-5:37
-    call @6:3-6:49
+    call @6:3-6:87
       field .each @6:3-6:35
         call @6:3-6:30
           field .filter @6:3-6:18
             name readings @6:3-6:11
           name isPositive @6:19-6:29
-      name printReading @6:36-6:48
+      lambda(n) @6:36-6:86
+        block @6:42-6:86
+          call @6:44-6:84
+            field .print @6:44-6:57
+              name console @6:44-6:51
+            string @6:58-6:83
+              text "reading: "
+              call @6:69-6:81
+                field .toString @6:69-6:79
+                  name n @6:69-6:70
     let squares @7:3-7:65
       call @7:17-7:65
         field .map @7:17-7:48
@@ -35,29 +47,21 @@ pub fn main() -> Unit @4:1-9:2
             binary * @7:57-7:62
               name n @7:57-7:58
               name n @7:61-7:62
-    call @8:3-8:64
-      name io::print @8:3-8:12
-      string @8:13-8:63
+    call @8:3-8:68
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      string @8:17-8:67
         text "squares: "
-        call @8:24-8:61
-          field .join @8:24-8:55
-            call @8:24-8:50
-              field .map @8:24-8:35
-                name squares @8:24-8:31
-              name int::toString @8:36-8:49
-          string @8:56-8:60
+        call @8:28-8:65
+          field .join @8:28-8:59
+            call @8:28-8:54
+              field .map @8:28-8:39
+                name squares @8:28-8:35
+              name int::toString @8:40-8:53
+          string @8:60-8:64
             text ", "
 fn isPositive(n: Int) -> Bool @11:1-13:2
   block @11:31-13:2
     binary > @12:3-12:8
       name n @12:3-12:4
       int 0 @12:7-12:8
-fn printReading(n: Int) -> Unit @15:1-17:2
-  block @15:33-17:2
-    call @16:3-16:39
-      name io::print @16:3-16:12
-      string @16:13-16:38
-        text "reading: "
-        call @16:24-16:36
-          field .toString @16:24-16:34
-            name n @16:24-16:25

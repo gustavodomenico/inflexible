@@ -1,8 +1,7 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let name = "world"
   let year = 2026
-  io::print("Hello, {name}!")
-  io::print("Welcome to inflexible in {year.toString()}.")
+  console.print("Hello, {name}!")
+  console.print("Welcome to inflexible in {year.toString()}.")
 }

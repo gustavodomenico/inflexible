@@ -1,8 +1,8 @@
-import io
 import user
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let u = user::new("Ana", "ana@email.com")
-  io::print(user::contact(u))
-  io::print(greeting)
+  console.print(user::contact(u))
+  console.print(greeting)
 }

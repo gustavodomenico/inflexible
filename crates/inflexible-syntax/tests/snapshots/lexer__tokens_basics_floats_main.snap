@@ -2,231 +2,240 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: basics/floats/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: true }
-  3:1   Pub
-  3:5   Fn
-  3:8   LowerIdent("main")
-  3:12  LeftParen
-  3:13  RightParen
-  3:15  Arrow
-  3:18  UpperIdent("Unit")
-  3:23  LeftBrace
-  3:24  Newline { blank_line_after: false }
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("price")
+  3:13  Equals
+  3:15  Float("19.99")
+  3:20  Newline { blank_line_after: false }
   4:3   Let
-  4:7   LowerIdent("price")
-  4:13  Equals
-  4:15  Float("19.99")
-  4:20  Newline { blank_line_after: false }
+  4:7   LowerIdent("quantity")
+  4:16  Equals
+  4:18  Int("3")
+  4:19  Newline { blank_line_after: false }
   5:3   Let
-  5:7   LowerIdent("quantity")
-  5:16  Equals
-  5:18  Int("3")
-  5:19  Newline { blank_line_after: false }
-  6:3   Let
-  6:7   LowerIdent("total")
-  6:13  Equals
-  6:15  LowerIdent("price")
-  6:21  Star
-  6:23  LowerIdent("quantity")
+  5:7   LowerIdent("total")
+  5:13  Equals
+  5:15  LowerIdent("price")
+  5:21  Star
+  5:23  LowerIdent("quantity")
+  5:31  Dot
+  5:32  LowerIdent("toFloat")
+  5:39  LeftParen
+  5:40  RightParen
+  5:41  Newline { blank_line_after: false }
+  6:3   LowerIdent("console")
+  6:10  Dot
+  6:11  LowerIdent("print")
+  6:16  LeftParen
+  6:17  StringStart
+  6:18  StringText("total: ")
+  6:25  InterpolationStart
+  6:26  LowerIdent("total")
   6:31  Dot
-  6:32  LowerIdent("toFloat")
-  6:39  LeftParen
-  6:40  RightParen
-  6:41  Newline { blank_line_after: false }
-  7:3   LowerIdent("io")
-  7:5   ColonColon
-  7:7   LowerIdent("print")
-  7:12  LeftParen
-  7:13  StringStart
-  7:14  StringText("total: ")
-  7:21  InterpolationStart
-  7:22  LowerIdent("total")
-  7:27  Dot
-  7:28  LowerIdent("toString")
-  7:36  LeftParen
-  7:37  RightParen
-  7:38  InterpolationEnd
-  7:39  StringEnd
-  7:40  RightParen
-  7:41  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("total.round(): ")
-  8:29  InterpolationStart
-  8:30  LowerIdent("total")
-  8:35  Dot
-  8:36  LowerIdent("round")
-  8:41  LeftParen
-  8:42  RightParen
-  8:43  Dot
-  8:44  LowerIdent("toString")
-  8:52  LeftParen
-  8:53  RightParen
-  8:54  InterpolationEnd
-  8:55  StringEnd
-  8:56  RightParen
-  8:57  Newline { blank_line_after: false }
-  9:3   LowerIdent("io")
-  9:5   ColonColon
-  9:7   LowerIdent("print")
-  9:12  LeftParen
-  9:13  StringStart
-  9:14  StringText("total.floor(): ")
-  9:29  InterpolationStart
-  9:30  LowerIdent("total")
-  9:35  Dot
-  9:36  LowerIdent("floor")
-  9:41  LeftParen
-  9:42  RightParen
-  9:43  Dot
-  9:44  LowerIdent("toString")
-  9:52  LeftParen
-  9:53  RightParen
-  9:54  InterpolationEnd
-  9:55  StringEnd
-  9:56  RightParen
-  9:57  Newline { blank_line_after: false }
- 10:3   LowerIdent("io")
- 10:5   ColonColon
- 10:7   LowerIdent("print")
- 10:12  LeftParen
- 10:13  StringStart
- 10:14  StringText("(-2.7).truncate(): ")
- 10:33  InterpolationStart
- 10:34  LeftParen
- 10:35  Minus
- 10:36  Float("2.7")
- 10:39  RightParen
- 10:40  Dot
- 10:41  LowerIdent("truncate")
- 10:49  LeftParen
- 10:50  RightParen
- 10:51  Dot
- 10:52  LowerIdent("toString")
- 10:60  LeftParen
- 10:61  RightParen
- 10:62  InterpolationEnd
- 10:63  StringEnd
- 10:64  RightParen
- 10:65  Newline { blank_line_after: false }
- 11:3   LowerIdent("io")
- 11:5   ColonColon
- 11:7   LowerIdent("print")
- 11:12  LeftParen
- 11:13  StringStart
- 11:14  StringText("(-2.7).floor(): ")
- 11:30  InterpolationStart
- 11:31  LeftParen
- 11:32  Minus
- 11:33  Float("2.7")
- 11:36  RightParen
- 11:37  Dot
- 11:38  LowerIdent("floor")
- 11:43  LeftParen
- 11:44  RightParen
- 11:45  Dot
- 11:46  LowerIdent("toString")
- 11:54  LeftParen
+  6:32  LowerIdent("toString")
+  6:40  LeftParen
+  6:41  RightParen
+  6:42  InterpolationEnd
+  6:43  StringEnd
+  6:44  RightParen
+  6:45  Newline { blank_line_after: false }
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  StringStart
+  7:18  StringText("total.round(): ")
+  7:33  InterpolationStart
+  7:34  LowerIdent("total")
+  7:39  Dot
+  7:40  LowerIdent("round")
+  7:45  LeftParen
+  7:46  RightParen
+  7:47  Dot
+  7:48  LowerIdent("toString")
+  7:56  LeftParen
+  7:57  RightParen
+  7:58  InterpolationEnd
+  7:59  StringEnd
+  7:60  RightParen
+  7:61  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("total.floor(): ")
+  8:33  InterpolationStart
+  8:34  LowerIdent("total")
+  8:39  Dot
+  8:40  LowerIdent("floor")
+  8:45  LeftParen
+  8:46  RightParen
+  8:47  Dot
+  8:48  LowerIdent("toString")
+  8:56  LeftParen
+  8:57  RightParen
+  8:58  InterpolationEnd
+  8:59  StringEnd
+  8:60  RightParen
+  8:61  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("(-2.7).truncate(): ")
+  9:37  InterpolationStart
+  9:38  LeftParen
+  9:39  Minus
+  9:40  Float("2.7")
+  9:43  RightParen
+  9:44  Dot
+  9:45  LowerIdent("truncate")
+  9:53  LeftParen
+  9:54  RightParen
+  9:55  Dot
+  9:56  LowerIdent("toString")
+  9:64  LeftParen
+  9:65  RightParen
+  9:66  InterpolationEnd
+  9:67  StringEnd
+  9:68  RightParen
+  9:69  Newline { blank_line_after: false }
+ 10:3   LowerIdent("console")
+ 10:10  Dot
+ 10:11  LowerIdent("print")
+ 10:16  LeftParen
+ 10:17  StringStart
+ 10:18  StringText("(-2.7).floor(): ")
+ 10:34  InterpolationStart
+ 10:35  LeftParen
+ 10:36  Minus
+ 10:37  Float("2.7")
+ 10:40  RightParen
+ 10:41  Dot
+ 10:42  LowerIdent("floor")
+ 10:47  LeftParen
+ 10:48  RightParen
+ 10:49  Dot
+ 10:50  LowerIdent("toString")
+ 10:58  LeftParen
+ 10:59  RightParen
+ 10:60  InterpolationEnd
+ 10:61  StringEnd
+ 10:62  RightParen
+ 10:63  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("sqrt of 2: ")
+ 11:29  InterpolationStart
+ 11:30  LowerIdent("describe")
+ 11:38  LeftParen
+ 11:39  Float("2.0")
+ 11:42  Dot
+ 11:43  LowerIdent("squareRoot")
+ 11:53  LeftParen
+ 11:54  RightParen
  11:55  RightParen
  11:56  InterpolationEnd
  11:57  StringEnd
  11:58  RightParen
  11:59  Newline { blank_line_after: false }
- 12:3   LowerIdent("io")
- 12:5   ColonColon
- 12:7   LowerIdent("print")
- 12:12  LeftParen
- 12:13  StringStart
- 12:14  StringText("sqrt of 2: ")
- 12:25  InterpolationStart
- 12:26  LowerIdent("describe")
- 12:34  LeftParen
- 12:35  Float("2.0")
- 12:38  Dot
- 12:39  LowerIdent("squareRoot")
- 12:49  LeftParen
- 12:50  RightParen
- 12:51  RightParen
- 12:52  InterpolationEnd
- 12:53  StringEnd
- 12:54  RightParen
- 12:55  Newline { blank_line_after: false }
- 13:3   LowerIdent("io")
- 13:5   ColonColon
- 13:7   LowerIdent("print")
- 13:12  LeftParen
- 13:13  StringStart
- 13:14  StringText("sqrt of -1: ")
- 13:26  InterpolationStart
- 13:27  LowerIdent("describe")
- 13:35  LeftParen
- 13:36  LeftParen
- 13:37  Minus
- 13:38  Float("1.0")
- 13:41  RightParen
- 13:42  Dot
- 13:43  LowerIdent("squareRoot")
- 13:53  LeftParen
- 13:54  RightParen
- 13:55  RightParen
- 13:56  InterpolationEnd
- 13:57  StringEnd
- 13:58  RightParen
- 13:59  Newline { blank_line_after: false }
- 14:1   RightBrace
- 14:2   Newline { blank_line_after: true }
- 16:1   Comment("A negative square root is an Err, not NaN.")
- 16:46  Newline { blank_line_after: false }
- 17:1   Fn
- 17:4   LowerIdent("describe")
- 17:12  LeftParen
- 17:13  LowerIdent("root")
- 17:17  Colon
- 17:19  UpperIdent("Result")
- 17:25  LeftParen
- 17:26  UpperIdent("Float")
- 17:31  Comma
- 17:33  UpperIdent("String")
- 17:39  RightParen
- 17:40  RightParen
- 17:42  Arrow
- 17:45  UpperIdent("String")
- 17:52  LeftBrace
- 17:53  Newline { blank_line_after: false }
- 18:3   Match
- 18:9   LowerIdent("root")
- 18:14  LeftBrace
- 18:15  Newline { blank_line_after: false }
- 19:5   UpperIdent("Ok")
- 19:7   LeftParen
- 19:8   LowerIdent("x")
- 19:9   RightParen
- 19:11  Arrow
- 19:14  LowerIdent("x")
- 19:15  Dot
- 19:16  LowerIdent("toString")
- 19:24  LeftParen
- 19:25  RightParen
- 19:26  Newline { blank_line_after: false }
- 20:5   UpperIdent("Err")
- 20:8   LeftParen
- 20:9   LowerIdent("reason")
- 20:15  RightParen
- 20:17  Arrow
- 20:20  StringStart
- 20:21  StringText("error: ")
- 20:28  InterpolationStart
- 20:29  LowerIdent("reason")
- 20:35  InterpolationEnd
- 20:36  StringEnd
- 20:37  Newline { blank_line_after: false }
- 21:3   RightBrace
- 21:4   Newline { blank_line_after: false }
- 22:1   RightBrace
- 22:2   Newline { blank_line_after: false }
- 23:1   Eof
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  StringText("sqrt of -1: ")
+ 12:30  InterpolationStart
+ 12:31  LowerIdent("describe")
+ 12:39  LeftParen
+ 12:40  LeftParen
+ 12:41  Minus
+ 12:42  Float("1.0")
+ 12:45  RightParen
+ 12:46  Dot
+ 12:47  LowerIdent("squareRoot")
+ 12:57  LeftParen
+ 12:58  RightParen
+ 12:59  RightParen
+ 12:60  InterpolationEnd
+ 12:61  StringEnd
+ 12:62  RightParen
+ 12:63  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Comment("A negative square root is an Err, not NaN.")
+ 15:46  Newline { blank_line_after: false }
+ 16:1   Fn
+ 16:4   LowerIdent("describe")
+ 16:12  LeftParen
+ 16:13  LowerIdent("root")
+ 16:17  Colon
+ 16:19  UpperIdent("Result")
+ 16:25  LeftParen
+ 16:26  UpperIdent("Float")
+ 16:31  Comma
+ 16:33  UpperIdent("String")
+ 16:39  RightParen
+ 16:40  RightParen
+ 16:42  Arrow
+ 16:45  UpperIdent("String")
+ 16:52  LeftBrace
+ 16:53  Newline { blank_line_after: false }
+ 17:3   Match
+ 17:9   LowerIdent("root")
+ 17:14  LeftBrace
+ 17:15  Newline { blank_line_after: false }
+ 18:5   UpperIdent("Ok")
+ 18:7   LeftParen
+ 18:8   LowerIdent("x")
+ 18:9   RightParen
+ 18:11  Arrow
+ 18:14  LowerIdent("x")
+ 18:15  Dot
+ 18:16  LowerIdent("toString")
+ 18:24  LeftParen
+ 18:25  RightParen
+ 18:26  Newline { blank_line_after: false }
+ 19:5   UpperIdent("Err")
+ 19:8   LeftParen
+ 19:9   LowerIdent("reason")
+ 19:15  RightParen
+ 19:17  Arrow
+ 19:20  StringStart
+ 19:21  StringText("error: ")
+ 19:28  InterpolationStart
+ 19:29  LowerIdent("reason")
+ 19:35  InterpolationEnd
+ 19:36  StringEnd
+ 19:37  Newline { blank_line_after: false }
+ 20:3   RightBrace
+ 20:4   Newline { blank_line_after: false }
+ 21:1   RightBrace
+ 21:2   Newline { blank_line_after: false }
+ 22:1   Eof

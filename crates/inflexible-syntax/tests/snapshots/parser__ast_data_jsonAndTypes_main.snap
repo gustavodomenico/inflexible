@@ -2,56 +2,64 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: data/jsonAndTypes/main.ifx
 ---
-import io @1:1-1:10
-import json @2:1-2:12
-import user @3:1-3:12
-pub fn main() -> Unit @5:1-16:2
-  block @5:23-16:2
-    let inputs @6:3-14:4
-      list @6:16-14:4
-        string @7:5-7:78
+import json @1:1-1:12
+import user @2:1-2:12
+pub fn main(system: System) -> Unit @4:1-15:2
+  block @4:37-15:2
+    let inputs @5:3-13:4
+      list @5:16-13:4
+        string @6:5-6:78
           text "{\"name\": \"Ana\", \"age\": 30, \"address\": {\"city\": \"Lisbon\"}}"
-        string @8:5-8:98
+        string @7:5-7:98
           text "{\"name\": \"Bia\", \"age\": 25, \"email\": \"b@x.pt\", \"address\": {\"city\": \"Rio\"}}"
-        string @9:5-9:95
+        string @8:5-8:95
           text "{\"name\": \"Gil\", \"age\": 52, \"address\": {\"city\": \"Faro\", \"zip\": \"8000\"}}"
-        string @10:5-10:78
+        string @9:5-9:78
           text "{\"name\": \"Caio\", \"age\": -1, \"address\": {\"city\": \"Sines\"}}"
-        string @11:5-11:73
+        string @10:5-10:73
           text "{\"name\": \"Duda\", \"age\": 41, \"address\": {\"city\": \"\"}}"
-        string @12:5-12:82
+        string @11:5-11:82
           text "{\"name\": \"Eva\", \"age\": \"old\", \"address\": {\"city\": \"Braga\"}}"
-        string @13:5-13:29
+        string @12:5-12:29
           text "{\"name\": \"Filipe\""
-    call @15:3-15:22
-      field .each @15:3-15:14
-        name inputs @15:3-15:9
-      name handle @15:15-15:21
-fn handle(text: String) -> Unit @18:1-23:2
-  block @18:33-23:2
-    match @19:3-22:4
-      call @19:9-19:19
-        name read @19:9-19:13
-        name text @19:14-19:18
-      arm Ok(u) -> @20:5-20:43
-        call @20:14-20:43
-          name io::print @20:14-20:23
-          call @20:24-20:42
-            name json::serialize @20:24-20:39
-            name u @20:40-20:41
-      arm Err(reason) -> @21:5-21:48
-        call @21:20-21:48
-          name io::print @21:20-21:29
-          string @21:30-21:47
+    call @14:3-14:59
+      field .each @14:3-14:14
+        name inputs @14:3-14:9
+      lambda(text) @14:15-14:58
+        block @14:24-14:58
+          call @14:26-14:56
+            name handle @14:26-14:32
+            call @14:33-14:49
+              field .console @14:33-14:47
+                name system @14:33-14:39
+            name text @14:51-14:55
+fn handle(console: Console, text: String) -> Unit @17:1-22:2
+  block @17:51-22:2
+    match @18:3-21:4
+      call @18:9-18:19
+        name read @18:9-18:13
+        name text @18:14-18:18
+      arm Ok(u) -> @19:5-19:47
+        call @19:14-19:47
+          field .print @19:14-19:27
+            name console @19:14-19:21
+          call @19:28-19:46
+            name json::serialize @19:28-19:43
+            name u @19:44-19:45
+      arm Err(reason) -> @20:5-20:52
+        call @20:20-20:52
+          field .print @20:20-20:33
+            name console @20:20-20:27
+          string @20:34-20:51
             text "error: "
-            name reason @21:39-21:45
-fn read(text: String) -> Result(User, String) @25:1-28:2
-  block @25:47-28:2
-    let document @26:3-26:36
-      try ? @26:18-26:36
-        call @26:18-26:35
-          name json::parse @26:18-26:29
-          name text @26:30-26:34
-    call @27:3-27:27
-      name user::fromJson @27:3-27:17
-      name document @27:18-27:26
+            name reason @20:43-20:49
+fn read(text: String) -> Result(User, String) @24:1-27:2
+  block @24:47-27:2
+    let document @25:3-25:36
+      try ? @25:18-25:36
+        call @25:18-25:35
+          name json::parse @25:18-25:29
+          name text @25:30-25:34
+    call @26:3-26:27
+      name user::fromJson @26:3-26:17
+      name document @26:18-26:26

@@ -1,15 +1,11 @@
-import io
 import shape
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
   let total = shapes.fold(0.0, fn(acc, s) { acc + s.area() })
-  shapes.each(printName)
-  io::print("total area: {total.toString()}")
-}
-
-fn printName(s: Shape) -> Unit {
-  io::print(name(s))
+  shapes.each(fn(s) { console.print(name(s)) })
+  console.print("total area: {total.toString()}")
 }
 
 fn name(s: Shape) -> String {

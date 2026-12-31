@@ -3,79 +3,90 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: datesAndTimes/calendarDates/main.ifx
 ---
 import date @1:1-1:12
-import io @2:1-2:10
-import weekday @3:1-3:15
-pub fn main() -> Unit @5:1-14:2
-  block @5:23-14:2
+import weekday @2:1-2:15
+pub fn main(system: System) -> Unit @4:1-14:2
+  block @4:37-14:2
+    let console @5:3-5:33
+      call @5:17-5:33
+        field .console @5:17-5:31
+          name system @5:17-5:23
     match @6:3-9:4
       call @6:9-6:31
         name date::new @6:9-6:18
         int 2026 @6:19-6:23
         int 2 @6:25-6:26
         int 30 @6:28-6:30
-      arm Ok(d) -> @7:5-7:25
-        call @7:14-7:25
+      arm Ok(d) -> @7:5-7:34
+        call @7:14-7:34
           name describe @7:14-7:22
-          name d @7:23-7:24
-      arm Err(reason) -> @8:5-8:53
-        call @8:20-8:53
-          name io::print @8:20-8:29
-          string @8:30-8:52
+          name console @7:23-7:30
+          name d @7:32-7:33
+      arm Err(reason) -> @8:5-8:57
+        call @8:20-8:57
+          field .print @8:20-8:33
+            name console @8:20-8:27
+          string @8:34-8:56
             text "2026-02-30: "
-            name reason @8:44-8:50
+            name reason @8:48-8:54
     match @10:3-13:4
       call @10:9-10:32
         name date::new @10:9-10:18
         int 2026 @10:19-10:23
         int 12 @10:25-10:27
         int 26 @10:29-10:31
-      arm Ok(d) -> @11:5-11:25
-        call @11:14-11:25
+      arm Ok(d) -> @11:5-11:34
+        call @11:14-11:34
           name describe @11:14-11:22
-          name d @11:23-11:24
-      arm Err(reason) -> @12:5-12:37
-        call @12:20-12:37
-          name io::print @12:20-12:29
-          name reason @12:30-12:36
-fn describe(d: Date) -> Unit @17:1-22:2
+          name console @11:23-11:30
+          name d @11:32-11:33
+      arm Err(reason) -> @12:5-12:41
+        call @12:20-12:41
+          field .print @12:20-12:33
+            name console @12:20-12:27
+          name reason @12:34-12:40
+fn describe(console: Console, d: Date) -> Unit @17:1-22:2
   doc "Fields are read like those of any record; addDays crosses months and years."
-  block @17:30-22:2
-    call @18:3-18:92
-      name io::print @18:3-18:12
-      string @18:13-18:91
+  block @17:48-22:2
+    call @18:3-18:96
+      field .print @18:3-18:16
+        name console @18:3-18:10
+      string @18:17-18:95
         text "day "
-        call @18:19-18:35
-          field .toString @18:19-18:33
-            field .day @18:19-18:24
-              name d @18:19-18:20
+        call @18:23-18:39
+          field .toString @18:23-18:37
+            field .day @18:23-18:28
+              name d @18:23-18:24
         text ", month "
-        call @18:45-18:63
-          field .toString @18:45-18:61
-            field .month @18:45-18:52
-              name d @18:45-18:46
+        call @18:49-18:67
+          field .toString @18:49-18:65
+            field .month @18:49-18:56
+              name d @18:49-18:50
         text ", year "
-        call @18:72-18:89
-          field .toString @18:72-18:87
-            field .year @18:72-18:78
-              name d @18:72-18:73
-    call @19:3-19:22
-      name io::print @19:3-19:12
-      call @19:13-19:21
-        name dayOf @19:13-19:18
-        name d @19:19-19:20
-    call @20:3-20:33
-      name io::print @20:3-20:12
-      call @20:13-20:32
-        name dayOf @20:13-20:18
-        call @20:19-20:31
-          field .addDays @20:19-20:28
-            name d @20:19-20:20
-          int 2 @20:29-20:30
-    call @21:3-21:26
-      name io::print @21:3-21:12
-      call @21:13-21:25
-        name countdown @21:13-21:22
-        name d @21:23-21:24
+        call @18:76-18:93
+          field .toString @18:76-18:91
+            field .year @18:76-18:82
+              name d @18:76-18:77
+    call @19:3-19:26
+      field .print @19:3-19:16
+        name console @19:3-19:10
+      call @19:17-19:25
+        name dayOf @19:17-19:22
+        name d @19:23-19:24
+    call @20:3-20:37
+      field .print @20:3-20:16
+        name console @20:3-20:10
+      call @20:17-20:36
+        name dayOf @20:17-20:22
+        call @20:23-20:35
+          field .addDays @20:23-20:32
+            name d @20:23-20:24
+          int 2 @20:33-20:34
+    call @21:3-21:30
+      field .print @21:3-21:16
+        name console @21:3-21:10
+      call @21:17-21:29
+        name countdown @21:17-21:26
+        name d @21:27-21:28
 fn dayOf(d: Date) -> String @25:1-28:2
   doc "toString gives the name of the day; a match decides something from it."
   block @25:29-28:2

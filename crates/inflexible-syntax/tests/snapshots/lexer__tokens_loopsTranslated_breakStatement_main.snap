@@ -2,243 +2,252 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: loopsTranslated/breakStatement/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("io")
-  1:10  Newline { blank_line_after: true }
-  3:1   Pub
-  3:5   Fn
-  3:8   LowerIdent("main")
-  3:12  LeftParen
-  3:13  RightParen
-  3:15  Arrow
-  3:18  UpperIdent("Unit")
-  3:23  LeftBrace
-  3:24  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("names")
-  4:13  Equals
-  4:15  LeftBracket
-  4:16  StringStart
-  4:17  StringText("Ana")
-  4:20  StringEnd
-  4:21  Comma
-  4:23  StringStart
-  4:24  StringText("Bruno")
-  4:29  StringEnd
-  4:30  Comma
-  4:32  StringStart
-  4:33  StringText("Beatriz")
-  4:40  StringEnd
-  4:41  Comma
-  4:43  StringStart
-  4:44  StringText("Carla")
-  4:49  StringEnd
-  4:50  RightBracket
-  4:51  Newline { blank_line_after: false }
-  5:3   LowerIdent("io")
-  5:5   ColonColon
-  5:7   LowerIdent("print")
-  5:12  LeftParen
-  5:13  LowerIdent("firstWith")
-  5:22  LeftParen
-  5:23  LowerIdent("names")
-  5:28  Comma
-  5:30  StringStart
-  5:31  StringText("B")
-  5:32  StringEnd
-  5:33  RightParen
-  5:34  RightParen
-  5:35  Newline { blank_line_after: false }
-  6:3   LowerIdent("io")
-  6:5   ColonColon
-  6:7   LowerIdent("print")
-  6:12  LeftParen
-  6:13  LowerIdent("firstWith")
-  6:22  LeftParen
-  6:23  LowerIdent("names")
-  6:28  Comma
-  6:30  StringStart
-  6:31  StringText("Z")
-  6:32  StringEnd
-  6:33  RightParen
-  6:34  RightParen
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("names")
+  3:13  Equals
+  3:15  LeftBracket
+  3:16  StringStart
+  3:17  StringText("Ana")
+  3:20  StringEnd
+  3:21  Comma
+  3:23  StringStart
+  3:24  StringText("Bruno")
+  3:29  StringEnd
+  3:30  Comma
+  3:32  StringStart
+  3:33  StringText("Beatriz")
+  3:40  StringEnd
+  3:41  Comma
+  3:43  StringStart
+  3:44  StringText("Carla")
+  3:49  StringEnd
+  3:50  RightBracket
+  3:51  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  LowerIdent("firstWith")
+  4:26  LeftParen
+  4:27  LowerIdent("names")
+  4:32  Comma
+  4:34  StringStart
+  4:35  StringText("B")
+  4:36  StringEnd
+  4:37  RightParen
+  4:38  RightParen
+  4:39  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  LowerIdent("firstWith")
+  5:26  LeftParen
+  5:27  LowerIdent("names")
+  5:32  Comma
+  5:34  StringStart
+  5:35  StringText("Z")
+  5:36  StringEnd
+  5:37  RightParen
+  5:38  RightParen
+  5:39  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("prices")
+  6:14  Equals
+  6:16  LeftBracket
+  6:17  Int("20")
+  6:19  Comma
+  6:21  Int("15")
+  6:23  Comma
+  6:25  Int("10")
+  6:27  Comma
+  6:29  Int("30")
+  6:31  Comma
+  6:33  Int("5")
+  6:34  RightBracket
   6:35  Newline { blank_line_after: false }
-  7:3   Let
-  7:7   LowerIdent("prices")
-  7:14  Equals
-  7:16  LeftBracket
-  7:17  Int("20")
-  7:19  Comma
-  7:21  Int("15")
-  7:23  Comma
-  7:25  Int("10")
-  7:27  Comma
-  7:29  Int("30")
-  7:31  Comma
-  7:33  Int("5")
-  7:34  RightBracket
-  7:35  Newline { blank_line_after: false }
-  8:3   LowerIdent("io")
-  8:5   ColonColon
-  8:7   LowerIdent("print")
-  8:12  LeftParen
-  8:13  StringStart
-  8:14  StringText("items within a budget of 50: ")
-  8:43  InterpolationStart
-  8:44  LowerIdent("countWithin")
-  8:55  LeftParen
-  8:56  LowerIdent("prices")
-  8:62  Comma
-  8:64  Int("50")
-  8:66  Comma
-  8:68  Int("0")
-  8:69  RightParen
-  8:70  Dot
-  8:71  LowerIdent("toString")
-  8:79  LeftParen
-  8:80  RightParen
-  8:81  InterpolationEnd
-  8:82  StringEnd
-  8:83  RightParen
-  8:84  Newline { blank_line_after: false }
-  9:1   RightBrace
-  9:2   Newline { blank_line_after: true }
- 11:1   Fn
- 11:4   LowerIdent("firstWith")
- 11:13  LeftParen
- 11:14  LowerIdent("names")
- 11:19  Colon
- 11:21  UpperIdent("List")
- 11:25  LeftParen
- 11:26  UpperIdent("String")
- 11:32  RightParen
- 11:33  Comma
- 11:35  LowerIdent("prefix")
- 11:41  Colon
- 11:43  UpperIdent("String")
- 11:49  RightParen
- 11:51  Arrow
- 11:54  UpperIdent("String")
- 11:61  LeftBrace
- 11:62  Newline { blank_line_after: false }
- 12:3   Match
- 12:9   LowerIdent("names")
- 12:14  Dot
- 12:15  LowerIdent("find")
- 12:19  LeftParen
- 12:20  Fn
- 12:22  LeftParen
- 12:23  LowerIdent("name")
- 12:27  RightParen
- 12:29  LeftBrace
- 12:31  LowerIdent("name")
- 12:35  Dot
- 12:36  LowerIdent("hasPrefix")
- 12:45  LeftParen
- 12:46  LowerIdent("prefix")
- 12:52  RightParen
- 12:54  RightBrace
- 12:55  RightParen
- 12:57  LeftBrace
- 12:58  Newline { blank_line_after: false }
- 13:5   UpperIdent("Some")
- 13:9   LeftParen
- 13:10  LowerIdent("found")
- 13:15  RightParen
- 13:17  Arrow
- 13:20  StringStart
- 13:21  StringText("first name starting with ")
- 13:46  InterpolationStart
- 13:47  LowerIdent("prefix")
- 13:53  InterpolationEnd
- 13:54  StringText(": ")
- 13:56  InterpolationStart
- 13:57  LowerIdent("found")
- 13:62  InterpolationEnd
- 13:63  StringEnd
- 13:64  Newline { blank_line_after: false }
- 14:5   UpperIdent("None")
- 14:10  Arrow
- 14:13  StringStart
- 14:14  StringText("no name starts with ")
- 14:34  InterpolationStart
- 14:35  LowerIdent("prefix")
- 14:41  InterpolationEnd
- 14:42  StringEnd
- 14:43  Newline { blank_line_after: false }
- 15:3   RightBrace
- 15:4   Newline { blank_line_after: false }
- 16:1   RightBrace
- 16:2   Newline { blank_line_after: true }
- 18:1   Comment("Takes prices in order while they fit; the first one that does not fit ends the recursion.")
- 18:93  Newline { blank_line_after: false }
- 19:1   Fn
- 19:4   LowerIdent("countWithin")
- 19:15  LeftParen
- 19:16  LowerIdent("prices")
- 19:22  Colon
- 19:24  UpperIdent("List")
- 19:28  LeftParen
- 19:29  UpperIdent("Int")
- 19:32  RightParen
- 19:33  Comma
- 19:35  LowerIdent("budget")
- 19:41  Colon
- 19:43  UpperIdent("Int")
- 19:46  Comma
- 19:48  LowerIdent("count")
- 19:53  Colon
- 19:55  UpperIdent("Int")
- 19:58  RightParen
- 19:60  Arrow
- 19:63  UpperIdent("Int")
- 19:67  LeftBrace
- 19:68  Newline { blank_line_after: false }
- 20:3   Match
- 20:9   LowerIdent("prices")
- 20:16  LeftBrace
- 20:17  Newline { blank_line_after: false }
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  StringStart
+  7:18  StringText("items within a budget of 50: ")
+  7:47  InterpolationStart
+  7:48  LowerIdent("countWithin")
+  7:59  LeftParen
+  7:60  LowerIdent("prices")
+  7:66  Comma
+  7:68  Int("50")
+  7:70  Comma
+  7:72  Int("0")
+  7:73  RightParen
+  7:74  Dot
+  7:75  LowerIdent("toString")
+  7:83  LeftParen
+  7:84  RightParen
+  7:85  InterpolationEnd
+  7:86  StringEnd
+  7:87  RightParen
+  7:88  Newline { blank_line_after: false }
+  8:1   RightBrace
+  8:2   Newline { blank_line_after: true }
+ 10:1   Fn
+ 10:4   LowerIdent("firstWith")
+ 10:13  LeftParen
+ 10:14  LowerIdent("names")
+ 10:19  Colon
+ 10:21  UpperIdent("List")
+ 10:25  LeftParen
+ 10:26  UpperIdent("String")
+ 10:32  RightParen
+ 10:33  Comma
+ 10:35  LowerIdent("prefix")
+ 10:41  Colon
+ 10:43  UpperIdent("String")
+ 10:49  RightParen
+ 10:51  Arrow
+ 10:54  UpperIdent("String")
+ 10:61  LeftBrace
+ 10:62  Newline { blank_line_after: false }
+ 11:3   Match
+ 11:9   LowerIdent("names")
+ 11:14  Dot
+ 11:15  LowerIdent("find")
+ 11:19  LeftParen
+ 11:20  Fn
+ 11:22  LeftParen
+ 11:23  LowerIdent("name")
+ 11:27  RightParen
+ 11:29  LeftBrace
+ 11:31  LowerIdent("name")
+ 11:35  Dot
+ 11:36  LowerIdent("hasPrefix")
+ 11:45  LeftParen
+ 11:46  LowerIdent("prefix")
+ 11:52  RightParen
+ 11:54  RightBrace
+ 11:55  RightParen
+ 11:57  LeftBrace
+ 11:58  Newline { blank_line_after: false }
+ 12:5   UpperIdent("Some")
+ 12:9   LeftParen
+ 12:10  LowerIdent("found")
+ 12:15  RightParen
+ 12:17  Arrow
+ 12:20  StringStart
+ 12:21  StringText("first name starting with ")
+ 12:46  InterpolationStart
+ 12:47  LowerIdent("prefix")
+ 12:53  InterpolationEnd
+ 12:54  StringText(": ")
+ 12:56  InterpolationStart
+ 12:57  LowerIdent("found")
+ 12:62  InterpolationEnd
+ 12:63  StringEnd
+ 12:64  Newline { blank_line_after: false }
+ 13:5   UpperIdent("None")
+ 13:10  Arrow
+ 13:13  StringStart
+ 13:14  StringText("no name starts with ")
+ 13:34  InterpolationStart
+ 13:35  LowerIdent("prefix")
+ 13:41  InterpolationEnd
+ 13:42  StringEnd
+ 13:43  Newline { blank_line_after: false }
+ 14:3   RightBrace
+ 14:4   Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Comment("Takes prices in order while they fit; the first one that does not fit ends the recursion.")
+ 17:93  Newline { blank_line_after: false }
+ 18:1   Fn
+ 18:4   LowerIdent("countWithin")
+ 18:15  LeftParen
+ 18:16  LowerIdent("prices")
+ 18:22  Colon
+ 18:24  UpperIdent("List")
+ 18:28  LeftParen
+ 18:29  UpperIdent("Int")
+ 18:32  RightParen
+ 18:33  Comma
+ 18:35  LowerIdent("budget")
+ 18:41  Colon
+ 18:43  UpperIdent("Int")
+ 18:46  Comma
+ 18:48  LowerIdent("count")
+ 18:53  Colon
+ 18:55  UpperIdent("Int")
+ 18:58  RightParen
+ 18:60  Arrow
+ 18:63  UpperIdent("Int")
+ 18:67  LeftBrace
+ 18:68  Newline { blank_line_after: false }
+ 19:3   Match
+ 19:9   LowerIdent("prices")
+ 19:16  LeftBrace
+ 19:17  Newline { blank_line_after: false }
+ 20:5   LeftBracket
+ 20:6   RightBracket
+ 20:8   Arrow
+ 20:11  LowerIdent("count")
+ 20:16  Newline { blank_line_after: false }
  21:5   LeftBracket
- 21:6   RightBracket
- 21:8   Arrow
- 21:11  LowerIdent("count")
- 21:16  Newline { blank_line_after: false }
- 22:5   LeftBracket
- 22:6   LowerIdent("price")
- 22:11  Comma
- 22:13  DotDot
- 22:15  LowerIdent("rest")
- 22:19  RightBracket
- 22:21  Arrow
- 22:24  Match
- 22:30  LowerIdent("price")
- 22:36  LessEqual
- 22:39  LowerIdent("budget")
- 22:46  LeftBrace
- 22:47  Newline { blank_line_after: false }
- 23:7   UpperIdent("True")
- 23:12  Arrow
- 23:15  LowerIdent("countWithin")
- 23:26  LeftParen
- 23:27  LowerIdent("rest")
- 23:31  Comma
- 23:33  LowerIdent("budget")
- 23:40  Minus
- 23:42  LowerIdent("price")
- 23:47  Comma
- 23:49  LowerIdent("count")
- 23:55  Plus
- 23:57  Int("1")
- 23:58  RightParen
- 23:59  Newline { blank_line_after: false }
- 24:7   UpperIdent("False")
- 24:13  Arrow
- 24:16  LowerIdent("count")
- 24:21  Newline { blank_line_after: false }
- 25:5   RightBrace
- 25:6   Newline { blank_line_after: false }
- 26:3   RightBrace
- 26:4   Newline { blank_line_after: false }
- 27:1   RightBrace
- 27:2   Newline { blank_line_after: false }
- 28:1   Eof
+ 21:6   LowerIdent("price")
+ 21:11  Comma
+ 21:13  DotDot
+ 21:15  LowerIdent("rest")
+ 21:19  RightBracket
+ 21:21  Arrow
+ 21:24  Match
+ 21:30  LowerIdent("price")
+ 21:36  LessEqual
+ 21:39  LowerIdent("budget")
+ 21:46  LeftBrace
+ 21:47  Newline { blank_line_after: false }
+ 22:7   UpperIdent("True")
+ 22:12  Arrow
+ 22:15  LowerIdent("countWithin")
+ 22:26  LeftParen
+ 22:27  LowerIdent("rest")
+ 22:31  Comma
+ 22:33  LowerIdent("budget")
+ 22:40  Minus
+ 22:42  LowerIdent("price")
+ 22:47  Comma
+ 22:49  LowerIdent("count")
+ 22:55  Plus
+ 22:57  Int("1")
+ 22:58  RightParen
+ 22:59  Newline { blank_line_after: false }
+ 23:7   UpperIdent("False")
+ 23:13  Arrow
+ 23:16  LowerIdent("count")
+ 23:21  Newline { blank_line_after: false }
+ 24:5   RightBrace
+ 24:6   Newline { blank_line_after: false }
+ 25:3   RightBrace
+ 25:4   Newline { blank_line_after: false }
+ 26:1   RightBrace
+ 26:2   Newline { blank_line_after: false }
+ 27:1   Eof

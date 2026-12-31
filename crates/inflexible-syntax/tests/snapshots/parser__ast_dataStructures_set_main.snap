@@ -2,10 +2,13 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: dataStructures/set/main.ifx
 ---
-import io @1:1-1:10
-import set @2:1-2:11
-pub fn main() -> Unit @4:1-13:2
-  block @4:23-13:2
+import set @1:1-1:11
+pub fn main(system: System) -> Unit @3:1-13:2
+  block @3:37-13:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let alice @5:3-5:57
       call @5:15-5:57
         name set::fromList @5:15-5:28
@@ -28,68 +31,74 @@ pub fn main() -> Unit @4:1-13:2
             text "haskell"
           string @6:46-6:52
             text "rust"
-    call @7:3-7:65
-      name io::print @7:3-7:12
-      string @7:13-7:64
+    call @7:3-7:69
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:68
         text "alice knows "
-        call @7:27-7:52
-          field .toString @7:27-7:50
-            call @7:27-7:41
-              field .length @7:27-7:39
-                name alice @7:27-7:32
+        call @7:31-7:56
+          field .toString @7:31-7:54
+            call @7:31-7:45
+              field .length @7:31-7:43
+                name alice @7:31-7:36
         text " languages"
-    call @8:3-8:58
-      name io::print @8:3-8:12
-      string @8:13-8:57
+    call @8:3-8:62
+      field .print @8:3-8:16
+        name console @8:3-8:10
+      string @8:17-8:61
         text "alice knows elm: "
-        call @8:32-8:55
-          name yesNo @8:32-8:37
-          call @8:38-8:54
-            field .has @8:38-8:47
-              name alice @8:38-8:43
-            string @8:48-8:53
+        call @8:36-8:59
+          name yesNo @8:36-8:41
+          call @8:42-8:58
+            field .has @8:42-8:51
+              name alice @8:42-8:47
+            string @8:52-8:57
               text "elm"
-    call @9:3-9:66
-      name io::print @9:3-9:12
-      string @9:13-9:65
+    call @9:3-9:70
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      string @9:17-9:69
         text "alice knows haskell: "
-        call @9:36-9:63
-          name yesNo @9:36-9:41
-          call @9:42-9:62
-            field .has @9:42-9:51
-              name alice @9:42-9:47
-            string @9:52-9:61
+        call @9:40-9:67
+          name yesNo @9:40-9:45
+          call @9:46-9:66
+            field .has @9:46-9:55
+              name alice @9:46-9:51
+            string @9:56-9:65
               text "haskell"
-    call @10:3-10:50
-      name io::print @10:3-10:12
-      string @10:13-10:49
+    call @10:3-10:54
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      string @10:17-10:53
         text "together: "
-        call @10:25-10:47
-          name show @10:25-10:29
-          call @10:30-10:46
-            field .union @10:30-10:41
-              name alice @10:30-10:35
-            name bob @10:42-10:45
-    call @11:3-11:53
-      name io::print @11:3-11:12
-      string @11:13-11:52
+        call @10:29-10:51
+          name show @10:29-10:33
+          call @10:34-10:50
+            field .union @10:34-10:45
+              name alice @10:34-10:39
+            name bob @10:46-10:49
+    call @11:3-11:57
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:56
         text "both: "
-        call @11:21-11:50
-          name show @11:21-11:25
-          call @11:26-11:49
-            field .intersection @11:26-11:44
-              name alice @11:26-11:31
-            name bob @11:45-11:48
-    call @12:3-12:57
-      name io::print @12:3-12:12
-      string @12:13-12:56
+        call @11:25-11:54
+          name show @11:25-11:29
+          call @11:30-11:53
+            field .intersection @11:30-11:48
+              name alice @11:30-11:35
+            name bob @11:49-11:52
+    call @12:3-12:61
+      field .print @12:3-12:16
+        name console @12:3-12:10
+      string @12:17-12:60
         text "only alice: "
-        call @12:27-12:54
-          name show @12:27-12:31
-          call @12:32-12:53
-            field .difference @12:32-12:48
-              name alice @12:32-12:37
-            name bob @12:49-12:52
+        call @12:31-12:58
+          name show @12:31-12:35
+          call @12:36-12:57
+            field .difference @12:36-12:52
+              name alice @12:36-12:41
+            name bob @12:53-12:56
 fn show(languages: Set(String)) -> String @15:1-17:2
   block @15:43-17:2
     call @16:3-16:32

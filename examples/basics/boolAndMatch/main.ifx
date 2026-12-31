@@ -1,13 +1,12 @@
-import io
-
-pub fn main() -> Unit {
-  io::print("age 8: {ticket(8, False)}")
-  io::print("age 30: {ticket(30, False)}")
-  io::print("age 30, student: {ticket(30, True)}")
-  io::print("age 70, student: {ticket(70, True)}")
-  io::print("age 17: {driving(17, False)}")
-  io::print("age 40: {driving(40, False)}")
-  io::print("age 40, suspended: {driving(40, True)}")
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print("age 8: {ticket(8, False)}")
+  console.print("age 30: {ticket(30, False)}")
+  console.print("age 30, student: {ticket(30, True)}")
+  console.print("age 70, student: {ticket(70, True)}")
+  console.print("age 17: {driving(17, False)}")
+  console.print("age 40: {driving(40, False)}")
+  console.print("age 40, suspended: {driving(40, True)}")
 }
 
 // Two subjects at once replace nested ifs. Arms are tried from top to bottom.

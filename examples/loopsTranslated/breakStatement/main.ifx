@@ -1,11 +1,10 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let names = ["Ana", "Bruno", "Beatriz", "Carla"]
-  io::print(firstWith(names, "B"))
-  io::print(firstWith(names, "Z"))
+  console.print(firstWith(names, "B"))
+  console.print(firstWith(names, "Z"))
   let prices = [20, 15, 10, 30, 5]
-  io::print("items within a budget of 50: {countWithin(prices, 50, 0).toString()}")
+  console.print("items within a budget of 50: {countWithin(prices, 50, 0).toString()}")
 }
 
 fn firstWith(names: List(String), prefix: String) -> String {

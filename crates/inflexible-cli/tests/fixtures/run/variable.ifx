@@ -1,0 +1,15 @@
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let env = system.env()
+  match env.args().at(0) {
+    Some(name) -> show(console, env, name)
+    None -> console.print("usage: variable <name>")
+  }
+}
+
+fn show(console: Console, env: Env, name: String) -> Unit {
+  match env.variable(name) {
+    Some(value) -> console.print("{name} is {value}")
+    None -> console.print("{name} is not set")
+  }
+}

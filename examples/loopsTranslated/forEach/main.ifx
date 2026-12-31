@@ -1,10 +1,5 @@
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let names = ["Ana", "Bruno", "Carla"]
-  names.each(greet)
-}
-
-fn greet(name: String) -> Unit {
-  io::print("Hello, {name}!")
+  names.each(fn(name) { console.print("Hello, {name}!") })
 }

@@ -28,17 +28,17 @@ fn natives_call_closures_and_function_values() {
     let source = "\
 import entry
 import int
-import io
 import order
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let offset = 10
   let shifted = [1, 2, 3].map(fn(x) { x + offset })
-  shifted.map(int::toString).each(io::print)
+  shifted.map(int::toString).each(fn(line) { console.print(line) })
   let sorted = [3, 1, 2].sort(int::compare)
-  io::print(sorted.fold(0, fn(acc, x) { acc * 10 + x }).toString())
-  io::print(describe(1.compare(2)))
-  io::print(key(entry::new(\"k\", 1)))
+  console.print(sorted.fold(0, fn(acc, x) { acc * 10 + x }).toString())
+  console.print(describe(1.compare(2)))
+  console.print(key(entry::new(\"k\", 1)))
 }
 
 fn describe(o: Order) -> String {
@@ -63,11 +63,10 @@ fn key(e: Entry(String, Int)) -> String {
 #[test]
 fn errors_inside_callbacks_point_at_the_lambda() {
     let source = "\
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let xs = [1, 0].map(fn(x) { 10 / x })
-  io::print(xs.length().toString())
+  console.print(xs.length().toString())
 }
 ";
     let (_, result) = run(source, &RunOptions::default());
@@ -82,13 +81,13 @@ pub fn main() -> Unit {
 fn native_errors_point_at_the_call() {
     let source = "\
 import date
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match date::new(9999, 12, 31) {
     Ok(last) -> {
       let next = last.addDays(1)
-      io::print(next.toString())
+      console.print(next.toString())
     }
     Err(_) -> Unit
   }
@@ -109,10 +108,9 @@ pub fn main() -> Unit {
 #[test]
 fn recursion_through_natives_counts_depth() {
     let source = "\
-import io
-
-pub fn main() -> Unit {
-  io::print(depth(1000).toString())
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(depth(1000).toString())
 }
 
 fn depth(n: Int) -> Int {
@@ -146,17 +144,16 @@ fn on_small_stack<T: Send + 'static>(task: impl FnOnce() -> T + Send + 'static) 
 #[test]
 fn recursion_through_list_functions_uses_no_native_stack() {
     let source = "\
-import io
-
-pub fn main() -> Unit {
-  io::print(viaMap(200_000, [1]).toString())
-  io::print(viaFold(10_000).toString())
-  io::print(viaFilter(10_000).length().toString())
-  io::print(viaFind(10_000).withDefault(-1).toString())
-  io::print(viaOption(10_000).withDefault(-1).toString())
-  io::print(viaResult(10_000).withDefault(-1).toString())
-  io::print(viaErrorCode(10_000).toString())
-  viaEach(10_000)
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(viaMap(200_000, [1]).toString())
+  console.print(viaFold(10_000).toString())
+  console.print(viaFilter(10_000).length().toString())
+  console.print(viaFind(10_000).withDefault(-1).toString())
+  console.print(viaOption(10_000).withDefault(-1).toString())
+  console.print(viaResult(10_000).withDefault(-1).toString())
+  console.print(viaErrorCode(10_000).toString())
+  viaEach(console, 10_000)
 }
 
 // The same list at every level: a new one would take a few kilobytes per level.
@@ -216,10 +213,10 @@ fn viaErrorCode(n: Int) -> Int {
   }
 }
 
-fn viaEach(n: Int) -> Unit {
+fn viaEach(console: Console, n: Int) -> Unit {
   match n {
-    0 -> io::print(\"bottom\")
-    _ -> [n].each(fn(x) { viaEach(x - 1) })
+    0 -> console.print(\"bottom\")
+    _ -> [n].each(fn(x) { viaEach(console, x - 1) })
   }
 }
 ";
@@ -240,24 +237,24 @@ fn list_functions_run_by_the_interpreter_behave_as_the_natives() {
         // Results, including empty lists and the early exit of `find`.
         "\
 import int
-import io
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let xs = [3, 1, 4, 1, 5]
-  io::print(xs.map(fn(x) { x * 2 }).map(int::toString).join(\" \"))
-  io::print(xs.map(twice).filter(isEven).length().toString())
-  io::print(xs.find(fn(x) { x > 3 }).withDefault(0).toString())
-  io::print(xs.find(fn(x) { x > 9 }).withDefault(0).toString())
-  io::print(xs.fold(0, fn(acc, x) { acc * 10 + x }).toString())
-  io::print(xs.fold(100, int::max).toString())
-  io::print([].map(twice).length().toString())
-  io::print(Some(2).map(twice).withDefault(0).toString())
-  io::print(None.map(twice).withDefault(0).toString())
-  io::print(Ok(2).map(twice).withDefault(0).toString())
-  io::print(Err(\"no\").map(twice).withDefault(0).toString())
-  io::print(errorOf(Err(2).mapError(twice)).toString())
-  io::print(errorOf(Ok(2).mapError(twice)).toString())
-  xs.each(fn(x) { io::print(x.toString()) })
+  console.print(xs.map(fn(x) { x * 2 }).map(int::toString).join(\" \"))
+  console.print(xs.map(twice).filter(isEven).length().toString())
+  console.print(xs.find(fn(x) { x > 3 }).withDefault(0).toString())
+  console.print(xs.find(fn(x) { x > 9 }).withDefault(0).toString())
+  console.print(xs.fold(0, fn(acc, x) { acc * 10 + x }).toString())
+  console.print(xs.fold(100, int::max).toString())
+  console.print([].map(twice).length().toString())
+  console.print(Some(2).map(twice).withDefault(0).toString())
+  console.print(None.map(twice).withDefault(0).toString())
+  console.print(Ok(2).map(twice).withDefault(0).toString())
+  console.print(Err(\"no\").map(twice).withDefault(0).toString())
+  console.print(errorOf(Err(2).mapError(twice)).toString())
+  console.print(errorOf(Ok(2).mapError(twice)).toString())
+  xs.each(fn(x) { console.print(x.toString()) })
 }
 
 fn twice(x: Int) -> Int {
@@ -280,11 +277,10 @@ fn errorOf(r: Result(Int, Int)) -> Int {
 ",
         // `?` inside a callback returns from the callback.
         "\
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let found = [1, 2, 3].map(half)
-  io::print(found.map(fn(o) { o.withDefault(-1).toString() }).join(\",\"))
+  console.print(found.map(fn(o) { o.withDefault(-1).toString() }).join(\",\"))
 }
 
 fn half(x: Int) -> Option(Int) {
@@ -301,10 +297,9 @@ fn check(x: Int) -> Option(Int) {
 ",
         // A fatal error inside a callback, after some output.
         "\
-import io
-
-pub fn main() -> Unit {
-  [2, 1, 0].each(fn(x) { io::print((10 / x).toString()) })
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  [2, 1, 0].each(fn(x) { console.print((10 / x).toString()) })
 }
 ",
     ];
@@ -338,11 +333,10 @@ pub fn main() -> Unit {
 fn nested_native_callbacks_are_limited() {
     // `sort` calls its comparison natively: sorting inside the comparison nests callbacks.
     let source = "\
-import io
-
-pub fn main() -> Unit {
-  io::print(depth(150).toString())
-  io::print(depth(300).toString())
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(depth(150).toString())
+  console.print(depth(300).toString())
 }
 
 // The comparison sorts again, one level down (and ignores the result).
@@ -374,25 +368,25 @@ fn pairs_zip_indexed_take_while_drop_while_and_padding() {
     let source = "\
 import date
 import int
-import io
 import pair
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let names = [\"Ana\", \"Bruno\", \"Carla\"]
   let scores = [7, 12, 103, 99]
-  names.zip(scores).map(row).each(io::print)
-  names.indexed().each(fn(p) { io::print(\"{p.first.toString()}: {p.second}\") })
+  names.zip(scores).map(row).each(fn(line) { console.print(line) })
+  names.indexed().each(fn(p) { console.print(\"{p.first.toString()}: {p.second}\") })
   let limit = 50
-  io::print(show(scores.takeWhile(fn(n) { n < limit })))
-  io::print(show(scores.dropWhile(fn(n) { n < limit })))
-  io::print(show(scores.takeWhile(fn(n) { n > limit })))
-  io::print(show(scores.dropWhile(fn(n) { n > 0 })))
-  io::print(\"{names.zip([]).length().toString()} {[].indexed().length().toString()}\")
-  io::print(describe(pair::new(\"x\", 1)))
-  io::print(\"[{\"ab\".padStart(7, \"-=\")}] [{\"ab\".padEnd(1, \"-\")}] [{\"ab\".padEnd(4, \"\")}]\")
+  console.print(show(scores.takeWhile(fn(n) { n < limit })))
+  console.print(show(scores.dropWhile(fn(n) { n < limit })))
+  console.print(show(scores.takeWhile(fn(n) { n > limit })))
+  console.print(show(scores.dropWhile(fn(n) { n > 0 })))
+  console.print(\"{names.zip([]).length().toString()} {[].indexed().length().toString()}\")
+  console.print(describe(pair::new(\"x\", 1)))
+  console.print(\"[{\"ab\".padStart(7, \"-=\")}] [{\"ab\".padEnd(1, \"-\")}] [{\"ab\".padEnd(4, \"\")}]\")
   match date::new(2026, 12, 31) {
-    Ok(d) -> io::print(d.weekday().toString())
-    Err(reason) -> io::print(reason)
+    Ok(d) -> console.print(d.weekday().toString())
+    Err(reason) -> console.print(reason)
   }
 }
 
@@ -436,11 +430,10 @@ Thursday
 #[test]
 fn errors_inside_take_while_point_at_the_lambda() {
     let source = "\
-import io
-
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   let xs = [1, 0].takeWhile(fn(x) { 10 / x > 0 })
-  io::print(xs.length().toString())
+  console.print(xs.length().toString())
 }
 ";
     let (_, result) = run(source, &RunOptions::default());

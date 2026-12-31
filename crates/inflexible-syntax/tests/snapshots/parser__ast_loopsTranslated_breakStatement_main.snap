@@ -2,94 +2,100 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/breakStatement/main.ifx
 ---
-import io @1:1-1:10
-pub fn main() -> Unit @3:1-9:2
-  block @3:23-9:2
-    let names @4:3-4:51
-      list @4:15-4:51
-        string @4:16-4:21
+pub fn main(system: System) -> Unit @1:1-8:2
+  block @1:37-8:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let names @3:3-3:51
+      list @3:15-3:51
+        string @3:16-3:21
           text "Ana"
-        string @4:23-4:30
+        string @3:23-3:30
           text "Bruno"
-        string @4:32-4:41
+        string @3:32-3:41
           text "Beatriz"
-        string @4:43-4:50
+        string @3:43-3:50
           text "Carla"
-    call @5:3-5:35
-      name io::print @5:3-5:12
-      call @5:13-5:34
-        name firstWith @5:13-5:22
-        name names @5:23-5:28
-        string @5:30-5:33
+    call @4:3-4:39
+      field .print @4:3-4:16
+        name console @4:3-4:10
+      call @4:17-4:38
+        name firstWith @4:17-4:26
+        name names @4:27-4:32
+        string @4:34-4:37
           text "B"
-    call @6:3-6:35
-      name io::print @6:3-6:12
-      call @6:13-6:34
-        name firstWith @6:13-6:22
-        name names @6:23-6:28
-        string @6:30-6:33
+    call @5:3-5:39
+      field .print @5:3-5:16
+        name console @5:3-5:10
+      call @5:17-5:38
+        name firstWith @5:17-5:26
+        name names @5:27-5:32
+        string @5:34-5:37
           text "Z"
-    let prices @7:3-7:35
-      list @7:16-7:35
-        int 20 @7:17-7:19
-        int 15 @7:21-7:23
-        int 10 @7:25-7:27
-        int 30 @7:29-7:31
-        int 5 @7:33-7:34
-    call @8:3-8:84
-      name io::print @8:3-8:12
-      string @8:13-8:83
+    let prices @6:3-6:35
+      list @6:16-6:35
+        int 20 @6:17-6:19
+        int 15 @6:21-6:23
+        int 10 @6:25-6:27
+        int 30 @6:29-6:31
+        int 5 @6:33-6:34
+    call @7:3-7:88
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:87
         text "items within a budget of 50: "
-        call @8:44-8:81
-          field .toString @8:44-8:79
-            call @8:44-8:70
-              name countWithin @8:44-8:55
-              name prices @8:56-8:62
-              int 50 @8:64-8:66
-              int 0 @8:68-8:69
-fn firstWith(names: List(String), prefix: String) -> String @11:1-16:2
-  block @11:61-16:2
-    match @12:3-15:4
-      call @12:9-12:56
-        field .find @12:9-12:19
-          name names @12:9-12:14
-        lambda(name) @12:20-12:55
-          block @12:29-12:55
-            call @12:31-12:53
-              field .hasPrefix @12:31-12:45
-                name name @12:31-12:35
-              name prefix @12:46-12:52
-      arm Some(found) -> @13:5-13:64
-        string @13:20-13:64
+        call @7:48-7:85
+          field .toString @7:48-7:83
+            call @7:48-7:74
+              name countWithin @7:48-7:59
+              name prices @7:60-7:66
+              int 50 @7:68-7:70
+              int 0 @7:72-7:73
+fn firstWith(names: List(String), prefix: String) -> String @10:1-15:2
+  block @10:61-15:2
+    match @11:3-14:4
+      call @11:9-11:56
+        field .find @11:9-11:19
+          name names @11:9-11:14
+        lambda(name) @11:20-11:55
+          block @11:29-11:55
+            call @11:31-11:53
+              field .hasPrefix @11:31-11:45
+                name name @11:31-11:35
+              name prefix @11:46-11:52
+      arm Some(found) -> @12:5-12:64
+        string @12:20-12:64
           text "first name starting with "
-          name prefix @13:47-13:53
+          name prefix @12:47-12:53
           text ": "
-          name found @13:57-13:62
-      arm None -> @14:5-14:43
-        string @14:13-14:43
+          name found @12:57-12:62
+      arm None -> @13:5-13:43
+        string @13:13-13:43
           text "no name starts with "
-          name prefix @14:35-14:41
-fn countWithin(prices: List(Int), budget: Int, count: Int) -> Int @19:1-27:2
+          name prefix @13:35-13:41
+fn countWithin(prices: List(Int), budget: Int, count: Int) -> Int @18:1-26:2
   doc "Takes prices in order while they fit; the first one that does not fit ends the recursion."
-  block @19:67-27:2
-    match @20:3-26:4
-      name prices @20:9-20:15
-      arm [] -> @21:5-21:16
-        name count @21:11-21:16
-      arm [price, ..rest] -> @22:5-25:6
-        match @22:24-25:6
-          binary <= @22:30-22:45
-            name price @22:30-22:35
-            name budget @22:39-22:45
-          arm True -> @23:7-23:59
-            call @23:15-23:59
-              name countWithin @23:15-23:26
-              name rest @23:27-23:31
-              binary - @23:33-23:47
-                name budget @23:33-23:39
-                name price @23:42-23:47
-              binary + @23:49-23:58
-                name count @23:49-23:54
-                int 1 @23:57-23:58
-          arm False -> @24:7-24:21
-            name count @24:16-24:21
+  block @18:67-26:2
+    match @19:3-25:4
+      name prices @19:9-19:15
+      arm [] -> @20:5-20:16
+        name count @20:11-20:16
+      arm [price, ..rest] -> @21:5-24:6
+        match @21:24-24:6
+          binary <= @21:30-21:45
+            name price @21:30-21:35
+            name budget @21:39-21:45
+          arm True -> @22:7-22:59
+            call @22:15-22:59
+              name countWithin @22:15-22:26
+              name rest @22:27-22:31
+              binary - @22:33-22:47
+                name budget @22:33-22:39
+                name price @22:42-22:47
+              binary + @22:49-22:58
+                name count @22:49-22:54
+                int 1 @22:57-22:58
+          arm False -> @23:7-23:21
+            name count @23:16-23:21

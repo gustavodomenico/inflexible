@@ -57,7 +57,7 @@ pub(crate) fn read(value: &Value) -> Result<TimeZone, Fatal> {
     lookup(name).ok_or_else(|| Fatal::new(format!("time zone {name} is no longer available")))
 }
 
-/// The zone called `name`, or UTC when the database does not know it: what `clock::zone`
+/// The zone called `name`, or UTC when the database does not know it: what `clock.zone()`
 /// returns for the zone a host reports.
 pub(crate) fn named_or_utc(name: &str) -> Value {
     match lookup(name) {

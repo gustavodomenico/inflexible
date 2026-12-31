@@ -3,7 +3,8 @@
 - Status: accepted; replaced in part by [0016](0016-resolution-in-the-types-crate.md) (where
   loading and resolution live, natives referenced by index) and by
   [0019](0019-interpreter-frames-on-the-heap.md) (tail calls and the depth limit: frames on the
-  heap, one limit for every host)
+  heap, one limit for every host) and in part by [0027](0027-effects-and-resources.md) (the host is
+  reached through capability values, not free functions)
 - Date: 2026-12-30
 
 ## Context

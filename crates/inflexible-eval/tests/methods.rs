@@ -218,11 +218,11 @@ fn methods_cannot_be_called_as_functions() {
 import circle
 import list
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   let a = list::length([1, 2])
   let b = circle::describe(circle::new(1))
   let c = list::map([1], fn(x) { x })
-  Unit
+  system.console().print(\"\")
 }
 ";
     let errors = errors(&[("main.ifx", main), ("circle.ifx", CIRCLE)]);
@@ -275,10 +275,11 @@ pub fn texts() -> List(String) {
 #[test]
 fn unknown_methods_are_compile_errors() {
     let main = "\
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
   let a = [1].lenght()
   let b = \"x\".print()
-  Unit
+  let c = \"x\".range()
+  system.console().print(\"\")
 }
 ";
     let errors = errors(&[("main.ifx", main)]);
@@ -288,7 +289,11 @@ pub fn main() -> Unit {
     );
     assert_error(
         &errors,
-        "`String` has no method `print` | `io::print` does not take a receiver: write `io::print(...)`",
+        "`String` has no method `print` | `print` is a method of `Console`",
+    );
+    assert_error(
+        &errors,
+        "`String` has no method `range` | `list::range` does not take a receiver: write `list::range(...)`",
     );
 }
 
@@ -310,8 +315,8 @@ fn secret(c: Circle) -> Int {
     let main = "\
 import circle
 
-pub fn main() -> Int {
-  circle::new(1).secret()
+pub fn main(system: System) -> Unit {
+  system.console().print(circle::new(1).secret().toString())
 }
 ";
     let errors = errors(&[("main.ifx", main), ("circle.ifx", circle)]);

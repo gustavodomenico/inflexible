@@ -1,10 +1,10 @@
 import config
-import io
 import resource
 
-pub fn main() -> Unit {
+pub fn main(system: System) -> Unit {
+  let console = system.console()
   match config::fromResource(resource::load("config.yaml")) {
-    Ok(c) -> io::print("{c.name} listens on {c.port.toString()}")
-    Err(e) -> io::print(e)
+    Ok(c) -> console.print("{c.name} listens on {c.port.toString()}")
+    Err(e) -> console.print(e)
   }
 }

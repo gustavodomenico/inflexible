@@ -2,10 +2,13 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: types/records/main.ifx
 ---
-import io @1:1-1:10
-import user @2:1-2:12
-pub fn main() -> Unit @4:1-7:2
-  block @4:23-7:2
+import user @1:1-1:12
+pub fn main(system: System) -> Unit @3:1-7:2
+  block @3:37-7:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
     let inputs @5:3-5:69
       list @5:16-5:69
         string @5:17-5:39
@@ -16,25 +19,32 @@ pub fn main() -> Unit @4:1-7:2
           text "Caio;abc"
         string @5:63-5:68
           text ";40"
-    call @6:3-6:22
+    call @6:3-6:50
       field .each @6:3-6:14
         name inputs @6:3-6:9
-      name handle @6:15-6:21
-fn handle(line: String) -> Unit @9:1-14:2
-  block @9:33-14:2
+      lambda(line) @6:15-6:49
+        block @6:24-6:49
+          call @6:26-6:47
+            name handle @6:26-6:32
+            name console @6:33-6:40
+            name line @6:42-6:46
+fn handle(console: Console, line: String) -> Unit @9:1-14:2
+  block @9:51-14:2
     match @10:3-13:4
       call @10:9-10:31
         name user::fromString @10:9-10:25
         name line @10:26-10:30
-      arm Ok(u) -> @11:5-11:36
-        call @11:14-11:36
-          name io::print @11:14-11:23
-          call @11:24-11:35
-            field .contact @11:24-11:33
-              name u @11:24-11:25
-      arm Err(reason) -> @12:5-12:48
-        call @12:20-12:48
-          name io::print @12:20-12:29
-          string @12:30-12:47
+      arm Ok(u) -> @11:5-11:40
+        call @11:14-11:40
+          field .print @11:14-11:27
+            name console @11:14-11:21
+          call @11:28-11:39
+            field .contact @11:28-11:37
+              name u @11:28-11:29
+      arm Err(reason) -> @12:5-12:52
+        call @12:20-12:52
+          field .print @12:20-12:33
+            name console @12:20-12:27
+          string @12:34-12:51
             text "error: "
-            name reason @12:39-12:45
+            name reason @12:43-12:49

@@ -122,10 +122,13 @@ const STDLIB: Record<string, StdlibModule> = {
   },
   zone: { functions: ["fromName"], methods: [], constants: ["utc"] },
   weekday: { functions: [], methods: ["toString"] },
-  clock: { functions: ["now", "zone"], methods: [] },
-  io: { functions: ["print", "readLine"], methods: [] },
-  file: { functions: ["read", "write"], methods: [] },
-  env: { functions: ["args", "variable"], methods: [] },
+  // The capabilities (decision 0027): methods of `System`, `Console`, `Files`, `Env` and
+  // `Clock`, which are prelude types. `main` receives the `System`; there is no free function.
+  system: { functions: [], methods: ["console", "files", "env", "clock"] },
+  console: { functions: [], methods: ["print", "readLine"] },
+  files: { functions: [], methods: ["read", "write"] },
+  env: { functions: [], methods: ["args", "variable"] },
+  clock: { functions: [], methods: ["now", "zone"] },
   json: {
     functions: ["parse", "serialize", "decode"],
     methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
@@ -134,7 +137,7 @@ const STDLIB: Record<string, StdlibModule> = {
     functions: ["load", "decode"],
     methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
   },
-  test: { functions: ["equal"], methods: [] },
+  test: { functions: ["equal", "system"], methods: [] },
 };
 
 /** Every stdlib method name, with the modules that define it (for `value.` completion). */
@@ -148,7 +151,21 @@ const METHODS: ReadonlyMap<string, readonly string[]> = (() => {
   return methods;
 })();
 
-const PRELUDE = ["Int", "Float", "Bool", "String", "List", "Option", "Result", "Unit"];
+const PRELUDE = [
+  "Int",
+  "Float",
+  "Bool",
+  "String",
+  "List",
+  "Option",
+  "Result",
+  "Unit",
+  "System",
+  "Console",
+  "Files",
+  "Env",
+  "Clock",
+];
 const PRELUDE_CONSTRUCTORS = ["True", "False", "Some", "None", "Ok", "Err", "Unit"];
 
 const languageConfiguration: monaco.languages.LanguageConfiguration = {

@@ -108,9 +108,9 @@ impl Module {
 
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&Module] = &[
-    &CLOCK, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILE, &FLOAT, &INSTANT, &INT, &IO, &JSON,
-    &LIST, &OPTION, &ORDER, &PAIR, &RESOURCE, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY,
-    &ZONE,
+    &CLOCK, &CONSOLE, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILES, &FLOAT, &INSTANT, &INT, &JSON,
+    &LIST, &OPTION, &ORDER, &PAIR, &RESOURCE, &RESULT, &SET, &STRING, &SYSTEM, &TEST, &TIME,
+    &WEEKDAY, &ZONE,
 ];
 
 /// The stdlib module imported as `name` and its index in [`MODULES`], if any.
@@ -167,6 +167,11 @@ pub const PRELUDE_TYPES: &[Type] = &[
     },
 ];
 
+/// The capabilities (decision 0027): prelude types without constructors, so no program can build
+/// one; only the host (through `main`, or `test::system()` in tests) makes them. Each has a
+/// stdlib module of the same name, in lowercase, that holds its methods.
+pub const CAPABILITIES: &[&str] = &["System", "Console", "Files", "Env", "Clock"];
+
 /// A function called as `module::name(...)`.
 const fn function(name: &'static str, arity: usize, signature: &'static str) -> Function {
     Function {
@@ -192,11 +197,24 @@ const fn method(name: &'static str, arity: usize, signature: &'static str) -> Fu
     }
 }
 
+/// The methods of `Clock`, a capability (decision 0027).
 pub static CLOCK: Module = Module {
     name: "clock",
     functions: &[
-        function("now", 0, "fn() -> Instant"),
-        function("zone", 0, "fn() -> Zone"),
+        method("now", 1, "fn(Clock) -> Instant"),
+        method("zone", 1, "fn(Clock) -> Zone"),
+    ],
+    constants: &[],
+    types: &[],
+    tests_only: false,
+};
+
+/// The methods of `Console`, a capability (decision 0027).
+pub static CONSOLE: Module = Module {
+    name: "console",
+    functions: &[
+        method("print", 2, "fn(Console, String) -> Unit"),
+        method("readLine", 1, "fn(Console) -> Option(String)"),
     ],
     constants: &[],
     types: &[],
@@ -277,22 +295,28 @@ pub static ENTRY: Module = Module {
     tests_only: false,
 };
 
+/// The methods of `Env`, a capability (decision 0027).
 pub static ENV: Module = Module {
     name: "env",
     functions: &[
-        function("args", 0, "fn() -> List(String)"),
-        function("variable", 1, "fn(String) -> Option(String)"),
+        method("args", 1, "fn(Env) -> List(String)"),
+        method("variable", 2, "fn(Env, String) -> Option(String)"),
     ],
     constants: &[],
     types: &[],
     tests_only: false,
 };
 
-pub static FILE: Module = Module {
-    name: "file",
+/// The methods of `Files`, a capability (decision 0027).
+pub static FILES: Module = Module {
+    name: "files",
     functions: &[
-        function("read", 1, "fn(String) -> Result(String, String)"),
-        function("write", 2, "fn(String, String) -> Result(Unit, String)"),
+        method("read", 2, "fn(Files, String) -> Result(String, String)"),
+        method(
+            "write",
+            3,
+            "fn(Files, String, String) -> Result(Unit, String)",
+        ),
     ],
     constants: &[],
     types: &[],
@@ -351,17 +375,6 @@ pub static INT: Module = Module {
         method("max", 2, "fn(Int, Int) -> Int"),
         method("power", 2, "fn(Int, Int) -> Result(Int, String)"),
         method("compare", 2, "fn(Int, Int) -> Order"),
-    ],
-    constants: &[],
-    types: &[],
-    tests_only: false,
-};
-
-pub static IO: Module = Module {
-    name: "io",
-    functions: &[
-        function("print", 1, "fn(String) -> Unit"),
-        function("readLine", 0, "fn() -> Option(String)"),
     ],
     constants: &[],
     types: &[],
@@ -571,9 +584,27 @@ pub static STRING: Module = Module {
     tests_only: false,
 };
 
+/// The methods of `System`, the capability `main` receives (decision 0027). Each one hands over
+/// a narrower capability.
+pub static SYSTEM: Module = Module {
+    name: "system",
+    functions: &[
+        method("console", 1, "fn(System) -> Console"),
+        method("files", 1, "fn(System) -> Files"),
+        method("env", 1, "fn(System) -> Env"),
+        method("clock", 1, "fn(System) -> Clock"),
+    ],
+    constants: &[],
+    types: &[],
+    tests_only: false,
+};
+
 pub static TEST: Module = Module {
     name: "test",
-    functions: &[function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"])],
+    functions: &[
+        function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"]),
+        function("system", 0, "fn() -> System"),
+    ],
     constants: &[],
     types: &[],
     tests_only: true,

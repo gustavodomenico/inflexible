@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedMainSystem
+---
+main.ifx:1:13: `main` receives a `System` but never uses `system`
+   | pub fn main(system: System) -> Unit {
+   |             ^^^^^^ never used
+   = help: a program that touches nothing outside itself has nothing observable to do: take a capability from `system`, as in `let console = system.console()` and then `console.print("hello")` (SPEC 4.10)
