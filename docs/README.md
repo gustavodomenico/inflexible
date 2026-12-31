@@ -151,7 +151,7 @@ static site: the compiler and the interpreter run in the browser as WebAssembly.
 ```sh
 cd playground
 npm install
-npm run dev      # serves http://localhost:5173/playground/
+npm run dev      # serves http://localhost:5173/ (landing page) and /playground/
 npm run build    # bundles into playground/dist
 ```
 
