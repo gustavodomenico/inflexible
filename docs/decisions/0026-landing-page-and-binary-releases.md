@@ -36,12 +36,10 @@ The site is served by Firebase Hosting from `playground/dist` and deployed by
   3. three or four ideas, each with a short example: one way (canonical formatting checked by the
      compiler, no `if` or loops), immutable and statically typed, errors as values, runs in the
      browser;
-  4. a "same task, many ways in other languages, one way here" comparison;
-  5. links to Examples, Exercises (when they exist), the SPEC, the decisions and the roadmap;
-  6. an honest status: experimental, what works today and what is planned;
-  7. a footer with GitHub and the license.
+  4. links to Examples, Exercises (when they exist), the SPEC, the decisions and the roadmap;
+  5. a footer with GitHub and the license.
 - **Same look as the playground**: the green mark with the white x, the same colors and a
-  monospace font for code, light and dark.
+  monospace font for code. Dark only, like the playground (a light theme was tried and dropped).
 - **Sharing**: title, description and Open Graph and Twitter tags using
   `docs/images/social-preview.png`; `sitemap.xml` and `robots.txt`.
 
