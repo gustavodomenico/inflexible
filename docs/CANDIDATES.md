@@ -43,6 +43,21 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 - **What would decide it:** how often a chain breaks because of a helper in real programs. Until
   then, a `let` names each step.
 
+### Methods as values (bound methods)
+
+- **Problem:** a method is only called as `receiver.method(args)`, and passed as a value it takes
+  the module prefix (`xs.map(int::toString)`, decision 0015). A method whose receiver is not the
+  element cannot be passed: `xs.each(console.print)` is an error, and the one way is a lambda,
+  `xs.each(fn(x) { console.print(x) })`.
+- **Proposal:** allow a bound method as a value, so `console.print` means "the function that
+  prints on this console".
+- **Costs:** a second spelling for the same call (`console.print` and the lambda), against "one
+  way only"; `x.name` would be a field or a method, which decision 0015 avoided by forbidding a
+  method with the name of a field; the forwarding-lambda rule (0021) would have to flag the
+  lambda in the cases the bound method replaces.
+- **What would decide it:** how often real programs wrap a capability call in a lambda that only
+  forwards its argument.
+
 ### `decode` as a method
 
 - **Problem:** `json::decode(j)` and `resource::decode(r)` are called with the module prefix,
@@ -94,9 +109,10 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   `.ifx` source. A second way to run a program has to keep the same behavior as the first.
   Other backends stay possible and are not planned: C, Cranelift, LLVM, WebAssembly, or an
   `inflexible build` that bundles the interpreter with the program.
-- **What would decide it:** an experiment on recursion (tail calls, the 2,000,000 nested calls of
-  the interpreter, cost per call), and the first program that needs the speed or a single
-  executable, such as a web server.
+- **What would decide it:** the first program that needs the speed or a single executable, such
+  as a web server. The experiment on recursion is done: tail calls and the interpreter's
+  2,000,000 nested calls are reachable, and the open cost is the arbitrary-precision `Int` and
+  how values are boxed ([experiments/rust-recursion](experiments/rust-recursion/README.md)).
 
 ### Packages and external dependencies
 
@@ -115,6 +131,16 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   its own bugs.
 - **What would decide it:** after the Rust code generator, or if natives become hard to keep in sync with
   their declarations.
+
+### Mocks for capabilities
+
+- **Problem:** a test cannot ask for a fake file system, environment, console or clock. It
+  gets the real ones, except the clock, which is fixed (decision 0027).
+- **Proposal:** a test-only way to substitute capabilities, to be decided in its own ADR
+  together with fake databases.
+- **Costs:** capabilities have no public constructor (SPEC 4.6), so fakes need a rule for who may
+  build one and how a program under test receives it.
+- **What would decide it:** the first test that needs a fake file system or a fake `Postgres`.
 
 ## Rejected
 
