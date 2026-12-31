@@ -79,6 +79,52 @@
         </div>
       </section>
 
+      <section id="install" aria-labelledby="install-title">
+        <div class="wrap">
+          <h2 id="install-title">Install</h2>
+          <p class="lead">
+            One binary, <code>inflexible</code>, that runs, tests, checks and formats programs.
+            Nothing else to install.
+          </p>
+          <div class="columns">
+            <div>
+              <h3>Download</h3>
+              <p class="actions">
+                <a id="download-button" class="button primary" href="https://github.com/gustavodomenico/inflexible/releases/latest">Download from GitHub Releases</a>
+              </p>
+              <p id="download-status" class="note" role="status">
+                Binaries for macOS, Linux and Windows are on the
+                <a href="https://github.com/gustavodomenico/inflexible/releases">releases page</a>.
+              </p>
+              <details id="other-platforms">
+                <summary>Other platforms</summary>
+                <ul id="platform-list">
+                  <li><a href="https://github.com/gustavodomenico/inflexible/releases">Releases page</a></li>
+                </ul>
+              </details>
+              <p class="note">
+                The binaries are not signed yet, so macOS (Gatekeeper) and Windows (SmartScreen)
+                may warn about a file downloaded in a browser; the command on the right avoids
+                the macOS warning, and you can check the SHA256SUMS file of the release.
+              </p>
+            </div>
+            <div>
+              <h3>One line (macOS and Linux)</h3>
+              <pre><code>curl -fsSL https://inflexible.dev/install.sh | sh</code></pre>
+              <p class="note">
+                It checks the SHA-256 of the download and installs into
+                <code>~/.local/bin</code> (set <code>INFLEXIBLE_INSTALL_DIR</code> to change it),
+                without <code>sudo</code>. Read the
+                <a href="/install.sh">script</a> first if you like.
+              </p>
+              <h3>With Rust</h3>
+              <pre><code>cargo install --git https://github.com/gustavodomenico/inflexible inflexible-cli</code></pre>
+              <p class="note">Then <code>inflexible --version</code> and <code>inflexible run main.ifx</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section aria-labelledby="program-title">
         <div class="wrap">
           <h2 id="program-title">A real program</h2>
@@ -271,51 +317,6 @@ ax4: error: bad width: "a" is not an integer</code></pre>
         </div>
       </section>
 
-      <section id="install" aria-labelledby="install-title">
-        <div class="wrap">
-          <h2 id="install-title">Install</h2>
-          <p class="lead">
-            One binary, <code>inflexible</code>, that runs, tests, checks and formats programs.
-            Nothing else to install.
-          </p>
-          <div class="columns">
-            <div>
-              <h3>Download</h3>
-              <p class="actions">
-                <a id="download-button" class="button primary" href="https://github.com/gustavodomenico/inflexible/releases/latest">Download from GitHub Releases</a>
-              </p>
-              <p id="download-status" class="note" role="status">
-                Binaries for macOS, Linux and Windows are on the
-                <a href="https://github.com/gustavodomenico/inflexible/releases">releases page</a>.
-              </p>
-              <details id="other-platforms">
-                <summary>Other platforms</summary>
-                <ul id="platform-list">
-                  <li><a href="https://github.com/gustavodomenico/inflexible/releases">Releases page</a></li>
-                </ul>
-              </details>
-              <p class="note">
-                The binaries are not signed yet, so macOS (Gatekeeper) and Windows (SmartScreen)
-                may warn about a file downloaded in a browser; the command on the right avoids
-                the macOS warning, and you can check the SHA256SUMS file of the release.
-              </p>
-            </div>
-            <div>
-              <h3>One line (macOS and Linux)</h3>
-              <pre><code>curl -fsSL https://inflexible.dev/install.sh | sh</code></pre>
-              <p class="note">
-                It checks the SHA-256 of the download and installs into
-                <code>~/.local/bin</code> (set <code>INFLEXIBLE_INSTALL_DIR</code> to change it),
-                without <code>sudo</code>. Read the
-                <a href="/install.sh">script</a> first if you like.
-              </p>
-              <h3>With Rust</h3>
-              <pre><code>cargo install --git https://github.com/gustavodomenico/inflexible inflexible-cli</code></pre>
-              <p class="note">Then <code>inflexible --version</code> and <code>inflexible run main.ifx</code>.</p>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer>
