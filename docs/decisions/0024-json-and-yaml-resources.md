@@ -1,6 +1,6 @@
 # 0024. JSON and YAML resources
 
-- Status: accepted (not implemented yet)
+- Status: accepted
 - Date: 2026-12-31
 - Replaces in part: SPEC 13.2 (`resource::text`)
 

@@ -476,3 +476,60 @@ fn check_project_reports_formatting_errors() {
             .is_some_and(|help| help.ends_with("run `inflexible fmt` to format the file"))
     );
 }
+
+// ----- resources -------------------------------------------------------------------------
+
+#[test]
+fn run_reads_the_resources_of_the_project() {
+    let main = "import io\nimport resource\n\npub fn main() -> Unit {\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> io::print(name.toString().withDefault(\"?\"))\n    Err(e) -> io::print(e)\n  }\n}\n";
+    assert_eq!(
+        run_value(
+            &[
+                ("main.ifx", main),
+                ("resources/config.yaml", "name: demo\n")
+            ],
+            "main.ifx"
+        ),
+        json!({ "status": "ok", "output": "demo\n" })
+    );
+}
+
+#[test]
+fn check_project_lists_the_resources_and_reports_errors_inside_them() {
+    let main =
+        "import resource\n\npub fn config() -> Resource {\n  resource::load(\"config.yaml\")\n}\n";
+    assert_eq!(
+        check_project_value(&[
+            ("main.ifx", main),
+            ("resources/config.yaml", "name: demo\n")
+        ]),
+        json!({
+            "files": [
+                { "file": "main.ifx", "diagnostics": [] },
+                { "file": "resources/config.yaml", "diagnostics": [] },
+            ],
+            "error": null,
+        })
+    );
+    let value = check_project_value(&[
+        ("main.ifx", main),
+        ("resources/config.yaml", "name: demo\nname: other\n"),
+    ]);
+    let main_errors = &value["files"][0]["diagnostics"];
+    assert!(
+        main_errors[0]["message"]
+            .as_str()
+            .is_some_and(|m| m.contains("is not valid YAML")),
+        "{value}"
+    );
+    let yaml_errors = &value["files"][1]["diagnostics"];
+    assert_eq!(yaml_errors[0]["message"], "duplicate key `name`", "{value}");
+    assert_eq!(yaml_errors[0]["primary"]["startLine"], 2, "{value}");
+    let missing = check_project_value(&[("main.ifx", main)]);
+    assert!(
+        missing["files"][0]["diagnostics"][0]["message"]
+            .as_str()
+            .is_some_and(|m| m.contains("not found")),
+        "{missing}"
+    );
+}

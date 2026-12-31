@@ -199,6 +199,10 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
   `Option` of it or a `Result` of it. It is an error for `a::toB` and `b::fromA` to coexist.
 - A name made of `to` or `from` and a capital letter is a conversion, so the rest of the name is
   a type: `toUpper` is an error (the function is `uppercase`).
+- `fromJson` and `fromResource` are conversions from the stdlib types `Json` and `Resource`:
+  `pub fn fromJson(j: Json) -> Result(User, String)` is the only way to build a `User` from a
+  document, and it may call `json::decode` (4.6). They follow the same rule as `fromX`: the
+  source module is not yours.
 - Rounding functions are operations, not conversions: `float::truncate`, `float::round`,
   `float::floor`, `float::ceiling` return `Int`. There is no `float::toInt`.
 
@@ -315,6 +319,12 @@ Construction, always with every field named:
 ```
 User(name: "Ana", age: 30, email: None)
 ```
+
+A third way to build a value inside its module is decoding a document: `json::decode(j)` and
+`resource::decode(r)` build a value of any data type (13.2) from a `Json` or `Resource`, and are
+only allowed inside the module that defines the target type (the top-level type, after peeling
+`List`, `Option`, `Dict`, `Pair` and `Entry`). Types of other modules found inside it are read
+through that module's `pub fromJson` or `fromResource`, so their validation always runs.
 
 Copy with changes (creates a new value; the original does not change). Only for types with a
 single constructor (records): a value of a type with several may be another constructor.
@@ -732,7 +742,7 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | `&&`, `||`, `!` | `and`, `or`, `not` |
 | concatenation operator, `string::concat` | interpolation, `parts.join(separator)` |
 | block comments, end-of-line comments, `///` | `//` on its own line |
-| single quotes, multi-line strings | double quotes, `\n`, `resource::text` |
+| single quotes, multi-line strings | double quotes, `\n`, `resource::load` |
 | hexadecimal, binary, scientific notation, `1.`, `.5` | canonical decimal |
 | `true`/`false`, `()` | `True`/`False`, `Unit` |
 | `snake_case`, uppercase acronyms | camelCase, PascalCase |
@@ -1321,15 +1331,54 @@ There is no `today()`: it is `clock::now().toDate(zone)` (13.1, rule 7).
 | `args` | `() -> List(String)` |
 | `variable` | `(name: String) -> Option(String)` |
 
-**`resource`**
+**`json`**: defines `type Json { Null, Bool(value), Int(value), Float(value), String(value),
+List(items), Object(fields: List(Entry(String, Json))) }`. Values are built only by this module.
 
 | Function | Signature |
 |---|---|
-| `text` | `(path: String) -> String` |
+| `parse` | `(text: String) -> Result(Json, String)` (RFC 8259; Ints have arbitrary precision; duplicate keys and nesting deeper than 256 are errors) |
+| `serialize` | `(value: T) -> String` where `T` is a data type; compact output |
+| `decode` | `(j: Json) -> Result(T, String)` where `T` is a data type; only inside the module of `T` (4.6) |
+| `field` | `(j: Json, name: String) -> Result(Json, String)` |
+| `at` | `(j: Json, index: Int) -> Result(Json, String)` |
+| `toInt` | `(j: Json) -> Result(Int, String)` |
+| `toFloat` | `(j: Json) -> Result(Float, String)` (an `Int` is accepted) |
+| `toString` | `(j: Json) -> Result(String, String)` |
+| `toBool` | `(j: Json) -> Result(Bool, String)` |
+| `toList` | `(j: Json) -> Result(List(Json), String)` |
 
-The argument must be a string literal with a path inside the `resources/` folder at the project
-root. The compiler checks that the file exists and embeds its content (UTF-8 text) in the
-program.
+Errors name where they happened: ``expected Int at `server.port`, found String``,
+``missing field `port` in `server` ``, ``index 3 is out of range at `tags`: the list has 2
+items``.
+
+**`resource`**: defines `type Resource` with the same constructors as `Json`, and the same
+`decode`, `field`, `at`, `toInt`, `toFloat`, `toString`, `toBool` and `toList` (with `Resource`
+in place of `Json`), plus:
+
+| Function | Signature |
+|---|---|
+| `load` | `(path: String) -> Resource` |
+
+The argument of `load` must be a string literal: a relative path ending in `.yaml` inside the
+`resources/` folder at the project root (no `..`, no `\`, no empty segments). The compiler checks
+that the file exists and is valid YAML, and embeds the parsed document in the program, so a
+mistake in a resource is a compile error, reported both at the call and inside the YAML file.
+
+The YAML is a strict subset: block maps and block lists, plain and quoted scalars, `|` and `>`
+blocks (with `-` and `+` chomping), comments and one leading `---`. Anchors, aliases, tags, flow
+collections (`[a, b]`, `{a: 1}`), several documents, multi-line plain or quoted scalars and
+duplicate keys are errors. Scalars: `true`, `false` and `null` are keywords; integers are
+`-?(0|[1-9][0-9]*)` (with `_` between groups of digits) and floats are `digits.digits`; every
+other scalar is a string, so `no`, `yes`, `0755`, `1e3` and `~` stay text.
+
+**Data types.** `serialize` and `decode` work on data types: `Bool`, `Int`, `Float`, `String`,
+`List`, `Option`, `Dict` with `String` keys, `Pair`, `Entry`, `Date`, `Time`, `Instant`, `Zone`
+(as text), `Json`, `Resource`, `Order`, `Weekday`, and project types made only of data types.
+Functions, `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
+JSON: a record is an object; a sum case without fields is a string (`"Red"`); a case with fields
+is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` is `null`; dict
+keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and
+unknown keys are ignored.
 
 **`test`** (only inside `tests/`)
 

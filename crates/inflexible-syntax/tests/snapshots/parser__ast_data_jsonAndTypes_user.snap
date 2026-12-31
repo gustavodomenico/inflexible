@@ -1,0 +1,38 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: data/jsonAndTypes/user.ifx
+---
+import address @1:1-1:15
+import json @2:1-2:12
+pub type User @4:1-6:2
+  constructor User(name: String, age: Int, email: Option(String), address: Address) @5:3-5:72
+pub let maxAge: Int @8:1-8:26
+  int 150 @8:23-8:26
+pub fn fromJson(j: Json) -> Result(User, String) @12:1-19:2
+  doc "Reads a user from JSON: `decode` builds the value, then the module checks it. The nested\naddress is read by `address::fromJson`, so the address module checks its own part."
+  block @12:50-19:2
+    let user @13:3-13:30
+      try ? @13:14-13:30
+        call @13:14-13:29
+          name json::decode @13:14-13:26
+          name j @13:27-13:28
+    match @14:3-18:4
+      binary < @14:9-14:21
+        field .age @14:9-14:17
+          name user @14:9-14:13
+        int 0 @14:20-14:21
+      binary > @14:23-14:40
+        field .age @14:23-14:31
+          name user @14:23-14:27
+        name maxAge @14:34-14:40
+      arm True, _ -> @15:5-15:42
+        constructor Err @15:16-15:42
+          string @15:20-15:41
+            text "the age is negative"
+      arm _, True -> @16:5-16:51
+        constructor Err @16:16-16:51
+          string @16:20-16:50
+            text "the age is above the maximum"
+      arm _, _ -> @17:5-17:21
+        constructor Ok @17:13-17:21
+          name user @17:16-17:20

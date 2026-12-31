@@ -1,0 +1,166 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: data/configuration/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("config")
+  1:14  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("io")
+  2:10  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("resource")
+  3:16  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  RightParen
+  5:15  Arrow
+  5:18  UpperIdent("Unit")
+  5:23  LeftBrace
+  5:24  Newline { blank_line_after: false }
+  6:3   Match
+  6:9   LowerIdent("config")
+  6:15  ColonColon
+  6:17  LowerIdent("fromResource")
+  6:29  LeftParen
+  6:30  LowerIdent("resource")
+  6:38  ColonColon
+  6:40  LowerIdent("load")
+  6:44  LeftParen
+  6:45  StringStart
+  6:46  StringText("config.yaml")
+  6:57  StringEnd
+  6:58  RightParen
+  6:59  RightParen
+  6:61  LeftBrace
+  6:62  Newline { blank_line_after: false }
+  7:5   UpperIdent("Ok")
+  7:7   LeftParen
+  7:8   LowerIdent("c")
+  7:9   RightParen
+  7:11  Arrow
+  7:14  LowerIdent("show")
+  7:18  LeftParen
+  7:19  LowerIdent("c")
+  7:20  RightParen
+  7:21  Newline { blank_line_after: false }
+  8:5   UpperIdent("Err")
+  8:8   LeftParen
+  8:9   LowerIdent("reason")
+  8:15  RightParen
+  8:17  Arrow
+  8:20  LowerIdent("io")
+  8:22  ColonColon
+  8:24  LowerIdent("print")
+  8:29  LeftParen
+  8:30  StringStart
+  8:31  StringText("error: ")
+  8:38  InterpolationStart
+  8:39  LowerIdent("reason")
+  8:45  InterpolationEnd
+  8:46  StringEnd
+  8:47  RightParen
+  8:48  Newline { blank_line_after: false }
+  9:3   RightBrace
+  9:4   Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Fn
+ 12:4   LowerIdent("show")
+ 12:8   LeftParen
+ 12:9   LowerIdent("c")
+ 12:10  Colon
+ 12:12  UpperIdent("Config")
+ 12:18  RightParen
+ 12:20  Arrow
+ 12:23  UpperIdent("Unit")
+ 12:28  LeftBrace
+ 12:29  Newline { blank_line_after: false }
+ 13:3   LowerIdent("io")
+ 13:5   ColonColon
+ 13:7   LowerIdent("print")
+ 13:12  LeftParen
+ 13:13  StringStart
+ 13:14  InterpolationStart
+ 13:15  LowerIdent("c")
+ 13:16  Dot
+ 13:17  LowerIdent("name")
+ 13:21  InterpolationEnd
+ 13:22  StringText(" listens on port ")
+ 13:39  InterpolationStart
+ 13:40  LowerIdent("c")
+ 13:41  Dot
+ 13:42  LowerIdent("port")
+ 13:46  Dot
+ 13:47  LowerIdent("toString")
+ 13:55  LeftParen
+ 13:56  RightParen
+ 13:57  InterpolationEnd
+ 13:58  StringEnd
+ 13:59  RightParen
+ 13:60  Newline { blank_line_after: false }
+ 14:3   LowerIdent("io")
+ 14:5   ColonColon
+ 14:7   LowerIdent("print")
+ 14:12  LeftParen
+ 14:13  StringStart
+ 14:14  StringText("tags: ")
+ 14:20  InterpolationStart
+ 14:21  LowerIdent("c")
+ 14:22  Dot
+ 14:23  LowerIdent("tags")
+ 14:27  Dot
+ 14:28  LowerIdent("join")
+ 14:32  LeftParen
+ 14:33  StringStart
+ 14:34  StringText(", ")
+ 14:36  StringEnd
+ 14:37  RightParen
+ 14:38  InterpolationEnd
+ 14:39  StringEnd
+ 14:40  RightParen
+ 14:41  Newline { blank_line_after: false }
+ 15:3   Match
+ 15:9   LowerIdent("c")
+ 15:10  Dot
+ 15:11  LowerIdent("debug")
+ 15:17  LeftBrace
+ 15:18  Newline { blank_line_after: false }
+ 16:5   UpperIdent("True")
+ 16:10  Arrow
+ 16:13  LowerIdent("io")
+ 16:15  ColonColon
+ 16:17  LowerIdent("print")
+ 16:22  LeftParen
+ 16:23  StringStart
+ 16:24  StringText("debug mode is on")
+ 16:40  StringEnd
+ 16:41  RightParen
+ 16:42  Newline { blank_line_after: false }
+ 17:5   UpperIdent("False")
+ 17:11  Arrow
+ 17:14  LowerIdent("io")
+ 17:16  ColonColon
+ 17:18  LowerIdent("print")
+ 17:23  LeftParen
+ 17:24  StringStart
+ 17:25  StringText("debug mode is off")
+ 17:42  StringEnd
+ 17:43  RightParen
+ 17:44  Newline { blank_line_after: false }
+ 18:3   RightBrace
+ 18:4   Newline { blank_line_after: false }
+ 19:3   LowerIdent("io")
+ 19:5   ColonColon
+ 19:7   LowerIdent("print")
+ 19:12  LeftParen
+ 19:13  LowerIdent("c")
+ 19:14  Dot
+ 19:15  LowerIdent("welcome")
+ 19:22  RightParen
+ 19:23  Newline { blank_line_after: false }
+ 20:1   RightBrace
+ 20:2   Newline { blank_line_after: false }
+ 21:1   Eof

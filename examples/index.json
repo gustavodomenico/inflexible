@@ -78,6 +78,15 @@
       ]
     },
     {
+      "id": "data",
+      "title": "JSON and resources",
+      "examples": [
+        { "id": "jsonAndTypes", "title": "JSON and types" },
+        { "id": "readingByHand", "title": "Reading JSON by hand" },
+        { "id": "configuration", "title": "Configuration from YAML" }
+      ]
+    },
+    {
       "id": "testing",
       "title": "Tests",
       "examples": [

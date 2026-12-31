@@ -1,0 +1,14 @@
+import json
+
+pub type Address {
+  Address(city: String, zip: Option(String))
+}
+
+// Reads an address from JSON. The fields come from the type; the rule is written here.
+pub fn fromJson(j: Json) -> Result(Address, String) {
+  let address = json::decode(j)?
+  match address.city.isEmpty() {
+    True -> Err("the city is empty")
+    False -> Ok(address)
+  }
+}

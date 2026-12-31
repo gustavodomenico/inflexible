@@ -1,0 +1,158 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: data/jsonAndTypes/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("json")
+  2:12  Newline { blank_line_after: false }
+  3:1   Import
+  3:8   LowerIdent("user")
+  3:12  Newline { blank_line_after: true }
+  5:1   Pub
+  5:5   Fn
+  5:8   LowerIdent("main")
+  5:12  LeftParen
+  5:13  RightParen
+  5:15  Arrow
+  5:18  UpperIdent("Unit")
+  5:23  LeftBrace
+  5:24  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("inputs")
+  6:14  Equals
+  6:16  LeftBracket
+  7:5   StringStart
+  7:6   StringText("{\"name\": \"Ana\", \"age\": 30, \"address\": {\"city\": \"Lisbon\"}}")
+  7:77  StringEnd
+  7:78  Comma
+  8:5   StringStart
+  8:6   StringText("{\"name\": \"Bia\", \"age\": 25, \"email\": \"b@x.pt\", \"address\": {\"city\": \"Rio\"}}")
+  8:97  StringEnd
+  8:98  Comma
+  9:5   StringStart
+  9:6   StringText("{\"name\": \"Gil\", \"age\": 52, \"address\": {\"city\": \"Faro\", \"zip\": \"8000\"}}")
+  9:94  StringEnd
+  9:95  Comma
+ 10:5   StringStart
+ 10:6   StringText("{\"name\": \"Caio\", \"age\": -1, \"address\": {\"city\": \"Sines\"}}")
+ 10:77  StringEnd
+ 10:78  Comma
+ 11:5   StringStart
+ 11:6   StringText("{\"name\": \"Duda\", \"age\": 41, \"address\": {\"city\": \"\"}}")
+ 11:72  StringEnd
+ 11:73  Comma
+ 12:5   StringStart
+ 12:6   StringText("{\"name\": \"Eva\", \"age\": \"old\", \"address\": {\"city\": \"Braga\"}}")
+ 12:81  StringEnd
+ 12:82  Comma
+ 13:5   StringStart
+ 13:6   StringText("{\"name\": \"Filipe\"")
+ 13:28  StringEnd
+ 13:29  Comma
+ 14:3   RightBracket
+ 14:4   Newline { blank_line_after: false }
+ 15:3   LowerIdent("inputs")
+ 15:9   Dot
+ 15:10  LowerIdent("each")
+ 15:14  LeftParen
+ 15:15  LowerIdent("handle")
+ 15:21  RightParen
+ 15:22  Newline { blank_line_after: false }
+ 16:1   RightBrace
+ 16:2   Newline { blank_line_after: true }
+ 18:1   Fn
+ 18:4   LowerIdent("handle")
+ 18:10  LeftParen
+ 18:11  LowerIdent("text")
+ 18:15  Colon
+ 18:17  UpperIdent("String")
+ 18:23  RightParen
+ 18:25  Arrow
+ 18:28  UpperIdent("Unit")
+ 18:33  LeftBrace
+ 18:34  Newline { blank_line_after: false }
+ 19:3   Match
+ 19:9   LowerIdent("read")
+ 19:13  LeftParen
+ 19:14  LowerIdent("text")
+ 19:18  RightParen
+ 19:20  LeftBrace
+ 19:21  Newline { blank_line_after: false }
+ 20:5   UpperIdent("Ok")
+ 20:7   LeftParen
+ 20:8   LowerIdent("u")
+ 20:9   RightParen
+ 20:11  Arrow
+ 20:14  LowerIdent("io")
+ 20:16  ColonColon
+ 20:18  LowerIdent("print")
+ 20:23  LeftParen
+ 20:24  LowerIdent("json")
+ 20:28  ColonColon
+ 20:30  LowerIdent("serialize")
+ 20:39  LeftParen
+ 20:40  LowerIdent("u")
+ 20:41  RightParen
+ 20:42  RightParen
+ 20:43  Newline { blank_line_after: false }
+ 21:5   UpperIdent("Err")
+ 21:8   LeftParen
+ 21:9   LowerIdent("reason")
+ 21:15  RightParen
+ 21:17  Arrow
+ 21:20  LowerIdent("io")
+ 21:22  ColonColon
+ 21:24  LowerIdent("print")
+ 21:29  LeftParen
+ 21:30  StringStart
+ 21:31  StringText("error: ")
+ 21:38  InterpolationStart
+ 21:39  LowerIdent("reason")
+ 21:45  InterpolationEnd
+ 21:46  StringEnd
+ 21:47  RightParen
+ 21:48  Newline { blank_line_after: false }
+ 22:3   RightBrace
+ 22:4   Newline { blank_line_after: false }
+ 23:1   RightBrace
+ 23:2   Newline { blank_line_after: true }
+ 25:1   Fn
+ 25:4   LowerIdent("read")
+ 25:8   LeftParen
+ 25:9   LowerIdent("text")
+ 25:13  Colon
+ 25:15  UpperIdent("String")
+ 25:21  RightParen
+ 25:23  Arrow
+ 25:26  UpperIdent("Result")
+ 25:32  LeftParen
+ 25:33  UpperIdent("User")
+ 25:37  Comma
+ 25:39  UpperIdent("String")
+ 25:45  RightParen
+ 25:47  LeftBrace
+ 25:48  Newline { blank_line_after: false }
+ 26:3   Let
+ 26:7   LowerIdent("document")
+ 26:16  Equals
+ 26:18  LowerIdent("json")
+ 26:22  ColonColon
+ 26:24  LowerIdent("parse")
+ 26:29  LeftParen
+ 26:30  LowerIdent("text")
+ 26:34  RightParen
+ 26:35  Question
+ 26:36  Newline { blank_line_after: false }
+ 27:3   LowerIdent("user")
+ 27:7   ColonColon
+ 27:9   LowerIdent("fromJson")
+ 27:17  LeftParen
+ 27:18  LowerIdent("document")
+ 27:26  RightParen
+ 27:27  Newline { blank_line_after: false }
+ 28:1   RightBrace
+ 28:2   Newline { blank_line_after: false }
+ 29:1   Eof

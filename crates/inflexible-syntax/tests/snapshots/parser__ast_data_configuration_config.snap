@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: data/configuration/config.ifx
+---
+import resource @1:1-1:16
+pub type Config @3:1-5:2
+  constructor Config(name: String, port: Int, debug: Bool, tags: List(String), welcome: String) @4:3-4:84
+pub fn fromResource(r: Resource) -> Result(Config, String) @9:1-11:2
+  doc "Reads the configuration from a resource. The compiler already checked that the file is valid\nYAML; this checks that it has the shape of `Config`."
+  block @9:60-11:2
+    call @10:3-10:22
+      name resource::decode @10:3-10:19
+      name r @10:20-10:21

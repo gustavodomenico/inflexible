@@ -1,0 +1,65 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: data/configuration/main.ifx
+---
+import config @1:1-1:14
+import io @2:1-2:10
+import resource @3:1-3:16
+pub fn main() -> Unit @5:1-10:2
+  block @5:23-10:2
+    match @6:3-9:4
+      call @6:9-6:60
+        name config::fromResource @6:9-6:29
+        call @6:30-6:59
+          name resource::load @6:30-6:44
+          string @6:45-6:58
+            text "config.yaml"
+      arm Ok(c) -> @7:5-7:21
+        call @7:14-7:21
+          name show @7:14-7:18
+          name c @7:19-7:20
+      arm Err(reason) -> @8:5-8:48
+        call @8:20-8:48
+          name io::print @8:20-8:29
+          string @8:30-8:47
+            text "error: "
+            name reason @8:39-8:45
+fn show(c: Config) -> Unit @12:1-20:2
+  block @12:28-20:2
+    call @13:3-13:60
+      name io::print @13:3-13:12
+      string @13:13-13:59
+        field .name @13:15-13:21
+          name c @13:15-13:16
+        text " listens on port "
+        call @13:40-13:57
+          field .toString @13:40-13:55
+            field .port @13:40-13:46
+              name c @13:40-13:41
+    call @14:3-14:41
+      name io::print @14:3-14:12
+      string @14:13-14:40
+        text "tags: "
+        call @14:21-14:38
+          field .join @14:21-14:32
+            field .tags @14:21-14:27
+              name c @14:21-14:22
+          string @14:33-14:37
+            text ", "
+    match @15:3-18:4
+      field .debug @15:9-15:16
+        name c @15:9-15:10
+      arm True -> @16:5-16:42
+        call @16:13-16:42
+          name io::print @16:13-16:22
+          string @16:23-16:41
+            text "debug mode is on"
+      arm False -> @17:5-17:44
+        call @17:14-17:44
+          name io::print @17:14-17:23
+          string @17:24-17:43
+            text "debug mode is off"
+    call @19:3-19:23
+      name io::print @19:3-19:12
+      field .welcome @19:13-19:22
+        name c @19:13-19:14

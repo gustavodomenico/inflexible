@@ -17,13 +17,13 @@
 //! need the method each call resolves to run after the type checker ([`crate::oneway`]).
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::rc::Rc;
 use std::str::FromStr;
 
 use inflexible_syntax::ast::{self, ExprKind, Ident, PatternKind};
 use inflexible_syntax::{Diagnostic, Span};
 use num_bigint::BigInt;
 
-use crate::FileErrors;
 use crate::ir::{
     self, Arm, Binary, BinaryOp, Block, Call, Callee, ConstId, ConstantDef, Construct,
     ConstructorDef, CtorId, Expr, Field, FunctionDef, FunctionId, Interpolation, Lambda, Line,
@@ -33,6 +33,8 @@ use crate::loader::{ImportTarget, Loaded, ParsedModule};
 use crate::stdlib::{
     self, Module as NativeModule, PRELUDE_TYPES, Type as NativeType, module_id as native_module_id,
 };
+use crate::yaml::{self, Doc};
+use crate::{FileErrors, SourceProvider};
 
 /// What a name written in the source refers to, recorded by the resolver for the type checker.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,9 +56,13 @@ pub(crate) type Names = HashMap<Span, NameRef>;
 
 /// Resolves every module. Returns the program, or the errors of every file that has any
 /// (syntax errors included).
-pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
+pub(crate) fn resolve(
+    loaded: Loaded,
+    sources: &dyn SourceProvider,
+) -> Result<Program, Vec<FileErrors>> {
     let mut modules = loaded.modules;
     let mut builder = Builder::default();
+    let mut resources = Resources::default();
 
     let prelude = register_types(&mut builder, PRELUDE_TYPES);
     let mut natives: HashMap<&'static str, TypeSymbols> = HashMap::new();
@@ -68,6 +74,14 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
                     .or_insert_with(|| native_type_symbols(&mut builder, native));
             }
         }
+    }
+    // `resource::load` builds a `Resource` with its entries, even when `entry` is not imported.
+    if natives.contains_key("resource")
+        && let Some((_, entry)) = stdlib::module("entry")
+    {
+        natives
+            .entry("entry")
+            .or_insert_with(|| native_type_symbols(&mut builder, entry));
     }
 
     // Pass 1: the top-level names of every module.
@@ -98,6 +112,8 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
             natives: &natives,
             prelude: &prelude,
             module: index,
+            sources,
+            resources: &mut resources,
             diagnostics: Vec::new(),
             scopes: Vec::new(),
             function_name: String::new(),
@@ -136,6 +152,12 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
         constants: &builder.constants,
         prelude: &prelude,
     });
+    let mut decodes = HashMap::new();
+    for (module, found) in checked.decodes.into_iter().enumerate() {
+        for (span, decoder) in found {
+            decodes.insert((module as ir::ModuleId, span), decoder);
+        }
+    }
     for ((module, errors), rules) in modules.iter_mut().zip(checked.errors).zip(rule_errors) {
         module.diagnostics.extend(errors);
         module.diagnostics.extend(rules);
@@ -154,6 +176,8 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
             });
         }
     }
+    // The YAML files that did not parse: the errors point into them.
+    errors.extend(resources.errors.into_values());
     if !errors.is_empty() {
         errors.sort_by(|a, b| a.source.name().cmp(b.source.name()));
         return Err(errors);
@@ -165,6 +189,7 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
         constructors: builder.constructors,
         literals: builder.literals,
         type_modules,
+        decodes,
         entry: 0,
         ..Program::default()
     };
@@ -547,6 +572,25 @@ enum Owner {
     Project(usize),
 }
 
+/// The message, label and help of a resource that cannot be used.
+type ResourceProblem = (String, String, String);
+
+/// The YAML files read by `resource::load`, parsed once each (decision 0024).
+#[derive(Default)]
+struct Resources {
+    /// By path inside `resources/`: the document, or the message, label and help of the error
+    /// at each `resource::load` of a file that is missing or invalid.
+    docs: BTreeMap<String, Result<Rc<Doc>, ResourceProblem>>,
+    /// The errors inside the YAML files, by file name.
+    errors: BTreeMap<String, FileErrors>,
+}
+
+/// Whether `id` is `resource::load`.
+fn is_resource_load(id: NativeId) -> bool {
+    let module = &stdlib::MODULES[id.module as usize];
+    module.name == "resource" && module.functions[id.index as usize].name == "load"
+}
+
 /// What a `module::` prefix refers to.
 enum ModuleRef {
     Native(&'static NativeModule),
@@ -561,6 +605,9 @@ struct Lowerer<'a> {
     prelude: &'a HashMap<String, CtorId>,
     /// The module being lowered.
     module: usize,
+    /// Where `resource::load` reads the files of `resources/`.
+    sources: &'a dyn SourceProvider,
+    resources: &'a mut Resources,
     diagnostics: Vec<Diagnostic>,
     scopes: Vec<FnScope>,
     /// The top-level function or constant being lowered (to name lambdas).
@@ -1093,12 +1140,159 @@ impl Lowerer<'_> {
                 if native.method {
                     self.method_called_as_function(callee, native.name, args);
                 }
+                if is_resource_load(id) {
+                    return self.lower_resource_load(args, span);
+                }
                 Callee::Native(id)
             }
             other => Callee::Value(other),
         };
         let args = self.lower_exprs(args);
         Expr::Call(Box::new(Call { callee, args, span }))
+    }
+
+    /// `resource::load("config.yaml")`: the compiler reads and checks the file, and the call
+    /// becomes the `Resource` value it holds, so loading cannot fail at run time.
+    fn lower_resource_load(&mut self, args: &[ast::Expr], span: Span) -> Expr {
+        let [arg] = args else {
+            // The type checker reports the wrong number of arguments.
+            self.lower_exprs(args);
+            return self.placeholder();
+        };
+        let ExprKind::String(parts) = &arg.kind else {
+            self.lower_expr(arg);
+            self.error(not_a_literal(arg.span));
+            return self.placeholder();
+        };
+        let mut path = String::new();
+        for part in parts {
+            match part {
+                ast::StringPart::Text(text) => path.push_str(text),
+                ast::StringPart::Interpolation(value) => {
+                    self.lower_expr(value);
+                    self.error(not_a_literal(arg.span));
+                    return self.placeholder();
+                }
+            }
+        }
+        if let Some(problem) = resource_path_problem(&path) {
+            self.error(
+                Diagnostic::new(format!("`{path}` is not a resource path"), arg.span)
+                    .with_label("invalid path")
+                    .with_help(problem),
+            );
+            return self.placeholder();
+        }
+        let Some(doc) = self.load_resource(&path, arg.span) else {
+            return self.placeholder();
+        };
+        self.resource_expr(&doc, span)
+    }
+
+    /// The parsed document of `resources/<path>`, or `None` after reporting why not.
+    fn load_resource(&mut self, path: &str, at: Span) -> Option<Rc<Doc>> {
+        if !self.resources.docs.contains_key(path) {
+            let loaded = self.read_resource(path);
+            self.resources.docs.insert(path.to_string(), loaded);
+        }
+        match self.resources.docs[path].clone() {
+            Ok(doc) => Some(doc),
+            Err((message, label, help)) => {
+                self.error(
+                    Diagnostic::new(message, at)
+                        .with_label(label)
+                        .with_help(help),
+                );
+                None
+            }
+        }
+    }
+
+    fn read_resource(&mut self, path: &str) -> Result<Rc<Doc>, (String, String, String)> {
+        let file = format!("resources/{path}");
+        let Some(text) = self.sources.read(&file) else {
+            return Err((
+                format!("resource `{path}` not found"),
+                format!("no file `{file}`"),
+                "resources are files of the `resources` folder at the project root, the folder that holds the entry file".into(),
+            ));
+        };
+        match yaml::parse(&text) {
+            Ok(doc) => Ok(Rc::new(doc)),
+            Err(diagnostic) => {
+                let message = format!("`{file}` is not valid YAML: {}", diagnostic.message);
+                self.resources.errors.insert(
+                    file.clone(),
+                    FileErrors {
+                        source: inflexible_syntax::SourceFile::new(&file, text),
+                        diagnostics: vec![diagnostic],
+                    },
+                );
+                Err((
+                    message,
+                    "the error is in the file".into(),
+                    "fix the YAML file; resources use a strict subset of YAML (SPEC 13.2)".into(),
+                ))
+            }
+        }
+    }
+
+    /// The expression that builds the `Resource` value of a document.
+    fn resource_expr(&mut self, doc: &Doc, span: Span) -> Expr {
+        let ctor = |lowerer: &Self, name: &str| -> CtorId {
+            lowerer.natives["resource"].constructors[name]
+        };
+        let construct =
+            |ctor: CtorId, fields: Vec<Expr>| Expr::Construct(Box::new(Construct { ctor, fields }));
+        match doc {
+            Doc::Null => construct(ctor(self, "Null"), Vec::new()),
+            Doc::Bool(value) => {
+                let value = construct(
+                    self.prelude[if *value { "True" } else { "False" }],
+                    Vec::new(),
+                );
+                construct(ctor(self, "Bool"), vec![value])
+            }
+            Doc::Int(value) => {
+                let literal = Expr::Literal(self.builder.literal(Literal::Int(value.clone())));
+                construct(ctor(self, "Int"), vec![literal])
+            }
+            Doc::Float(value) => {
+                let literal = Expr::Literal(self.builder.literal(Literal::Float(*value)));
+                construct(ctor(self, "Float"), vec![literal])
+            }
+            Doc::String(value) => {
+                let literal = Expr::Literal(self.builder.literal(Literal::String(value.clone())));
+                construct(ctor(self, "String"), vec![literal])
+            }
+            Doc::List(items) => {
+                let items = items
+                    .iter()
+                    .map(|item| self.resource_expr(item, span))
+                    .collect();
+                let list = self.list_expr(items, span);
+                construct(ctor(self, "List"), vec![list])
+            }
+            Doc::Object(fields) => {
+                let entry = self.natives["entry"].constructors["Entry"];
+                let mut entries = Vec::new();
+                for (key, value) in fields {
+                    let key = Expr::Literal(self.builder.literal(Literal::String(key.clone())));
+                    let value = self.resource_expr(value, span);
+                    entries.push(construct(entry, vec![key, value]));
+                }
+                let list = self.list_expr(entries, span);
+                construct(ctor(self, "Object"), vec![list])
+            }
+        }
+    }
+
+    fn list_expr(&self, items: Vec<Expr>, span: Span) -> Expr {
+        Expr::List(Box::new(List {
+            items,
+            rest: None,
+            rest_span: span,
+        }))
     }
 
     /// `user::contact(u)` or `contact(u)` where `contact` takes the module's type first: the
@@ -1994,6 +2188,30 @@ enum LoweredPatternArgs<'a> {
     None,
     Positional(Pattern),
     Fields(Vec<(&'a Ident, Pattern)>),
+}
+
+fn not_a_literal(span: Span) -> Diagnostic {
+    Diagnostic::new("`resource::load` takes a string literal", span)
+        .with_label("not a literal path")
+        .with_help(
+            "the compiler reads the file, so the path is written in the source: `resource::load(\"config.yaml\")`",
+        )
+}
+
+/// Why `path` cannot name a file of `resources/`, or `None` when it can.
+fn resource_path_problem(path: &str) -> Option<&'static str> {
+    if !path.ends_with(".yaml") || path == ".yaml" {
+        Some("a resource is a `.yaml` file")
+    } else if path.starts_with('/')
+        || path.contains('\\')
+        || path.split('/').any(|part| part == ".." || part.is_empty())
+    {
+        Some(
+            "the path is relative to the `resources` folder and stays inside it: `config.yaml`, `texts/welcome.yaml`",
+        )
+    } else {
+        None
+    }
 }
 
 fn unknown_field(ctor: &str, field: &str, span: Span, fields: &[String]) -> Diagnostic {

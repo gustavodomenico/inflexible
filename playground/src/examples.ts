@@ -4,7 +4,10 @@
 import indexJson from "../../examples/index.json";
 
 export interface SourceFile {
-  /** Path relative to the example's root, with `/` separators (`main.ifx`, `tests/a.ifx`). */
+  /**
+   * Path relative to the example's root, with `/` separators (`main.ifx`, `tests/a.ifx`,
+   * `resources/config.yaml`).
+   */
   readonly name: string;
   readonly content: string;
 }
@@ -47,6 +50,12 @@ const sources = import.meta.glob<string>("../../examples/*/*/**/*.ifx", {
   import: "default",
   eager: true,
 });
+// The YAML files `resource::load` reads (decision 0024): shown and run with the example.
+const resources = import.meta.glob<string>("../../examples/*/*/resources/**/*.yaml", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 const descriptions = import.meta.glob<string>("../../examples/*/*/description.html", {
   query: "?raw",
   import: "default",
@@ -58,14 +67,25 @@ const outputs = import.meta.glob<string>("../../examples/*/*/output.txt", {
   eager: true,
 });
 
-/** The entry first, then the example's own modules, then nested files such as `tests/`. */
+/** Whether `name` is a resource (`resources/config.yaml`) rather than an inflexible module. */
+export function isResource(name: string): boolean {
+  return name.startsWith("resources/");
+}
+
+/**
+ * The entry first, then the example's own modules, then nested files such as `tests/`, then its
+ * resources.
+ */
 function fileOrder(name: string): number {
+  if (isResource(name)) {
+    return 3;
+  }
   return name === ENTRY ? 0 : name.includes("/") ? 2 : 1;
 }
 
 function filesOf(id: string): SourceFile[] {
   const prefix = `${EXAMPLES_DIR}${id}/`;
-  const files = Object.entries(sources)
+  const files = Object.entries({ ...sources, ...resources })
     .filter(([path]) => path.startsWith(prefix))
     .map(([path, content]) => ({ name: path.slice(prefix.length), content }));
   files.sort((a, b) => fileOrder(a.name) - fileOrder(b.name) || a.name.localeCompare(b.name));

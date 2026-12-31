@@ -1,0 +1,7 @@
+{"name":"Ana","age":30,"email":null,"address":{"city":"Lisbon","zip":null}}
+{"name":"Bia","age":25,"email":"b@x.pt","address":{"city":"Rio","zip":null}}
+{"name":"Gil","age":52,"email":null,"address":{"city":"Faro","zip":"8000"}}
+error: the age is negative
+error: the city is empty (reading `Address` at `address`)
+error: expected Int at `age`, found String
+error: invalid JSON at line 1, column 18: expected `,` or `}`, found the end of the text

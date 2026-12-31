@@ -2,7 +2,7 @@ import "./style.css";
 import * as monaco from "./monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { FMT_HELP, isFixedByFormat, loadChecker, type Checker, type Label } from "./checker";
-import { CATEGORIES, EXAMPLES, type Example, type SourceFile } from "./examples";
+import { CATEGORIES, EXAMPLES, type Example, type SourceFile, isResource } from "./examples";
 import { LANGUAGE_ID, THEME_ID, registerInflexible } from "./inflexibleLanguage";
 import { TIME_LIMIT_MS, createRunner, type Diagnostic, type Location, type RunResult } from "./runner";
 
@@ -94,7 +94,9 @@ function modelFor(example: Example, file: SourceFile): monaco.editor.ITextModel 
   if (existing) {
     return existing;
   }
-  const model = monaco.editor.createModel(savedText(example, file), LANGUAGE_ID, uri);
+  // Resources are YAML, which the playground only shows as text.
+  const language = isResource(file.name) ? "plaintext" : LANGUAGE_ID;
+  const model = monaco.editor.createModel(savedText(example, file), language, uri);
   model.onDidChangeContent(() => {
     const saved: SavedFile = { base: file.content, text: model.getValue() };
     localStorage.setItem(storageKey(example, file), JSON.stringify(saved));
@@ -458,6 +460,8 @@ function renderAst(): void {
     astOutput.textContent = checkerError;
   } else if (!checker || !model) {
     astOutput.textContent = "Loading the checker...";
+  } else if (isResource(currentFile.name)) {
+    astOutput.textContent = "Resources are YAML files: they have no syntax tree here.";
   } else {
     try {
       astOutput.textContent = checker.dumpAst(model.getValue());
@@ -665,6 +669,10 @@ function formatCurrentFile(): void {
   const model = editor.getModel();
   if (!checker || !model) {
     showConsole("idle", checkerError ?? "The formatter is still loading.");
+    return;
+  }
+  if (isResource(currentFile.name)) {
+    showConsole("idle", "Resources are YAML files: only inflexible files are formatted.");
     return;
   }
   const { formatted, diagnostics } = checker.format(model.getValue());

@@ -1,0 +1,28 @@
+import io
+import json
+import user
+
+pub fn main() -> Unit {
+  let inputs = [
+    "\{\"name\": \"Ana\", \"age\": 30, \"address\": \{\"city\": \"Lisbon\"}}",
+    "\{\"name\": \"Bia\", \"age\": 25, \"email\": \"b@x.pt\", \"address\": \{\"city\": \"Rio\"}}",
+    "\{\"name\": \"Gil\", \"age\": 52, \"address\": \{\"city\": \"Faro\", \"zip\": \"8000\"}}",
+    "\{\"name\": \"Caio\", \"age\": -1, \"address\": \{\"city\": \"Sines\"}}",
+    "\{\"name\": \"Duda\", \"age\": 41, \"address\": \{\"city\": \"\"}}",
+    "\{\"name\": \"Eva\", \"age\": \"old\", \"address\": \{\"city\": \"Braga\"}}",
+    "\{\"name\": \"Filipe\"",
+  ]
+  inputs.each(handle)
+}
+
+fn handle(text: String) -> Unit {
+  match read(text) {
+    Ok(u) -> io::print(json::serialize(u))
+    Err(reason) -> io::print("error: {reason}")
+  }
+}
+
+fn read(text: String) -> Result(User, String) {
+  let document = json::parse(text)?
+  user::fromJson(document)
+}

@@ -1,0 +1,32 @@
+import io
+import json
+
+pub fn main() -> Unit {
+  let documents = [
+    "\{\"server\": \{\"host\": \"localhost\", \"port\": 8080}, \"tags\": [\"web\", \"api\"]}",
+    "\{\"server\": \{\"host\": \"localhost\", \"port\": \"8080\"}, \"tags\": [\"web\"]}",
+    "\{\"server\": \{\"host\": \"localhost\"}, \"tags\": [\"web\"]}",
+    "\{\"server\": \{\"host\": \"localhost\", \"port\": 80}, \"tags\": []}",
+  ]
+  documents.each(show)
+}
+
+fn show(text: String) -> Unit {
+  match describe(text) {
+    Ok(summary) -> io::print(summary)
+    Err(reason) -> io::print("error: {reason}")
+  }
+}
+
+// Reads the parts it needs, one at a time. Each step returns a `Result` whose error names where
+// in the document it went wrong, so `?` passes it on.
+fn describe(text: String) -> Result(String, String) {
+  let document = json::parse(text)?
+  let server = document.field("server")?
+  let host = server.field("host")?.toString()?
+  let port = server.field("port")?.toInt()?
+  let tags = document.field("tags")?
+  let count = tags.toList()?.length()
+  let first = tags.at(0)?.toString()?
+  Ok("{host}:{port.toString()} has {count.toString()} tags, the first is {first}")
+}

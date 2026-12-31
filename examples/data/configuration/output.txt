@@ -1,0 +1,7 @@
+inflexible demo listens on port 8080
+tags: web, demo
+debug mode is off
+Welcome!
+
+This text lives in a YAML block, so it can be as long as it needs
+to be and keep its line breaks.

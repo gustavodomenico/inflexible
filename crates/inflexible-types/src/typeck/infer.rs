@@ -11,10 +11,11 @@ use inflexible_syntax::{Diagnostic, Span};
 use num_bigint::BigInt;
 
 use super::convert::plural;
+use super::data::{self, Problem, Source};
 use super::exhaustive::{self, Pat, Printer};
 use super::ty::{FieldInfo, Methods, Type, TypeInfo, builtin};
 use super::{Comparable, Env, MethodTarget, holds_function, show_type};
-use crate::ir::{ConstId, FunctionId, NativeId};
+use crate::ir::{ConstId, Decoder, FunctionId, NativeId};
 use crate::resolve::{NameRef, Names};
 use crate::stdlib::{self, MODULES};
 
@@ -134,6 +135,8 @@ struct Instance {
     vars: Vec<Type>,
     span: Span,
     name: String,
+    /// The span of the whole call, when the function is called right where it is named.
+    call: Option<Span>,
 }
 
 /// A `match` without errors in its subjects and patterns, checked for exhaustiveness and
@@ -160,6 +163,8 @@ pub(super) struct Checker<'e, 'a> {
     pub diagnostics: Vec<Diagnostic>,
     /// What each method call of the module resolved to, by the span of the method's name.
     pub method_targets: HashMap<Span, MethodTarget>,
+    /// How each `decode` call of the module reads its type, by the span of the call.
+    pub decodes: HashMap<Span, Decoder>,
     comparable: &'e mut Comparable,
 
     // State of the top-level declaration being checked.
@@ -192,6 +197,7 @@ impl<'e, 'a> Checker<'e, 'a> {
             source: input.modules[module].source.text(),
             diagnostics: Vec::new(),
             method_targets: HashMap::new(),
+            decodes: HashMap::new(),
             comparable,
             current: None,
             rigid: Vec::new(),
@@ -698,6 +704,10 @@ impl<'e, 'a> Checker<'e, 'a> {
                     }
                     self.mark_compared(&ty);
                 }
+                for &n in &signature.data {
+                    let ty = self.zonk(&instance.vars[n as usize]);
+                    self.settle_data(&instance, id, &ty);
+                }
             }
             Callee::Function(callee) => {
                 let Some(scheme) = &env.fn_schemes[callee as usize] else {
@@ -718,6 +728,78 @@ impl<'e, 'a> Checker<'e, 'a> {
                         self.comparable.pending.push((key, self.module, diagnostic));
                     }
                 }
+            }
+        }
+    }
+
+    /// Checks that the type a data function works on is a data type, and records how `decode`
+    /// reads it (decision 0024).
+    fn settle_data(&mut self, instance: &Instance, id: NativeId, ty: &Type) {
+        let module = MODULES[id.module as usize].name;
+        let function = MODULES[id.module as usize].functions[id.index as usize].name;
+        let reads = function == "decode";
+        let shown = self.show(ty);
+        let name = &instance.name;
+        let diagnostic = match data::data_problem(self.env, ty) {
+            None => None,
+            Some(Problem::Unknown) => Some(
+                Diagnostic::new(
+                    format!("cannot infer the type that `{name}` {}", if reads { "reads" } else { "writes" }),
+                    instance.span,
+                )
+                .with_label("which type?")
+                .with_help(if reads {
+                    "the type comes from where the result is used: return it from a function that declares it, such as `Result(User, String)`"
+                } else {
+                    "use the value somewhere its type is known"
+                }),
+            ),
+            Some(Problem::Reason(reason)) => Some(
+                Diagnostic::new(
+                    format!("`{name}` works on data, but `{shown}` is not data"),
+                    instance.span,
+                )
+                .with_label("not a data type")
+                .with_help(format!(
+                    "{reason}; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those"
+                )),
+            ),
+        };
+        if let Some(diagnostic) = diagnostic {
+            self.error(diagnostic);
+            return;
+        }
+        if !reads {
+            return;
+        }
+        let Some(call) = instance.call else {
+            self.error(
+                Diagnostic::new(
+                    format!("`{name}` must be called where it is named"),
+                    instance.span,
+                )
+                .with_label("used as a value")
+                .with_help(format!(
+                    "write `{name}(document)`: the type it reads comes from the call"
+                )),
+            );
+            return;
+        };
+        let source = if module == "json" {
+            Source::Json
+        } else {
+            Source::Resource
+        };
+        match data::decoder(self.env, self.module, source, ty) {
+            Ok(decoder) => {
+                self.decodes.insert(call, decoder);
+            }
+            Err(error) => {
+                self.error(
+                    Diagnostic::new(error.message, instance.span)
+                        .with_label(format!("reads `{shown}`"))
+                        .with_help(error.help),
+                );
             }
         }
     }
@@ -990,6 +1072,7 @@ impl<'e, 'a> Checker<'e, 'a> {
             vars,
             span,
             name,
+            call: None,
         });
         ty
     }
@@ -1003,12 +1086,13 @@ impl<'e, 'a> Checker<'e, 'a> {
         }
         let vars: Vec<Type> = scheme.vars.iter().map(|v| self.fresh(Some(v))).collect();
         let ty = scheme.ty.instantiate(&vars);
-        if !signature.comparable.is_empty() {
+        if !signature.comparable.is_empty() || !signature.data.is_empty() {
             self.instances.push(Instance {
                 callee: Callee::Native(id),
                 vars,
                 span,
                 name,
+                call: None,
             });
         }
         ty
@@ -1925,6 +2009,11 @@ impl<'e, 'a> Checker<'e, 'a> {
                 }
                 Some(&NameRef::Native(id)) => {
                     let ty = self.instantiate_native(id, callee.span, native_name(id));
+                    if let Some(instance) = self.instances.last_mut()
+                        && instance.span == callee.span
+                    {
+                        instance.call = Some(span);
+                    }
                     if let Type::Fn(params, ret) = ty {
                         self.check_args(&params, args, &native_name(id), None, 0, span);
                         return *ret;

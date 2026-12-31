@@ -29,6 +29,9 @@ fn ifx_files(dir: &Path) -> Vec<PathBuf> {
                 pending.push(path);
             } else if path.extension().is_some_and(|ext| ext == "ifx") {
                 files.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "yaml") {
+                // Resources are read through the provider, not checked as modules.
+                files.push(path);
             }
         }
     }
@@ -36,7 +39,7 @@ fn ifx_files(dir: &Path) -> Vec<PathBuf> {
     files
 }
 
-/// Every `.ifx` file under `root`, by path relative to it.
+/// Every `.ifx` file (and resource `.yaml` file) under `root`, by path relative to it.
 fn project(root: &Path) -> BTreeMap<String, String> {
     ifx_files(root)
         .into_iter()
@@ -69,7 +72,11 @@ fn file_for(text: &str) -> String {
 }
 
 fn check_all(sources: &BTreeMap<String, String>) -> Vec<FileErrors> {
-    let paths: Vec<&str> = sources.keys().map(String::as_str).collect();
+    let paths: Vec<&str> = sources
+        .keys()
+        .map(String::as_str)
+        .filter(|path| path.ends_with(".ifx"))
+        .collect();
     check(&paths, sources)
 }
 

@@ -32,6 +32,10 @@ pub struct Function {
     /// `==` (dictionary keys, set elements, `list::has`): they cannot contain functions
     /// (SPEC 3.5).
     pub comparable: &'static [&'static str],
+    /// The type variables of [`Function::signature`] that must be *data types* (decision 0024):
+    /// the values `json::serialize` writes and `json::decode` and `resource::decode` read. A
+    /// data type cannot hold a function, a `Set`, a `Duration`, a `Unit` or a `Result`.
+    pub data: &'static [&'static str],
 }
 
 impl Function {
@@ -39,6 +43,14 @@ impl Function {
     const fn comparable(self, names: &'static [&'static str]) -> Function {
         Function {
             comparable: names,
+            ..self
+        }
+    }
+
+    /// Marks type variables of the signature as data types (decision 0024).
+    const fn data(self, names: &'static [&'static str]) -> Function {
+        Function {
+            data: names,
             ..self
         }
     }
@@ -96,8 +108,9 @@ impl Module {
 
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&Module] = &[
-    &CLOCK, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILE, &FLOAT, &INSTANT, &INT, &IO, &LIST,
-    &OPTION, &ORDER, &PAIR, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY, &ZONE,
+    &CLOCK, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILE, &FLOAT, &INSTANT, &INT, &IO, &JSON,
+    &LIST, &OPTION, &ORDER, &PAIR, &RESOURCE, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY,
+    &ZONE,
 ];
 
 /// The stdlib module imported as `name` and its index in [`MODULES`], if any.
@@ -162,6 +175,7 @@ const fn function(name: &'static str, arity: usize, signature: &'static str) -> 
         method: false,
         signature,
         comparable: &[],
+        data: &[],
     }
 }
 
@@ -174,6 +188,7 @@ const fn method(name: &'static str, arity: usize, signature: &'static str) -> Fu
         method: true,
         signature,
         comparable: &[],
+        data: &[],
     }
 }
 
@@ -353,6 +368,38 @@ pub static IO: Module = Module {
     tests_only: false,
 };
 
+/// A document of a kind (`Json`, `Resource`): same cases and reading methods (decision 0024).
+pub static JSON: Module = Module {
+    name: "json",
+    functions: &[
+        function("parse", 1, "fn(String) -> Result(Json, String)"),
+        function("serialize", 1, "fn(T) -> String").data(&["T"]),
+        function("decode", 1, "fn(Json) -> Result(T, String)").data(&["T"]),
+        method("field", 2, "fn(Json, String) -> Result(Json, String)"),
+        method("at", 2, "fn(Json, Int) -> Result(Json, String)"),
+        method("toInt", 1, "fn(Json) -> Result(Int, String)"),
+        method("toFloat", 1, "fn(Json) -> Result(Float, String)"),
+        method("toString", 1, "fn(Json) -> Result(String, String)"),
+        method("toBool", 1, "fn(Json) -> Result(Bool, String)"),
+        method("toList", 1, "fn(Json) -> Result(List(Json), String)"),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Json",
+        constructors: &[
+            ("Null", &[]),
+            ("Bool", &["value"]),
+            ("Int", &["value"]),
+            ("Float", &["value"]),
+            ("String", &["value"]),
+            ("List", &["items"]),
+            ("Object", &["fields"]),
+        ],
+        definition: "type Json {\n  Null\n  Bool(value: Bool)\n  Int(value: Int)\n  Float(value: Float)\n  String(value: String)\n  List(items: List(Json))\n  Object(fields: List(Entry(String, Json)))\n}\n",
+    }],
+    tests_only: false,
+};
+
 pub static LIST: Module = Module {
     name: "list",
     functions: &[
@@ -416,6 +463,45 @@ pub static PAIR: Module = Module {
         name: "Pair",
         constructors: &[("Pair", &["first", "second"])],
         definition: "type Pair(A, B) {\n  Pair(first: A, second: B)\n}\n",
+    }],
+    tests_only: false,
+};
+
+/// A document of a kind (`Json`, `Resource`): same cases and reading methods (decision 0024).
+pub static RESOURCE: Module = Module {
+    name: "resource",
+    functions: &[
+        function("load", 1, "fn(String) -> Resource"),
+        function("decode", 1, "fn(Resource) -> Result(T, String)").data(&["T"]),
+        method(
+            "field",
+            2,
+            "fn(Resource, String) -> Result(Resource, String)",
+        ),
+        method("at", 2, "fn(Resource, Int) -> Result(Resource, String)"),
+        method("toInt", 1, "fn(Resource) -> Result(Int, String)"),
+        method("toFloat", 1, "fn(Resource) -> Result(Float, String)"),
+        method("toString", 1, "fn(Resource) -> Result(String, String)"),
+        method("toBool", 1, "fn(Resource) -> Result(Bool, String)"),
+        method(
+            "toList",
+            1,
+            "fn(Resource) -> Result(List(Resource), String)",
+        ),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Resource",
+        constructors: &[
+            ("Null", &[]),
+            ("Bool", &["value"]),
+            ("Int", &["value"]),
+            ("Float", &["value"]),
+            ("String", &["value"]),
+            ("List", &["items"]),
+            ("Object", &["fields"]),
+        ],
+        definition: "type Resource {\n  Null\n  Bool(value: Bool)\n  Int(value: Int)\n  Float(value: Float)\n  String(value: String)\n  List(items: List(Resource))\n  Object(fields: List(Entry(String, Resource)))\n}\n",
     }],
     tests_only: false,
 };
@@ -561,6 +647,7 @@ mod tests {
         sorted.dedup();
         assert_eq!(names, sorted);
         assert!(module("list").is_some());
-        assert!(module("resource").is_none());
+        assert!(module("resource").is_some());
+        assert!(module("yaml").is_none());
     }
 }

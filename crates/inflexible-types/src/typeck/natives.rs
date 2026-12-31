@@ -16,6 +16,8 @@ pub(crate) struct NativeSignature {
     pub scheme: Scheme,
     /// The variables (indices into `scheme.vars`) whose values the function compares.
     pub comparable: Vec<u32>,
+    /// The variables that must be data types (decision 0024).
+    pub data: Vec<u32>,
 }
 
 #[derive(Debug)]
@@ -144,7 +146,7 @@ fn build() -> Natives {
         types[first_declared + offset].constructors = ctors;
     }
 
-    let signature = |text: &str, comparable: &[&str]| -> NativeSignature {
+    let signature = |text: &str, comparable: &[&str], data: &[&str]| -> NativeSignature {
         let expr = parse_type(text).unwrap_or_else(|e| panic!("stdlib signature {text}: {e:?}"));
         let mut converter = Converter {
             types: &types,
@@ -161,18 +163,23 @@ fn build() -> Natives {
         let Vars::Introduce(vars) = converter.vars else {
             unreachable!("signatures introduce variables")
         };
-        let comparable = comparable
-            .iter()
-            .map(|name| {
-                vars.iter()
-                    .position(|v| v == name)
-                    .unwrap_or_else(|| panic!("{text} has no variable {name}"))
-                    as u32
-            })
-            .collect();
+        let indices = |names: &[&str]| -> Vec<u32> {
+            names
+                .iter()
+                .map(|name| {
+                    vars.iter()
+                        .position(|v| v == name)
+                        .unwrap_or_else(|| panic!("{text} has no variable {name}"))
+                        as u32
+                })
+                .collect()
+        };
+        let comparable = indices(comparable);
+        let data = indices(data);
         NativeSignature {
             scheme: Scheme { vars, ty },
             comparable,
+            data,
         }
     };
     let functions = MODULES
@@ -181,7 +188,7 @@ fn build() -> Natives {
             module
                 .functions
                 .iter()
-                .map(|f| signature(f.signature, f.comparable))
+                .map(|f| signature(f.signature, f.comparable, f.data))
                 .collect()
         })
         .collect();
@@ -191,7 +198,7 @@ fn build() -> Natives {
             module
                 .constants
                 .iter()
-                .map(|c| signature(c.ty, &[]).scheme.ty)
+                .map(|c| signature(c.ty, &[], &[]).scheme.ty)
                 .collect()
         })
         .collect();
@@ -268,11 +275,15 @@ mod tests {
                     function.name
                 );
                 let takes_own = matches!((params.first(), own), (Some(Type::Con(id, _)), Some(own)) if *id == own);
-                assert_eq!(
-                    takes_own, function.method,
-                    "{}::{} method flag",
-                    module.name, function.name
-                );
+                // `decode` takes a document but builds a value of the caller's type, so it is
+                // written with its module, like a constructor (decision 0024).
+                if function.name != "decode" {
+                    assert_eq!(
+                        takes_own, function.method,
+                        "{}::{} method flag",
+                        module.name, function.name
+                    );
+                }
             }
         }
     }

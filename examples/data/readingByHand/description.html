@@ -1,0 +1,8 @@
+<p>Read a JSON document without declaring a type: parse it and pick out the parts you need.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>json::parse</code> returns a <code>Json</code> value or an error with the line and column.</li>
+  <li><code>field</code> and <code>at</code> step into objects and lists; <code>toInt</code>, <code>toString</code> and <code>toList</code> read the value.</li>
+  <li>Every step returns a <code>Result</code>, so <code>?</code> passes the first error on.</li>
+  <li>Errors say where the problem is, such as <code>server.port</code>.</li>
+</ul>

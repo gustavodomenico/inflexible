@@ -1,0 +1,4 @@
+localhost:8080 has 2 tags, the first is web
+error: expected Int at `server.port`, found String
+error: missing field `port` in `server`
+error: index 0 is out of range at `tags`: the list has 0 items

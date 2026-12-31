@@ -21,6 +21,7 @@
 //!   (`oneway`, decision 0021).
 
 mod convert;
+mod data;
 mod exhaustive;
 mod infer;
 mod natives;
@@ -31,7 +32,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use inflexible_syntax::ast::FnDecl;
 use inflexible_syntax::{Diagnostic, Span};
 
-use crate::ir::{ConstantDef, CtorId, FunctionDef, FunctionId, NativeId};
+use crate::ir::{ConstantDef, CtorId, Decoder, FunctionDef, FunctionId, NativeId};
 use crate::loader::{ImportTarget, ParsedModule};
 use crate::resolve::{ModuleSymbols, Names, TypeSymbols};
 use crate::stdlib::{self, PRELUDE_TYPES};
@@ -100,6 +101,9 @@ pub(crate) type MethodTargets = HashMap<Span, MethodTarget>;
 pub(crate) struct Checked {
     pub errors: Vec<Vec<Diagnostic>>,
     pub method_targets: Vec<MethodTargets>,
+    /// How each `decode` call reads its type, by module index and the span of the call
+    /// (decision 0024).
+    pub decodes: Vec<HashMap<Span, Decoder>>,
 }
 
 /// Checks the types of every module without syntax errors.
@@ -338,6 +342,7 @@ pub(crate) fn check(input: &Input) -> Checked {
 
     let mut comparable = Comparable::default();
     let mut method_targets = vec![MethodTargets::new(); modules.len()];
+    let mut decodes: Vec<HashMap<Span, Decoder>> = vec![HashMap::new(); modules.len()];
     for (m, module) in modules.iter().enumerate() {
         if module.has_syntax_errors {
             continue;
@@ -346,6 +351,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         checker.check_module();
         errors[m].extend(checker.diagnostics);
         method_targets[m] = checker.method_targets;
+        decodes[m] = checker.decodes;
     }
 
     // Which variables are compared, through any chain of generic calls.
@@ -375,6 +381,7 @@ pub(crate) fn check(input: &Input) -> Checked {
     Checked {
         errors,
         method_targets,
+        decodes,
     }
 }
 

@@ -7,8 +7,10 @@
 //! `inflexible_types::stdlib`, which resolution uses. [`MODULES`] follows the same order, so the
 //! IR's [`NativeId`]s index both; a test below checks that the two declarations match.
 //!
-//! `resource` is not here: `resource::text` needs its argument embedded at compile time, so it
-//! belongs to the loader, not to the runtime library.
+//! `resource::load` needs its argument embedded at compile time: the compiler replaces the call
+//! with the value of the file, so the function listed here is never run. `json::decode` and
+//! `resource::decode` are run by the interpreter itself, which knows the type at each call
+//! (decision 0024).
 
 use num_bigint::{BigInt, Sign};
 use num_traits::ToPrimitive;
@@ -20,7 +22,9 @@ use crate::value::Value;
 
 pub mod clock;
 pub mod date;
+pub mod decode;
 pub mod dict;
+pub mod document;
 pub mod duration;
 pub mod entry;
 pub mod env;
@@ -29,10 +33,12 @@ pub mod float;
 pub mod instant;
 pub mod int;
 pub mod io;
+pub mod json;
 pub mod list;
 pub mod option;
 pub mod order;
 pub mod pair;
+pub mod resource;
 pub mod result;
 pub mod set;
 pub mod string;
@@ -57,10 +63,12 @@ pub static MODULES: &[&NativeModule] = &[
     &instant::MODULE,
     &int::MODULE,
     &io::MODULE,
+    &json::MODULE,
     &list::MODULE,
     &option::MODULE,
     &order::MODULE,
     &pair::MODULE,
+    &resource::MODULE,
     &result::MODULE,
     &set::MODULE,
     &string::MODULE,
@@ -149,6 +157,19 @@ fn slice_bounds(start: &BigInt, end: &BigInt, len: usize) -> (usize, usize) {
     (start, end.max(start))
 }
 
+/// How many constructors a type of the standard library has, or 1 for a type it does not know
+/// (a project type: the interpreter knows those).
+pub(crate) fn native_constructor_count(type_name: &str) -> usize {
+    match type_name {
+        "Bool" | "Option" | "Result" => 2,
+        _ => MODULES
+            .iter()
+            .flat_map(|module| module.types)
+            .find(|ty| ty.name == type_name)
+            .map_or(1, |ty| ty.constructors.len()),
+    }
+}
+
 /// The fields of `value`, which must have been built by the stdlib module of `type_name`, so
 /// their number, order and types are known.
 fn fields<'a>(value: &'a Value, type_name: &str) -> Result<&'a [Value], Fatal> {
@@ -198,7 +219,7 @@ mod tests {
         sorted.dedup();
         assert_eq!(names, sorted);
         assert!(module("list").is_some());
-        assert!(module("resource").is_none());
+        assert!(module("resource").is_some());
     }
 
     #[test]

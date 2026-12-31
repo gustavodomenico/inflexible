@@ -1,0 +1,9 @@
+import resource
+
+pub type Config {
+  Config(name: String, port: Int)
+}
+
+pub fn fromResource(r: Resource) -> Result(Config, String) {
+  resource::decode(r)
+}

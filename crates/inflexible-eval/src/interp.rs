@@ -49,6 +49,7 @@
 //! An early return travels up as [`Ctrl::Return`]: the continuations of the current function
 //! are dropped up to its boundary, which returns the value (lambdas are functions too).
 
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use inflexible_syntax::Span;
@@ -285,6 +286,9 @@ pub(crate) struct Interp<'p, 'h> {
     truth: [Value; 2],
     /// The native functions run as [`Loop`]s.
     loops: Vec<(&'static NativeFunction, Loop)>,
+    /// How many constructors each project type has (`json::serialize` writes records and sum
+    /// types differently).
+    cases: HashMap<&'p str, usize>,
 }
 
 /// Up to this many native callbacks in progress, the functions of [`Loop`] run natively, which
@@ -327,6 +331,7 @@ impl<'p, 'h> Interp<'p, 'h> {
                         constructor: name.clone(),
                         fields: Vec::new(),
                         field_names: field_names.clone(),
+                        path: None,
                     }))
                 });
                 RuntimeCtor {
@@ -365,6 +370,13 @@ impl<'p, 'h> Interp<'p, 'h> {
                     module.function(name).map(|native| (native, function))
                 })
                 .collect(),
+            cases: {
+                let mut cases = HashMap::new();
+                for ctor in &program.constructors {
+                    *cases.entry(ctor.type_name.as_str()).or_insert(0) += 1;
+                }
+                cases
+            },
         }
     }
 
@@ -869,6 +881,7 @@ impl<'p, 'h> Interp<'p, 'h> {
             constructor: ctor.name.clone(),
             fields,
             field_names: ctor.field_names.clone(),
+            path: None,
         }))))
     }
 
@@ -891,6 +904,7 @@ impl<'p, 'h> Interp<'p, 'h> {
             constructor: ctor.name.clone(),
             fields,
             field_names: ctor.field_names.clone(),
+            path: None,
         }))
     }
 
@@ -1256,7 +1270,27 @@ impl<'p, 'h> Interp<'p, 'h> {
             return self.start_loop(call, function, at);
         }
         let args = self.stack.split_off(at);
+        if native.name == "decode" && matches!(native.module, "json" | "resource") {
+            return self.call_decode(call, args);
+        }
         match (native.function)(self, args) {
+            Ok(value) => Ok(Step::Value(value)),
+            Err(fatal) => self.fail(fatal, call.span),
+        }
+    }
+
+    /// `json::decode(j)` and `resource::decode(r)`: reads the document as the type the checker
+    /// recorded for this call (decision 0024).
+    fn call_decode(&mut self, call: &'p Call, args: Vec<Value>) -> R<Step<'p>> {
+        let program = self.program;
+        let Some(decoder) = program.decodes.get(&(self.module, call.span)) else {
+            return self.fail(
+                Fatal::type_error("a `decode` call without the type it reads"),
+                call.span,
+            );
+        };
+        let [doc] = <[Value; 1]>::try_from(args).unwrap_or_else(|_| [Value::unit()]);
+        match stdlib::decode::decode(self, decoder, &doc) {
             Ok(value) => Ok(Step::Value(value)),
             Err(fatal) => self.fail(fatal, call.span),
         }
@@ -1769,6 +1803,18 @@ impl Context for Interp<'_, '_> {
 
     fn host(&mut self) -> &mut dyn Host {
         &mut *self.host
+    }
+
+    fn call_function(&mut self, function: u32, args: Vec<Value>) -> Result<Value, Fatal> {
+        let function = self.function_value(function);
+        self.call_value(&function, args)
+    }
+
+    fn constructor_count(&self, type_name: &str) -> usize {
+        match self.cases.get(type_name) {
+            Some(&count) => count,
+            None => stdlib::native_constructor_count(type_name),
+        }
     }
 }
 

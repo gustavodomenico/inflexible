@@ -1,0 +1,10 @@
+import config
+import io
+import resource
+
+pub fn main() -> Unit {
+  match config::fromResource(resource::load("config.yaml")) {
+    Ok(c) -> io::print("{c.name} listens on {c.port.toString()}")
+    Err(e) -> io::print(e)
+  }
+}

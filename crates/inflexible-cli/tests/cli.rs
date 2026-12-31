@@ -465,3 +465,81 @@ fn fmt_refuses_files_with_syntax_errors() {
     assert_eq!(std::fs::read_to_string(&file).expect("main.ifx"), before);
     let _ = std::fs::remove_dir_all(&folder);
 }
+
+// ----- resources (decision 0024) ------------------------------------------------------------
+
+#[test]
+fn run_test_and_check_find_the_resources_folder_of_the_project() {
+    let output = inflexible(&["run", "tests/fixtures/resources/main.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "demo listens on 8080\n");
+
+    let output = inflexible(&["test", "tests/fixtures/resources"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert!(stdout(&output).contains("PASS tests/configTest.ifx loadsTheConfiguration"));
+
+    let output = inflexible(&["check", "tests/fixtures/resources"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    // A single file is checked with the resources of its project, too.
+    let output = inflexible(&["check", "tests/fixtures/resources/tests/configTest.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    let output = inflexible(&["check", "tests/fixtures/resources/main.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+}
+
+/// A copy of the `resources` fixture, with `config.yaml` replaced by `yaml` (or removed).
+fn resources_project(name: &str, yaml: Option<&str>) -> std::path::PathBuf {
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/resources");
+    let target = std::env::temp_dir().join(format!("inflexible-cli-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&target);
+    std::fs::create_dir_all(target.join("resources")).expect("temporary folder");
+    for file in ["main.ifx", "config.ifx"] {
+        std::fs::copy(source.join(file), target.join(file)).expect("copy");
+    }
+    if let Some(yaml) = yaml {
+        std::fs::write(target.join("resources/config.yaml"), yaml).expect("write");
+    }
+    target
+}
+
+#[test]
+fn check_and_run_report_errors_inside_a_resource() {
+    let project = resources_project("yaml-error", Some("name: demo\nports: [1, 2]\n"));
+    let main = project.join("main.ifx");
+    for args in [
+        vec!["check", project.to_str().expect("utf-8 path")],
+        vec!["run", main.to_str().expect("utf-8 path")],
+    ] {
+        let output = inflexible(&args);
+        assert_eq!(exit_code(&output), Some(1), "{args:?}");
+        let errors = stderr(&output);
+        assert!(
+            errors.contains(
+                "`resources/config.yaml` is not valid YAML: flow collections are not supported"
+            ),
+            "{errors}"
+        );
+        // The second error points into the YAML file itself.
+        assert!(errors.contains("resources/config.yaml:2:8"), "{errors}");
+        assert!(errors.contains("ports: [1, 2]"), "{errors}");
+        assert!(errors.contains("found 2 errors in 2 files"), "{errors}");
+    }
+    let _ = std::fs::remove_dir_all(&project);
+}
+
+#[test]
+fn a_missing_resource_is_a_compile_error() {
+    let project = resources_project("no-yaml", None);
+    let output = inflexible(&["check", project.to_str().expect("utf-8 path")]);
+    assert_eq!(exit_code(&output), Some(1));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: resource `config.yaml` not found"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("no file `resources/config.yaml`"),
+        "{errors}"
+    );
+    let _ = std::fs::remove_dir_all(&project);
+}

@@ -53,6 +53,8 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
   lambdas that only forward their arguments, arms that only propagate a failure (decision 0021)
 - [x] Canonical formatting checked at compile time, `inflexible fmt` and the playground's
   Format button (decision 0022)
+- [x] `Json` and `Resource` documents: JSON and strict YAML parsing, `decode` and `serialize` for
+  data types, `resource::load` checked at compile time (decision 0024)
 
 The full list of milestones is in [ROADMAP.md](ROADMAP.md).
 

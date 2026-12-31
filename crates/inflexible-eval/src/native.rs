@@ -15,6 +15,21 @@ pub trait Context {
     fn call(&mut self, function: &Value, args: Vec<Value>) -> Result<Value, Fatal>;
     /// The outside world: output, input, files, environment.
     fn host(&mut self) -> &mut dyn Host;
+
+    /// Calls a top-level function of the program, by its index in the program's function table
+    /// (`decode` calls the conversion `fromJson` of another module, decision 0024).
+    fn call_function(&mut self, _function: u32, _args: Vec<Value>) -> Result<Value, Fatal> {
+        Err(Fatal::type_error(
+            "this context cannot call functions of the program",
+        ))
+    }
+
+    /// How many constructors the type `type_name` has: a type with one is a record, with more a
+    /// sum type (`json::serialize` writes them differently, decision 0024). Types of the
+    /// standard library are known; the interpreter knows the program's.
+    fn constructor_count(&self, type_name: &str) -> usize {
+        crate::stdlib::native_constructor_count(type_name)
+    }
 }
 
 /// Signature of every native function. The interpreter checks the number of arguments before

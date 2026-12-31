@@ -35,7 +35,7 @@ pub(crate) mod builtin {
     ];
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) enum Type {
     /// A named type with its arguments: `Int`, `List(String)`, `User`.
     Con(TypeId, Vec<Type>),

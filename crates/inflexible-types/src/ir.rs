@@ -57,6 +57,71 @@ pub struct Program {
     /// type name: where `value.name(...)` looks for `name` (decision 0015). Type names are
     /// unique in a program.
     pub type_modules: HashMap<String, TypeModule>,
+    /// How each call of `json::decode` and `resource::decode` reads its type, by the module that
+    /// holds the call and the span of the call (decision 0024). The type checker knows the type
+    /// at the call site; the interpreter does not, so it reads it here.
+    pub decodes: HashMap<(ModuleId, Span), Decoder>,
+}
+
+/// How one call of `json::decode` or `resource::decode` reads a document into a value.
+#[derive(Debug, Clone)]
+pub struct Decoder {
+    /// The type being read: `Result(T, String)` holds a `T`.
+    pub root: Shape,
+    /// The project and stdlib types read field by field, each once: [`Shape::Named`] indexes
+    /// this list, so recursive types are finite.
+    pub types: Vec<DecodeType>,
+}
+
+/// The shape of what a document is read into.
+#[derive(Debug, Clone)]
+pub enum Shape {
+    Bool,
+    Int,
+    Float,
+    String,
+    List(Box<Shape>),
+    /// `null` or absent is `None`.
+    Option(Box<Shape>),
+    /// An object with `String` keys: the shape of its values.
+    Dict(Box<Shape>),
+    /// A `Json` or a `Resource`: the document itself.
+    Document,
+    /// Text read by the type's own parser: dates, times, instants and zones.
+    Text(TextKind),
+    /// A record or a sum type of the module of the call (or of the stdlib), read field by field:
+    /// an index into [`Decoder::types`].
+    Named(usize),
+    /// A type of another module, read by that module's conversion (`fromJson` or
+    /// `fromResource`), so the module validates its own values.
+    Foreign {
+        function: FunctionId,
+        /// The type name, for error messages.
+        type_name: String,
+    },
+}
+
+/// The types read from text (`date::fromString`, `zone::fromName`...).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TextKind {
+    Date,
+    Time,
+    Instant,
+    Zone,
+}
+
+/// A type read field by field.
+#[derive(Debug, Clone)]
+pub struct DecodeType {
+    pub name: String,
+    pub constructors: Vec<DecodeCtor>,
+}
+
+#[derive(Debug, Clone)]
+pub struct DecodeCtor {
+    pub name: String,
+    /// Field names with their shapes, in declaration order.
+    pub fields: Vec<(String, Shape)>,
 }
 
 /// The module whose functions are the methods of a type.

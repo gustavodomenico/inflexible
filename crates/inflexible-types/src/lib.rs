@@ -20,6 +20,7 @@ mod oneway;
 mod resolve;
 pub mod stdlib;
 mod typeck;
+pub mod yaml;
 
 use inflexible_syntax::{Diagnostic, SourceFile};
 
@@ -48,14 +49,14 @@ pub struct FileErrors {
 /// Loads the program whose entry file is `entry` (a path relative to the project root), with
 /// every module it imports, and resolves it.
 pub fn load(entry: &str, sources: &dyn SourceProvider) -> Result<Program, Vec<FileErrors>> {
-    resolve::resolve(loader::load(&[entry], sources))
+    resolve::resolve(loader::load(&[entry], sources), sources)
 }
 
 /// Checks a whole project: every file in `files` (paths relative to the project root) and every
 /// module they import, whether or not a `main` reaches them. Returns the errors of each file
 /// that has any, sorted by file name; an empty list means the project compiles.
 pub fn check(files: &[&str], sources: &dyn SourceProvider) -> Vec<FileErrors> {
-    match resolve::resolve(loader::load(files, sources)) {
+    match resolve::resolve(loader::load(files, sources), sources) {
         Ok(_) => Vec::new(),
         Err(errors) => errors,
     }

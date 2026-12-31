@@ -1,0 +1,27 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: data/jsonAndTypes/address.ifx
+---
+import json @1:1-1:12
+pub type Address @3:1-5:2
+  constructor Address(city: String, zip: Option(String)) @4:3-4:45
+pub fn fromJson(j: Json) -> Result(Address, String) @8:1-14:2
+  doc "Reads an address from JSON. The fields come from the type; the rule is written here."
+  block @8:53-14:2
+    let address @9:3-9:33
+      try ? @9:17-9:33
+        call @9:17-9:32
+          name json::decode @9:17-9:29
+          name j @9:30-9:31
+    match @10:3-13:4
+      call @10:9-10:31
+        field .isEmpty @10:9-10:29
+          field .city @10:9-10:21
+            name address @10:9-10:16
+      arm True -> @11:5-11:37
+        constructor Err @11:13-11:37
+          string @11:17-11:36
+            text "the city is empty"
+      arm False -> @12:5-12:25
+        constructor Ok @12:14-12:25
+          name address @12:17-12:24

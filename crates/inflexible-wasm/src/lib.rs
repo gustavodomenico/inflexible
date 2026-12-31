@@ -17,7 +17,8 @@
 //! ```
 //!
 //! [`check_project_json`] checks every file of a project (syntax, imports, name resolution and
-//! types, without running anything) and returns one entry per `.ifx` file given, in the order given:
+//! types, without running anything) and returns one entry per file given (the `.ifx` files and the
+//! resources in `resources/`), in the order given:
 //!
 //! ```ts
 //! interface ProjectCheckResult {
@@ -93,7 +94,7 @@ pub struct WasmLabel {
 }
 
 /// One file of a project to check or run: a path relative to the project root (`user.ifx`,
-/// `tests/userTest.ifx`) and its text.
+/// `tests/userTest.ifx`, `resources/config.yaml`) and its text.
 #[derive(Debug, Deserialize)]
 pub struct ProjectFile {
     pub name: String,
@@ -195,12 +196,15 @@ pub fn check_json(source: &str) -> String {
 
 /// Checks every `.ifx` file of the project made of `files`, with the modules they import, as
 /// `inflexible check <folder>` does: syntax, import, name resolution and type errors, without
-/// running anything.
+/// running anything. The other files are resources (`resources/config.yaml`, decision 0024):
+/// they are read by `resource::load`, and the result has an entry for each of them too, with
+/// the errors found inside them.
 pub fn check_project(files: Vec<ProjectFile>) -> ProjectCheckResult {
-    let names: Vec<String> = files
+    let names: Vec<String> = files.iter().map(|file| file.name.clone()).collect();
+    let roots: Vec<String> = names
         .iter()
-        .map(|file| file.name.clone())
         .filter(|name| name.ends_with(&format!(".{FILE_EXTENSION}")))
+        .cloned()
         .collect();
     let sources = MemorySources(
         files
@@ -208,7 +212,7 @@ pub fn check_project(files: Vec<ProjectFile>) -> ProjectCheckResult {
             .map(|file| (file.name, file.source))
             .collect(),
     );
-    let roots: Vec<&str> = names.iter().map(String::as_str).collect();
+    let roots: Vec<&str> = roots.iter().map(String::as_str).collect();
     let mut errors = inflexible_types::check(&roots, &sources);
     let files = names
         .iter()

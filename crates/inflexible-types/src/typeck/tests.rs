@@ -513,3 +513,397 @@ pub type Pair {
         "type `Pair` already exists in the standard library",
     );
 }
+
+// ----- Json, Resource and decoding (decision 0024) --------------------------------------------
+
+/// Checks the `.ifx` files of a project that may also hold resources.
+fn check_project(files: &[(&str, &str)]) -> Vec<String> {
+    let sources: BTreeMap<String, String> = files
+        .iter()
+        .map(|(path, text)| (path.to_string(), text.to_string()))
+        .collect();
+    let roots: Vec<&str> = sources
+        .keys()
+        .map(String::as_str)
+        .filter(|path| path.ends_with(".ifx"))
+        .collect();
+    render(&check(&roots, &sources))
+}
+
+fn project_accepts(files: &[(&str, &str)]) {
+    let errors = check_project(files);
+    assert!(errors.is_empty(), "unexpected errors: {errors:#?}");
+}
+
+fn project_rejects(files: &[(&str, &str)], expected: &str) {
+    let errors = check_project(files);
+    assert!(
+        errors.iter().any(|e| e.contains(expected)),
+        "expected an error containing {expected:?}, got {errors:#?}"
+    );
+}
+
+const USER_FROM_JSON: &str = "\
+import json
+
+pub type User {
+  User(name: String, age: Int)
+}
+
+pub fn fromJson(j: Json) -> Result(User, String) {
+  json::decode(j)
+}
+";
+
+#[test]
+fn decode_builds_the_type_of_its_own_module() {
+    project_accepts(&[("user.ifx", USER_FROM_JSON)]);
+    project_accepts(&[(
+        "user.ifx",
+        "\
+import json
+
+pub type User {
+  User(name: String, age: Int)
+}
+
+pub fn listFromJson(j: Json) -> Result(List(User), String) {
+  json::decode(j)
+}
+
+pub fn fromJson(j: Json) -> Result(User, String) {
+  let user = json::decode(j)?
+  match user.age < 0 {
+    True -> Err(\"age cannot be negative\")
+    False -> Ok(user)
+  }
+}
+",
+    )]);
+}
+
+#[test]
+fn decode_needs_a_type_it_can_infer() {
+    project_rejects(
+        &[(
+            "main.ifx",
+            "\
+import json
+
+pub fn main() -> Unit {
+  match json::decode(json::parse(\"1\")?) {
+    Ok(_) -> Unit
+    Err(_) -> Unit
+  }
+}
+",
+        )],
+        "cannot infer the type that `json::decode` reads",
+    );
+}
+
+#[test]
+fn decode_only_builds_the_type_of_its_module() {
+    project_rejects(
+        &[
+            ("user.ifx", USER_FROM_JSON),
+            (
+                "main.ifx",
+                "\
+import json
+import user
+
+pub fn load(j: Json) -> Result(User, String) {
+  json::decode(j)
+}
+",
+            ),
+        ],
+        "`decode` can only build the type of the module it is written in",
+    );
+}
+
+#[test]
+fn nested_types_of_other_modules_need_their_conversion() {
+    let address = "\
+pub type Address {
+  Address(city: String)
+}
+";
+    let user = "\
+import address
+import json
+
+pub type User {
+  User(name: String, address: Address)
+}
+
+pub fn fromJson(j: Json) -> Result(User, String) {
+  json::decode(j)
+}
+";
+    project_rejects(
+        &[("address.ifx", address), ("user.ifx", user)],
+        "`Address` is read by `address::fromJson`, but module `address` has no `fromJson`",
+    );
+    let with_conversion = "\
+import json
+
+pub type Address {
+  Address(city: String)
+}
+
+pub fn fromJson(j: Json) -> Result(Address, String) {
+  json::decode(j)
+}
+";
+    project_accepts(&[("address.ifx", with_conversion), ("user.ifx", user)]);
+    // It must be `pub`.
+    let private = with_conversion.replace("pub fn fromJson", "fn fromJson");
+    project_rejects(
+        &[("address.ifx", &private), ("user.ifx", user)],
+        "`fromJson` is not `pub`",
+    );
+    // And a `Resource` is read by `fromResource`, not by `fromJson`.
+    let from_resource = user
+        .replace("import json", "import resource")
+        .replace("json::decode", "resource::decode")
+        .replace("fromJson(j: Json)", "fromResource(r: Resource)")
+        .replace("(j)", "(r)");
+    project_rejects(
+        &[
+            ("address.ifx", with_conversion),
+            ("user.ifx", &from_resource),
+        ],
+        "`Address` is read by `address::fromResource`",
+    );
+}
+
+#[test]
+fn types_that_hold_functions_are_not_data() {
+    project_rejects(
+        &[(
+            "task.ifx",
+            "\
+import json
+
+pub type Task {
+  Task(name: String, run: fn(Int) -> Int)
+}
+
+pub fn fromJson(j: Json) -> Result(Task, String) {
+  json::decode(j)
+}
+",
+        )],
+        "`Task` is not data",
+    );
+    project_rejects(
+        &[(
+            "main.ifx",
+            "\
+import json
+
+pub fn main() -> Unit {
+  let text = json::serialize(fn(n) { n + 1 })
+  main()
+}
+",
+        )],
+        "is not data",
+    );
+}
+
+#[test]
+fn types_without_a_data_form_are_not_data() {
+    for (module, ty, value) in [
+        ("set", "Set(Int)", "set::empty()"),
+        ("duration", "Duration", "duration::seconds(1)"),
+        ("dict", "Dict(Int, Int)", "dict::empty()"),
+        ("option", "Result(Int, String)", "Ok(1)"),
+    ] {
+        let mut imports = [module, "json"].to_vec();
+        imports.sort_unstable();
+        let imports: String = imports.iter().map(|m| format!("import {m}\n")).collect();
+        let source = format!(
+            "{imports}\npub fn show() -> String {{\n  json::serialize(make())\n}}\n\nfn make() -> {ty} {{\n  {value}\n}}\n"
+        );
+        let source = if module == "option" {
+            source.replace("import option\n", "")
+        } else {
+            source
+        };
+        project_rejects(&[("main.ifx", &source)], "is not data");
+    }
+}
+
+#[test]
+fn serialize_takes_data() {
+    project_accepts(&[(
+        "main.ifx",
+        "\
+import json
+
+pub fn show(xs: List(Option(Int)), names: Dict(String, Float)) -> String {
+  \"{json::serialize(xs)}{json::serialize(names)}\"
+}
+",
+    )]);
+}
+
+#[test]
+fn serialize_and_decode_reject_type_variables() {
+    project_rejects(
+        &[(
+            "main.ifx",
+            "\
+import json
+
+pub fn show(x: T) -> String {
+  json::serialize(x)
+}
+",
+        )],
+        "is not data",
+    );
+}
+
+#[test]
+fn decode_must_be_called() {
+    project_rejects(
+        &[(
+            "user.ifx",
+            "\
+import json
+
+pub type User {
+  User(name: String)
+}
+
+pub fn fromJson(j: Json) -> Result(User, String) {
+  let read = json::decode
+  read(j)
+}
+",
+        )],
+        "must be called where it is named",
+    );
+}
+
+#[test]
+fn conversions_from_documents_follow_the_conversion_rule() {
+    project_rejects(
+        &[(
+            "user.ifx",
+            "\
+pub type User {
+  User(name: String)
+}
+
+pub fn fromJson(text: String) -> Result(User, String) {
+  Ok(User(name: text))
+}
+",
+        )],
+        "`fromJson` is a conversion from `Json`, so it takes one `Json`",
+    );
+}
+
+#[test]
+fn documents_are_read_with_methods() {
+    project_accepts(&[(
+        "main.ifx",
+        "\
+import json
+
+pub fn port(j: Json) -> Result(Int, String) {
+  let server = j.field(\"server\")?
+  server.field(\"port\")?.toInt()
+}
+
+pub fn first(j: Json) -> Result(String, String) {
+  j.at(0)?.toString()
+}
+",
+    )]);
+    // The methods cannot be called with the prefix, and a document is not built by hand.
+    project_rejects(
+        &[(
+            "main.ifx",
+            "\
+import json
+
+pub fn make() -> Json {
+  json::Null
+}
+",
+        )],
+        "can only be constructed inside module `json`",
+    );
+}
+
+#[test]
+fn resource_load_reads_a_file_of_the_resources_folder() {
+    let main = "\
+import resource
+
+pub fn config() -> Resource {
+  resource::load(\"config.yaml\")
+}
+";
+    project_accepts(&[
+        ("main.ifx", main),
+        ("resources/config.yaml", "name: demo\n"),
+    ]);
+    project_rejects(&[("main.ifx", main)], "resource `config.yaml` not found");
+    project_rejects(
+        &[("main.ifx", main), ("resources/config.yaml", "name: [x\n")],
+        "`resources/config.yaml` is not valid YAML",
+    );
+    // The error inside the YAML is reported against the YAML file.
+    project_rejects(
+        &[
+            ("main.ifx", main),
+            ("resources/config.yaml", "a: 1\na: 2\n"),
+        ],
+        "resources/config.yaml:2: duplicate key `a`",
+    );
+}
+
+#[test]
+fn resource_load_takes_a_literal_path_inside_resources() {
+    let call = |argument: &str| {
+        let params = if argument.contains("path") {
+            "path: String"
+        } else {
+            ""
+        };
+        format!(
+            "import resource\n\npub fn config({params}) -> Resource {{\n  resource::load({argument})\n}}\n"
+        )
+    };
+    project_rejects(
+        &[("main.ifx", &call("path"))],
+        "`resource::load` takes a string literal",
+    );
+    project_rejects(
+        &[("main.ifx", &call("\"{path}.yaml\""))],
+        "`resource::load` takes a string literal",
+    );
+    for bad in [
+        "../secret.yaml",
+        "/etc/x.yaml",
+        "config.json",
+        "a//b.yaml",
+        "a\\\\b.yaml",
+    ] {
+        project_rejects(
+            &[("main.ifx", &call(&format!("\"{bad}\"")))],
+            "is not a resource path",
+        );
+    }
+    project_accepts(&[
+        ("main.ifx", &call("\"texts/welcome.yaml\"")),
+        ("resources/texts/welcome.yaml", "title: Welcome\n"),
+    ]);
+}

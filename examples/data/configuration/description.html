@@ -1,0 +1,8 @@
+<p>Load settings and a long text from <code>resources/config.yaml</code> into a <code>Config</code>.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>resource::load</code> needs a literal path. The compiler reads the file and checks that it is valid YAML, so a typo is a compile error.</li>
+  <li><code>config::fromResource</code> checks the shape of the document and returns a <code>Result</code>.</li>
+  <li>Long texts belong in resource files: the <code>welcome</code> block keeps its line breaks.</li>
+  <li>YAML here is a strict subset: <code>no</code> and <code>0755</code> stay strings, never booleans or numbers.</li>
+</ul>

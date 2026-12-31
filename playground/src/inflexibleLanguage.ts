@@ -126,7 +126,14 @@ const STDLIB: Record<string, StdlibModule> = {
   io: { functions: ["print", "readLine"], methods: [] },
   file: { functions: ["read", "write"], methods: [] },
   env: { functions: ["args", "variable"], methods: [] },
-  resource: { functions: ["text"], methods: [] },
+  json: {
+    functions: ["parse", "serialize", "decode"],
+    methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
+  },
+  resource: {
+    functions: ["load", "decode"],
+    methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
+  },
   test: { functions: ["equal"], methods: [] },
 };
 

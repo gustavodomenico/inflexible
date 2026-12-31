@@ -1,0 +1,89 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: data/jsonAndTypes/address.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("json")
+  1:12  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("Address")
+  3:18  LeftBrace
+  3:19  Newline { blank_line_after: false }
+  4:3   UpperIdent("Address")
+  4:10  LeftParen
+  4:11  LowerIdent("city")
+  4:15  Colon
+  4:17  UpperIdent("String")
+  4:23  Comma
+  4:25  LowerIdent("zip")
+  4:28  Colon
+  4:30  UpperIdent("Option")
+  4:36  LeftParen
+  4:37  UpperIdent("String")
+  4:43  RightParen
+  4:44  RightParen
+  4:45  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Comment("Reads an address from JSON. The fields come from the type; the rule is written here.")
+  7:88  Newline { blank_line_after: false }
+  8:1   Pub
+  8:5   Fn
+  8:8   LowerIdent("fromJson")
+  8:16  LeftParen
+  8:17  LowerIdent("j")
+  8:18  Colon
+  8:20  UpperIdent("Json")
+  8:24  RightParen
+  8:26  Arrow
+  8:29  UpperIdent("Result")
+  8:35  LeftParen
+  8:36  UpperIdent("Address")
+  8:43  Comma
+  8:45  UpperIdent("String")
+  8:51  RightParen
+  8:53  LeftBrace
+  8:54  Newline { blank_line_after: false }
+  9:3   Let
+  9:7   LowerIdent("address")
+  9:15  Equals
+  9:17  LowerIdent("json")
+  9:21  ColonColon
+  9:23  LowerIdent("decode")
+  9:29  LeftParen
+  9:30  LowerIdent("j")
+  9:31  RightParen
+  9:32  Question
+  9:33  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("address")
+ 10:16  Dot
+ 10:17  LowerIdent("city")
+ 10:21  Dot
+ 10:22  LowerIdent("isEmpty")
+ 10:29  LeftParen
+ 10:30  RightParen
+ 10:32  LeftBrace
+ 10:33  Newline { blank_line_after: false }
+ 11:5   UpperIdent("True")
+ 11:10  Arrow
+ 11:13  UpperIdent("Err")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("the city is empty")
+ 11:35  StringEnd
+ 11:36  RightParen
+ 11:37  Newline { blank_line_after: false }
+ 12:5   UpperIdent("False")
+ 12:11  Arrow
+ 12:14  UpperIdent("Ok")
+ 12:16  LeftParen
+ 12:17  LowerIdent("address")
+ 12:24  RightParen
+ 12:25  Newline { blank_line_after: false }
+ 13:3   RightBrace
+ 13:4   Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: false }
+ 15:1   Eof

@@ -42,6 +42,10 @@ pub struct Data {
     /// constructors with a positional field use the names `value` (`Some`, `Ok`) and `error`
     /// (`Err`).
     pub field_names: Rc<[Rc<str>]>,
+    /// Where a document value (`Json`, `Resource`) is in the document it was read from, such as
+    /// `server.ports[0]`, for error messages (decision 0024). It is not part of the value:
+    /// comparison and display ignore it. `None` for every other value.
+    pub path: Option<Rc<String>>,
 }
 
 /// Dropping a value drops what it holds, so a linked structure (a project type nested a million
@@ -174,6 +178,7 @@ impl Value {
             constructor: constructor.into(),
             fields,
             field_names: field_names.iter().map(|name| Rc::from(*name)).collect(),
+            path: None,
         }))
     }
 

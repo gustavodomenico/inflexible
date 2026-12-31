@@ -1,0 +1,71 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: data/configuration/config.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("resource")
+  1:16  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("Config")
+  3:17  LeftBrace
+  3:18  Newline { blank_line_after: false }
+  4:3   UpperIdent("Config")
+  4:9   LeftParen
+  4:10  LowerIdent("name")
+  4:14  Colon
+  4:16  UpperIdent("String")
+  4:22  Comma
+  4:24  LowerIdent("port")
+  4:28  Colon
+  4:30  UpperIdent("Int")
+  4:33  Comma
+  4:35  LowerIdent("debug")
+  4:40  Colon
+  4:42  UpperIdent("Bool")
+  4:46  Comma
+  4:48  LowerIdent("tags")
+  4:52  Colon
+  4:54  UpperIdent("List")
+  4:58  LeftParen
+  4:59  UpperIdent("String")
+  4:65  RightParen
+  4:66  Comma
+  4:68  LowerIdent("welcome")
+  4:75  Colon
+  4:77  UpperIdent("String")
+  4:83  RightParen
+  4:84  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Comment("Reads the configuration from a resource. The compiler already checked that the file is valid")
+  7:96  Newline { blank_line_after: false }
+  8:1   Comment("YAML; this checks that it has the shape of `Config`.")
+  8:56  Newline { blank_line_after: false }
+  9:1   Pub
+  9:5   Fn
+  9:8   LowerIdent("fromResource")
+  9:20  LeftParen
+  9:21  LowerIdent("r")
+  9:22  Colon
+  9:24  UpperIdent("Resource")
+  9:32  RightParen
+  9:34  Arrow
+  9:37  UpperIdent("Result")
+  9:43  LeftParen
+  9:44  UpperIdent("Config")
+  9:50  Comma
+  9:52  UpperIdent("String")
+  9:58  RightParen
+  9:60  LeftBrace
+  9:61  Newline { blank_line_after: false }
+ 10:3   LowerIdent("resource")
+ 10:11  ColonColon
+ 10:13  LowerIdent("decode")
+ 10:19  LeftParen
+ 10:20  LowerIdent("r")
+ 10:21  RightParen
+ 10:22  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: false }
+ 12:1   Eof

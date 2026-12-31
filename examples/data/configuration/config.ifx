@@ -1,0 +1,11 @@
+import resource
+
+pub type Config {
+  Config(name: String, port: Int, debug: Bool, tags: List(String), welcome: String)
+}
+
+// Reads the configuration from a resource. The compiler already checked that the file is valid
+// YAML; this checks that it has the shape of `Config`.
+pub fn fromResource(r: Resource) -> Result(Config, String) {
+  resource::decode(r)
+}

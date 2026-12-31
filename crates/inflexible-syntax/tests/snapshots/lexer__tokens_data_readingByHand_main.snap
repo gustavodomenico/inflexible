@@ -1,0 +1,256 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: data/readingByHand/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("io")
+  1:10  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("json")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  RightParen
+  4:15  Arrow
+  4:18  UpperIdent("Unit")
+  4:23  LeftBrace
+  4:24  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("documents")
+  5:17  Equals
+  5:19  LeftBracket
+  6:5   StringStart
+  6:6   StringText("{\"server\": {\"host\": \"localhost\", \"port\": 8080}, \"tags\": [\"web\", \"api\"]}")
+  6:93  StringEnd
+  6:94  Comma
+  7:5   StringStart
+  7:6   StringText("{\"server\": {\"host\": \"localhost\", \"port\": \"8080\"}, \"tags\": [\"web\"]}")
+  7:88  StringEnd
+  7:89  Comma
+  8:5   StringStart
+  8:6   StringText("{\"server\": {\"host\": \"localhost\"}, \"tags\": [\"web\"]}")
+  8:68  StringEnd
+  8:69  Comma
+  9:5   StringStart
+  9:6   StringText("{\"server\": {\"host\": \"localhost\", \"port\": 80}, \"tags\": []}")
+  9:75  StringEnd
+  9:76  Comma
+ 10:3   RightBracket
+ 10:4   Newline { blank_line_after: false }
+ 11:3   LowerIdent("documents")
+ 11:12  Dot
+ 11:13  LowerIdent("each")
+ 11:17  LeftParen
+ 11:18  LowerIdent("show")
+ 11:22  RightParen
+ 11:23  Newline { blank_line_after: false }
+ 12:1   RightBrace
+ 12:2   Newline { blank_line_after: true }
+ 14:1   Fn
+ 14:4   LowerIdent("show")
+ 14:8   LeftParen
+ 14:9   LowerIdent("text")
+ 14:13  Colon
+ 14:15  UpperIdent("String")
+ 14:21  RightParen
+ 14:23  Arrow
+ 14:26  UpperIdent("Unit")
+ 14:31  LeftBrace
+ 14:32  Newline { blank_line_after: false }
+ 15:3   Match
+ 15:9   LowerIdent("describe")
+ 15:17  LeftParen
+ 15:18  LowerIdent("text")
+ 15:22  RightParen
+ 15:24  LeftBrace
+ 15:25  Newline { blank_line_after: false }
+ 16:5   UpperIdent("Ok")
+ 16:7   LeftParen
+ 16:8   LowerIdent("summary")
+ 16:15  RightParen
+ 16:17  Arrow
+ 16:20  LowerIdent("io")
+ 16:22  ColonColon
+ 16:24  LowerIdent("print")
+ 16:29  LeftParen
+ 16:30  LowerIdent("summary")
+ 16:37  RightParen
+ 16:38  Newline { blank_line_after: false }
+ 17:5   UpperIdent("Err")
+ 17:8   LeftParen
+ 17:9   LowerIdent("reason")
+ 17:15  RightParen
+ 17:17  Arrow
+ 17:20  LowerIdent("io")
+ 17:22  ColonColon
+ 17:24  LowerIdent("print")
+ 17:29  LeftParen
+ 17:30  StringStart
+ 17:31  StringText("error: ")
+ 17:38  InterpolationStart
+ 17:39  LowerIdent("reason")
+ 17:45  InterpolationEnd
+ 17:46  StringEnd
+ 17:47  RightParen
+ 17:48  Newline { blank_line_after: false }
+ 18:3   RightBrace
+ 18:4   Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: true }
+ 21:1   Comment("Reads the parts it needs, one at a time. Each step returns a `Result` whose error names where")
+ 21:97  Newline { blank_line_after: false }
+ 22:1   Comment("in the document it went wrong, so `?` passes it on.")
+ 22:55  Newline { blank_line_after: false }
+ 23:1   Fn
+ 23:4   LowerIdent("describe")
+ 23:12  LeftParen
+ 23:13  LowerIdent("text")
+ 23:17  Colon
+ 23:19  UpperIdent("String")
+ 23:25  RightParen
+ 23:27  Arrow
+ 23:30  UpperIdent("Result")
+ 23:36  LeftParen
+ 23:37  UpperIdent("String")
+ 23:43  Comma
+ 23:45  UpperIdent("String")
+ 23:51  RightParen
+ 23:53  LeftBrace
+ 23:54  Newline { blank_line_after: false }
+ 24:3   Let
+ 24:7   LowerIdent("document")
+ 24:16  Equals
+ 24:18  LowerIdent("json")
+ 24:22  ColonColon
+ 24:24  LowerIdent("parse")
+ 24:29  LeftParen
+ 24:30  LowerIdent("text")
+ 24:34  RightParen
+ 24:35  Question
+ 24:36  Newline { blank_line_after: false }
+ 25:3   Let
+ 25:7   LowerIdent("server")
+ 25:14  Equals
+ 25:16  LowerIdent("document")
+ 25:24  Dot
+ 25:25  LowerIdent("field")
+ 25:30  LeftParen
+ 25:31  StringStart
+ 25:32  StringText("server")
+ 25:38  StringEnd
+ 25:39  RightParen
+ 25:40  Question
+ 25:41  Newline { blank_line_after: false }
+ 26:3   Let
+ 26:7   LowerIdent("host")
+ 26:12  Equals
+ 26:14  LowerIdent("server")
+ 26:20  Dot
+ 26:21  LowerIdent("field")
+ 26:26  LeftParen
+ 26:27  StringStart
+ 26:28  StringText("host")
+ 26:32  StringEnd
+ 26:33  RightParen
+ 26:34  Question
+ 26:35  Dot
+ 26:36  LowerIdent("toString")
+ 26:44  LeftParen
+ 26:45  RightParen
+ 26:46  Question
+ 26:47  Newline { blank_line_after: false }
+ 27:3   Let
+ 27:7   LowerIdent("port")
+ 27:12  Equals
+ 27:14  LowerIdent("server")
+ 27:20  Dot
+ 27:21  LowerIdent("field")
+ 27:26  LeftParen
+ 27:27  StringStart
+ 27:28  StringText("port")
+ 27:32  StringEnd
+ 27:33  RightParen
+ 27:34  Question
+ 27:35  Dot
+ 27:36  LowerIdent("toInt")
+ 27:41  LeftParen
+ 27:42  RightParen
+ 27:43  Question
+ 27:44  Newline { blank_line_after: false }
+ 28:3   Let
+ 28:7   LowerIdent("tags")
+ 28:12  Equals
+ 28:14  LowerIdent("document")
+ 28:22  Dot
+ 28:23  LowerIdent("field")
+ 28:28  LeftParen
+ 28:29  StringStart
+ 28:30  StringText("tags")
+ 28:34  StringEnd
+ 28:35  RightParen
+ 28:36  Question
+ 28:37  Newline { blank_line_after: false }
+ 29:3   Let
+ 29:7   LowerIdent("count")
+ 29:13  Equals
+ 29:15  LowerIdent("tags")
+ 29:19  Dot
+ 29:20  LowerIdent("toList")
+ 29:26  LeftParen
+ 29:27  RightParen
+ 29:28  Question
+ 29:29  Dot
+ 29:30  LowerIdent("length")
+ 29:36  LeftParen
+ 29:37  RightParen
+ 29:38  Newline { blank_line_after: false }
+ 30:3   Let
+ 30:7   LowerIdent("first")
+ 30:13  Equals
+ 30:15  LowerIdent("tags")
+ 30:19  Dot
+ 30:20  LowerIdent("at")
+ 30:22  LeftParen
+ 30:23  Int("0")
+ 30:24  RightParen
+ 30:25  Question
+ 30:26  Dot
+ 30:27  LowerIdent("toString")
+ 30:35  LeftParen
+ 30:36  RightParen
+ 30:37  Question
+ 30:38  Newline { blank_line_after: false }
+ 31:3   UpperIdent("Ok")
+ 31:5   LeftParen
+ 31:6   StringStart
+ 31:7   InterpolationStart
+ 31:8   LowerIdent("host")
+ 31:12  InterpolationEnd
+ 31:13  StringText(":")
+ 31:14  InterpolationStart
+ 31:15  LowerIdent("port")
+ 31:19  Dot
+ 31:20  LowerIdent("toString")
+ 31:28  LeftParen
+ 31:29  RightParen
+ 31:30  InterpolationEnd
+ 31:31  StringText(" has ")
+ 31:36  InterpolationStart
+ 31:37  LowerIdent("count")
+ 31:42  Dot
+ 31:43  LowerIdent("toString")
+ 31:51  LeftParen
+ 31:52  RightParen
+ 31:53  InterpolationEnd
+ 31:54  StringText(" tags, the first is ")
+ 31:74  InterpolationStart
+ 31:75  LowerIdent("first")
+ 31:80  InterpolationEnd
+ 31:81  StringEnd
+ 31:82  RightParen
+ 31:83  Newline { blank_line_after: false }
+ 32:1   RightBrace
+ 32:2   Newline { blank_line_after: false }
+ 33:1   Eof
