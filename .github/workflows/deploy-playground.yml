@@ -21,6 +21,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A lockfile written behind a private registry records its URLs, which this runner cannot
+      # reach; fail before the long steps, saying which packages to fix.
+      - name: Check that the lockfile uses the public npm registry
+        run: |
+          if grep -n '"resolved": "' playground/package-lock.json \
+            | grep -v '"resolved": "https://registry.npmjs.org/'; then
+            echo "::error file=playground/package-lock.json::these packages resolve outside https://registry.npmjs.org/; replace the registry prefix of their \"resolved\" URLs with https://registry.npmjs.org/"
+            exit 1
+          fi
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
