@@ -1,7 +1,8 @@
-# Deploying the playground
+# Deploying the site and cutting a release
 
-How the code gets from a local checkout to **https://inflexible.dev**: how it works on every
-push, the one-time setup that made it work, and what to do when something goes wrong.
+How the code gets from a local checkout to **https://inflexible.dev** (the landing page and the
+playground), how a binary release is made, the one-time setup that made the site work, and what to
+do when something goes wrong.
 
 ## Overview
 
@@ -10,12 +11,26 @@ local checkout ──git push──▶ GitHub (main) ──▶ GitHub Actions �
                                                test + build       static files        DNS at GoDaddy
 ```
 
-- The playground is a **static site**. The front end and the interpreter are compiled to
-  WebAssembly and run in the browser, in a Web Worker, so there is no server to deploy, only
-  files: `playground/dist`.
-- **Every push to `main`** runs `.github/workflows/deploy-playground.yml`. It tests the
-  workspace, builds the playground and publishes `playground/dist` to Firebase Hosting. If any
-  step fails, nothing is published and the site keeps the previous version.
+- The site is **static**. The landing page is plain HTML and CSS (`site/`). The playground's
+  front end and interpreter are compiled to WebAssembly and run in the browser, in a Web Worker,
+  so there is no server to deploy, only files. `scripts/build-site.sh` assembles them into
+  `public/` (git-ignored):
+
+  ```
+  public/index.html, style.css, download.js     the landing page (inflexible.dev/)
+  public/install.sh                              the one-line installer (inflexible.dev/install.sh)
+  public/robots.txt, sitemap.xml, social-preview.png, favicon.svg, apple-touch-icon.png
+  public/playground/                             the playground build (inflexible.dev/playground/)
+  ```
+
+  Vite builds the playground with `base: '/playground/'`, so every asset URL (JavaScript,
+  WebAssembly, worker, favicon) starts with `/playground/`.
+- **Every push to `main`** runs `.github/workflows/deploy-playground.yml` ("Deploy site"). It
+  tests the workspace, builds the site and publishes `public/` to Firebase Hosting. If any step
+  fails, nothing is published and the site keeps the previous version.
+- **Binary releases are separate**: they are made by `.github/workflows/release.yml` when a tag
+  `vX.Y.Z` is pushed, and live on GitHub Releases, not on Firebase (see
+  [Cutting a release](#cutting-a-release)).
 - Firebase Hosting serves the files from Google's CDN with a free, automatically renewed
   HTTPS certificate. It also answers on the project's default address,
   https://project-1a10fe9c-31e3-41b7-bfa.web.app.
@@ -41,19 +56,99 @@ run can also be started by hand from the Actions tab (**Run workflow**, thanks t
 |---|---|
 | Check that the lockfile uses the public npm registry | Fails in seconds if `playground/package-lock.json` has URLs the runner cannot reach (see [Troubleshooting](#troubleshooting)) |
 | Rust toolchain with the `wasm32-unknown-unknown` target, cache, `wasm-bindgen` 0.2.131 | `wasm-bindgen` must match the crate version in `Cargo.lock` |
+| `shellcheck` on `site/install.sh` and `scripts/build-site.sh` | Shell scripts that people run on their machines must be clean (shellcheck is preinstalled on `ubuntu-latest`) |
 | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` | Nothing is published unless the workspace is clean and every test passes |
 | `npm ci` in `playground/` | Installs exactly what the lockfile says |
-| `npm run build` | Builds the WebAssembly module, type checks the TypeScript and bundles into `playground/dist` |
-| `FirebaseExtended/action-hosting-deploy@v0` | Uploads `playground/dist` to the `live` channel of the Firebase project |
+| `scripts/build-site.sh` | `npm run build` in `playground/` (WebAssembly module, type check, bundle into `playground/dist`), then assembles `public/` |
+| `FirebaseExtended/action-hosting-deploy@v0` | Uploads `public/` to the `live` channel of the Firebase project |
 
 ### The files involved
 
 | File | Content |
 |---|---|
 | `.github/workflows/deploy-playground.yml` | the workflow above |
-| `firebase.json` | what Firebase Hosting serves: `playground/dist`, with long-lived caching for `/assets/**` (file names there contain a content hash, so a new build gets new names) |
+| `.github/workflows/release.yml` | the release workflow (see [Cutting a release](#cutting-a-release)) |
+| `scripts/build-site.sh` | assembles `public/` from `site/` and the playground build |
+| `site/` | the landing page (`index.html`, `style.css`, `download.js`), `install.sh`, `robots.txt`, `sitemap.xml` |
+| `firebase.json` | what Firebase Hosting serves: `public/`, with long-lived caching for `/playground/assets/**` (file names there contain a content hash, so a new build gets new names) and `install.sh` served as `text/plain` |
 | `.firebaserc` | the Firebase project the CLI uses by default: `project-1a10fe9c-31e3-41b7-bfa` |
 | GitHub secret `FIREBASE_SERVICE_ACCOUNT` | the JSON key the workflow deploys with. It lives only in GitHub, never in the repository |
+
+## Cutting a release
+
+A release is a GitHub Release with one archive per system and a `SHA256SUMS` file. It is made
+only by pushing a tag; a normal push to `main` never makes one. The first release is `0.1.0` and
+is marked experimental.
+
+### Steps
+
+1. Pick the version `X.Y.Z` and set it in `Cargo.toml`, under `[workspace.package]`
+   (`version = "X.Y.Z"`). Every crate uses it, and `inflexible --version` prints it.
+2. Run `cargo build --workspace` so that `Cargo.lock` is updated (the workflow builds with
+   `--locked`, so a stale lockfile fails it), then `cargo test --workspace`.
+3. Commit the change (`Cargo.toml` and `Cargo.lock`) and get it into `main`.
+4. Tag that commit and push the tag:
+
+   ```sh
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+   The tag must be exactly `v` plus the version in `Cargo.toml`.
+
+### What the workflow does
+
+`.github/workflows/release.yml`, in three stages:
+
+| Job | What it does |
+|---|---|
+| `verify` | Fails if the tag is not `v<workspace version>`; then `cargo fmt --check`, `cargo clippy -D warnings` and `cargo test` |
+| `build` (five in parallel) | `cargo build --release --locked -p inflexible-cli --target <target>` for `aarch64-apple-darwin` (macos-14), `x86_64-apple-darwin` (cross-built on macos-14), `x86_64-unknown-linux-gnu` (ubuntu-22.04), `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) and `x86_64-pc-windows-msvc` (windows-latest). Runs `inflexible --version` where the binary can run, packs `inflexible-<version>-<target>.tar.gz` (`.zip` on Windows) holding a folder of the same name with the `inflexible` binary, and uploads it as an artifact |
+| `release` | The only job with `contents: write`. Collects the five archives, writes `SHA256SUMS`, and runs `gh release create vX.Y.Z` with the archives, the checksums and notes that say the release is experimental. A version with a `-` (for example `0.2.0-rc1`) is marked as a pre-release |
+
+The Linux binaries are built on Ubuntu 22.04 so that they run on systems with glibc 2.35 or newer;
+Alpine (musl) is not supported, and `install.sh` says so.
+
+### Checking the result
+
+1. **Actions** tab: all three jobs green. The run is named "Release vX.Y.Z".
+2. **Releases** page: five archives and `SHA256SUMS`. Check one by hand:
+
+   ```sh
+   curl -fsSLO https://github.com/gustavodomenico/inflexible/releases/download/vX.Y.Z/SHA256SUMS
+   curl -fsSLO https://github.com/gustavodomenico/inflexible/releases/download/vX.Y.Z/inflexible-X.Y.Z-aarch64-apple-darwin.tar.gz
+   shasum -a 256 -c --ignore-missing SHA256SUMS      # sha256sum on Linux
+   ```
+3. **The installer**, from a clean shell and a throwaway folder:
+
+   ```sh
+   INFLEXIBLE_INSTALL_DIR=/tmp/ifx-check curl -fsSL https://inflexible.dev/install.sh | sh
+   /tmp/ifx-check/inflexible --version      # inflexible X.Y.Z
+   ```
+
+   (`install.sh` is deployed with the site, so it is served after the next push to `main`.)
+4. **The landing page**: the Download button reads the latest release from the GitHub API, so it
+   shows "Download for <your system>" as soon as the release exists. Try it in a browser.
+5. Smoke test a binary: `inflexible run examples/basics/helloWorld/main.ifx`.
+
+### A bad release
+
+- **Delete the release and the tag**, then fix and tag again (the same version if nobody used it,
+  otherwise the next patch version):
+
+  ```sh
+  gh release delete vX.Y.Z --cleanup-tag --yes    # deletes the release and the remote tag
+  git tag -d vX.Y.Z                                # the local tag
+  ```
+
+  Without `gh`: delete the release on the Releases page, then
+  `git push origin :refs/tags/vX.Y.Z`.
+- If the workflow failed before the `release` job, nothing was published: delete the tag as above,
+  fix the cause and tag again. A tag that does not match `Cargo.toml` is the usual cause.
+- `install.sh` and the landing page always use the latest release, so deleting the newest release
+  makes them use the previous one by themselves.
+- Signing: the binaries are not signed (decision 0026), so macOS and Windows may warn about a
+  browser download. Only the `curl` install avoids the macOS warning.
 
 ## One-time setup (what was done, in order)
 
@@ -136,10 +231,21 @@ The result:
 
 | Address | Answer |
 |---|---|
-| `https://inflexible.dev` | the playground |
+| `https://inflexible.dev` | the landing page |
+| `https://inflexible.dev/playground/` | the playground |
+| `https://inflexible.dev/install.sh` | the installer script |
 | `http://inflexible.dev` | 301 to `https://inflexible.dev/` |
 | `https://www.inflexible.dev` | 301 to `https://inflexible.dev/` |
-| `https://project-1a10fe9c-31e3-41b7-bfa.web.app` | the playground (Firebase's default address, still served) |
+| `https://project-1a10fe9c-31e3-41b7-bfa.web.app` | the landing page (Firebase's default address, still served) |
+
+### Old playground links
+
+Before the landing page existed, the playground was the root of the site, so links such as
+`https://inflexible.dev/?example=types/records` or `/?exercise=doubleIt` are out there. Firebase
+redirects cannot match a query string, so the landing page handles them: a script in the `<head>`
+of `site/index.html` sends a visit whose query has `example=` or `exercise=` to the same address
+under `/playground/`, keeping the query and the hash. The cost is one load of the landing page's
+HTML before the jump. `/playground` (no slash) is redirected to `/playground/` by Firebase itself.
 
 ## Operations
 
@@ -151,7 +257,8 @@ account:
 ```sh
 npm install -g firebase-tools   # once
 firebase login                  # once
-(cd playground && npm ci && npm run build)
+(cd playground && npm ci)
+scripts/build-site.sh
 firebase deploy --only hosting
 ```
 

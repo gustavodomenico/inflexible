@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>inflexible: only one way to do each thing</title>
+    <meta
+      name="description"
+      content="inflexible is an experimental functional, statically typed, fully immutable language with exactly one way to do each thing: no if, no loops, no null, no exceptions, no warnings. Try it in the browser."
+    />
+    <link rel="canonical" href="https://inflexible.dev/" />
+    <meta name="theme-color" content="#1ba94c" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="inflexible" />
+    <meta property="og:url" content="https://inflexible.dev/" />
+    <meta property="og:title" content="inflexible: only one way to do each thing" />
+    <meta
+      property="og:description"
+      content="A functional, statically typed, fully immutable language with exactly one way to do each thing. Experimental. Runs in the browser."
+    />
+    <meta property="og:image" content="https://inflexible.dev/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="The inflexible mark, a white x on a green square, with the words only one way to do each thing" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="inflexible: only one way to do each thing" />
+    <meta
+      name="twitter:description"
+      content="A functional, statically typed, fully immutable language with exactly one way to do each thing. Experimental. Runs in the browser."
+    />
+    <meta name="twitter:image" content="https://inflexible.dev/social-preview.png" />
+    <meta name="twitter:image:alt" content="The inflexible mark, a white x on a green square, with the words only one way to do each thing" />
+
+    <link rel="stylesheet" href="/style.css" />
+    <!-- Links from before the playground moved to /playground/ (/?example=..., /?exercise=...). -->
+    <script>
+      if (/[?&](example|exercise)=/.test(location.search)) {
+        location.replace("/playground/" + location.search + location.hash);
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="inflexible, home">
+          <img src="/favicon.svg" alt="" width="30" height="30" />
+          <span>infle<strong>x</strong>ible</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li><a href="/playground/">Playground</a></li>
+            <li><a href="#install">Install</a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible">GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <img class="mark" src="/favicon.svg" alt="The inflexible mark: a white x on a green rounded square" width="84" height="84" />
+          <h1>Only <strong>one way</strong> to do each thing.</h1>
+          <p class="lead">
+            inflexible is a functional, statically typed, fully immutable language. It has no
+            <code>if</code>, no loops, no <code>null</code>, no exceptions and no warnings, and
+            even the formatting of your code is unique. If the compiler accepts it, it is written
+            the one way.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="/playground/">Try it in the browser</a>
+            <a class="button" href="https://github.com/gustavodomenico/inflexible">GitHub</a>
+          </div>
+          <p class="badge">Experimental, version 0.1</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="program-title">
+        <div class="wrap">
+          <h2 id="program-title">A real program</h2>
+          <p class="lead">
+            FizzBuzz, from the <a href="https://github.com/gustavodomenico/inflexible/tree/main/examples/repetition/fizzBuzz">examples</a>
+            folder. <code>match</code> is the only way to branch, and the repetition is a
+            function of the standard library.
+          </p>
+          <div class="pair">
+            <figure>
+              <figcaption>main.ifx</figcaption>
+              <pre><code><span class="k">import</span> io
+<span class="k">import</span> list
+
+<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
+  list::range(<span class="n">1</span>, <span class="n">16</span>).each(printFizzBuzz)
+}
+
+<span class="k">fn</span> printFizzBuzz(n: <span class="t">Int</span>) -&gt; <span class="t">Unit</span> {
+  io::print(fizzBuzz(n))
+}
+
+<span class="k">fn</span> fizzBuzz(n: <span class="t">Int</span>) -&gt; <span class="t">String</span> {
+  <span class="k">match</span> n % <span class="n">3</span>, n % <span class="n">5</span> {
+    <span class="n">0</span>, <span class="n">0</span> -&gt; <span class="s">"FizzBuzz"</span>
+    <span class="n">0</span>, _ -&gt; <span class="s">"Fizz"</span>
+    _, <span class="n">0</span> -&gt; <span class="s">"Buzz"</span>
+    _, _ -&gt; n.toString()
+  }
+}</code></pre>
+            </figure>
+            <figure>
+              <figcaption>$ inflexible run main.ifx</figcaption>
+              <pre><code>1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz</code></pre>
+            </figure>
+          </div>
+          <p class="actions">
+            <a class="button" href="/playground/?example=repetition/fizzBuzz">Run it in the playground</a>
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="ideas-title">
+        <div class="wrap">
+          <h2 id="ideas-title">Four ideas</h2>
+          <div class="cards">
+            <article class="card">
+              <h3>One way, enforced by the compiler</h3>
+              <p>
+                Other languages recommend a style and leave a linter to nag. Here the compiler is
+                the linter: there is no <code>if</code>, so a second way to branch cannot exist,
+                and layout is part of the grammar, so a file that is not in canonical form does
+                not compile. <code>inflexible fmt</code> fixes it.
+              </p>
+              <figure>
+                <figcaption>main.ifx</figcaption>
+                <pre><code><span class="k">import</span> io
+
+<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
+  <span class="k">let</span> n = <span class="n">4</span>
+  if n &gt; <span class="n">3</span> {
+    io::print(<span class="s">"big"</span>)
+  }
+}</code></pre>
+              </figure>
+              <figure>
+                <figcaption>$ inflexible check main.ifx</figcaption>
+                <pre><code><span class="err">error:</span> expected end of line or an operator, found `n`
+  ┌─ main.ifx:5:6
+  │
+5 │   if n &gt; 3 {
+  │      ^ expected end of line or an operator
+  │
+  = help: inflexible has no `if`: branch with `match` (use `True`/`False` for conditions)</code></pre>
+              </figure>
+            </article>
+
+            <article class="card">
+              <h3>Immutable and statically typed</h3>
+              <p>
+                There is no assignment and no <code>mut</code>: a name is bound once. Types are
+                checked before anything runs and inferred inside functions, so a mistake is an
+                error at the line that made it.
+              </p>
+              <figure>
+                <figcaption>main.ifx</figcaption>
+                <pre><code><span class="k">import</span> io
+
+<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
+  <span class="k">let</span> age = <span class="s">"42"</span>
+  io::print(double(age).toString())
+}
+
+<span class="k">fn</span> double(n: <span class="t">Int</span>) -&gt; <span class="t">Int</span> {
+  n * <span class="n">2</span>
+}</code></pre>
+              </figure>
+              <figure>
+                <figcaption>$ inflexible check main.ifx</figcaption>
+                <pre><code><span class="err">error:</span> argument 1 of `double` must be `Int`, found `String`
+  ┌─ main.ifx:5:20
+  │
+5 │   io::print(double(age).toString())
+  │                    ^^^ `String`
+  ·
+8 │ fn double(n: Int) -&gt; Int {
+  │           - parameter `n`</code></pre>
+              </figure>
+            </article>
+
+            <article class="card">
+              <h3>Errors are values</h3>
+              <p>
+                No exceptions and no <code>null</code>: a function that can fail returns a
+                <code>Result</code>, a value that may be missing is an <code>Option</code>, and
+                <code>?</code> returns early with the error. A <code>match</code> that forgets a
+                case does not compile.
+              </p>
+              <figure>
+                <figcaption>from examples/absenceAndErrors/resultAndQuestionMark</figcaption>
+                <pre><code><span class="k">fn</span> area(text: <span class="t">String</span>) -&gt; <span class="t">Result</span>(<span class="t">Int</span>, <span class="t">String</span>) {
+  <span class="k">let</span> sides = text.split(<span class="s">"x"</span>)
+  <span class="k">let</span> width = side(sides, <span class="n">0</span>, <span class="s">"width"</span>)?
+  <span class="k">let</span> height = side(sides, <span class="n">1</span>, <span class="s">"height"</span>)?
+  <span class="t">Ok</span>(width * height)
+}</code></pre>
+              </figure>
+              <figure>
+                <figcaption>its output for "3x4", "7" and "ax4"</figcaption>
+                <pre><code>3x4: area 12
+7: error: missing height
+ax4: error: bad width: "a" is not an integer</code></pre>
+              </figure>
+              <p class="note">
+                JSON and YAML documents are read straight into your own types with
+                <code>json::decode(j)?</code>, and a document that does not fit is an
+                <code>Err</code>, not a crash. See the
+                <a href="/playground/?example=data/jsonAndTypes">JSON example</a>.
+              </p>
+            </article>
+
+            <article class="card">
+              <h3>Runs in the browser</h3>
+              <p>
+                The compiler and the interpreter are written in Rust and compiled to
+                WebAssembly, so the <a href="/playground/">playground</a> needs no server: your
+                code runs in a Web Worker on your machine and is never sent anywhere. It checks
+                as you type with the same errors as the command line, and has examples from the
+                first <code>print</code> to custom types, dates and tests, and twenty exercises
+                with hidden test cases.
+              </p>
+              <p>
+                The same engine is the <code>inflexible</code> command line tool:
+                <code>run</code>, <code>test</code>, <code>check</code> and <code>fmt</code>.
+              </p>
+              <p class="actions">
+                <a class="button primary" href="/playground/">Open the playground</a>
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="compare-title">
+        <div class="wrap">
+          <h2 id="compare-title">Same task, many ways elsewhere, one way here</h2>
+          <p class="lead">
+            FizzBuzz again. Each of these is idiomatic, they produce the same output, and a team
+            has to agree on which one to write (and a review has to enforce it). The Rust
+            <code>match</code> is the closest to inflexible, and still sits next to the other
+            ways of the same language.
+          </p>
+          <div class="compare">
+            <div class="variants">
+              <h3>Python</h3>
+              <figure><figcaption>if and elif</figcaption><pre><code><span class="k">for</span> n <span class="k">in</span> <span class="k">range</span>(<span class="n">1</span>, <span class="n">16</span>):
+    <span class="k">if</span> n % <span class="n">15</span> == <span class="n">0</span>:
+        <span class="k">print</span>(<span class="s">"FizzBuzz"</span>)
+    <span class="k">elif</span> n % <span class="n">3</span> == <span class="n">0</span>:
+        <span class="k">print</span>(<span class="s">"Fizz"</span>)
+    <span class="k">elif</span> n % <span class="n">5</span> == <span class="n">0</span>:
+        <span class="k">print</span>(<span class="s">"Buzz"</span>)
+    <span class="k">else</span>:
+        <span class="k">print</span>(n)</code></pre></figure>
+              <figure><figcaption>string arithmetic</figcaption><pre><code><span class="k">for</span> n <span class="k">in</span> <span class="k">range</span>(<span class="n">1</span>, <span class="n">16</span>):
+    <span class="k">print</span>(<span class="s">"Fizz"</span> * (n % <span class="n">3</span> == <span class="n">0</span>) + <span class="s">"Buzz"</span> * (n % <span class="n">5</span> == <span class="n">0</span>) or n)</code></pre></figure>
+              <figure><figcaption>structural match (3.10+)</figcaption><pre><code><span class="k">for</span> n <span class="k">in</span> <span class="k">range</span>(<span class="n">1</span>, <span class="n">16</span>):
+    <span class="k">match</span> (n % <span class="n">3</span>, n % <span class="n">5</span>):
+        <span class="k">case</span> (<span class="n">0</span>, <span class="n">0</span>):
+            <span class="k">print</span>(<span class="s">"FizzBuzz"</span>)
+        <span class="k">case</span> (<span class="n">0</span>, _):
+            <span class="k">print</span>(<span class="s">"Fizz"</span>)
+        <span class="k">case</span> (_, <span class="n">0</span>):
+            <span class="k">print</span>(<span class="s">"Buzz"</span>)
+        <span class="k">case</span> _:
+            <span class="k">print</span>(n)</code></pre></figure>
+            </div>
+            <div class="variants">
+              <h3>JavaScript</h3>
+              <figure><figcaption>for loop and ifs</figcaption><pre><code><span class="k">for</span> (<span class="k">let</span> i = <span class="n">1</span>; i &lt;= <span class="n">15</span>; i++) {
+  <span class="k">let</span> out = <span class="s">""</span>;
+  <span class="k">if</span> (i % <span class="n">3</span> === <span class="n">0</span>) out += <span class="s">"Fizz"</span>;
+  <span class="k">if</span> (i % <span class="n">5</span> === <span class="n">0</span>) out += <span class="s">"Buzz"</span>;
+  console.log(out || i);
+}</code></pre></figure>
+              <figure><figcaption>forEach and ternaries</figcaption><pre><code>Array.from({ length: <span class="n">15</span> }, (_, i) =&gt; i + <span class="n">1</span>).forEach((n) =&gt;
+  console.log(n % <span class="n">15</span> === <span class="n">0</span> ? <span class="s">"FizzBuzz"</span> : n % <span class="n">3</span> === <span class="n">0</span> ? <span class="s">"Fizz"</span> : n % <span class="n">5</span> === <span class="n">0</span> ? <span class="s">"Buzz"</span> : n),
+);</code></pre></figure>
+            </div>
+            <div class="variants">
+              <h3>Rust</h3>
+              <figure><figcaption>if chain</figcaption><pre><code><span class="k">fn</span> main() {
+    <span class="k">for</span> n <span class="k">in</span> <span class="n">1</span>..=<span class="n">15</span> {
+        <span class="k">if</span> n % <span class="n">15</span> == <span class="n">0</span> {
+            println!(<span class="s">"FizzBuzz"</span>);
+        } <span class="k">else</span> <span class="k">if</span> n % <span class="n">3</span> == <span class="n">0</span> {
+            println!(<span class="s">"Fizz"</span>);
+        } <span class="k">else</span> <span class="k">if</span> n % <span class="n">5</span> == <span class="n">0</span> {
+            println!(<span class="s">"Buzz"</span>);
+        } <span class="k">else</span> {
+            println!(<span class="s">"{n}"</span>);
+        }
+    }
+}</code></pre></figure>
+              <figure><figcaption>match on a tuple</figcaption><pre><code><span class="k">fn</span> main() {
+    <span class="k">for</span> n <span class="k">in</span> <span class="n">1</span>..=<span class="n">15</span> {
+        <span class="k">match</span> (n % <span class="n">3</span>, n % <span class="n">5</span>) {
+            (<span class="n">0</span>, <span class="n">0</span>) =&gt; println!(<span class="s">"FizzBuzz"</span>),
+            (<span class="n">0</span>, _) =&gt; println!(<span class="s">"Fizz"</span>),
+            (_, <span class="n">0</span>) =&gt; println!(<span class="s">"Buzz"</span>),
+            _ =&gt; println!(<span class="s">"{n}"</span>),
+        }
+    }
+}</code></pre></figure>
+            </div>
+            <div class="here">
+              <h3>inflexible</h3>
+              <figure>
+                <figcaption>the only way: match on the pair of remainders, repeated with a standard function</figcaption>
+                <pre><code><span class="k">import</span> io
+<span class="k">import</span> list
+
+<span class="k">pub</span> <span class="k">fn</span> main() -&gt; <span class="t">Unit</span> {
+  list::range(<span class="n">1</span>, <span class="n">16</span>).each(printFizzBuzz)
+}
+
+<span class="k">fn</span> printFizzBuzz(n: <span class="t">Int</span>) -&gt; <span class="t">Unit</span> {
+  io::print(fizzBuzz(n))
+}
+
+<span class="k">fn</span> fizzBuzz(n: <span class="t">Int</span>) -&gt; <span class="t">String</span> {
+  <span class="k">match</span> n % <span class="n">3</span>, n % <span class="n">5</span> {
+    <span class="n">0</span>, <span class="n">0</span> -&gt; <span class="s">"FizzBuzz"</span>
+    <span class="n">0</span>, _ -&gt; <span class="s">"Fizz"</span>
+    _, <span class="n">0</span> -&gt; <span class="s">"Buzz"</span>
+    _, _ -&gt; n.toString()
+  }
+}</code></pre>
+              </figure>
+              <p class="note">
+                There is no second version to show. A loop, an <code>if</code> or a mutable
+                counter is a syntax error, so what you read in someone else's code is what you
+                would have written.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="learn-title">
+        <div class="wrap">
+          <h2 id="learn-title">Read more</h2>
+          <ul class="link-grid">
+            <li><a href="/playground/"><strong>Playground</strong><span>write and run code in the browser, no install</span></a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible/tree/main/examples"><strong>Examples</strong><span>small programs by topic, each with its output</span></a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible/tree/main/exercises"><strong>Exercises</strong><span>twenty problems by difficulty, checked by tests</span></a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible/blob/main/docs/SPEC.md"><strong>The specification</strong><span>the full language definition</span></a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible/tree/main/docs/decisions"><strong>Decisions</strong><span>why each rule is the way it is</span></a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible/blob/main/docs/ROADMAP.md"><strong>Roadmap</strong><span>what is built and what is planned</span></a></li>
+            <li><a href="https://github.com/gustavodomenico/inflexible/blob/main/docs/CANDIDATES.md"><strong>Candidates</strong><span>ideas not decided yet, open for debate</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="status-title">
+        <div class="wrap">
+          <h2 id="status-title">Status: experimental</h2>
+          <p class="lead">
+            inflexible is a young language made to explore one idea. Expect rough edges, and
+            expect the language to change: nothing is promised to stay compatible yet.
+          </p>
+          <div class="columns">
+            <div>
+              <h3>Works today</h3>
+              <ul class="plain">
+                <li>Lexer, parser, name resolution and a static type checker, with errors that point at the line.</li>
+                <li>Exhaustive <code>match</code>: missing and unreachable cases are compile errors.</li>
+                <li>The "one way" rules: nothing unused, no shadowing, canonical formatting.</li>
+                <li>A tree-walking interpreter: <code>inflexible run</code> and <code>inflexible test</code>.</li>
+                <li>JSON and YAML documents decoded into your own types.</li>
+                <li>The playground, with examples and exercises, in the browser.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Planned or open</h3>
+              <ul class="plain">
+                <li>A bytecode VM for speed. It is not scheduled: the tree-walking interpreter is fast enough for now, not fast.</li>
+                <li>Stack traces for fatal errors.</li>
+                <li>Translations as YAML resources checked by the compiler.</li>
+                <li>Open questions: packages and dependencies, ahead-of-time compilation.</li>
+                <li>There are no libraries beyond the standard library, and no editor support beyond the playground.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" aria-labelledby="install-title">
+        <div class="wrap">
+          <h2 id="install-title">Install</h2>
+          <p class="lead">
+            One binary, <code>inflexible</code>, that runs, tests, checks and formats programs.
+            Nothing else to install.
+          </p>
+          <div class="columns">
+            <div>
+              <h3>Download</h3>
+              <p class="actions">
+                <a id="download-button" class="button primary" href="https://github.com/gustavodomenico/inflexible/releases/latest">Download from GitHub Releases</a>
+              </p>
+              <p id="download-status" class="note" role="status">
+                Binaries for macOS, Linux and Windows are on the
+                <a href="https://github.com/gustavodomenico/inflexible/releases">releases page</a>.
+              </p>
+              <details id="other-platforms">
+                <summary>Other platforms</summary>
+                <ul id="platform-list">
+                  <li><a href="https://github.com/gustavodomenico/inflexible/releases">Releases page</a></li>
+                </ul>
+              </details>
+              <p class="note">
+                The binaries are not signed yet, so macOS (Gatekeeper) and Windows (SmartScreen)
+                may warn about a file downloaded in a browser; the command on the right avoids
+                the macOS warning, and you can check the SHA256SUMS file of the release.
+              </p>
+            </div>
+            <div>
+              <h3>One line (macOS and Linux)</h3>
+              <pre><code>curl -fsSL https://inflexible.dev/install.sh | sh</code></pre>
+              <p class="note">
+                It checks the SHA-256 of the download and installs into
+                <code>~/.local/bin</code> (set <code>INFLEXIBLE_INSTALL_DIR</code> to change it),
+                without <code>sudo</code>. Read the
+                <a href="/install.sh">script</a> first if you like.
+              </p>
+              <h3>With Rust</h3>
+              <pre><code>cargo install --git https://github.com/gustavodomenico/inflexible inflexible-cli</code></pre>
+              <p class="note">Then <code>inflexible --version</code> and <code>inflexible run main.ifx</code>.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <span>inflexible, an experimental programming language.</span>
+        <ul>
+          <li><a href="https://github.com/gustavodomenico/inflexible">GitHub</a></li>
+          <li><a href="/playground/">Playground</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script src="/download.js" defer></script>
+  </body>
+</html>

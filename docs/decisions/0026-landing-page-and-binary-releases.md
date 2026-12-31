@@ -1,6 +1,6 @@
 # 0026. Landing page and binary releases
 
-- Status: accepted (not implemented yet)
+- Status: accepted
 - Date: 2026-12-31
 
 ## Context
@@ -70,6 +70,50 @@ The site is served by Firebase Hosting from `playground/dist` and deployed by
 - **Out of scope for now**: Homebrew, Scoop, a Docker image, auto-update.
 - **Publishing needs a tag push.** Creating a release is an explicit step by the maintainer; no
   release is made by a normal push to `main`.
+
+## As built
+
+- **Layout.** `site/` holds the landing page (`index.html`, `style.css`, `download.js`),
+  `install.sh`, `robots.txt` and `sitemap.xml`. `scripts/build-site.sh` builds the playground and
+  copies both, plus the social preview image and the icons, into `public/` (git-ignored), which
+  `firebase.json` serves. The playground has `base: '/playground/'`; its asset URLs, the
+  WebAssembly module and the worker were checked under that path. In development, the playground
+  is at `http://localhost:5173/playground/`.
+- **Old links.** Firebase redirects cannot match a query string, so a script in the head of the
+  landing page sends visits with `?example=` or `?exercise=` to the same address under
+  `/playground/`, keeping query and hash. The playground never read the hash.
+- **The landing page** is hand-written static HTML and CSS with no framework and no dependency.
+  Its code samples and error messages are the real output of the compiler. It has no embedded
+  editor (the "if cheap" item of the decision): the "Run it in the playground" button opens the
+  same example. It does not mention a license, because the repository has no `LICENSE` file.
+- **The download button.** Release assets carry the version in their name
+  (`inflexible-0.1.0-<target>.tar.gz`), so `releases/latest/download/<asset>` cannot be written
+  without knowing the version. `download.js` reads the latest release from the GitHub API
+  (unauthenticated, rate limited per visitor), picks the asset for the visitor's system and links
+  to it. Without JavaScript, or when the API fails or no release exists, the button is a link to
+  the releases page. A Mac's architecture is only visible to Chromium; other browsers get the
+  Apple Silicon build, and the Intel one is under "other platforms".
+- **`install.sh`** finds the latest version from the redirect of `releases/latest` (no API, no
+  rate limit), verifies the checksum from `SHA256SUMS`, and installs into
+  `${INFLEXIBLE_INSTALL_DIR:-$HOME/.local/bin}`. `INFLEXIBLE_VERSION` pins a version and
+  `INFLEXIBLE_RELEASES_URL` points at a mirror (it is also how it was tested, against a local
+  fake release). It refuses Windows, Alpine (musl) and other architectures with a message.
+  `shellcheck` runs on it in the deploy workflow.
+- **Targets.** `aarch64-apple-darwin` and `x86_64-apple-darwin` (both built on `macos-14`; the
+  Intel build is cross-compiled, because the Intel runners are being retired),
+  `x86_64-unknown-linux-gnu` (ubuntu-22.04), `aarch64-unknown-linux-gnu` (ubuntu-22.04-arm) and
+  `x86_64-pc-windows-msvc`. The Linux builds are dynamically linked against glibc 2.35 or newer;
+  a static musl build was not chosen because the interpreter still recurses on the native stack
+  for some work, and glibc is the configuration the tests run in.
+- **`--version`.** `inflexible --version` and `-V` already existed (the version comes from
+  `CARGO_PKG_VERSION`, so from the workspace); `--help` lists it, and a test covers both flags.
+- **The release workflow** is `.github/workflows/release.yml`: `verify` (tag against `Cargo.toml`,
+  fmt, clippy, tests), a five-way `build`, and `release` (the only job with `contents: write`).
+  It builds with `--locked`, so a version bump has to include `Cargo.lock`. The steps for a
+  maintainer are in `docs/DEPLOY.md`.
+- **Not exercised.** The release workflow has only been checked with `actionlint`: no tag was
+  pushed, so no build job, packaging or `gh release create` has run. The unsigned-binary
+  behaviour of macOS and Windows was not tested.
 
 ## Alternatives considered
 

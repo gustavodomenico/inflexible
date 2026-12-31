@@ -1,0 +1,192 @@
+# Builds the `inflexible` binary for five targets and publishes a GitHub Release when a version tag
+# is pushed (decision 0026). Nothing here runs on a normal push to main. See "Cutting a release" in
+# docs/DEPLOY.md.
+name: Release
+run-name: Release ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+# Two pushes of the same tag never run at once, and a running release is never cancelled halfway.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # The tag has to be the version in Cargo.toml, and the code has to be clean, before anything is
+  # built.
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the workspace version
+        id: version
+        run: |
+          version=$(awk '
+            /^\[workspace\.package\]/ { found = 1; next }
+            /^\[/ { found = 0 }
+            found && /^version *=/ { gsub(/"/, "", $3); print $3; exit }
+          ' Cargo.toml)
+          tag="${GITHUB_REF_NAME}"
+          if [ -z "$version" ]; then
+            echo "::error file=Cargo.toml::could not read [workspace.package] version"
+            exit 1
+          fi
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::tag $tag does not match the workspace version $version in Cargo.toml (expected v$version). Delete the tag, fix the version, and tag again."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+
+  build:
+    needs: verify
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # Native runners where there are some. The Linux builds use Ubuntu 22.04 so that the
+          # binaries run on systems with an older glibc (2.35).
+          - target: aarch64-apple-darwin
+            os: macos-14
+            archive: tar.gz
+            smoke: true
+          # Built on the Apple Silicon runner: the Intel runners are being retired, and the
+          # Rust toolchain cross-compiles between the two Apple architectures without extra
+          # tools. It cannot be run there, so it gets no smoke test.
+          - target: x86_64-apple-darwin
+            os: macos-14
+            archive: tar.gz
+            smoke: false
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+            archive: tar.gz
+            smoke: true
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-22.04-arm
+            archive: tar.gz
+            smoke: true
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
+            smoke: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build
+        run: cargo build --release --locked -p inflexible-cli --target ${{ matrix.target }}
+
+      - name: Smoke test
+        if: matrix.smoke
+        shell: bash
+        run: |
+          exe=target/${{ matrix.target }}/release/inflexible
+          [ -f "$exe.exe" ] && exe="$exe.exe"
+          "$exe" --version
+          test "$("$exe" --version)" = "inflexible ${{ needs.verify.outputs.version }}"
+
+      # inflexible-<version>-<target>.tar.gz (.zip on Windows), holding a folder of the same name
+      # with the binary. The repository has no LICENSE file yet; when it does, copy it in here.
+      - name: Package
+        shell: bash
+        run: |
+          name="inflexible-${{ needs.verify.outputs.version }}-${{ matrix.target }}"
+          mkdir -p "dist/$name"
+          if [ "${{ matrix.archive }}" = zip ]; then
+            cp "target/${{ matrix.target }}/release/inflexible.exe" "dist/$name/"
+            (cd dist && 7z a -tzip "$name.zip" "$name")
+          else
+            cp "target/${{ matrix.target }}/release/inflexible" "dist/$name/"
+            tar -czf "dist/$name.tar.gz" -C dist "$name"
+          fi
+          rm -rf "dist/$name"
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    # The only job that can write to the repository.
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Write SHA256SUMS
+        working-directory: dist
+        run: |
+          count=$(find . -maxdepth 1 \( -name 'inflexible-*.tar.gz' -o -name 'inflexible-*.zip' \) | wc -l)
+          if [ "$count" -ne 5 ]; then
+            echo "::error::expected 5 archives, found $count"
+            ls -l
+            exit 1
+          fi
+          sha256sum inflexible-*.tar.gz inflexible-*.zip > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Write the release notes
+        run: |
+          cat > notes.md <<NOTES
+          inflexible $VERSION is **experimental**: the language and the tool will change, and nothing is promised to stay compatible yet.
+
+          Install on macOS and Linux:
+
+          \`\`\`sh
+          curl -fsSL https://inflexible.dev/install.sh | sh
+          \`\`\`
+
+          Or download the archive for your system below, check it against \`SHA256SUMS\` and put the \`inflexible\` binary on your PATH. On Windows, use the \`.zip\`.
+
+          The binaries are not signed: macOS (Gatekeeper) and Windows (SmartScreen) may warn about a file downloaded in a browser.
+
+          Try the language without installing anything: https://inflexible.dev/playground/
+          NOTES
+
+      - name: Create the release
+        run: |
+          flags=""
+          case "$VERSION" in
+            *-*) flags="--prerelease" ;;
+          esac
+          # shellcheck disable=SC2086
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "inflexible $VERSION (experimental)" \
+            --notes-file notes.md \
+            $flags

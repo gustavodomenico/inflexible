@@ -19,7 +19,7 @@ fn usage() -> String {
     format!(
         "inflexible {VERSION}\n\n\
          usage:\n  \
-         inflexible --version\n  \
+         inflexible --version (or -V)\n  \
          inflexible run <file.ifx> [args...]  run `main`; the project root is the file's folder\n  \
          inflexible test [project]            run the tests in <project>/tests (default: .)\n  \
          inflexible check [path]              report compile errors without running anything:\n                                       \
@@ -241,6 +241,7 @@ mod tests {
     fn usage_mentions_version_and_commands() {
         let text = usage();
         assert!(text.contains(VERSION));
+        assert!(text.contains("--version (or -V)"));
         assert!(text.contains("check [path]"));
         assert!(text.contains("run <file.ifx> [args...]"));
         assert!(text.contains("test [project]"));

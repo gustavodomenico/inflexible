@@ -5,6 +5,10 @@ const monacoEsmRoot = decodeURIComponent(
 );
 
 export default defineConfig({
+  // The playground is served from https://inflexible.dev/playground/; the landing page owns the
+  // root (see scripts/build-site.sh and docs/DEPLOY.md). Vite prefixes every asset URL with it,
+  // and `npm run dev` serves http://localhost:5173/playground/.
+  base: "/playground/",
   resolve: {
     alias: {
       // Deep imports into Monaco's ESM tree, used by src/monaco.ts to load only editor features.

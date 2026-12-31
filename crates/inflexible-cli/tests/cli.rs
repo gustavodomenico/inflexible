@@ -19,6 +19,25 @@ fn stderr(output: &Output) -> String {
 }
 
 #[test]
+fn version_prints_the_workspace_version() {
+    let expected = format!("inflexible {}\n", env!("CARGO_PKG_VERSION"));
+    for flag in ["--version", "-V"] {
+        let output = inflexible(&[flag]);
+        assert_eq!(exit_code(&output), Some(0), "{flag}");
+        assert_eq!(stdout(&output), expected, "{flag}");
+    }
+}
+
+#[test]
+fn help_mentions_the_version_flag() {
+    let output = inflexible(&["--help"]);
+    assert_eq!(exit_code(&output), Some(0));
+    let text = stdout(&output);
+    assert!(text.starts_with(&format!("inflexible {}", env!("CARGO_PKG_VERSION"))));
+    assert!(text.contains("--version"));
+}
+
+#[test]
 fn check_accepts_an_example_project() {
     // Each example folder is a project of its own (decision 0016); `examples/` as a whole is
     // not one, so the examples are checked one by one (see `check_accepts_every_example`).

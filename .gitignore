@@ -1,6 +1,8 @@
 /target
 node_modules/
 playground/dist/
+# Assembled by scripts/build-site.sh: the landing page plus the playground build.
+/public/
 playground/src/wasm/
 .DS_Store
 

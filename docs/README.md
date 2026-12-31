@@ -5,8 +5,9 @@ Its central rule: **there is exactly one way to do each thing**. There is no `if
 `match`), no loops (only recursion and stdlib functions), no `null` (only `Option`), no
 exceptions (only `Result`), no warnings (only errors), and even the formatting is unique.
 
-**Try it in the browser: [inflexible.dev](https://inflexible.dev)**, a playground with examples
-from the first `print` to custom types, errors, dates and tests.
+**Try it in the browser: [inflexible.dev/playground](https://inflexible.dev/playground/)**, a
+playground with examples from the first `print` to custom types, errors, dates and tests. The
+home page, [inflexible.dev](https://inflexible.dev), explains the idea and has the downloads.
 
 ```
 import io
@@ -34,7 +35,7 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 | [ROADMAP.md](ROADMAP.md) | milestones and planned work |
 | [CANDIDATES.md](CANDIDATES.md) | ideas not decided yet, open for debate |
 | [examples/](../examples/) | example programs, one project per folder, grouped by category |
-| [DEPLOY.md](DEPLOY.md) | how the playground gets from a push to https://inflexible.dev |
+| [DEPLOY.md](DEPLOY.md) | how the site gets from a push to https://inflexible.dev, and how to cut a release |
 
 ## Architecture
 
@@ -133,7 +134,8 @@ what still recurses natively (native callbacks, parsing, comparing or printing n
 
 ### Playground
 
-Published at [inflexible.dev](https://inflexible.dev) (see [DEPLOY.md](DEPLOY.md)). It is a
+Published at [inflexible.dev/playground](https://inflexible.dev/playground/) (see
+[DEPLOY.md](DEPLOY.md)). It is a
 static site: the compiler and the interpreter run in the browser as WebAssembly.
 
 - Examples by category, each with its description and expected output; edits are kept in the
@@ -149,9 +151,23 @@ static site: the compiler and the interpreter run in the browser as WebAssembly.
 ```sh
 cd playground
 npm install
-npm run dev      # serves http://localhost:5173
+npm run dev      # serves http://localhost:5173/playground/
 npm run build    # bundles into playground/dist
 ```
+
+`scripts/build-site.sh` builds the playground and assembles the whole site (the landing page in
+`site/` at the root, the playground under `/playground/`) into `public/`, which is what Firebase
+serves.
+
+### Installing a release
+
+```sh
+curl -fsSL https://inflexible.dev/install.sh | sh    # macOS and Linux; checks the SHA-256
+```
+
+Archives for macOS, Linux and Windows are on the
+[releases page](https://github.com/gustavodomenico/inflexible/releases) (how they are made:
+[DEPLOY.md](DEPLOY.md)).
 
 ### Examples
 
