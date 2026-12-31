@@ -204,3 +204,41 @@ fn unreadable_files_are_reported() {
         ["main.ifx:1:1: cannot read `main.ifx`"]
     );
 }
+
+#[test]
+fn a_file_that_is_not_canonical_does_not_compile() {
+    let errors = check_all(&[(
+        "main.ifx",
+        "import io\n\npub fn main() -> Unit {\n    io::print(\"hi\")\n}\n",
+    )]);
+    assert_eq!(
+        render(&errors),
+        vec!["main.ifx:4:1: expected 2 spaces of indentation"]
+    );
+}
+
+#[test]
+fn formatting_errors_come_after_the_other_errors_of_the_file() {
+    let errors = check_all(&[(
+        "main.ifx",
+        "import io\n\npub fn main() -> Unit {\n  io::print(missing)\n    io::print(\"hi\")\n}\n",
+    )]);
+    assert_eq!(
+        render(&errors),
+        vec![
+            "main.ifx:4:13: unknown name `missing`",
+            "main.ifx:5:1: expected 2 spaces of indentation",
+        ]
+    );
+}
+
+#[test]
+fn files_with_syntax_errors_are_not_checked_for_format() {
+    let errors = check_all(&[(
+        "main.ifx",
+        "import io\n\npub fn main() -> Unit {\n      io::print(\"hi\"\n}\n",
+    )]);
+    let rendered = render(&errors);
+    assert_eq!(rendered.len(), 1, "{rendered:?}");
+    assert!(rendered[0].contains("unclosed `(`"), "{rendered:?}");
+}

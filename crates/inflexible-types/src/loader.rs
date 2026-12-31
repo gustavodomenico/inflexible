@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use inflexible_syntax::{Diagnostic, SourceFile, Span, ast, parse_file};
+use inflexible_syntax::{Diagnostic, SourceFile, Span, ast, format_errors, parse_file};
 
 use crate::stdlib::Module as NativeModule;
 use crate::{SourceProvider, stdlib};
@@ -37,6 +37,9 @@ pub(crate) struct ParsedModule {
     pub diagnostics: Vec<Diagnostic>,
     /// Whether the parser reported errors (the AST may be missing declarations).
     pub has_syntax_errors: bool,
+    /// Where the text differs from its canonical form (SPEC 8). Only checked in files without
+    /// syntax errors, and reported after the file's other errors.
+    pub format_diagnostics: Vec<Diagnostic>,
     pub imports: Vec<ResolvedImport>,
 }
 
@@ -69,7 +72,7 @@ fn file_path(module: &str) -> String {
 
 /// Loads every root file (paths relative to the project root, such as `main.ifx`) and the
 /// modules they import. A root already loaded as the import of an earlier one is not loaded
-/// twice.
+/// twice. Each file without syntax errors is also compared with its canonical text (SPEC 8).
 pub(crate) fn load(roots: &[&str], sources: &dyn SourceProvider) -> Loaded {
     let mut loader = Loader {
         sources,
@@ -112,6 +115,7 @@ pub(crate) fn load(roots: &[&str], sources: &dyn SourceProvider) -> Loaded {
                         Span::empty(0),
                     )],
                     has_syntax_errors: true,
+                    format_diagnostics: Vec::new(),
                     imports: Vec::new(),
                 });
             }
@@ -136,11 +140,17 @@ impl Loader<'_> {
     fn visit(&mut self, path: &str, file: &str, text: String) -> usize {
         let source = SourceFile::new(file, text);
         let (ast, diagnostics) = parse_file(&source);
+        let format_diagnostics = if diagnostics.is_empty() {
+            format_errors(&source, &ast)
+        } else {
+            Vec::new()
+        };
         let index = self.modules.len();
         self.modules.push(ParsedModule {
             path: path.to_string(),
             source,
             has_syntax_errors: !diagnostics.is_empty(),
+            format_diagnostics,
             ast,
             diagnostics,
             imports: Vec::new(),

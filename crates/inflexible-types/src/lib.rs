@@ -1,7 +1,8 @@
 //! Semantic analysis of the inflexible language.
 //!
 //! - [`check`] loads every file of a project and reports its compile errors: syntax, imports,
-//!   name resolution, types and the semantic "one way" rules (decision 0021). It needs no
+//!   name resolution, types, the semantic "one way" rules (decision 0021) and the canonical
+//!   format (SPEC 8, decision 0022). It needs no
 //!   interpreter, so `inflexible check` and the playground's live errors report the same errors
 //!   as a run, without running anything.
 //! - [`load`] loads the program whose entry file is given and resolves it into the [`ir`],

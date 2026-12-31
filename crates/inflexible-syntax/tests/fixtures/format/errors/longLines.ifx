@@ -1,0 +1,10 @@
+import io
+
+pub fn main() -> Unit {
+  io::print(join("a first argument that is rather long", "a second argument that is rather long, really"))
+  io::print("this text is so long that no layout can keep the line within the limit of one hundred columns, not even one")
+}
+
+fn join(first: String, second: String) -> String {
+  "{first}{second}"
+}

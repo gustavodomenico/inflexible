@@ -1,0 +1,49 @@
+// A module about comments.
+
+// A detached note before the imports.
+
+import io
+// Why list is imported.
+import list
+
+// The documentation of main.
+// It has two lines.
+pub fn main() -> Unit {
+  // Before the first line.
+  let xs = list::range(0, 3)
+  // Before the last line.
+  xs.each(fn(x) {
+    // Inside a lambda.
+    io::print(x.toString())
+  })
+  // After the last line.
+}
+
+// A comment between functions, touching the next one.
+fn pick(n: Int) -> String {
+  match n {
+    // Zero is special.
+    0 -> "zero"
+    _ -> pick(n - 1)
+    // After the last arm.
+  }
+}
+
+fn call() -> List(Int) {
+  [
+    // The first item.
+    1,
+    2,
+    // After the items.
+  ]
+}
+
+fn args(a: Int, b: Int) -> Int {
+  args(
+    // The first argument.
+    a,
+    b,
+  )
+}
+
+// The last comment of the file.

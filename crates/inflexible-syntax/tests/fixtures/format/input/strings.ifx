@@ -1,0 +1,12 @@
+import io
+
+pub fn main() -> Unit {
+  let name = "tab	here"
+  let path = "C:\\dir\\file \"quoted\" \{braces}"
+  io::print("{ name } and {path.length( ).toString()}")
+  io::print("nested {[1, 2].map(fn(n){n.toString()}).join( ", " )}")
+  io::print(match name {
+    "tab\there" -> "has a tab"
+    _ -> "{"inner {name}"}"
+})
+}

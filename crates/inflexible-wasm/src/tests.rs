@@ -437,3 +437,42 @@ fn run_reads_the_clock_with_millisecond_precision() {
     assert!(nanoseconds.ends_with("000000"), "{nanoseconds}");
     assert!(!zone.is_empty());
 }
+
+#[test]
+fn format_returns_the_canonical_text() {
+    let value: Value = serde_json::from_str(&format_json("fn f()->Int{1}")).expect("valid JSON");
+    assert_eq!(
+        value,
+        json!({ "formatted": "fn f() -> Int {\n  1\n}\n", "diagnostics": [] })
+    );
+}
+
+#[test]
+fn format_refuses_text_with_syntax_errors() {
+    let value: Value =
+        serde_json::from_str(&format_json("fn f() -> Int {\n  (1\n}\n")).expect("valid JSON");
+    assert_eq!(value["formatted"], Value::Null);
+    assert_eq!(value["diagnostics"][0]["message"], "unclosed `(`");
+}
+
+#[test]
+fn check_project_reports_formatting_errors() {
+    let value = check_project_value(&[(
+        "main.ifx",
+        "import io\n\npub fn main() -> Unit {\n   io::print(\"hi\")\n}\n",
+    )]);
+    let diagnostic = &value["files"][0]["diagnostics"][0];
+    assert_eq!(diagnostic["message"], "expected 2 spaces of indentation");
+    assert_eq!(
+        diagnostic["primary"],
+        json!({
+            "message": "found 3 spaces",
+            "startLine": 4, "startColumn": 1, "endLine": 4, "endColumn": 4
+        })
+    );
+    assert!(
+        diagnostic["help"]
+            .as_str()
+            .is_some_and(|help| help.ends_with("run `inflexible fmt` to format the file"))
+    );
+}

@@ -1,0 +1,15 @@
+import io
+
+pub fn main() -> Unit { io::print(numbers().length().toString()) }
+
+fn numbers() -> List(Int) {
+  [
+    1,
+    2,
+    3,
+  ]
+}
+
+fn longCall(first: String, second: String) -> String {
+  longCall("a first argument that is rather long", "a second argument that is long too")
+}

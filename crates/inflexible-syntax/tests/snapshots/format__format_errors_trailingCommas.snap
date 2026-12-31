@@ -1,0 +1,7 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: trailingCommas.ifx
+---
+4:3: a list on one line has no trailing comma
+  label: expected `io::print(pick([1, 2, 3]))`
+  help: run `inflexible fmt` to format the file

@@ -1,0 +1,11 @@
+import io
+
+pub fn main() -> Unit {
+  let total=1 + 2
+  io::print(describe(total,3))
+}
+
+//Describes two numbers.
+fn describe(a: Int, b: Int) -> String {
+  "{(a  *  b).toString()}"
+}

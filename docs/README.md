@@ -50,7 +50,8 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
   is a compile error (decision 0020)
 - [x] "One way only" semantic rules: unused names, imports and private declarations, shadowing,
   lambdas that only forward their arguments, arms that only propagate a failure (decision 0021)
-- [ ] Canonical formatting and `inflexible fmt` (next)
+- [x] Canonical formatting checked at compile time, `inflexible fmt` and the playground's
+  Format button (decision 0022)
 
 The full list of milestones is in [ROADMAP.md](ROADMAP.md).
 
@@ -64,11 +65,11 @@ source -> lexer -> parser -> AST -> resolver -> type checker -> IR -> backend
 
 | Crate | Responsibility |
 |---|---|
-| `crates/inflexible-syntax` | tokens, lexer, parser, AST with spans |
+| `crates/inflexible-syntax` | tokens, lexer, parser, AST with spans, the canonical formatter |
 | `crates/inflexible-types` | loading, module and name resolution into the IR, the type checker, the semantic "one way only" rules, stdlib declarations with their signatures |
 | `crates/inflexible-eval` | interpreter and stdlib implementations; `Backend` trait shared with the future VM |
-| `crates/inflexible-cli` | `inflexible` binary (`run`, `test`, `check`, `debug`; `fmt` later) |
-| `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `checkProject`, `run`, `dumpAst`, `version`) |
+| `crates/inflexible-cli` | `inflexible` binary (`run`, `test`, `check`, `fmt`, `debug`) |
+| `crates/inflexible-wasm` | WebAssembly bindings used by the playground (`check`, `checkProject`, `format`, `run`, `dumpAst`, `version`) |
 
 The resolver (`inflexible-types`) produces an IR in which local values are frame slots and
 top-level names are table indices; the interpreter runs it (decision 0014), and the future
@@ -78,6 +79,8 @@ written (decision 0018). The "one way" rules that need scopes (shadowing, unused
 the resolver; those that need the method each call resolves to (unused private declarations and
 imports, forwarding lambdas) run right after the type checker (decision 0021). `check` and `run`
 share the same loader, resolver and type checker (decision 0016), so they report the same errors.
+The loader also compares every file that parses with its canonical text, from the formatter of
+`inflexible-syntax` (decision 0022), so layout errors come from the same place everywhere.
 
 ## Development
 
@@ -98,12 +101,13 @@ cargo run -p inflexible-cli -- --version
 | `inflexible run <file.ifx> [args...]` | runs `main`; the project root is the folder of the file |
 | `inflexible test [project]` | runs the tests in `<project>/tests/` (default: the current folder) |
 | `inflexible check [path]` | reports every compile error without running anything (default: `.`) |
+| `inflexible fmt [--check] [path]` | rewrites files in canonical form (default: `.`); `--check` only lists those that are not |
 | `inflexible debug tokens <file>` | prints the tokens of a file |
 | `inflexible debug ast <file>` | prints the syntax tree of a file |
 | `inflexible --version`, `--help` | version and usage |
 
-Exit codes: `0` success, `1` compile errors or failed tests, `2` a fatal runtime error.
-`inflexible fmt` (SPEC 12.1) arrives with canonical formatting (M6b).
+Exit codes: `0` success; `1` compile errors, failed tests, a file `fmt` cannot format (it has
+syntax errors) or, with `fmt --check`, a file that is not canonical; `2` a fatal runtime error.
 
 To have `inflexible` on the `PATH` instead of `cargo run -p inflexible-cli --`:
 
@@ -120,6 +124,8 @@ cargo run -p inflexible-cli -- run app.ifx one two                         # the
 cargo run -p inflexible-cli -- test examples/types/records                 # runs examples/types/records/tests/
 cargo run -p inflexible-cli -- check examples/types/records                # every file of the project
 cargo run -p inflexible-cli -- check examples/types/records/main.ifx       # main.ifx and what it imports
+cargo run -p inflexible-cli -- fmt examples/types/records                  # rewrites every file in canonical form
+cargo run -p inflexible-cli -- fmt --check examples                        # lists files that are not canonical
 cargo run -p inflexible-cli -- debug tokens examples/repetition/fibonacci/main.ifx
 cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
 ```
@@ -144,13 +150,25 @@ cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
   be `_`, a name bound again while it is in scope, a lambda that only forwards its arguments
   (`fn(n) { n.toString() }` instead of `int::toString`), an arm that only propagates a failure
   (`Err(e) -> Err(e)` instead of `?`), a `match` nested in every arm of another on the same
-  expression, a constant computed by a call, and a module's type not named after the module. It
+  expression, a constant computed by a call, and a module's type not named after the module.
+  It also reports every file that is not in canonical form (SPEC 8): where it differs, what is
+  expected there ("expected 2 spaces of indentation", "a blank line is expected between
+  declarations", "this line is 112 columns long; the limit is 100"...), at most three differences
+  per file, after the file's other errors, and only for files without syntax errors. It
   reports them without running anything, then `found N errors in M files` (exit code `1`) or
   `checked N files: no errors`. A folder (default: the current one) is a project root: every
   `.ifx` file under it is checked, `tests/` included, even files no `main` imports. A file is
   checked with the modules it imports; its folder is the project root (for a test file, the
   folder that contains `tests/`). `run` and `test` report the same errors, from the same resolver
   and type checker, and do not run a program that has any.
+- `inflexible fmt [--check] [path]` rewrites a file, or every `.ifx` file under a folder (default:
+  the current one), in the canonical form of SPEC 8, which depends only on the program: spaces,
+  indentation, line breaks, blank lines and trailing commas are decided by the formatter, and
+  comments are kept. It prints the files it rewrote, then `N files checked, M rewritten`. A file
+  with syntax errors is never rewritten: its errors are reported and the exit code is `1`. With
+  `--check` nothing is written: it lists `not formatted: <file>` for each file that is not
+  canonical and exits with `1` if there is any (for CI), or prints `checked N files: all
+  formatted`.
 - The interpreter keeps its call frames on the heap, so it allows 2,000,000 nested non-tail
   calls, the same as the playground (decision 0019); deeper recursion ends in the
   `stack overflow` fatal error. Tail calls do not count. Native functions that call back into
@@ -189,8 +207,11 @@ workspace and deploys it to Firebase Hosting (`.github/workflows/deploy-playgrou
 - errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next):
   syntax, resolution and type errors across the files of the example (unknown names, missing
   imports, `1 + 2.0`, a wrong argument, a method the value does not have, a `match` that misses
-  a case, an unused name, a lambda that only forwards its arguments...), checked together as
-  you type;
+  a case, an unused name, a lambda that only forwards its arguments...) and formatting errors,
+  checked together as you type. A formatting error has a "Format the file" quick fix
+  (`Ctrl/Cmd + .`);
+- **Format** (`Shift+Alt+F`, Monaco's "Format Document") rewrites the open file in canonical form,
+  as `inflexible fmt` does; a file with syntax errors is left as it is;
 - the **Problems** tab lists the errors of every file of the example and jumps to them on click;
 - the **Syntax tree** tab shows the parsed tree of the current file;
 - **Run** (`Ctrl/Cmd + Enter`) sends every file of the example to the interpreter and runs `main`
@@ -208,8 +229,9 @@ unlimited.
 
 Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
 last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It
-reports the same errors as `inflexible check`, type, `match` and "one way" errors included;
-checking an example takes well under a millisecond.
+reports the same errors as `inflexible check`, type, `match`, "one way" and formatting errors
+included; checking an example takes well under a millisecond on average (about 1 ms for the
+largest).
 
 ```sh
 cd playground
@@ -237,7 +259,8 @@ Every example is a small project of its own in `examples/<category>/<example>/`:
 titles. To add an example, create its folder with those three files and add it to `index.json`:
 the playground finds the files by glob, so no TypeScript changes. `cargo test` checks that
 `index.json` and the folders match, runs every example's `main.ifx` comparing stdout with
-`output.txt`, runs every example's tests, and snapshots the tokens and syntax tree of every
+`output.txt`, runs every example's tests, checks that every `.ifx` file is in canonical form
+(write examples, then run `inflexible fmt` on them), and snapshots the tokens and syntax tree of every
 `.ifx` file (new snapshots are created with `INSTA_UPDATE=always cargo test`; review them). Each
 example folder is a separate project, so check them one at a time
 (`inflexible check examples/<category>/<example>`); type names only need to be unique within an

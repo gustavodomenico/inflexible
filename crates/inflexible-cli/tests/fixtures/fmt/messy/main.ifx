@@ -1,0 +1,5 @@
+import greeting
+import io
+pub fn main() -> Unit {
+    io::print(greeting::hello( "world" ))
+}

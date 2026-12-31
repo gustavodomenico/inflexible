@@ -650,7 +650,7 @@ impl<'a> Lexer<'a> {
 
 /// The canonical spelling of an integer: no leading zeros, and `_` every three digits from
 /// the right once it has five digits or more (SPEC 2.5).
-fn canonical_integer(digits: &str) -> String {
+pub(crate) fn canonical_integer(digits: &str) -> String {
     let trimmed = digits.trim_start_matches('0');
     let digits = if trimmed.is_empty() { "0" } else { trimmed };
     if digits.len() < 5 {

@@ -1,7 +1,7 @@
 //! WebAssembly bindings for the browser playground.
 //!
 //! The logic lives in plain Rust functions ([`check_json`], [`check_project_json`],
-//! [`run_json`], [`dump_ast`], [`version`]) so it can be unit tested natively; the
+//! [`format_json`], [`run_json`], [`dump_ast`], [`version`]) so it can be unit tested natively; the
 //! `#[wasm_bindgen]` exports are thin wrappers around them.
 //!
 //! [`check_json`] checks the syntax of one source text and returns JSON with this shape
@@ -23,6 +23,16 @@
 //! interface ProjectCheckResult {
 //!   files: { file: string; diagnostics: WasmDiagnostic[] }[];
 //!   error: string | null;  // the request itself was invalid
+//! }
+//! ```
+//!
+//! Formatting errors (SPEC 8) are among the diagnostics of `check_project_json`, after the other
+//! errors of their file. [`format_json`] formats one source text and returns:
+//!
+//! ```ts
+//! interface FormatResult {
+//!   formatted: string | null;        // null when the text cannot be formatted
+//!   diagnostics: WasmDiagnostic[];   // why: its syntax errors, or a comment with no place
 //! }
 //! ```
 //!
@@ -88,6 +98,17 @@ pub struct WasmLabel {
 pub struct ProjectFile {
     pub name: String,
     pub source: String,
+}
+
+/// The result of formatting a source text.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FormatResult {
+    /// The canonical text, or `None` when the text cannot be formatted.
+    pub formatted: Option<String>,
+    /// Why the text cannot be formatted: its lexical or syntax errors, or a comment the
+    /// formatter has no place for.
+    pub diagnostics: Vec<WasmDiagnostic>,
 }
 
 /// The result of checking a project.
@@ -426,6 +447,29 @@ fn fatal_error(program: &Program, output: String, fatal: Fatal) -> RunResult {
     }
 }
 
+/// The canonical text of `source` (SPEC 8), or the errors that prevent formatting it.
+pub fn format(source: &str) -> FormatResult {
+    let file = SourceFile::new(FILE_NAME, source);
+    match inflexible_syntax::format(&file) {
+        Ok(formatted) => FormatResult {
+            formatted: Some(formatted),
+            diagnostics: Vec::new(),
+        },
+        Err(diagnostics) => FormatResult {
+            formatted: None,
+            diagnostics: diagnostics
+                .iter()
+                .map(|diagnostic| convert_diagnostic(source, diagnostic))
+                .collect(),
+        },
+    }
+}
+
+/// [`format`] serialized as JSON.
+pub fn format_json(source: &str) -> String {
+    serde_json::to_string(&format(source)).expect("format results always serialize")
+}
+
 /// The syntax tree of `source` as indented text, produced even when there are errors.
 pub fn dump_ast(source: &str) -> String {
     let file = SourceFile::new(FILE_NAME, source);
@@ -499,8 +543,8 @@ pub fn check_export(source: &str) -> String {
 }
 
 /// Checks every `.ifx` file of the project made of `filesJson` (`[{"name": "main.ifx",
-/// "source": "..."}]`, names relative to the project root): syntax, imports and name
-/// resolution, without running anything. Returns a JSON-encoded `ProjectCheckResult`, with one
+/// "source": "..."}]`, names relative to the project root): syntax, imports, name resolution,
+/// types, the "one way" rules and the canonical format, without running anything. Returns a JSON-encoded `ProjectCheckResult`, with one
 /// entry per `.ifx` file, in the order given:
 ///
 /// ```ts
@@ -530,6 +574,19 @@ pub fn check_project_export(files_json: &str) -> String {
 #[wasm_bindgen(js_name = run)]
 pub fn run_export(files_json: &str, entry: &str) -> String {
     run_json(files_json, entry)
+}
+
+/// Formats `source` in canonical form (SPEC 8). Returns a JSON-encoded `FormatResult`:
+///
+/// ```ts
+/// interface FormatResult { formatted: string | null; diagnostics: WasmDiagnostic[] }
+/// ```
+///
+/// `formatted` is `null` when the text has syntax errors (listed in `diagnostics`): the
+/// formatter never guesses what a broken program means.
+#[wasm_bindgen(js_name = format)]
+pub fn format_export(source: &str) -> String {
+    format_json(source)
 }
 
 /// The syntax tree of `source` as indented text, produced even when there are errors.

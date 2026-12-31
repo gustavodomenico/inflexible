@@ -1,0 +1,10 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: indentation.ifx
+---
+4:1: expected 2 spaces of indentation
+  label: found 3 spaces
+  help: indentation is 2 spaces per level; run `inflexible fmt` to format the file
+8:1: tabs are not allowed
+  label: expected 2 spaces
+  help: indentation is 2 spaces per level; run `inflexible fmt` to format the file

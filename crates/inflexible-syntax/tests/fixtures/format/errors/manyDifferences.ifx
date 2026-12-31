@@ -1,0 +1,29 @@
+import io
+
+pub fn main() -> Unit {
+  io::print(a( ))
+  io::print(b( ))
+  io::print(c( ))
+  io::print(d( ))
+  io::print(e( ))
+}
+
+fn a() -> String {
+  "a"
+}
+
+fn b() -> String {
+  "b"
+}
+
+fn c() -> String {
+  "c"
+}
+
+fn d() -> String {
+  "d"
+}
+
+fn e() -> String {
+  "e"
+}

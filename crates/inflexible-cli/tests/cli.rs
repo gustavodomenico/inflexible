@@ -381,3 +381,87 @@ fn run_refuses_a_program_with_type_errors() {
     assert!(errors.contains("typeError.ifx:4:13"), "{errors}");
     assert!(stdout(&output).is_empty(), "nothing runs");
 }
+
+/// A copy of a fixture folder in a fresh temporary folder, for commands that write files.
+fn scratch_copy(fixture: &str, name: &str) -> std::path::PathBuf {
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(fixture);
+    let target = std::env::temp_dir().join(format!("inflexible-cli-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&target);
+    std::fs::create_dir_all(&target).expect("temporary folder");
+    for entry in std::fs::read_dir(&source).expect("fixture folder") {
+        let path = entry.expect("entry").path();
+        std::fs::copy(&path, target.join(path.file_name().expect("file name"))).expect("copy");
+    }
+    target
+}
+
+#[test]
+fn check_and_run_report_formatting_errors() {
+    let output = inflexible(&["check", "tests/fixtures/fmt/messy"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: a blank line is expected between declarations"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("error: expected 2 spaces of indentation"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("error: this spans 3 lines in canonical form"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("run `inflexible fmt` to format the file"),
+        "{errors}"
+    );
+    let output = inflexible(&["run", "tests/fixtures/fmt/messy/main.ifx"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+}
+
+#[test]
+fn fmt_check_lists_the_files_that_are_not_canonical() {
+    let output = inflexible(&["fmt", "--check", "tests/fixtures/fmt/messy"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    assert_eq!(
+        stdout(&output),
+        "not formatted: tests/fixtures/fmt/messy/greeting.ifx\n\
+         not formatted: tests/fixtures/fmt/messy/main.ifx\n\
+         2 files are not formatted; run `inflexible fmt` to format\n"
+    );
+    let output = inflexible(&["fmt", "--check", "../../examples"]);
+    assert!(output.status.success(), "stdout:\n{}", stdout(&output));
+    assert!(stdout(&output).ends_with("all formatted\n"));
+}
+
+#[test]
+fn fmt_rewrites_files_in_place() {
+    let folder = scratch_copy("tests/fixtures/fmt/messy", "fmt");
+    let path = folder.to_string_lossy().into_owned();
+    let output = inflexible(&["fmt", &path]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert!(stdout(&output).ends_with("2 files checked, 2 rewritten\n"));
+    assert_eq!(
+        std::fs::read_to_string(folder.join("main.ifx")).expect("main.ifx"),
+        "import greeting\nimport io\n\npub fn main() -> Unit {\n  io::print(greeting::hello(\"world\"))\n}\n"
+    );
+    let output = inflexible(&["check", &path]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    let output = inflexible(&["fmt", &folder.join("main.ifx").to_string_lossy()]);
+    assert_eq!(stdout(&output), "1 file checked, 0 rewritten\n");
+    let _ = std::fs::remove_dir_all(&folder);
+}
+
+#[test]
+fn fmt_refuses_files_with_syntax_errors() {
+    let folder = scratch_copy("tests/fixtures/fmt/broken", "fmt-broken");
+    let file = folder.join("main.ifx");
+    let before = std::fs::read_to_string(&file).expect("main.ifx");
+    let output = inflexible(&["fmt", &file.to_string_lossy()]);
+    assert_eq!(exit_code(&output), Some(1), "stdout:\n{}", stdout(&output));
+    assert!(stderr(&output).contains("error: unclosed `(`"));
+    assert!(stderr(&output).contains("was not formatted: fix its errors first"));
+    assert_eq!(std::fs::read_to_string(&file).expect("main.ifx"), before);
+    let _ = std::fs::remove_dir_all(&folder);
+}

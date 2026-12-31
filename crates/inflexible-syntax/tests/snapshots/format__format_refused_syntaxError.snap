@@ -1,0 +1,7 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: syntaxError.ifx
+---
+4:12: unclosed `(`
+  label: this delimiter is never closed
+  at 5:1: the enclosing delimiter ends here

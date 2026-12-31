@@ -3,10 +3,7 @@ import entry
 import io
 
 pub fn main() -> Unit {
-  let capitals = dict::fromList([
-    entry::new("France", "Paris"),
-    entry::new("Japan", "Tokyo"),
-  ])
+  let capitals = dict::fromList([entry::new("France", "Paris"), entry::new("Japan", "Tokyo")])
   let more = capitals.insert("Brazil", "Brasília")
   io::print(capitalOf(more, "Japan"))
   io::print(capitalOf(more, "Brazil"))

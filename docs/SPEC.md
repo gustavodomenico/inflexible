@@ -46,7 +46,8 @@ Direct consequences:
   the end of a line of code is an error.
 - There are no block comments and no `///`.
 - **Documentation:** a block of `//` lines immediately above a top-level `fn`, `type` or `let`,
-  with no blank line in between, is the documentation of that declaration.
+  with no blank line in between, is the documentation of that declaration, whatever the
+  indentation of the lines.
 
 ```
 // Computes the n-th Fibonacci number.
@@ -589,29 +590,115 @@ there, the error is marked internal, because it is a bug in inflexible.
 ## 8. Canonical formatting
 
 Code that is not in canonical form **does not compile**. `inflexible fmt` produces the canonical
-form and has no options.
+form and has no options. The canonical form depends only on the program, never on how it was
+laid out: two files that differ only in spaces, indentation, line breaks, blank lines inside
+declarations or trailing commas have the same canonical form. The one piece of layout that is
+kept is whether a blank line follows a top-level comment, because it decides which declaration
+the comment documents (2.2). The reasons behind these rules are in decision 0022.
 
-- 2-space indentation; tabs are forbidden.
-- Lines of at most 100 columns; the formatter breaks long lines deterministically.
-- Opening brace on the same line as the declaration.
-- One space around binary operators and `->`; one space after `,` and `:`; no space right
-  inside `()`, `[]` or interpolation `{}`.
-- Exactly one blank line between top-level declarations; at most one consecutive blank line
-  inside functions.
-- A trailing comma is forbidden when the list (of elements, arguments, fields or parameters) is
-  on one line, and mandatory when it spans multiple lines.
+### 8.1 Characters and lines
+
+- UTF-8 with LF line endings; a non-empty file ends with exactly one line break, and has no blank
+  line at its start or end.
+- 2-space indentation per level; tabs are forbidden (a tab inside a string is written `\t`).
+- No line ends with spaces.
+- Lines of at most 100 columns; a column is one Unicode character. The formatter breaks long
+  lines as described in 8.4. A line that is still longer in canonical form (a long string, a
+  long chain of method calls or of operators, which never break) is an error: give part of it a
+  name with `let` (2.6).
+
+### 8.2 Spaces
+
+- One space around binary operators, `=` and `->`: `a + b`, `x == y`, `a and b`,
+  `let total = 0`, `fn(Int) -> Bool`, `0 -> "zero"`.
+- One space after `,` and `:`, and none before them.
+- No space right inside `()`, `[]` or interpolation `{}`; none before the `(` of a call, a
+  parameter list or a constructor; none around `.`, `::` and `..`, before `?` or after the unary
+  `-`. One space after `not`.
+- One space before the `{` that opens a block, a type or a `match`; a block on one line has one
+  space inside each brace: `fn(x) { x * 2 }`.
+- A comment is `//`, one space and its text (`// text`); an empty comment is `//`.
+- Numbers and strings have a single spelling (2.5, 2.6), which the formatter writes again
+  unchanged.
+
+### 8.3 Declarations, blocks and blank lines
+
+- Imports, one per line, with no blank line between them.
+- Exactly one blank line between top-level declarations: after the imports, and between the
+  type, each constant and each function.
+- No blank line inside a declaration: not between the lines of a block, the arms of a `match`,
+  the constructors of a type or anywhere else.
+- The opening brace goes on the line of what it opens: `pub fn f() -> Int {`, `pub type Shape {`,
+  `match x {`, `fn(x) {`.
+- A type has one constructor per line.
+- A function body is always on its own lines, even when it is a single expression.
+- `match` arms are always on their own lines, one per line, and so is the block of an arm.
+- A lambda body is on one line when it is a single expression that fits and has nothing that
+  needs its own lines (a `match`, a comment); otherwise it is on its own lines.
+
+### 8.4 Breaking long lines
+
+A *list* is the arguments of a call, the parameters of a function, the fields of a constructor
+declaration, the fields of a constructor value (with its `..base`), the items of a list (with its
+`..rest`), and the fields and items of a pattern.
+
+- A list is on one line when it fits, and then it has no trailing comma.
+- Otherwise each item goes on its own line, one level deeper and followed by a comma (the
+  trailing comma is mandatory), and the closing `)` or `]` goes on its own line, at the
+  indentation of the line that opened the list.
+- Lines are decided from left to right: a list stays on one line when it fits, counting what
+  follows it up to the next place where the line could break; otherwise it breaks, and the
+  lists inside it are decided in the same way. A list that contains something on several lines
+  (a block of several lines, a `match`, a comment) always breaks.
+- **The last argument.** When the last argument of a call is a lambda or a list, and the other
+  arguments fit on the line of the call, the call keeps `fn(...) {` or `[` on its line and breaks
+  the lambda's body or the list instead of its arguments. This does not apply when an argument
+  has a comment.
+- Nothing else breaks: type expressions and type parameters, lambda parameters, the subjects of
+  a `match`, the patterns of an arm, the value of a prelude constructor (`Some(`, `Ok(` and
+  `Err(` stay next to their value, which may break inside), parentheses around an expression,
+  operators, `.` and `::`. They may only break inside the lists and blocks they contain.
 
 ```
 let short = [1, 2, 3]
-
 let long = [
   "a rather long first element",
   "a rather long second element",
   "a rather long third element",
 ]
+let capitals = dict::fromList([
+  entry::new("France", "Paris"),
+  entry::new("Japan", "Tokyo"),
+  entry::new("Brazil", "Brasília"),
+])
+orders.each(fn(order) {
+  let line = describe(order)
+  io::print(line)
+})
 ```
 
----
+### 8.5 Comments
+
+Comments are kept, each on its own line, at the indentation of the code that follows them.
+
+- At the top level, a block of comment lines directly above a declaration stays directly above
+  it (it is the declaration's documentation, 2.2); a block followed by a blank line stays
+  separated from what follows by one blank line.
+- Inside a declaration, a comment goes before a line of a block, a `match` arm, a constructor of
+  a type or an item of a list (8.4), or after the last of them, before the `}`, `)` or `]` that
+  ends them. A comment anywhere else (inside an expression, between an operator and its operand,
+  inside a type) is an error: move it.
+
+### 8.6 How errors are reported
+
+- A file with lexical or syntax errors is not checked for format, and `inflexible fmt` does not
+  rewrite it: the formatter never guesses what a broken program means.
+- Otherwise every difference from the canonical text is an error at the lines that differ, saying
+  what is expected there (indentation, a space, a blank line, a trailing comma, a line break, the
+  line length) and how the canonical lines look. At most three differences are reported per
+  file; the last one says how many more there are.
+- Formatting errors come after the other errors of their file, which matter more.
+- `inflexible fmt --check` lists the files that are not canonical, without changing them.
 
 ## 9. What does not exist (and what to use)
 
@@ -974,7 +1061,7 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 |---|---|
 | `inflexible run file.ifx` | compiles and runs `main` |
 | `inflexible check` | only compiles and reports errors |
-| `inflexible fmt` | rewrites files in canonical form |
+| `inflexible fmt` | rewrites files in canonical form; `--check` only lists those that are not |
 | `inflexible test` | runs the tests in `tests/` |
 
 ### 12.2 Tests

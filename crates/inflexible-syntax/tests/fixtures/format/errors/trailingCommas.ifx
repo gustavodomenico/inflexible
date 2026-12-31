@@ -1,0 +1,12 @@
+import io
+
+pub fn main() -> Unit {
+  io::print(pick([1, 2, 3,]))
+}
+
+fn pick(xs: List(Int)) -> String {
+  match xs {
+    [first, .._] -> first.toString()
+    _ -> "none"
+  }
+}

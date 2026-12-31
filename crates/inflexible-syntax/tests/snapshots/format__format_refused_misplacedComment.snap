@@ -1,0 +1,7 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: misplacedComment.ifx
+---
+3:5: a comment cannot go here
+  label: the formatter has no line for this comment
+  help: a comment goes on its own line before a declaration, a line of a block, a `match` arm, a constructor, or an item of a list, a call, a parameter list or a constructor's fields; or before the `}`, `)` or `]` that ends them

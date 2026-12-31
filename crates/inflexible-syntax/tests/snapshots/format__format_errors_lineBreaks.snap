@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: lineBreaks.ifx
+---
+3:1: this spans 3 lines in canonical form
+  label: expected over 3 lines
+  help: expected:
+    pub fn main() -> Unit {
+      io::print(numbers().length().toString())
+    }
+run `inflexible fmt` to format the file
+6:3: this fits on one line
+  label: expected `[1, 2, 3]`
+  help: expected:
+      [1, 2, 3]
+run `inflexible fmt` to format the file

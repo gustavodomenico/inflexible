@@ -51,3 +51,4 @@ Template:
 | [0019](0019-interpreter-frames-on-the-heap.md) | Interpreter frames on the heap: non-tail recursion limited by memory, the same in every host |
 | [0020](0020-match-exhaustiveness-and-reachability.md) | Exhaustiveness and reachability of `match`: Maranget's usefulness, missing cases written as patterns, unreachable arms are errors |
 | [0021](0021-one-way-semantic-rules.md) | The "one way" semantic rules: nothing left over (private declarations included), no shadowing, forwarding lambdas, propagating arms, redundant nesting, constant values |
+| [0022](0022-canonical-formatting.md) | Canonical formatting checked at compile time: a layout that depends only on the program, errors that explain the differences, `inflexible fmt` |

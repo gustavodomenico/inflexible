@@ -1,5 +1,5 @@
-// Front-end checker (lexer, parser, imports, name resolution and types) compiled to WebAssembly by
-// `scripts/build-wasm.sh`.
+// Front-end checker (lexer, parser, imports, name resolution, types and the canonical format) and
+// formatter, compiled to WebAssembly by `scripts/build-wasm.sh`.
 //
 // The generated module lives in `src/wasm/` (gitignored). It is loaded with `import.meta.glob`
 // instead of a plain import so that the playground still builds, type-checks and runs when the
@@ -31,6 +31,25 @@ export interface FileCheck {
   readonly diagnostics: readonly Diagnostic[];
 }
 
+/** The result of formatting one file. */
+export interface FormatResult {
+  /** The canonical text, or `null` when the file cannot be formatted. */
+  readonly formatted: string | null;
+  /** Why the file cannot be formatted: its syntax errors, or a comment with no place. */
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+/**
+ * The end of the help of every formatting error that the formatter fixes (SPEC 8). The playground
+ * offers a quick fix for them and replaces the advice with its own Format button.
+ */
+export const FMT_HELP = "run `inflexible fmt` to format the file";
+
+/** Whether `inflexible fmt` (the Format button here) fixes this error. */
+export function isFixedByFormat(diagnostic: Pick<Diagnostic, "help">): boolean {
+  return diagnostic.help?.endsWith(FMT_HELP) ?? false;
+}
+
 export interface Checker {
   /**
    * Checks every file of a project together, as `inflexible check` does: syntax, imports, name
@@ -38,6 +57,8 @@ export interface Checker {
    * file, in the order given, including files without errors.
    */
   checkProject(files: readonly ProjectFile[]): FileCheck[];
+  /** The canonical text of one file (SPEC 8), or why it cannot be formatted. */
+  format(source: string): FormatResult;
   /** The syntax tree of one file, as indented text. */
   dumpAst(source: string): string;
   /** Version of the inflexible front end compiled into the module. */
@@ -54,6 +75,7 @@ export interface ProjectFile {
 interface WasmModule {
   default: () => Promise<unknown>;
   checkProject(filesJson: string): string;
+  format(source: string): string;
   dumpAst(source: string): string;
   version(): string;
 }
@@ -81,6 +103,7 @@ async function instantiate(): Promise<Checker> {
         parseProjectCheckResult(
           wasm.checkProject(JSON.stringify(files.map(({ name, source }) => ({ name, source })))),
         ),
+      format: (source) => parseFormatResult(wasm.format(source)),
       dumpAst: (source) => wasm.dumpAst(source),
       version: wasm.version(),
     };
@@ -108,6 +131,17 @@ function parseProjectCheckResult(json: string): FileCheck[] {
     }
     return { file: file.file, diagnostics: file.diagnostics.map(parseDiagnostic) };
   });
+}
+
+function parseFormatResult(json: string): FormatResult {
+  const value: unknown = JSON.parse(json);
+  if (!isRecord(value) || !Array.isArray(value.diagnostics)) {
+    throw new Error("malformed format result: missing `diagnostics` array");
+  }
+  if (value.formatted !== null && typeof value.formatted !== "string") {
+    throw new Error("malformed format result: `formatted` must be a string or null");
+  }
+  return { formatted: value.formatted, diagnostics: value.diagnostics.map(parseDiagnostic) };
 }
 
 /** Validates a diagnostic decoded from the WebAssembly module's JSON. */

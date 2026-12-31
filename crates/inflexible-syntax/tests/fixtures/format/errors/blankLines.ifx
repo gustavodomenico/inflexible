@@ -1,0 +1,18 @@
+
+import io
+pub fn main() -> Unit {
+  io::print(first())
+
+  io::print(second())
+}
+
+
+fn first() -> String {
+  "first"
+}
+
+fn second() -> String {
+  "second"
+}
+
+

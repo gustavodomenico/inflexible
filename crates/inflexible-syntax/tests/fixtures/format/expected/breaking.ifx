@@ -1,0 +1,55 @@
+import dict
+import entry
+import io
+import list
+
+pub type Order {
+  Order(
+    customerName: String,
+    shippingAddress: String,
+    billingAddress: String,
+    total: Int,
+    notes: String,
+  )
+}
+
+pub fn new(
+  customerName: String,
+  shippingAddress: String,
+  billingAddress: String,
+  total: Int,
+) -> Order {
+  Order(
+    customerName: customerName,
+    shippingAddress: shippingAddress,
+    billingAddress: billingAddress,
+    total: total,
+    notes: "",
+  )
+}
+
+pub fn report(orders: List(Order)) -> Unit {
+  let names = orders.map(fn(order) {
+    "{order.customerName} lives at {order.shippingAddress} and pays {order.total.toString()}"
+  })
+  let capitals = dict::fromList([
+    entry::new("France", "Paris"),
+    entry::new("Japan", "Tokyo"),
+    entry::new("Brazil", "Brasília"),
+  ])
+  orders.each(fn(order) {
+    let line = describe(order)
+    io::print(line)
+  })
+  io::print(
+    list::range(0, 10).map(fn(n) { n * n }).filter(fn(n) { n > 10 }).map(fn(n) {
+      n.toString()
+    }).join(", "),
+  )
+  io::print(names.join(", "))
+  io::print(capitals.keys().join(", "))
+}
+
+fn describe(order: Order) -> String {
+  "{order.customerName}: {order.total.toString()}"
+}

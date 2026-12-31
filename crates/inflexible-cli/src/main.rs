@@ -1,6 +1,7 @@
 //! `inflexible` command line entry point.
 
 mod exec;
+mod fmt;
 mod report;
 
 use std::fs;
@@ -24,10 +25,13 @@ fn usage() -> String {
          inflexible check [path]              report compile errors without running anything:\n                                       \
          a folder (default: .) is a whole project, a file is\n                                       \
          checked with its imports\n  \
+         inflexible fmt [--check] [path]      rewrite files in canonical form (a folder, default\n                                       \
+         ., means every .ifx under it); with --check, only\n                                       \
+         list the files that are not canonical\n  \
          inflexible debug tokens <file>       print the tokens of a file\n  \
-         inflexible debug ast <file>          print the syntax tree of a file\n  \
-         inflexible fmt                       (not implemented yet)\n\n\
-         exit codes: 0 success, 1 compile errors or failed tests, 2 fatal runtime error"
+         inflexible debug ast <file>          print the syntax tree of a file\n\n\
+         exit codes: 0 success, 1 compile errors, failed tests, files that cannot be\n\
+         formatted or (with --check) files that are not canonical, 2 fatal runtime error"
     )
 }
 
@@ -50,10 +54,10 @@ fn main() -> ExitCode {
         ["check", path] => check(path),
         ["debug", "tokens", file] => debug_tokens(Path::new(file)),
         ["debug", "ast", file] => debug_ast(Path::new(file)),
-        ["fmt", ..] => {
-            eprintln!("inflexible: `fmt` is not implemented yet");
-            ExitCode::FAILURE
-        }
+        ["fmt"] => fmt::run(".", false),
+        ["fmt", "--check"] => fmt::run(".", true),
+        ["fmt", "--check", path] | ["fmt", path, "--check"] => fmt::run(path, true),
+        ["fmt", path] if !path.starts_with('-') => fmt::run(path, false),
         _ => {
             eprintln!("inflexible: invalid arguments\n\n{}", usage());
             ExitCode::FAILURE
@@ -242,6 +246,7 @@ mod tests {
         assert!(text.contains("test [project]"));
         assert!(text.contains("debug tokens <file>"));
         assert!(text.contains("debug ast <file>"));
+        assert!(text.contains("fmt [--check] [path]"));
     }
 
     #[test]

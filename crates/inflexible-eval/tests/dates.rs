@@ -129,7 +129,8 @@ fn parts() -> Result(String, String) {
     order::Greater -> \"after\"
   }
   let elapsed = placed.until(later).toString()
-  Ok(\"{placed.toString()} {day.toString()} {wall.toString()} {back.toString()} {relation} {elapsed}\")
+  let moments = \"{placed.toString()} {day.toString()} {wall.toString()} {back.toString()}\"
+  Ok(\"{moments} {relation} {elapsed}\")
 }
 ";
     assert_eq!(

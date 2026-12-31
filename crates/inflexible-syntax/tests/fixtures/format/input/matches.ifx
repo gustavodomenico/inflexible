@@ -1,0 +1,41 @@
+import io
+
+pub fn main() -> Unit {
+  let status = match 1 > 2 {
+  True -> "yes"
+  False -> "no"
+    }
+  io::print(status)
+  io::print(match status {
+       "yes" -> "Y"
+    _ -> "N"
+  })
+}
+
+fn count(xs: List(Int), budget: Int) -> Int {
+  match xs {
+    [] -> 0
+    [x, ..rest] -> match x <= budget {
+      True -> {
+       let left = budget - x
+        1 + count(rest, left)
+          }
+      False -> 0
+    }
+  }
+}
+
+fn describe(o: Option(Result(Int, String))) -> String {
+  match o {
+    Some(Ok(n)) -> n.toString()
+    Some(Err(reason)) -> reason
+    None -> "nothing"
+  }
+}
+
+fn longPatterns(o: Option(Result(Int, String))) -> String {
+  match o {
+    Some(Ok(n)) -> "a rather long text that makes this arm line go past the limit {n.toString()}"
+    _ -> "other"
+  }
+}

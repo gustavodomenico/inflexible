@@ -1,0 +1,9 @@
+pub fn total(a: Int, b: Int) -> Int {
+  double(a
+    // between the operands
+    + b)
+}
+
+fn double(n: Int) -> Int {
+  n * 2
+}

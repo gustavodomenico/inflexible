@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: longLines.ifx
+---
+4:101: this line is 106 columns long; the limit is 100
+  label: column 101 and after
+  help: expected:
+      io::print(
+        join("a first argument that is rather long", "a second argument that is rather long, really"),
+      )
+run `inflexible fmt` to format the file
+5:101: this line is 122 columns long; the limit is 100
+  label: column 101 and after
+  help: the formatter cannot make it short enough: give part of it a name with `let` (long texts belong in resource files)

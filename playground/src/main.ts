@@ -1,7 +1,7 @@
 import "./style.css";
 import * as monaco from "./monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
-import { loadChecker, type Checker, type Label } from "./checker";
+import { FMT_HELP, isFixedByFormat, loadChecker, type Checker, type Label } from "./checker";
 import { CATEGORIES, EXAMPLES, type Example, type SourceFile } from "./examples";
 import { LANGUAGE_ID, THEME_ID, registerInflexible } from "./inflexibleLanguage";
 import { TIME_LIMIT_MS, createRunner, type Diagnostic, type Location, type RunResult } from "./runner";
@@ -26,6 +26,7 @@ function element<T extends HTMLElement>(id: string): T {
 
 const exampleTree = element<HTMLUListElement>("example-tree");
 const runButton = element<HTMLButtonElement>("run-button");
+const formatButton = element<HTMLButtonElement>("format-button");
 const resetButton = element<HTMLButtonElement>("reset-button");
 const fileTabs = element<HTMLElement>("file-tabs");
 const problemTitle = element<HTMLElement>("problem-title");
@@ -250,6 +251,16 @@ function checkExample(example: Example): void {
   }
 }
 
+/** The `code` of the markers of formatting errors, which the Format quick fix repairs. */
+const FORMAT_CODE = "format";
+
+/** The compiler's help, with the playground's way to format instead of the command line's. */
+function displayHelp(help: string): string {
+  return help.endsWith(FMT_HELP)
+    ? `${help.slice(0, -FMT_HELP.length)}press Format (Shift+Alt+F) to format the file`
+    : help;
+}
+
 function internalError(fileName: string, error: unknown): Diagnostic {
   const at = { message: "", startLine: 1, startColumn: 1, endLine: 1, endColumn: 1 };
   return {
@@ -267,11 +278,13 @@ function toMarker(model: monaco.editor.ITextModel, diagnostic: Diagnostic): mona
     lines.push(diagnostic.primary.message);
   }
   if (diagnostic.help) {
-    lines.push(`help: ${diagnostic.help}`);
+    lines.push(`help: ${displayHelp(diagnostic.help)}`);
   }
   return {
     severity: monaco.MarkerSeverity.Error,
     source: "inflexible",
+    // Marks the errors that the Format quick fix repairs.
+    ...(isFixedByFormat(diagnostic) ? { code: FORMAT_CODE } : {}),
     message: lines.join("\n"),
     ...visibleRange(model, diagnostic.primary),
     relatedInformation: diagnostic.secondary.map((label) => ({
@@ -414,7 +427,7 @@ function problemItem(diagnostic: Diagnostic): HTMLLIElement {
   if (diagnostic.help) {
     const help = document.createElement("span");
     help.className = "problem-help";
-    help.textContent = `help: ${diagnostic.help}`;
+    help.textContent = `help: ${displayHelp(diagnostic.help)}`;
     button.append(help);
   }
   item.append(button);
@@ -527,7 +540,7 @@ function compileErrorView(diagnostic: Diagnostic): HTMLDivElement {
     );
   }
   if (diagnostic.help) {
-    view.append(block("output-detail output-help", `help: ${diagnostic.help}`));
+    view.append(block("output-detail output-help", `help: ${displayHelp(diagnostic.help)}`));
   }
   return view;
 }
@@ -596,6 +609,73 @@ async function run(): Promise<void> {
     running = false;
     runButton.disabled = false;
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Formatting (SPEC 8): the Format button, Shift+Alt+F and the quick fix of formatting errors
+
+/** The canonical text of a model, or `undefined` when it cannot be formatted (or is already). */
+function canonicalText(model: monaco.editor.ITextModel): string | undefined {
+  if (!checker) {
+    return undefined;
+  }
+  const text = model.getValue();
+  const { formatted } = checker.format(text);
+  return formatted === null || formatted === text ? undefined : formatted;
+}
+
+/** Shift+Alt+F and the editor's "Format Document" command. */
+monaco.languages.registerDocumentFormattingEditProvider(LANGUAGE_ID, {
+  displayName: "inflexible fmt",
+  provideDocumentFormattingEdits(model) {
+    const formatted = canonicalText(model);
+    return formatted === undefined ? [] : [{ range: model.getFullModelRange(), text: formatted }];
+  },
+});
+
+/** A "Format the file" quick fix on every formatting error. */
+monaco.languages.registerCodeActionProvider(LANGUAGE_ID, {
+  provideCodeActions(model, _range, context) {
+    const markers = context.markers.filter((marker) => marker.code === FORMAT_CODE);
+    const formatted = markers.length > 0 ? canonicalText(model) : undefined;
+    if (formatted === undefined) {
+      return { actions: [], dispose: () => undefined };
+    }
+    const action: monaco.languages.CodeAction = {
+      title: "Format the file",
+      kind: "quickfix",
+      diagnostics: markers,
+      isPreferred: true,
+      edit: {
+        edits: [
+          {
+            resource: model.uri,
+            versionId: model.getVersionId(),
+            textEdit: { range: model.getFullModelRange(), text: formatted },
+          },
+        ],
+      },
+    };
+    return { actions: [action], dispose: () => undefined };
+  },
+});
+
+/** The Format button: formats the open file, or explains why it cannot. */
+function formatCurrentFile(): void {
+  const model = editor.getModel();
+  if (!checker || !model) {
+    showConsole("idle", checkerError ?? "The formatter is still loading.");
+    return;
+  }
+  const { formatted, diagnostics } = checker.format(model.getValue());
+  if (formatted === null) {
+    const reason = diagnostics[0]?.message ?? "it has errors";
+    showView("output");
+    showConsole("error", block("output-text", `Cannot format this file: ${reason}. Fix the errors first.`));
+    return;
+  }
+  void editor.getAction("editor.action.formatDocument")?.run();
+  editor.focus();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -777,6 +857,7 @@ function removeStaleEdits(): void {
 renderTree();
 exampleTree.addEventListener("keydown", onTreeKeydown);
 runButton.addEventListener("click", () => void run());
+formatButton.addEventListener("click", formatCurrentFile);
 resetButton.addEventListener("click", resetExample);
 statusProblems.addEventListener("click", () => showView("problems"));
 for (const tab of document.querySelectorAll<HTMLElement>(".console-tab")) {

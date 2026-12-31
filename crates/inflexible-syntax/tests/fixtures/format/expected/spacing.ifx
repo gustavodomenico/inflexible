@@ -1,0 +1,27 @@
+import io
+import list
+
+pub type Shape(T) {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+
+pub let maxSize: Int = 10_000
+
+fn main() -> Unit {
+  io::print(describe(2))
+}
+
+fn describe(n: Int) -> String {
+  let doubled = n * 2
+  let items = [1, 2, 3]
+  let total = items.fold(0, fn(acc, x) { acc + x })
+  match doubled > maxSize, not True {
+    True, _ -> "big"
+    _, _ -> "small: {(-total).toString()}"
+  }
+}
+
+fn shapes(xs: List(Shape(Int)), f: fn(Int, Int) -> Bool) -> List(Shape(Int)) {
+  xs
+}

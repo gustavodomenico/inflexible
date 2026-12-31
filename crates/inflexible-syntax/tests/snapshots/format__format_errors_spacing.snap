@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: spacing.ifx
+---
+4:12: a space is expected here
+  label: expected `let total = 1 + 2`
+  help: run `inflexible fmt` to format the file
+5:28: a space is expected here
+  label: expected `io::print(describe(total, 3))`
+  help: run `inflexible fmt` to format the file
+8:3: a space is expected here
+  label: expected `// Describes two numbers.`
+  help: this file has 1 more difference below; run `inflexible fmt` to format the file

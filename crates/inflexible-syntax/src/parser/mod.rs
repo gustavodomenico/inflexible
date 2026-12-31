@@ -203,11 +203,11 @@ fn split_declarations(tokens: &[Token], source: &SourceFile) -> Vec<Chunk> {
                     blank_line_after = *blank;
                     index += 1;
                 }
-                if at_line_start {
-                    doc_lines.push(text.clone());
-                    if blank_line_after {
-                        doc_lines.clear();
-                    }
+                // Any comment line counts, whatever its indentation: the formatter moves
+                // top-level comments to column 1, so indentation cannot decide what they mean.
+                doc_lines.push(text.clone());
+                if blank_line_after {
+                    doc_lines.clear();
                 }
                 continue;
             }

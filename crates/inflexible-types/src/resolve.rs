@@ -143,9 +143,11 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
 
     let mut errors: Vec<FileErrors> = Vec::new();
     for module in &mut modules {
-        if !module.diagnostics.is_empty() {
+        if !module.diagnostics.is_empty() || !module.format_diagnostics.is_empty() {
             let mut diagnostics = std::mem::take(&mut module.diagnostics);
             diagnostics.sort_by_key(|d| (d.primary.span.start, d.primary.span.end));
+            // Layout comes last: the errors about what the program means matter more.
+            diagnostics.append(&mut module.format_diagnostics);
             errors.push(FileErrors {
                 source: module.source.clone(),
                 diagnostics,

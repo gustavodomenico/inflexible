@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-syntax/tests/format.rs
+description: manyDifferences.ifx
+---
+4:15: no space is expected here
+  label: expected `io::print(a())`
+  help: run `inflexible fmt` to format the file
+5:15: no space is expected here
+  label: expected `io::print(b())`
+  help: run `inflexible fmt` to format the file
+6:15: no space is expected here
+  label: expected `io::print(c())`
+  help: this file has 2 more differences below; run `inflexible fmt` to format the file
