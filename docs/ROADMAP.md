@@ -15,6 +15,17 @@
 | M6 | "One way only" semantic rules, `inflexible fmt`, `inflexible test` | next |
 | M7 | Bytecode VM | |
 
+## Planned, not scheduled
+
+- **Stack traces for fatal errors.** A fatal error (SPEC 7.3) shows only where it happened.
+  It should also show the calls that led there, innermost first ("called from `report` at
+  main.ifx:7:10"), in the CLI and in the playground (with links to the lines). Since decision
+  0019 the pending calls live in the interpreter's own stack, so the trace is collected only
+  when the error happens and costs nothing otherwise. Recursion is collapsed ("`sum` at
+  main.ifx:12:14, repeated 1,999,990 times"); tail calls reuse their frame and do not appear,
+  which the error text should not hide. Errors returned as values (`Err` and `?`) get no trace:
+  their context is added with `mapError`. Part of the debugging and instrumentation work.
+
 ## Open questions
 
 - **Precedence of `not`.** The approved table puts `not` above comparisons, so `not x == y`
