@@ -119,64 +119,22 @@ cargo install --path crates/inflexible-cli   # installs to ~/.cargo/bin
 ### Running programs and tests
 
 ```sh
-cargo run -p inflexible-cli -- run examples/repetition/fibonacci/main.ifx   # prints 55
-cargo run -p inflexible-cli -- run examples/types/records/main.ifx         # loads user.ifx too
-cargo run -p inflexible-cli -- run app.ifx one two                         # the program reads them with env::args()
-cargo run -p inflexible-cli -- test examples/types/records                 # runs examples/types/records/tests/
-cargo run -p inflexible-cli -- check examples/types/records                # every file of the project
-cargo run -p inflexible-cli -- check examples/types/records/main.ifx       # main.ifx and what it imports
-cargo run -p inflexible-cli -- fmt examples/types/records                  # rewrites every file in canonical form
-cargo run -p inflexible-cli -- fmt --check examples                        # lists files that are not canonical
-cargo run -p inflexible-cli -- debug tokens examples/repetition/fibonacci/main.ifx
-cargo run -p inflexible-cli -- debug ast examples/repetition/fibonacci/main.ifx
+inflexible run examples/repetition/fibonacci/main.ifx   # prints 55
+inflexible run app.ifx one two                          # arguments, read with env::args()
+inflexible test examples/types/records                  # runs examples/types/records/tests/
+inflexible check examples/types/records                 # every file of the project
+inflexible fmt examples                                 # rewrites in canonical form
 ```
 
-- `inflexible run <file.ifx> [args...]` compiles the project whose root is the folder of the file
-  (SPEC 4.1), loading every module it imports, and runs `main`. Exit codes: `0` success, `1`
-  compile errors (every file's errors are reported, followed by `found N errors in M files`),
-  `2` a fatal runtime error (SPEC 7.3), shown with its location. A fatal error that the
-  compiler is meant to prevent (the interpreter's safety net, such as a `match` with no arm for
-  a value) comes with a note saying it is a bug in inflexible.
-- `inflexible test [project]` (default: the current folder) runs every public function of every
-  `.ifx` file under `<project>/tests/`, in alphabetical order of file and function, each with
-  a fresh host whose clock reads 2000-01-01T00:00:00Z in UTC (SPEC 12.2). It prints `PASS`/`FAIL <file> <function>` per test, with the reason
-  (and what the test printed) under each failure, then `N passed, M failed`; it exits with `1`
-  if a test failed or a test file does not compile.
-- `inflexible check [path]` reports syntax, import, name resolution and type errors (unknown
-  names, modules that are not imported, private members, `user::contact(u)` instead of
-  `u.contact()`, `1 + 2.0`, a wrong argument, a method the value's type does not have, `?` with
-  the wrong error type, a `match` that misses a case or has an arm that can never match, ...)
-  and the "one way" rules (decision 0021): an unused `let`, parameter, pattern binding or
-  import, a private function or constant nothing public reaches, a lambda parameter that should
-  be `_`, a name bound again while it is in scope, a lambda that only forwards its arguments
-  (`fn(n) { n.toString() }` instead of `int::toString`), an arm that only propagates a failure
-  (`Err(e) -> Err(e)` instead of `?`), a `match` nested in every arm of another on the same
-  expression, a constant computed by a call, and a module's type not named after the module.
-  It also reports every file that is not in canonical form (SPEC 8): where it differs, what is
-  expected there ("expected 2 spaces of indentation", "a blank line is expected between
-  declarations", "this line is 112 columns long; the limit is 100"...), at most three differences
-  per file, after the file's other errors, and only for files without syntax errors. It
-  reports them without running anything, then `found N errors in M files` (exit code `1`) or
-  `checked N files: no errors`. A folder (default: the current one) is a project root: every
-  `.ifx` file under it is checked, `tests/` included, even files no `main` imports. A file is
-  checked with the modules it imports; its folder is the project root (for a test file, the
-  folder that contains `tests/`). `run` and `test` report the same errors, from the same resolver
-  and type checker, and do not run a program that has any.
-- `inflexible fmt [--check] [path]` rewrites a file, or every `.ifx` file under a folder (default:
-  the current one), in the canonical form of SPEC 8, which depends only on the program: spaces,
-  indentation, line breaks, blank lines and trailing commas are decided by the formatter, and
-  comments are kept. It prints the files it rewrote, then `N files checked, M rewritten`. A file
-  with syntax errors is never rewritten: its errors are reported and the exit code is `1`. With
-  `--check` nothing is written: it lists `not formatted: <file>` for each file that is not
-  canonical and exits with `1` if there is any (for CI), or prints `checked N files: all
-  formatted`.
-- The interpreter keeps its call frames on the heap, so it allows 2,000,000 nested non-tail
-  calls, the same as the playground (decision 0019); deeper recursion ends in the
-  `stack overflow` fatal error. Tail calls do not count. Native functions that call back into
-  the program, such as the comparison function of `list::sort`, can be nested 200 deep. It runs
-  on a thread with a 256 MiB stack (address space; memory is used only as the stack grows) for
-  what still recurses natively: those callbacks, parsing, and comparing or printing deeply nested
-  values.
+(Without `cargo install`, use `cargo run -p inflexible-cli --` instead of `inflexible`.)
+
+- `run` compiles the project rooted at the file's folder and runs `main`.
+- `test` runs every public function in `tests/`, with the clock fixed at 2000-01-01T00:00:00Z UTC.
+- `check` reports every compile error without running anything: syntax, names, types, `match`
+  coverage, the "one way" rules (decision 0021) and formatting (SPEC 8). `run` and `test` refuse
+  a program that has any.
+- `fmt` keeps comments and never rewrites a file with syntax errors; `--check` only lists files.
+- Up to 2,000,000 nested non-tail calls (decision 0019); tail calls are unlimited.
 
 ### Building the WebAssembly module
 
@@ -195,57 +153,22 @@ what still recurses natively (native callbacks, parsing, comparing or printing n
 
 ### Playground
 
-A browser editor (Monaco) with syntax highlighting, stdlib autocompletion and examples, published
-at [inflexible.dev](https://inflexible.dev). It is a static site: the front end and the
-interpreter run in the browser as WebAssembly, with no server. Every push to `main` tests the
-workspace and deploys it to Firebase Hosting (`.github/workflows/deploy-playground.yml`); see
-[DEPLOY.md](DEPLOY.md).
+Published at [inflexible.dev](https://inflexible.dev) (see [DEPLOY.md](DEPLOY.md)). It is a
+static site: the compiler and the interpreter run in the browser as WebAssembly.
 
-- the sidebar lists the examples grouped by category (categories fold with a click, or with the
-  arrow keys); the panel next to it shows the selected example's description and its expected
-  output, and the editor opens its files with the entry, `main.ifx`, first. Edits are kept in the
-  browser per file until **Reset**, or until the example itself changes;
-
-- errors appear live as red squiggles (hover for the message and help, `F8` jumps to the next):
-  syntax, resolution and type errors across the files of the example (unknown names, missing
-  imports, `1 + 2.0`, a wrong argument, a method the value does not have, a `match` that misses
-  a case, an unused name, a lambda that only forwards its arguments...) and formatting errors,
-  checked together as you type. A formatting error has a "Format the file" quick fix
-  (`Ctrl/Cmd + .`);
-- **Format** (`Shift+Alt+F`, Monaco's "Format Document") rewrites the open file in canonical form,
-  as `inflexible fmt` does; a file with syntax errors is left as it is;
-- the **Problems** tab lists the errors of every file of the example and jumps to them on click;
-- the **Syntax tree** tab shows the parsed tree of the current file;
-- **Run** (`Ctrl/Cmd + Enter`) sends every file of the example to the interpreter and runs `main`
-  of the entry file. The **Output** tab shows what the program printed, its compile errors
-  (including cross-module ones such as unknown names and type errors) or its fatal error; click a
-  `file:line:col` to jump there.
-
-The program runs in a Web Worker (`playground/src/runWorker.ts`, driven by `runner.ts`), so the
-page stays responsive: a program that runs for more than 5 seconds is stopped, and the next run
-uses a fresh worker. It has no input, no files and no arguments, reads the browser's clock and
-time zone (`clock::now()`, `clock::zone()`), and allows 2,000,000 nested non-tail calls, the same
-as the CLI: the interpreter keeps its frames on the heap, not on the browser's small stack
-(decision 0019). Deeper recursion ends in the `stack overflow` fatal error, while tail calls are
-unlimited.
-
-Live checking runs the WebAssembly `checkProject` on every file of the example 250 ms after the
-last keystroke in any of them, so an edit in `user.ifx` updates the errors of `main.ifx` too. It
-reports the same errors as `inflexible check`, type, `match`, "one way" and formatting errors
-included; checking an example takes well under a millisecond on average (about 1 ms for the
-largest).
+- Examples by category, each with its description and expected output; edits are kept in the
+  browser until **Reset**.
+- Live errors as you type, the same as `inflexible check`, across every file of the example.
+- **Run** (`Ctrl/Cmd + Enter`), **Format** (`Shift+Alt+F`), and the **Problems** and
+  **Syntax tree** tabs. Programs run in a Web Worker and stop after 5 seconds.
+- `?example=types/records` in the URL opens an example.
 
 ```sh
 cd playground
 npm install
-npm run dev      # builds the WebAssembly module, then serves http://localhost:5173
-npm run build    # builds the WebAssembly module, type checks and bundles into playground/dist
-npm run wasm     # rebuilds only the WebAssembly module
+npm run dev      # serves http://localhost:5173
+npm run build    # bundles into playground/dist
 ```
-
-`?example=<category>/<example>` in the URL opens a specific example, e.g.
-`?example=basics/helloWorld` (the default), `?example=repetition/fizzBuzz` or
-`?example=types/records`; selecting an example updates the URL, so it can be shared.
 
 ### Examples
 
