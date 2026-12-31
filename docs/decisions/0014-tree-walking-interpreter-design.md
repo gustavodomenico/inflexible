@@ -41,7 +41,8 @@ fatal errors that point at the source, in the terminal and in the browser (WebAs
 - **Interpreting the AST directly**, resolving names at run time: simpler, but resolution errors
   would only appear when the code runs, and every variable lookup would search by name.
 - **Writing part of the stdlib in inflexible now**: postponed until the type checker can check
-  it; moving pure functions (`option`, `result`, parts of `list`) to inflexible is future work.
+  it; moving pure functions (`option`, `result`, parts of `list`) to inflexible is a candidate
+  (`CANDIDATES.md`).
 
 ## Consequences
 

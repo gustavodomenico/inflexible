@@ -36,11 +36,4 @@
 
 ## Open questions
 
-- **Precedence of `not`.** The approved table puts `not` above comparisons, so `not x == y`
-  means `(not x) == y`. It may be better below comparisons, as in Python.
-- Property-based testing.
-- Compilation: C, Cranelift, LLVM, WebAssembly, or `inflexible build` bundling the interpreter
-  with the program.
-- Constraints on generics (traits, interfaces): probably never, since passing functions covers
-  the use case.
-- Packages and external dependencies (and, with them, a manifest file).
+Ideas that are not decided are in [CANDIDATES.md](CANDIDATES.md).

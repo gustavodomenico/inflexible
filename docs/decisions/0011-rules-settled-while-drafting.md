@@ -30,4 +30,4 @@ While writing `SPEC.md`, some rules were not discussed one by one and were settl
 ## Consequences
 
 - One drafting note is still open: the precedence of `not` relative to comparisons. It is
-  tracked in `ROADMAP.md`.
+  tracked in `CANDIDATES.md`.

@@ -31,32 +31,10 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 |---|---|
 | [SPEC.md](SPEC.md) | the full language definition |
 | [decisions/](decisions/) | why each design decision was made |
-| [ROADMAP.md](ROADMAP.md) | milestones and open questions |
+| [ROADMAP.md](ROADMAP.md) | milestones and planned work |
+| [CANDIDATES.md](CANDIDATES.md) | ideas not decided yet, open for debate |
 | [examples/](../examples/) | example programs, one project per folder, grouped by category |
 | [DEPLOY.md](DEPLOY.md) | how the playground gets from a push to https://inflexible.dev |
-
-## Status
-
-- [x] Specification, Rust workspace and web playground with syntax highlighting
-- [x] Lexer (`inflexible check`, `inflexible debug tokens`)
-- [x] Parser (`inflexible debug ast`)
-- [x] Live errors in the playground (WebAssembly)
-- [x] Tree-walking interpreter (`inflexible run`, `inflexible test`, Run in the playground)
-- [x] Method calls for functions that take the module's type first (decision 0015)
-- [x] Name resolution without running: `inflexible check` and live errors across modules
-  (decision 0016)
-- [x] Static type checker: type errors in `inflexible check`, `run`, `test` and the playground's
-  live errors (decision 0018)
-- [x] Exhaustiveness of `match`: a `match` that misses a case or has an arm that can never match
-  is a compile error (decision 0020)
-- [x] "One way only" semantic rules: unused names, imports and private declarations, shadowing,
-  lambdas that only forward their arguments, arms that only propagate a failure (decision 0021)
-- [x] Canonical formatting checked at compile time, `inflexible fmt` and the playground's
-  Format button (decision 0022)
-- [x] `Json` and `Resource` documents: JSON and strict YAML parsing, `decode` and `serialize` for
-  data types, `resource::load` checked at compile time (decision 0024)
-
-The full list of milestones is in [ROADMAP.md](ROADMAP.md).
 
 ## Architecture
 
