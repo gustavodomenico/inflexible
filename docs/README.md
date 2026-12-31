@@ -5,6 +5,9 @@ Its central rule: **there is exactly one way to do each thing**. There is no `if
 `match`), no loops (only recursion and stdlib functions), no `null` (only `Option`), no
 exceptions (only `Result`), no warnings (only errors), and even the formatting is unique.
 
+**Try it in the browser: [inflexible.dev](https://inflexible.dev)**, a playground with examples
+from the first `print` to custom types, errors, dates and tests.
+
 ```
 import io
 
@@ -163,8 +166,10 @@ what still recurses natively (native callbacks, parsing, comparing or printing n
 
 ### Playground
 
-A browser editor (Monaco) with syntax highlighting, stdlib autocompletion and examples. The front
-end and the interpreter run in the browser as WebAssembly:
+A browser editor (Monaco) with syntax highlighting, stdlib autocompletion and examples, published
+at [inflexible.dev](https://inflexible.dev). It is a static site: the front end and the
+interpreter run in the browser as WebAssembly, with no server. Every push to `main` tests the
+workspace and deploys it to Firebase Hosting (`.github/workflows/deploy-playground.yml`).
 
 - the sidebar lists the examples grouped by category (categories fold with a click, or with the
   arrow keys); the panel next to it shows the selected example's description and its expected
