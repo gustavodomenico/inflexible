@@ -41,7 +41,8 @@ exercise.
   the failure is how the person learns what was missed.
 - **Interface**:
   - the list shows number, title, difficulty and a "solved" mark kept in `localStorage`;
-  - the statement is in the right panel, the editor on the left, with the starter code loaded;
+  - the layout is the one of the examples: the list on the left, the statement in the middle and
+    the editor on the right, with the starter code loaded;
   - the actions are "Run tests", "Reset", "Show hint" and "Show solution"; the solution unlocks
     after three runs of the tests or when the exercise is solved;
   - the test report lists each case with a pass or fail mark and a counter ("4 of 6 passed");
@@ -111,8 +112,8 @@ function, that goes to a separate decision (as in ADR 0023), not into the exerci
 - The step limit is `RunOptions::max_steps`, counted per call (so per test) in steps of the
   interpreter's machine, with 5,000,000 for the exercises. When a test reaches it, the tests after
   it are not run.
-- The statement panel is on the right and the editor on the left, as decided; the list of
-  exercises stays in the sidebar, beside the Examples tab. The "Quick reference" of the examples
+- The layout is the same as the examples (list, statement, editor), so switching tabs does not
+  move anything; the list of exercises is in the sidebar, beside the Examples tab. The "Quick reference" of the examples
   is hidden in the exercises, since it lists the tools.
 - `cargo test -p inflexible-wasm` checks the folders and the index, the solutions, the starters,
   the formatting and the number of visible and hidden cases (the count of 20 is fixed there).

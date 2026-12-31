@@ -662,30 +662,9 @@ pre {
   font-weight: 700;
 }
 
-/* The editor on the left and the statement on the right, after the list. */
-.layout[data-mode="exercises"] {
-  grid-template-columns: 220px 1fr minmax(300px, 34%);
-}
-
-.layout[data-mode="exercises"] .sidebar {
-  order: 1;
-}
-
+/* Same layout as the examples (list, statement, editor); the console is taller for the report. */
 .layout[data-mode="exercises"] .workspace {
-  order: 2;
   grid-template-rows: auto 1fr auto minmax(180px, 38%);
-}
-
-.layout[data-mode="exercises"] .problem {
-  order: 3;
-  border-right: none;
-  border-left: 1px solid var(--panel-border);
-}
-
-@media (max-width: 1100px) {
-  .layout[data-mode="exercises"] {
-    grid-template-columns: 190px 1fr minmax(260px, 36%);
-  }
 }
 
 .problem-meta {
