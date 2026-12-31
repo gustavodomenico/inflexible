@@ -1,21 +1,22 @@
 //! Semantic analysis of the inflexible language.
 //!
-//! - [`check`] loads every file of a project and reports its compile errors: syntax, imports
-//!   and name resolution. It needs no interpreter, so `inflexible check` and the playground's
+//! - [`check`] loads every file of a project and reports its compile errors: syntax, imports,
+//!   name resolution and types. It needs no interpreter, so `inflexible check` and the playground's
 //!   live errors report the same errors as a run, without running anything.
 //! - [`load`] loads the program whose entry file is given and resolves it into the [`ir`],
 //!   which backends run (the tree-walking interpreter in `inflexible-eval`).
 //!
-//! Both go through the same loader and the same resolver (decision 0016), so a rule is written
-//! once. [`stdlib`] declares what the standard library contains; the interpreter implements it.
-//!
-//! Planned (M5): type checking with mandatory top-level annotations and local inference, which
-//! will also resolve method calls from the receiver's type (decision 0015).
+//! Both go through the same loader, resolver and type checker (decisions 0016 and 0018), so a
+//! rule is written once, and `load` refuses a program with type errors. The type checker works
+//! on the syntax tree, with mandatory top-level annotations and local inference, and resolves
+//! method calls from the receiver's type. [`stdlib`] declares what the standard library
+//! contains, with the signature of each function; the interpreter implements it.
 
 pub mod ir;
 mod loader;
 mod resolve;
 pub mod stdlib;
+mod typeck;
 
 use inflexible_syntax::{Diagnostic, SourceFile};
 

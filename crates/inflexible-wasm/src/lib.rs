@@ -16,8 +16,8 @@
 //! }
 //! ```
 //!
-//! [`check_project_json`] checks every file of a project (syntax, imports and name resolution,
-//! without running anything) and returns one entry per `.ifx` file given, in the order given:
+//! [`check_project_json`] checks every file of a project (syntax, imports, name resolution and
+//! types, without running anything) and returns one entry per `.ifx` file given, in the order given:
 //!
 //! ```ts
 //! interface ProjectCheckResult {
@@ -121,7 +121,8 @@ pub enum RunResult {
     FatalError {
         output: String,
         message: String,
-        /// Whether the type checker will report this error at compile time once it exists.
+        /// Whether the compiler is meant to prevent this error: a non-exhaustive `match` until
+        /// exhaustiveness is checked (M5c), otherwise a bug.
         internal: bool,
         location: Option<WasmLocation>,
     },
@@ -184,7 +185,7 @@ pub fn check_json(source: &str) -> String {
 }
 
 /// Checks every `.ifx` file of the project made of `files`, with the modules they import, as
-/// `inflexible check <folder>` does: syntax, import and name resolution errors, without
+/// `inflexible check <folder>` does: syntax, import, name resolution and type errors, without
 /// running anything.
 pub fn check_project(files: Vec<ProjectFile>) -> ProjectCheckResult {
     let names: Vec<String> = files

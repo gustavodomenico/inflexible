@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: operatorsMixIntAndFloat
+---
+main.ifx:2:11: `/` needs two values of the same type, found `Int` and `Float`
+   |   total / count
+   |           ^^^^^ `Float`
+   = at 2:3: `Int`
+   = help: operators never mix types: convert one side, with `.toFloat()` on the `Int` or `.round()` on the `Float`
+main.ifx:6:13: `+` needs two values of the same type, found `Float` and `Int`
+   |   x * 0.5 + 1
+   |             ^ `Int`
+   = at 6:3: `Float`
+   = help: operators never mix types: convert one side, with `.toFloat()` on the `Int` or `.round()` on the `Float`

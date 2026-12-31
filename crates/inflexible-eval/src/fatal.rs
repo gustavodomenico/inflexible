@@ -5,13 +5,14 @@ use inflexible_syntax::Span;
 /// An error that aborts the program.
 ///
 /// The language only has four: division or remainder by zero, date and time arithmetic that
-/// leaves years 1 to 9999, stack overflow and running out of memory. Until the type checker exists (M5), mistakes that it will catch at compile time (a
-/// value of the wrong type, a non-exhaustive `match`...) also surface here, marked as
-/// `internal`.
+/// leaves years 1 to 9999, stack overflow and running out of memory. The interpreter keeps
+/// checking what the compiler already rules out (a value of the wrong type...) as a safety net;
+/// those errors are marked `internal`. Until exhaustiveness is checked (M5c), a `match` that
+/// misses a case is the one such error a program can reach.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Fatal {
     pub message: String,
-    /// Whether the error is one the type checker will report at compile time.
+    /// Whether the error is one the compiler is meant to prevent.
     pub internal: bool,
     /// Where it happened: module path (such as `user` or `geometry::shape`) and span. Native
     /// functions leave it empty; the interpreter fills it with the call site.
@@ -27,7 +28,7 @@ impl Fatal {
         }
     }
 
-    /// An error the type checker will prevent once it exists.
+    /// An error the compiler is meant to prevent (a safety net of the interpreter).
     pub fn type_error(message: impl Into<String>) -> Self {
         Self {
             message: message.into(),

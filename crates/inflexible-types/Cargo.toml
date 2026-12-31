@@ -11,3 +11,6 @@ workspace = true
 [dependencies]
 inflexible-syntax = { version = "0.1.0", path = "../inflexible-syntax" }
 num-bigint = "0.5.1"
+
+[dev-dependencies]
+insta = "1.49"

@@ -4,8 +4,12 @@
 //! (decision 0016). Every name is resolved here, once: locals become frame slots, top-level
 //! names become table indices, `module::name` must refer to an imported module and a `pub`
 //! member, constructors must exist and list valid fields, and values of a project type can only
-//! be built inside its module (SPEC 4.3, 4.4, 4.6). Types and the "one way" rules (unused
-//! names, shadowing, formatting) are checked by later milestones.
+//! be built inside its module (SPEC 4.3, 4.4, 4.6).
+//!
+//! The resolver also records what every name means ([`NameRef`], keyed by the span of the name)
+//! so the type checker (`typeck`), which runs next on the syntax tree, does not resolve names a
+//! second time (decision 0018). The "one way" rules (unused names, shadowing, formatting) are
+//! checked by a later milestone.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::str::FromStr;
@@ -24,6 +28,24 @@ use crate::loader::{ImportTarget, Loaded, ParsedModule};
 use crate::stdlib::{
     self, Module as NativeModule, PRELUDE_TYPES, Type as NativeType, module_id as native_module_id,
 };
+
+/// What a name written in the source refers to, recorded by the resolver for the type checker.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NameRef {
+    /// A parameter, `let` or pattern binding, by the span of the name where it is bound.
+    Local(Span),
+    Function(FunctionId),
+    Constant(ConstId),
+    Native(NativeId),
+    NativeConstant(NativeId),
+    Constructor(CtorId),
+}
+
+/// The names of one module, keyed by the span of the identifier: of the name itself for
+/// `total`, of the member for `list::map` and of the constructor name for `Some(x)` or
+/// `shape::Circle(radius: r)`. Spans of identifiers never overlap, so a span identifies one name
+/// of the file. A name that could not be resolved has no entry (its error is already reported).
+pub(crate) type Names = HashMap<Span, NameRef>;
 
 /// Resolves every module. Returns the program, or the errors of every file that has any
 /// (syntax errors included).
@@ -58,8 +80,10 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
     let type_modules = type_modules(&mut modules);
 
     // Pass 2: bodies, in modules without syntax errors (decision 0013).
+    let mut names: Vec<Names> = Vec::with_capacity(modules.len());
     for index in 0..modules.len() {
         if modules[index].has_syntax_errors {
+            names.push(Names::new());
             continue;
         }
         let mut lowerer = Lowerer {
@@ -74,10 +98,26 @@ pub(crate) fn resolve(loaded: Loaded) -> Result<Program, Vec<FileErrors>> {
             function_name: String::new(),
             in_constant: false,
             constant_refs: Vec::new(),
+            names: Names::new(),
         };
         lowerer.lower_module();
         let diagnostics = lowerer.diagnostics;
+        names.push(lowerer.names);
         modules[index].diagnostics.extend(diagnostics);
+    }
+
+    // Pass 3: types, on the syntax tree, with the names resolved above.
+    let type_errors = crate::typeck::check(&crate::typeck::Input {
+        modules: &modules,
+        symbols: &symbols,
+        names: &names,
+        functions: &builder.functions,
+        constants: &builder.constants,
+        natives: &natives,
+        prelude: &prelude,
+    });
+    for (module, errors) in modules.iter_mut().zip(type_errors) {
+        module.diagnostics.extend(errors);
     }
 
     let mut errors: Vec<FileErrors> = Vec::new();
@@ -219,21 +259,22 @@ impl Builder {
 }
 
 /// The type of a module: its name, visibility and constructors.
-struct TypeSymbols {
-    name: String,
-    public: bool,
-    constructors: HashMap<String, CtorId>,
+pub(crate) struct TypeSymbols {
+    pub name: String,
+    pub public: bool,
+    pub constructors: HashMap<String, CtorId>,
 }
 
 /// The top-level names of a project module.
 #[derive(Default)]
-struct ModuleSymbols {
-    functions: HashMap<String, (FunctionId, bool)>,
-    constants: HashMap<String, (ConstId, bool)>,
-    ty: Option<TypeSymbols>,
+pub(crate) struct ModuleSymbols {
+    /// Name to id and whether it is `pub`.
+    pub functions: HashMap<String, (FunctionId, bool)>,
+    pub constants: HashMap<String, (ConstId, bool)>,
+    pub ty: Option<TypeSymbols>,
     /// The module has syntax errors, so some declarations may be missing: references to names
     /// it does not have are not reported.
-    incomplete: bool,
+    pub incomplete: bool,
 }
 
 /// Registers the constructors of native types (prelude or stdlib).
@@ -420,8 +461,8 @@ fn takes_receiver(function: &ast::FnDecl, decl: &ast::TypeDecl) -> bool {
 /// The local names of one function (top-level, lambda or constant) being lowered.
 #[derive(Default)]
 struct FnScope {
-    /// Visible bindings, innermost last.
-    bindings: Vec<(String, Slot)>,
+    /// Visible bindings, innermost last, with the span of the name where each is bound.
+    bindings: Vec<(String, Slot, Span)>,
     next_slot: Slot,
     captures: Vec<Capture>,
 }
@@ -429,6 +470,8 @@ struct FnScope {
 /// A value of an enclosing function used by a lambda.
 struct Capture {
     name: String,
+    /// Where the captured value is bound.
+    binding: Span,
     /// Where the value lives in the lambda's frame.
     slot: Slot,
     /// Where it lives in the enclosing frame.
@@ -474,6 +517,8 @@ struct Lowerer<'a> {
     in_constant: bool,
     /// Own-module constants referenced by the constant being lowered.
     constant_refs: Vec<(ConstId, Span)>,
+    /// What each name of the module refers to, for the type checker.
+    names: Names,
 }
 
 impl Lowerer<'_> {
@@ -541,7 +586,7 @@ impl Lowerer<'_> {
                     );
                 }
                 params.insert(&param.name.name, param.name.span);
-                self.bind(&param.name.name);
+                self.bind(&param.name);
             }
             let body = self.lower_block(&decl.body);
             let scope = self.scopes.pop().unwrap_or_default();
@@ -598,10 +643,10 @@ impl Lowerer<'_> {
             .expect("lowering always happens inside a scope")
     }
 
-    fn bind(&mut self, name: &str) -> Slot {
+    fn bind(&mut self, name: &Ident) -> Slot {
         let scope = self.scope();
         let slot = scope.new_slot();
-        scope.bindings.push((name.to_string(), slot));
+        scope.bindings.push((name.name.clone(), slot, name.span));
         slot
     }
 
@@ -613,27 +658,29 @@ impl Lowerer<'_> {
         self.scope().bindings.truncate(mark);
     }
 
-    /// Finds a local value, capturing it from enclosing functions when needed.
-    fn lookup_local(&mut self, name: &str, depth: usize) -> Option<Slot> {
+    /// Finds a local value, capturing it from enclosing functions when needed. Returns its
+    /// slot and where it is bound.
+    fn lookup_local(&mut self, name: &str, depth: usize) -> Option<(Slot, Span)> {
         let scope = &self.scopes[depth];
-        if let Some((_, slot)) = scope.bindings.iter().rev().find(|(n, _)| n == name) {
-            return Some(*slot);
+        if let Some((_, slot, span)) = scope.bindings.iter().rev().find(|(n, _, _)| n == name) {
+            return Some((*slot, *span));
         }
         if let Some(capture) = scope.captures.iter().find(|c| c.name == name) {
-            return Some(capture.slot);
+            return Some((capture.slot, capture.binding));
         }
         if depth == 0 {
             return None;
         }
-        let source = self.lookup_local(name, depth - 1)?;
+        let (source, binding) = self.lookup_local(name, depth - 1)?;
         let scope = &mut self.scopes[depth];
         let slot = scope.new_slot();
         scope.captures.push(Capture {
             name: name.to_string(),
+            binding,
             slot,
             source,
         });
-        Some(slot)
+        Some((slot, binding))
     }
 
     // ----- Blocks and expressions -----------------------------------------------------------
@@ -645,7 +692,7 @@ impl Lowerer<'_> {
             match line {
                 ast::Line::Let { name, value, .. } => {
                     let value = self.lower_expr(value);
-                    let slot = self.bind(&name.name);
+                    let slot = self.bind(name);
                     lines.push(Line::Let(slot, value));
                 }
                 ast::Line::Expr(expr) => lines.push(Line::Expr(self.lower_expr(expr))),
@@ -767,7 +814,6 @@ impl Lowerer<'_> {
 
     fn lower_call(&mut self, callee: &ast::Expr, args: &[ast::Expr], span: Span) -> Expr {
         if let ExprKind::Field { target, field } = &callee.kind {
-            self.check_method_name(field);
             let mut lowered = Vec::with_capacity(args.len() + 1);
             lowered.push(self.lower_expr(target));
             for arg in args {
@@ -838,85 +884,6 @@ impl Lowerer<'_> {
         );
     }
 
-    /// Reports a method call whose name is neither a method nor a field of any type the call
-    /// could reach. The type of the receiver is only known at run time (until the type
-    /// checker), so a name that exists somewhere is accepted here.
-    fn check_method_name(&mut self, name: &Ident) {
-        if self.symbols.iter().any(|symbols| symbols.incomplete) {
-            return;
-        }
-        let wanted = name.name.as_str();
-        let native_method = stdlib::MODULES
-            .iter()
-            .any(|module| module.function(wanted).is_some_and(|(_, f)| f.method));
-        let native_field = stdlib::MODULES
-            .iter()
-            .flat_map(|module| module.types)
-            .chain(PRELUDE_TYPES)
-            .flat_map(|ty| ty.constructors)
-            .any(|(_, fields)| fields.contains(&wanted));
-        let project_field = self
-            .builder
-            .constructors
-            .iter()
-            .any(|ctor| ctor.fields.iter().any(|field| field == wanted));
-        if native_method || native_field || project_field {
-            return;
-        }
-        let mut private = None;
-        for (index, symbols) in self.symbols.iter().enumerate() {
-            if let Some(&(id, public)) = symbols.functions.get(wanted)
-                && self.builder.functions[id as usize].method
-            {
-                if public || index == self.module {
-                    return;
-                }
-                private.get_or_insert(index);
-            }
-        }
-        let diagnostic = if let Some(index) = private {
-            let module = &self.modules[index];
-            Diagnostic::new(
-                format!("method `{wanted}` is private to module `{}`", module.path),
-                name.span,
-            )
-            .with_label("not `pub`")
-            .with_help(format!(
-                "mark it `pub` in `{}` to call it here",
-                module.source.name()
-            ))
-        } else {
-            let mut diagnostic =
-                Diagnostic::new(format!("no type has a method `{wanted}`"), name.span)
-                    .with_label("unknown method");
-            if let Some(module) = self.module_with_function(wanted) {
-                diagnostic = diagnostic.with_help(format!(
-                    "`{module}::{wanted}` does not take a receiver: write `{module}::{wanted}(...)`"
-                ));
-            }
-            diagnostic
-        };
-        self.error(diagnostic);
-    }
-
-    /// A stdlib module or a public function of a project module called `name` that is not a
-    /// method, for the help of an unknown method.
-    fn module_with_function(&self, name: &str) -> Option<String> {
-        let native = stdlib::MODULES
-            .iter()
-            .find(|module| !module.tests_only && module.function(name).is_some());
-        if let Some(module) = native {
-            return Some(module.name.to_string());
-        }
-        self.symbols
-            .iter()
-            .enumerate()
-            .find_map(|(index, symbols)| {
-                let &(_, public) = symbols.functions.get(name)?;
-                (public || index == self.module).then(|| self.modules[index].name().to_string())
-            })
-    }
-
     fn text(&self, span: Span) -> &str {
         self.current()
             .source
@@ -975,16 +942,19 @@ impl Lowerer<'_> {
 
     fn lower_name(&mut self, ident: &Ident) -> Expr {
         let depth = self.scopes.len() - 1;
-        if let Some(slot) = self.lookup_local(&ident.name, depth) {
+        if let Some((slot, binding)) = self.lookup_local(&ident.name, depth) {
+            self.names.insert(ident.span, NameRef::Local(binding));
             return Expr::Local(slot);
         }
         if let Some(&(id, _)) = self.own_symbols().functions.get(&ident.name) {
+            self.names.insert(ident.span, NameRef::Function(id));
             return Expr::Function(id);
         }
         if let Some(&(id, _)) = self.own_symbols().constants.get(&ident.name) {
             if self.in_constant {
                 self.constant_refs.push((id, ident.span));
             }
+            self.names.insert(ident.span, NameRef::Constant(id));
             return Expr::Constant(id, ident.span);
         }
         if self.own_symbols().incomplete {
@@ -1077,8 +1047,11 @@ impl Lowerer<'_> {
                     index: index as u16,
                 };
                 if let Some((index, _)) = native.function(&name.name) {
+                    self.names.insert(name.span, NameRef::Native(id(index)));
                     Expr::Native(id(index))
                 } else if let Some(index) = native.constant(&name.name) {
+                    self.names
+                        .insert(name.span, NameRef::NativeConstant(id(index)));
                     Expr::NativeConstant(id(index))
                 } else {
                     self.error(
@@ -1106,7 +1079,15 @@ impl Lowerer<'_> {
                         })
                     });
                 match found {
-                    Some((expr, true, _)) => expr,
+                    Some((expr, true, _)) => {
+                        let name_ref = match expr {
+                            Expr::Function(id) => NameRef::Function(id),
+                            Expr::Constant(id, _) => NameRef::Constant(id),
+                            _ => unreachable!("only functions and constants are found"),
+                        };
+                        self.names.insert(name.span, name_ref);
+                        expr
+                    }
                     Some((_, false, kind)) => {
                         let file = self.modules[index].source.name().to_string();
                         self.error(
@@ -1142,8 +1123,22 @@ impl Lowerer<'_> {
         }
     }
 
-    /// Resolves a constructor name, reporting unknown names and invalid prefixes.
+    /// Resolves a constructor name, reporting unknown names and invalid prefixes, and records
+    /// it for the type checker.
     fn resolve_constructor(
+        &mut self,
+        module: Option<&Ident>,
+        name: &Ident,
+        in_pattern: bool,
+    ) -> Option<(CtorId, Owner)> {
+        let resolved = self.find_constructor(module, name, in_pattern);
+        if let Some((id, _)) = resolved {
+            self.names.insert(name.span, NameRef::Constructor(id));
+        }
+        resolved
+    }
+
+    fn find_constructor(
         &mut self,
         module: Option<&Ident>,
         name: &Ident,
@@ -1474,7 +1469,7 @@ impl Lowerer<'_> {
                         );
                     }
                     names.insert(&ident.name, ident.span);
-                    self.bind(&ident.name);
+                    self.bind(ident);
                 }
                 ast::LambdaParam::Ignored(_) => {
                     self.scope().new_slot();
@@ -1553,7 +1548,7 @@ impl Lowerer<'_> {
             );
         }
         bound.insert(ident.name.clone(), ident.span);
-        self.bind(&ident.name)
+        self.bind(ident)
     }
 
     fn lower_pattern(

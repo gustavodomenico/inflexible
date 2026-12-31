@@ -79,16 +79,28 @@ pub fn main() -> Unit {
 #[test]
 fn native_errors_point_at_the_call() {
     let source = "\
+import date
+
 pub fn main() -> Unit {
-  let text = 1.min(\"not an int\")
-  Unit
+  match date::new(9999, 12, 31) {
+    Ok(last) -> {
+      let next = last.addDays(1)
+      Unit
+    }
+    Err(_) -> Unit
+  }
 }
 ";
     let (_, result) = run(source, &RunOptions::default());
     let fatal = result.unwrap_err();
-    assert!(fatal.internal);
+    assert!(!fatal.internal);
+    assert!(
+        fatal.message.contains("date out of range"),
+        "{}",
+        fatal.message
+    );
     let (_, span) = fatal.location.expect("location");
-    assert_eq!(&source[span.range()], "1.min(\"not an int\")");
+    assert_eq!(&source[span.range()], "last.addDays(1)");
 }
 
 #[test]

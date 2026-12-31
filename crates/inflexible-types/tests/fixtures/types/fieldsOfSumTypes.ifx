@@ -1,0 +1,8 @@
+pub type Shape {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+
+pub fn width(s: Shape) -> Float {
+  s.width
+}

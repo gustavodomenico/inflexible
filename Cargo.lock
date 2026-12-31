@@ -229,6 +229,7 @@ name = "inflexible-types"
 version = "0.1.0"
 dependencies = [
  "inflexible-syntax",
+ "insta",
  "num-bigint",
 ]
 

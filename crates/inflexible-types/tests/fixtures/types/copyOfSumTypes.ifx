@@ -1,0 +1,8 @@
+pub type Shape {
+  Circle(radius: Float)
+  Rect(width: Float, height: Float)
+}
+
+pub fn grow(s: Shape) -> Shape {
+  Circle(..s, radius: 2.0)
+}

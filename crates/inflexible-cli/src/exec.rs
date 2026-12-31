@@ -178,8 +178,9 @@ fn report_fatal(reporter: &Reporter, project: &Project, program: &Program, fatal
     }
 }
 
-/// Shown with fatal errors that the type checker (M5) will turn into compile errors.
-const INTERNAL_NOTE: &str = "this will be a compile error once the type checker exists";
+/// Shown with fatal errors that the compiler is meant to prevent: today only a non-exhaustive
+/// `match` (M5c) reaches them.
+const INTERNAL_NOTE: &str = "a `match` that misses a case will be a compile error once exhaustiveness is checked (M5c); any other error of this kind is a bug in inflexible";
 
 // ----- test ------------------------------------------------------------------------------
 

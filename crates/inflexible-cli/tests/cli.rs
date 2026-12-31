@@ -346,7 +346,7 @@ fn test_requires_a_tests_folder() {
 }
 
 #[test]
-fn run_marks_errors_the_type_checker_will_catch() {
+fn run_marks_errors_the_compiler_will_catch() {
     let output = inflexible(&["run", "tests/fixtures/run/nonExhaustiveMatch.ifx"]);
     assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
     let errors = stderr(&output);
@@ -355,7 +355,20 @@ fn run_marks_errors_the_type_checker_will_catch() {
         "{errors}"
     );
     assert!(
-        errors.contains("note: this will be a compile error once the type checker exists"),
+        errors.contains("note: a `match` that misses a case will be a compile error"),
         "{errors}"
     );
+}
+
+#[test]
+fn run_refuses_a_program_with_type_errors() {
+    let output = inflexible(&["run", "tests/fixtures/run/typeError.ifx"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: argument 1 of `io::print` must be `String`, found `Int`"),
+        "{errors}"
+    );
+    assert!(errors.contains("typeError.ifx:4:13"), "{errors}");
+    assert!(stdout(&output).is_empty(), "nothing runs");
 }

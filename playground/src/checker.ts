@@ -1,4 +1,4 @@
-// Front-end checker (lexer, parser, imports and name resolution) compiled to WebAssembly by
+// Front-end checker (lexer, parser, imports, name resolution and types) compiled to WebAssembly by
 // `scripts/build-wasm.sh`.
 //
 // The generated module lives in `src/wasm/` (gitignored). It is loaded with `import.meta.glob`
@@ -33,8 +33,8 @@ export interface FileCheck {
 
 export interface Checker {
   /**
-   * Checks every file of a project together, as `inflexible check` does: syntax, imports and
-   * name resolution across modules, without running anything. Returns one entry per `.ifx`
+   * Checks every file of a project together, as `inflexible check` does: syntax, imports, name
+   * resolution and types across modules, without running anything. Returns one entry per `.ifx`
    * file, in the order given, including files without errors.
    */
   checkProject(files: readonly ProjectFile[]): FileCheck[];

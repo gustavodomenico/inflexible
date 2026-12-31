@@ -1,0 +1,12 @@
+import io
+
+pub fn main() -> Unit {
+  io::print(greet("Ana", 30))
+  io::print(greet(30))
+  let n = 3
+  io::print(n(1))
+}
+
+fn greet(name: String) -> String {
+  "hello, {name}"
+}

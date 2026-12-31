@@ -1,0 +1,34 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: typeParameters
+---
+main.ifx:2:24: unknown type `U`
+   |   Box(value: T, extra: U)
+   |                        ^ not a type or a parameter
+   = help: if `U` is a type variable, declare it as a parameter: `type Box(T, U)`
+main.ifx:6:14: field `value` of `Box` is `String`, found `Int`
+   |   Box(value: n, extra: n)
+   |              ^ `Int`
+   = at 2:7: field declared here
+   = help: convert it with `.toString()`
+main.ifx:9:16: type `List` takes 1 type parameter, but none was given
+   | pub fn bad(xs: List, n: Int(String)) -> Option(Int, Int) {
+   |                ^^^^ wrong number of parameters
+   = help: write `List(T)`
+main.ifx:9:25: type `Int` takes no type parameters
+   | pub fn bad(xs: List, n: Int(String)) -> Option(Int, Int) {
+   |                         ^^^^^^^^^^^ no parameters
+   = help: write `Int`
+main.ifx:9:41: type `Option` takes 1 type parameter, but 2 were given
+   | pub fn bad(xs: List, n: Int(String)) -> Option(Int, Int) {
+   |                                         ^^^^^^^^^^^^^^^^ wrong number of parameters
+   = help: write `Option(T)`
+main.ifx:14:3: `generic` returns `Int`, but this is `T`
+   |   x
+   |   ^ `T`
+   = at 13:25: return type declared here
+   = help: `T` is a type variable: the function works for every type `T`, so it cannot assume a particular one
+main.ifx:18:3: `same` returns `T`, but this is `U`
+   |   y
+   |   ^ `U`
+   = at 17:28: return type declared here

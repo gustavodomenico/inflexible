@@ -1,0 +1,19 @@
+pub type Box(T) {
+  Box(value: T, extra: U)
+}
+
+pub fn wrap(n: Int) -> Box(String) {
+  Box(value: n, extra: n)
+}
+
+pub fn bad(xs: List, n: Int(String)) -> Option(Int, Int) {
+  None
+}
+
+pub fn generic(x: T) -> Int {
+  x
+}
+
+pub fn same(x: T, y: U) -> T {
+  y
+}

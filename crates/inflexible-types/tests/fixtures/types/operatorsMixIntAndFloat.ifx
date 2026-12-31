@@ -1,0 +1,7 @@
+pub fn average(total: Int, count: Float) -> Float {
+  total / count
+}
+
+pub fn half(x: Float) -> Float {
+  x * 0.5 + 1
+}

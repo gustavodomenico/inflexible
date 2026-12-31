@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: fieldsOfSumTypes
+---
+main.ifx:6:8: method `width` has the same name as a field of `Shape`
+   | pub fn width(s: Shape) -> Float {
+   |        ^^^^^ method
+   = at 3:8: field declared here
+   = help: `value.width` would mean two things: rename the function or the field
+main.ifx:7:5: not every `Shape` has a field `width`: only `Rect` does
+   |   s.width
+   |     ^^^^^ not in every constructor
+   = help: read it in a `match` arm that matches `Rect(...)`

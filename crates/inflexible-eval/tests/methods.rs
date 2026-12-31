@@ -272,10 +272,13 @@ pub fn main() -> Unit {
 }
 ";
     let errors = errors(&[("main.ifx", main)]);
-    assert_error(&errors, "main.ifx: no type has a method `lenght` | ");
     assert_error(
         &errors,
-        "no type has a method `print` | `io::print` does not take a receiver: write `io::print(...)`",
+        "main.ifx: `List(Int)` has no method `lenght` | did you mean `length`?",
+    );
+    assert_error(
+        &errors,
+        "`String` has no method `print` | `io::print` does not take a receiver: write `io::print(...)`",
     );
 }
 
@@ -309,9 +312,9 @@ pub fn main() -> Int {
 }
 
 #[test]
-fn a_private_method_reached_at_run_time_is_fatal() {
-    // Another module has a public `describe`, so the call passes resolution; the receiver's
-    // own `describe` is private.
+fn a_private_method_is_found_from_the_receiver_type() {
+    // Another module has a public `describe`, but the call is resolved from the receiver's
+    // type, whose own `describe` is private.
     let hidden = "\
 pub type Hidden {
   Hidden(n: Int)
@@ -338,15 +341,15 @@ pub fn name() -> String {
         ("circle.ifx", CIRCLE),
         ("hidden.ifx", hidden),
     ];
-    let fatal = call(&files, "name").unwrap_err();
-    assert_eq!(
-        fatal.message,
-        "method `describe` is private to module `hidden`"
+    let errors = errors(&files);
+    assert_error(
+        &errors,
+        "main.ifx: method `describe` is private to module `hidden` | mark it `pub` in `hidden.ifx`",
     );
 }
 
 #[test]
-fn a_method_missing_for_the_receiver_type_is_fatal() {
+fn a_method_missing_for_the_receiver_type_is_a_compile_error() {
     let main = "\
 pub fn name() -> String {
   True.toString()
@@ -356,16 +359,11 @@ pub fn count() -> Int {
   [1].length(2)
 }
 ";
-    let files = [("main.ifx", main)];
-    let fatal = call(&files, "name").unwrap_err();
-    assert_eq!(
-        fatal.message,
-        "a value of type Bool has no method `toString`"
-    );
-    let fatal = call(&files, "count").unwrap_err();
-    assert_eq!(
-        fatal.message,
-        "method `length` takes 0 arguments besides the receiver, but was called with 1"
+    let errors = errors(&[("main.ifx", main)]);
+    assert_error(&errors, "main.ifx: `Bool` has no method `toString` | ");
+    assert_error(
+        &errors,
+        "main.ifx: `list::length` takes no arguments, but 1 was given",
     );
 }
 

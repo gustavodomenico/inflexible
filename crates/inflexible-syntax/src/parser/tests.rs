@@ -1,5 +1,5 @@
 use super::*;
-use crate::ast::dump;
+use crate::ast::{TypeExprKind, dump};
 
 fn parse_text(text: &str) -> (Module, Vec<Diagnostic>, SourceFile) {
     let source = SourceFile::new("test.ifx", text);
@@ -176,4 +176,18 @@ fn foreign_keywords_get_a_hint() {
         diagnostics[0].help.as_deref(),
         Some("there is no `return`: the last line of a block is its value")
     );
+}
+
+#[test]
+fn a_type_parses_on_its_own() {
+    let ty = parse_type("fn(List(T), fn(T) -> Bool) -> Option(T)").expect("a valid type");
+    let TypeExprKind::Function { params, ret } = ty.kind else {
+        panic!("expected a function type, got {ty:?}");
+    };
+    assert_eq!(params.len(), 2);
+    assert!(
+        matches!(ret.kind, TypeExprKind::Named { ref name, ref args } if name.name == "Option" && args.len() == 1)
+    );
+    assert!(parse_type("List(Int) extra").is_err());
+    assert!(parse_type("fn(Int ->").is_err());
 }

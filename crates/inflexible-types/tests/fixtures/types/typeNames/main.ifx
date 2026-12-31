@@ -1,0 +1,9 @@
+import secret
+
+pub fn today(d: Date) -> Order {
+  d.compare(d)
+}
+
+pub fn hidden(s: Secret) -> Int {
+  1
+}

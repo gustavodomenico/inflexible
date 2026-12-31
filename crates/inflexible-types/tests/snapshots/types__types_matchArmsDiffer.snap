@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: matchArmsDiffer
+---
+main.ifx:4:14: `sign` returns `String`, but this is `Int`
+   |     False -> 0
+   |              ^ `Int`
+   = at 1:24: return type declared here
+   = help: convert it with `.toString()`
+main.ifx:11:10: this arm is `Float`, but the first arm is `String`
+   |     1 -> 1.5
+   |          ^^^ `Float`
+   = at 10:10: the first arm is `String`
+   = help: convert it with `.toString()`

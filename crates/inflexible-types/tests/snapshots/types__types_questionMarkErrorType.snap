@@ -1,0 +1,9 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: questionMarkErrorType
+---
+main.ifx:2:11: `?` returns this error from `parse`, but its error type is `String`, not `Int`
+   |   let n = text.toInt()?
+   |           ^^^^^^^^^^^^^ an error of type `String`
+   = at 1:31: `parse` returns `Result(Int, Int)`
+   = help: convert the error with `.mapError(...)`, from `String` to `Int`, before `?`

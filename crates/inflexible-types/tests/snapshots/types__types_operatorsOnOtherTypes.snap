@@ -1,0 +1,21 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: operatorsOnOtherTypes
+---
+main.ifx:2:3: `+` only works on `Int` and `Float`, found `String`
+   |   "hello, " + name
+   |   ^^^^^^^^^^^^^^^^ `String`
+   = help: text is built with interpolation: `"{a}{b}"`
+main.ifx:6:3: `<` only works on `Int` and `Float`, found `String`
+   |   a < b
+   |   ^^^^^ `String`
+   = help: order other values with `.compare(...)`, which returns an `Order` (SPEC 3.5)
+main.ifx:10:4: `-` only works on `Int` and `Float`, found `Bool`
+   |   -flag
+   |    ^^^^ `Bool`
+main.ifx:14:3: `and` works on `Bool` values, found `Int`
+   |   a and b
+   |   ^ `Int`
+main.ifx:18:7: `not` works on `Bool` values, found `Int`
+   |   not n
+   |       ^ `Int`

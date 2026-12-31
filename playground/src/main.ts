@@ -209,8 +209,8 @@ function scheduleCheck(example: Example): void {
 }
 
 /**
- * Checks every file of the example together, right away: syntax errors, and resolution errors
- * across modules (unknown names, missing imports, methods called with a prefix...).
+ * Checks every file of the example together, right away: syntax errors, and resolution and type
+ * errors across modules (unknown names, missing imports, wrong types, unknown methods...).
  */
 function checkExample(example: Example): void {
   window.clearTimeout(pendingChecks.get(example.id));
@@ -467,8 +467,9 @@ const STATE_LABELS: Record<ConsoleState, string> = {
   unavailable: "interpreter unavailable",
 };
 
-/** Notes shown under fatal errors that the type checker (M5) will turn into compile errors. */
-const INTERNAL_NOTE = "note: this will be a compile error once the type checker exists";
+/** Note shown under fatal errors that the compiler is meant to prevent (today only a non-exhaustive `match`, M5c). */
+const INTERNAL_NOTE =
+  "note: a `match` that misses a case will be a compile error once exhaustiveness is checked (M5c); any other error of this kind is a bug in inflexible";
 
 function showConsole(state: ConsoleState, ...content: (Node | string)[]): void {
   consoleStatus.textContent = STATE_LABELS[state];

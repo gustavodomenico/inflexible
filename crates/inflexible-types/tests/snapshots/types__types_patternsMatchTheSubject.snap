@@ -1,0 +1,17 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: patternsMatchTheSubject
+---
+main.ifx:4:5: this pattern matches `String` values, but the value matched is `Int`
+   |     "one" -> "one"
+   |     ^^^^^ `String`
+   = at 2:9: this is `Int`
+main.ifx:11:5: this pattern matches `Int` values, but the value matched is `Float`
+   |     0 -> "zero"
+   |     ^ `Int`
+   = at 10:9: this is `Float`
+   = help: floats are not patterns: compare with `<`, `>` or `.compare(...)` and match the result
+main.ifx:18:5: this pattern matches `List(_)` values, but the value matched is `Option(Int)`
+   |     [x, .._] -> x
+   |     ^^^^^^^^ `List(_)`
+   = at 17:9: this is `Option(Int)`

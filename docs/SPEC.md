@@ -132,9 +132,12 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Option(T)` | `Some(value)` or `None` |
 | `Result(T, E)` | `Ok(value)` or `Err(error)` |
 | `Unit` | `type Unit { Unit }`: the "nothing useful" value |
+| `Dict(K, V)` | immutable dictionary; built with the `dict` module (13.2) |
+| `Set(T)` | immutable set; built with the `set` module (13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
-prefix.
+prefix. `Dict` and `Set` have no constructors: their values come from `dict` and `set`
+functions.
 
 There are no tuples (use records), no `Char` (use `String`), no arrays (use `List`) and no
 `null`.
@@ -155,7 +158,15 @@ pub fn countWhere(xs: List(T), condition: fn(T) -> Bool) -> Int {
 
 A PascalCase name in type position is, in this order: a built-in type, the module's own type,
 the type of an imported module, or a type variable. A type variable cannot have the name of any
-of the first three.
+of the first three, nor of the type of a module that is not imported: writing `Date` without
+`import date` is an error, not a type variable. A private type of another module cannot be
+written.
+
+Type variables are quantified per declaration: each call of `countWhere` chooses its own `T`.
+Inside the function, `T` is any type, so a value of type `T` is only passed around, stored and
+compared (3.5). The types of `let`s and lambda parameters are inferred; a lambda gets its
+parameter types from where it is written (`users.map(fn(u) { u.name })`), and a `let` has a
+single type (a lambda bound by `let` is not generic).
 
 A generic function knows nothing about `T`. Behavior over `T` is received as a function:
 
@@ -180,13 +191,22 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
 - The compiler validates signatures: `toX` takes the module's own type and returns `X`,
   `Option(X)` or `Result(X, E)`; `fromX` takes `X` and returns the module's own type, an
   `Option` of it or a `Result` of it. It is an error for `a::toB` and `b::fromA` to coexist.
+- A name made of `to` or `from` and a capital letter is a conversion, so the rest of the name is
+  a type: `toUpper` is an error (the function is `uppercase`).
 - Rounding functions are operations, not conversions: `float::truncate`, `float::round`,
   `float::floor`, `float::ceiling` return `Int`. There is no `float::toInt`.
 
 ### 3.5 Equality and ordering
 
 - `==` and `!=` compare values of the same type structurally. Functions are not comparable:
-  using `==` on a function type, including through a type variable, is a compile error.
+  using `==` on a function type, or on a type whose values hold functions (a record with a
+  function field, `List(fn(Int) -> Int)`), is a compile error.
+- Generic code may compare values of a type variable: `fn count(xs: List(T), x: T)` may use
+  `y == x`. The type variable is then *comparable*, and so is every type variable passed to it
+  from other generic functions. Calling such a function with a type that holds functions is a
+  compile error at that call. The stdlib functions that compare are marked the same way:
+  `list::has`, the keys of `dict` functions that look them up, the elements of `set` functions
+  and `test::equal`.
 - `<`, `<=`, `>`, `>=` only exist for `Int` and `Float`. To order other types, use the stdlib
   `compare` functions, which return `order::Order`.
 
@@ -277,6 +297,8 @@ pub type Box(T) {
 - **Values of a type can only be constructed and copied inside its own module.** Outside it,
   fields can be read (`u.age`) and patterns matched, but creating or "changing" a value requires
   a function of the module. This guarantees the type's invariants hold forever.
+- Reading a field (`s.radius`) needs every constructor of the type to have it; otherwise the
+  value is read in a `match` arm.
 
 Construction, always with every field named:
 
@@ -284,7 +306,8 @@ Construction, always with every field named:
 User(name: "Ana", age: 30, email: None)
 ```
 
-Copy with changes (creates a new value; the original does not change):
+Copy with changes (creates a new value; the original does not change). Only for types with a
+single constructor (records): a value of a type with several may be another constructor.
 
 ```
 User(..u, age: u.age + 1)
@@ -447,6 +470,7 @@ let text = file::read(path)?
   evaluates to `x`.
 - The error type must be exactly the current function's; convert it with `result::mapError`.
 - It does not mix `Option` and `Result`; convert with `option::toResult`.
+- A lambda is a function of its own: `?` inside it returns from the lambda.
 - `?` is the only way to propagate a failure. A `match` arm that only rebuilds the failure it
   matched (`Err(e) -> Err(e)` or `None -> None`) is an error; the compiler suggests `?`.
 
@@ -492,7 +516,8 @@ There is no `for`, `while`, `loop`, `break` or `continue`.
 | accumulate a result | `xs.fold(initial, fn(acc, x) { ... })` |
 | generate a counter | `list::range(start, end)` (exclusive end) |
 
-- `list::map` with a function that returns `Unit` is an error: use `list::each`.
+- `list::map` with a function that returns `Unit` is an error: use `list::each`. The same holds
+  for `option::map` and `result::map` (use `match` to run an effect).
 - Guideline (not checkable): when the stdlib already offers an operation, use it instead of
   manual recursion.
 

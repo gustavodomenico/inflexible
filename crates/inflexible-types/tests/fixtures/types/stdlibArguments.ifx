@@ -1,0 +1,14 @@
+import date
+import zone
+
+pub fn later(d: Date) -> Instant {
+  d.at(zone::utc, zone::utc)
+}
+
+pub fn words(text: String) -> List(String) {
+  text.split(1)
+}
+
+pub fn numbers() -> String {
+  [1, 2].join(", ")
+}

@@ -1,0 +1,23 @@
+pub fn count(xs: List(Int)) -> Int {
+  xs.lenght()
+}
+
+pub fn flag(b: Bool) -> String {
+  b.toString()
+}
+
+pub fn shout(text: String) -> Unit {
+  text.print()
+}
+
+pub fn apply(f: fn(Int) -> Int) -> Int {
+  f.call(1)
+}
+
+pub fn generic(x: T) -> String {
+  x.toString()
+}
+
+pub fn extra(xs: List(Int)) -> Int {
+  xs.length(2)
+}

@@ -1,0 +1,17 @@
+import test
+
+pub fn works() -> Result(Unit, String) {
+  test::equal(1, 1)
+}
+
+pub fn returnsBool() -> Bool {
+  True
+}
+
+pub fn takesInput(n: Int) -> Result(Unit, String) {
+  test::equal(n, 1)
+}
+
+pub fn wrongTypes() -> Result(Unit, String) {
+  test::equal(1, "1")
+}

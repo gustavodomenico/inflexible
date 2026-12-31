@@ -1,0 +1,21 @@
+pub fn name(n: Int) -> String {
+  match n {
+    0 -> "zero"
+    "one" -> "one"
+    _ -> "many"
+  }
+}
+
+pub fn exact(x: Float) -> String {
+  match x {
+    0 -> "zero"
+    _ -> "other"
+  }
+}
+
+pub fn first(xs: Option(Int)) -> Int {
+  match xs {
+    [x, .._] -> x
+    _ -> 0
+  }
+}

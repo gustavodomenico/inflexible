@@ -214,14 +214,11 @@ pub fn mixed() -> Float {
   1 + 2.0
 }
 ";
-    let fatal = call(source, "mixed").unwrap_err();
-    assert!(fatal.internal);
-    assert!(
-        fatal.message.contains("cannot mix Int and Float"),
-        "{}",
-        fatal.message
+    let errors = load_errors(&[("main.ifx", source)], "main.ifx");
+    assert_error(
+        &errors,
+        "`+` needs two values of the same type, found `Int` and `Float`",
     );
-    assert_eq!(located_text(source, &fatal), "1 + 2.0");
 }
 
 #[test]
@@ -296,8 +293,14 @@ fn area(s: Shape) -> Int {
 
 pub fn grow() -> Int {
   let r = Rect(width: 2, height: 3)
-  let bigger = Rect(..r, height: 10)
-  bigger.width * bigger.height + r.height
+  let bigger = match r {
+    Rect(width: w, height: _) -> Rect(width: w, height: 10)
+    other -> other
+  }
+  match bigger, r {
+    Rect(width: w, height: h), Rect(width: _, height: rh) -> w * h + rh
+    _, _ -> 0
+  }
 }
 
 pub fn options() -> List(String) {
@@ -378,11 +381,10 @@ pub fn optional() -> Option(Int) {
 }
 
 pub fn insideLambda() -> Int {
-  let f = fn(r) { Some(r?) }
-  match f(Err(\"e\")) {
+  let attempt = fn(n) { Ok(half(n)? + 1) }
+  match attempt(3) {
     Ok(_) -> 1
     Err(_) -> 2
-    _ -> 3
   }
 }
 
@@ -396,7 +398,7 @@ fn half(n: Int) -> Result(Int, String) {
     assert_eq!(value(source, "early"), Value::ok(int(102)));
     assert_eq!(value(source, "failing"), Value::err(Value::string("odd")));
     assert_eq!(value(source, "optional"), Value::none());
-    // The lambda returns `Err("e")` from itself, not from `insideLambda`.
+    // The lambda returns `Err("odd")` from itself, not from `insideLambda`.
     assert_eq!(value(source, "insideLambda"), int(2));
 }
 
@@ -499,13 +501,18 @@ fn isOdd(n: Int) -> Bool {
 }
 
 pub fn throughValues() -> Int {
-  let step = fn(n, again) {
-    match n {
-      0 -> 0
-      _ -> again(n - 1, again)
-    }
+  bounce(100_000, bounceBack)
+}
+
+fn bounce(n: Int, next: fn(Int) -> Int) -> Int {
+  match n {
+    0 -> 0
+    _ -> next(n - 1)
   }
-  step(100_000, step)
+}
+
+fn bounceBack(n: Int) -> Int {
+  bounce(n, bounceBack)
 }
 ";
     let options = RunOptions { max_depth: 200 };
@@ -582,20 +589,9 @@ fn f(x: Int) -> Int {
   x
 }
 ";
-    let fatal = call(source, "arity").unwrap_err();
-    assert!(fatal.internal);
-    assert!(
-        fatal.message.contains("takes 1 argument"),
-        "{}",
-        fatal.message
-    );
-    assert_eq!(located_text(source, &fatal), "f(1, 2)");
-    let fatal = call(source, "callsAnInt").unwrap_err();
-    assert!(
-        fatal.message.contains("cannot be called"),
-        "{}",
-        fatal.message
-    );
+    let errors = load_errors(&[("main.ifx", source)], "main.ifx");
+    assert_error(&errors, "`f` takes 1 argument, but 2 were given");
+    assert_error(&errors, "`x` is not a function");
 }
 
 // ----- Public API -----------------------------------------------------------------------------

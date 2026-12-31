@@ -1,0 +1,18 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: calls
+---
+main.ifx:4:13: `greet` takes 1 argument, but 2 were given
+   |   io::print(greet("Ana", 30))
+   |             ^^^^^^^^^^^^^^^^ wrong number of arguments
+   = at 10:4: declared here
+   = help: the arguments of `greet` are (String)
+main.ifx:5:19: argument 1 of `greet` must be `String`, found `Int`
+   |   io::print(greet(30))
+   |                   ^^ `Int`
+   = at 10:10: parameter `name`
+   = help: convert it with `.toString()`
+main.ifx:7:13: `n` is not a function
+   |   io::print(n(1))
+   |             ^ `Int`, not a function
+   = help: only functions can be called

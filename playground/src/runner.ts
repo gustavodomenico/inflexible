@@ -26,7 +26,7 @@ export type RunResult =
       readonly status: "fatalError";
       readonly output: string;
       readonly message: string;
-      /** The type checker will report this error at compile time once it exists. */
+      /** An error the compiler is meant to prevent: a non-exhaustive `match` until M5c, otherwise a bug. */
       readonly internal: boolean;
       readonly location: Location | null;
     }

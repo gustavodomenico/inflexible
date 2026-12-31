@@ -1,0 +1,27 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: methods
+---
+main.ifx:2:6: `List(Int)` has no method `lenght`
+   |   xs.lenght()
+   |      ^^^^^^ unknown method
+   = help: did you mean `length`?
+main.ifx:6:5: `Bool` has no method `toString`
+   |   b.toString()
+   |     ^^^^^^^^ unknown method
+   = help: `Bool` has no methods: `match` on its values instead
+main.ifx:10:8: `String` has no method `print`
+   |   text.print()
+   |        ^^^^^ unknown method
+   = help: `io::print` does not take a receiver: write `io::print(...)`
+main.ifx:14:5: a function has no method `call`
+   |   f.call(1)
+   |     ^^^^ unknown method
+   = help: call the function itself: `f(...)`
+main.ifx:18:5: `T` has no method `toString`
+   |   x.toString()
+   |     ^^^^^^^^ unknown method
+   = help: `T` is a type variable: the function works for every type, so its values have no methods; take the operation as a parameter, such as `f: fn(T) -> String`
+main.ifx:22:3: `list::length` takes no arguments, but 1 was given
+   |   xs.length(2)
+   |   ^^^^^^^^^^^^ wrong number of arguments

@@ -1,0 +1,10 @@
+pub fn first(xs: List(T)) -> T {
+  match xs {
+    [x, .._] -> x
+    [] -> 0
+  }
+}
+
+pub fn render(x: T, show: fn(T) -> String) -> String {
+  show(1)
+}

@@ -253,8 +253,10 @@ mod tests {
                 module.name
             );
             let constants: Vec<&str> = module.constants.iter().map(|c| c.name).collect();
+            let declared_constants: Vec<&str> =
+                declaration.constants.iter().map(|c| c.name).collect();
             assert_eq!(
-                constants, declaration.constants,
+                constants, declared_constants,
                 "constants of {}",
                 module.name
             );

@@ -1,0 +1,9 @@
+import io
+
+pub fn main() -> Unit {
+  io::print("conversions")
+}
+
+pub fn toUpper(text: String) -> String {
+  text.uppercase()
+}

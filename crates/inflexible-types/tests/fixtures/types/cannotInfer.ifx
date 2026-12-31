@@ -1,0 +1,5 @@
+pub fn names() -> Int {
+  let name = fn(p) { p.name }
+  let add = fn(a, b) { a + b }
+  1
+}

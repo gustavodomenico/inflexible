@@ -1,11 +1,17 @@
-//! The interface of the standard library (SPEC 13): every module with the names of its
-//! functions, constants and types, and the prelude types (SPEC 3.1).
+//! The interface of the standard library (SPEC 13): every module with its functions,
+//! constants and types, and the prelude types (SPEC 3.1).
 //!
-//! Resolution only needs to know what exists, not how it runs, so the declarations live here
-//! and the implementations live in the interpreter (`inflexible-eval`). The interpreter's tables
-//! list the same modules, functions and constants in the same order, so the IR can refer to a
-//! native by its indices ([`NativeId`](crate::ir::NativeId)); a test in `inflexible-eval` checks
-//! that the two stay identical.
+//! Resolution and type checking only need to know what exists and its type, not how it runs,
+//! so the declarations live here and the implementations live in the interpreter
+//! (`inflexible-eval`). The interpreter's tables list the same modules, functions and constants
+//! in the same order, so the IR can refer to a native by its indices
+//! ([`NativeId`](crate::ir::NativeId)); a test in `inflexible-eval` checks that the two stay
+//! identical.
+//!
+//! Types are written as text in the language's own syntax: a function's signature is a function
+//! type (`"fn(List(T), fn(T) -> U) -> List(U)"`) and a type is its declaration (`"type Entry(K,
+//! V) { Entry(key: K, value: V) }"`, on several lines). The type checker parses them once, with
+//! the parser of the language (decision 0018).
 
 use crate::ir::{NativeId, NativeModuleId};
 
@@ -19,6 +25,31 @@ pub struct Function {
     /// Such a function is called as a method, `text.trim()`, and never as `string::trim(text)`
     /// (decision 0015).
     pub method: bool,
+    /// The type of the function, such as `fn(List(T), fn(T) -> U) -> List(U)`. A PascalCase
+    /// name that is not a prelude or stdlib type is a type variable (SPEC 3.2).
+    pub signature: &'static str,
+    /// The type variables of [`Function::signature`] whose values the function compares with
+    /// `==` (dictionary keys, set elements, `list::has`): they cannot contain functions
+    /// (SPEC 3.5).
+    pub comparable: &'static [&'static str],
+}
+
+impl Function {
+    /// Marks type variables of the signature as compared by the function.
+    const fn comparable(self, names: &'static [&'static str]) -> Function {
+        Function {
+            comparable: names,
+            ..self
+        }
+    }
+}
+
+/// A constant of a stdlib module, such as `float::pi`.
+#[derive(Debug)]
+pub struct Constant {
+    pub name: &'static str,
+    /// Its type, such as `Float`.
+    pub ty: &'static str,
 }
 
 /// A type defined by the prelude or by a stdlib module, such as `order::Order`.
@@ -27,6 +58,10 @@ pub struct Type {
     pub name: &'static str,
     /// Constructors with their field names, such as `("Entry", &["key", "value"])`.
     pub constructors: &'static [(&'static str, &'static [&'static str])],
+    /// The declaration of the type in the language's syntax, with the types of the fields:
+    /// `type Entry(K, V) {\n  Entry(key: K, value: V)\n}\n`. A test checks that it declares
+    /// the same constructors and fields as [`Type::constructors`].
+    pub definition: &'static str,
 }
 
 #[derive(Debug)]
@@ -34,8 +69,7 @@ pub struct Module {
     /// The import name, such as `list`.
     pub name: &'static str,
     pub functions: &'static [Function],
-    /// Constant names, such as `pi`.
-    pub constants: &'static [&'static str],
+    pub constants: &'static [Constant],
     /// At most one (SPEC 4.1).
     pub types: &'static [Type],
     /// Whether the module can only be imported by files inside `tests/` (the `test` module).
@@ -54,7 +88,9 @@ impl Module {
 
     /// The index of the constant `name` in [`Module::constants`].
     pub fn constant(&self, name: &str) -> Option<usize> {
-        self.constants.iter().position(|constant| *constant == name)
+        self.constants
+            .iter()
+            .position(|constant| constant.name == name)
     }
 }
 
@@ -87,49 +123,66 @@ pub fn native_function(id: NativeId) -> &'static Function {
     &MODULES[id.module as usize].functions[id.index as usize]
 }
 
+/// The stdlib constant that `id` refers to.
+pub fn native_constant(id: NativeId) -> &'static Constant {
+    &MODULES[id.module as usize].constants[id.index as usize]
+}
+
 /// Types available everywhere without import (SPEC 3.1). The interpreter builds `Some`, `Ok`
-/// and `Err` values with these field names.
+/// and `Err` values with these field names. `Int`, `Float`, `String`, `List`, `Dict` and `Set`
+/// are built into the type checker: they have no constructors.
 pub const PRELUDE_TYPES: &[Type] = &[
     Type {
         name: "Bool",
         constructors: &[("True", &[]), ("False", &[])],
+        definition: "type Bool {\n  True\n  False\n}\n",
     },
     Type {
         name: "Unit",
         constructors: &[("Unit", &[])],
+        definition: "type Unit {\n  Unit\n}\n",
     },
     Type {
         name: "Option",
         constructors: &[("Some", &["value"]), ("None", &[])],
+        definition: "type Option(T) {\n  Some(value: T)\n  None\n}\n",
     },
     Type {
         name: "Result",
         constructors: &[("Ok", &["value"]), ("Err", &["error"])],
+        definition: "type Result(T, E) {\n  Ok(value: T)\n  Err(error: E)\n}\n",
     },
 ];
 
 /// A function called as `module::name(...)`.
-const fn function(name: &'static str, arity: usize) -> Function {
+const fn function(name: &'static str, arity: usize, signature: &'static str) -> Function {
     Function {
         name,
         arity,
         method: false,
+        signature,
+        comparable: &[],
     }
 }
 
 /// A function whose first parameter is the module's type, called as `receiver.name(...)`
 /// (decision 0015). `arity` counts the receiver.
-const fn method(name: &'static str, arity: usize) -> Function {
+const fn method(name: &'static str, arity: usize, signature: &'static str) -> Function {
     Function {
         name,
         arity,
         method: true,
+        signature,
+        comparable: &[],
     }
 }
 
 pub static CLOCK: Module = Module {
     name: "clock",
-    functions: &[function("now", 0), function("zone", 0)],
+    functions: &[
+        function("now", 0, "fn() -> Instant"),
+        function("zone", 0, "fn() -> Zone"),
+    ],
     constants: &[],
     types: &[],
     tests_only: false,
@@ -138,20 +191,21 @@ pub static CLOCK: Module = Module {
 pub static DATE: Module = Module {
     name: "date",
     functions: &[
-        function("new", 3),
-        function("fromString", 1),
-        method("toString", 1),
-        method("addDays", 2),
-        method("addMonths", 2),
-        method("daysUntil", 2),
-        method("weekday", 1),
-        method("at", 3),
-        method("compare", 2),
+        function("new", 3, "fn(Int, Int, Int) -> Result(Date, String)"),
+        function("fromString", 1, "fn(String) -> Result(Date, String)"),
+        method("toString", 1, "fn(Date) -> String"),
+        method("addDays", 2, "fn(Date, Int) -> Date"),
+        method("addMonths", 2, "fn(Date, Int) -> Date"),
+        method("daysUntil", 2, "fn(Date, Date) -> Int"),
+        method("weekday", 1, "fn(Date) -> Weekday"),
+        method("at", 3, "fn(Date, Time, Zone) -> Instant"),
+        method("compare", 2, "fn(Date, Date) -> Order"),
     ],
     constants: &[],
     types: &[Type {
         name: "Date",
         constructors: &[("Date", &["year", "month", "day"])],
+        definition: "type Date {\n  Date(year: Int, month: Int, day: Int)\n}\n",
     }],
     tests_only: false,
 };
@@ -159,17 +213,17 @@ pub static DATE: Module = Module {
 pub static DICT: Module = Module {
     name: "dict",
     functions: &[
-        function("empty", 0),
-        function("fromList", 1),
-        method("toList", 1),
-        method("get", 2),
-        method("has", 2),
-        method("insert", 3),
-        method("remove", 2),
-        method("keys", 1),
-        method("values", 1),
-        method("length", 1),
-        method("isEmpty", 1),
+        function("empty", 0, "fn() -> Dict(K, V)"),
+        function("fromList", 1, "fn(List(Entry(K, V))) -> Dict(K, V)").comparable(&["K"]),
+        method("toList", 1, "fn(Dict(K, V)) -> List(Entry(K, V))"),
+        method("get", 2, "fn(Dict(K, V), K) -> Option(V)").comparable(&["K"]),
+        method("has", 2, "fn(Dict(K, V), K) -> Bool").comparable(&["K"]),
+        method("insert", 3, "fn(Dict(K, V), K, V) -> Dict(K, V)").comparable(&["K"]),
+        method("remove", 2, "fn(Dict(K, V), K) -> Dict(K, V)").comparable(&["K"]),
+        method("keys", 1, "fn(Dict(K, V)) -> List(K)"),
+        method("values", 1, "fn(Dict(K, V)) -> List(V)"),
+        method("length", 1, "fn(Dict(K, V)) -> Int"),
+        method("isEmpty", 1, "fn(Dict(K, V)) -> Bool"),
     ],
     constants: &[],
     types: &[],
@@ -179,36 +233,41 @@ pub static DICT: Module = Module {
 pub static DURATION: Module = Module {
     name: "duration",
     functions: &[
-        function("milliseconds", 1),
-        function("seconds", 1),
-        function("minutes", 1),
-        function("hours", 1),
-        method("toString", 1),
-        method("add", 2),
-        method("compare", 2),
+        function("milliseconds", 1, "fn(Int) -> Duration"),
+        function("seconds", 1, "fn(Int) -> Duration"),
+        function("minutes", 1, "fn(Int) -> Duration"),
+        function("hours", 1, "fn(Int) -> Duration"),
+        method("toString", 1, "fn(Duration) -> String"),
+        method("add", 2, "fn(Duration, Duration) -> Duration"),
+        method("compare", 2, "fn(Duration, Duration) -> Order"),
     ],
     constants: &[],
     types: &[Type {
         name: "Duration",
         constructors: &[("Duration", &["nanoseconds"])],
+        definition: "type Duration {\n  Duration(nanoseconds: Int)\n}\n",
     }],
     tests_only: false,
 };
 
 pub static ENTRY: Module = Module {
     name: "entry",
-    functions: &[function("new", 2)],
+    functions: &[function("new", 2, "fn(K, V) -> Entry(K, V)")],
     constants: &[],
     types: &[Type {
         name: "Entry",
         constructors: &[("Entry", &["key", "value"])],
+        definition: "type Entry(K, V) {\n  Entry(key: K, value: V)\n}\n",
     }],
     tests_only: false,
 };
 
 pub static ENV: Module = Module {
     name: "env",
-    functions: &[function("args", 0), function("variable", 1)],
+    functions: &[
+        function("args", 0, "fn() -> List(String)"),
+        function("variable", 1, "fn(String) -> Option(String)"),
+    ],
     constants: &[],
     types: &[],
     tests_only: false,
@@ -216,7 +275,10 @@ pub static ENV: Module = Module {
 
 pub static FILE: Module = Module {
     name: "file",
-    functions: &[function("read", 1), function("write", 2)],
+    functions: &[
+        function("read", 1, "fn(String) -> Result(String, String)"),
+        function("write", 2, "fn(String, String) -> Result(Unit, String)"),
+    ],
     constants: &[],
     types: &[],
     tests_only: false,
@@ -225,18 +287,21 @@ pub static FILE: Module = Module {
 pub static FLOAT: Module = Module {
     name: "float",
     functions: &[
-        method("toString", 1),
-        method("truncate", 1),
-        method("round", 1),
-        method("floor", 1),
-        method("ceiling", 1),
-        method("absolute", 1),
-        method("min", 2),
-        method("max", 2),
-        method("squareRoot", 1),
-        method("compare", 2),
+        method("toString", 1, "fn(Float) -> String"),
+        method("truncate", 1, "fn(Float) -> Int"),
+        method("round", 1, "fn(Float) -> Int"),
+        method("floor", 1, "fn(Float) -> Int"),
+        method("ceiling", 1, "fn(Float) -> Int"),
+        method("absolute", 1, "fn(Float) -> Float"),
+        method("min", 2, "fn(Float, Float) -> Float"),
+        method("max", 2, "fn(Float, Float) -> Float"),
+        method("squareRoot", 1, "fn(Float) -> Result(Float, String)"),
+        method("compare", 2, "fn(Float, Float) -> Order"),
     ],
-    constants: &["pi"],
+    constants: &[Constant {
+        name: "pi",
+        ty: "Float",
+    }],
     types: &[],
     tests_only: false,
 };
@@ -244,18 +309,19 @@ pub static FLOAT: Module = Module {
 pub static INSTANT: Module = Module {
     name: "instant",
     functions: &[
-        function("fromString", 1),
-        method("toString", 1),
-        method("add", 2),
-        method("until", 2),
-        method("toDate", 2),
-        method("toTime", 2),
-        method("compare", 2),
+        function("fromString", 1, "fn(String) -> Result(Instant, String)"),
+        method("toString", 1, "fn(Instant) -> String"),
+        method("add", 2, "fn(Instant, Duration) -> Instant"),
+        method("until", 2, "fn(Instant, Instant) -> Duration"),
+        method("toDate", 2, "fn(Instant, Zone) -> Date"),
+        method("toTime", 2, "fn(Instant, Zone) -> Time"),
+        method("compare", 2, "fn(Instant, Instant) -> Order"),
     ],
     constants: &[],
     types: &[Type {
         name: "Instant",
         constructors: &[("Instant", &["nanoseconds"])],
+        definition: "type Instant {\n  Instant(nanoseconds: Int)\n}\n",
     }],
     tests_only: false,
 };
@@ -263,13 +329,13 @@ pub static INSTANT: Module = Module {
 pub static INT: Module = Module {
     name: "int",
     functions: &[
-        method("toString", 1),
-        method("toFloat", 1),
-        method("absolute", 1),
-        method("min", 2),
-        method("max", 2),
-        method("power", 2),
-        method("compare", 2),
+        method("toString", 1, "fn(Int) -> String"),
+        method("toFloat", 1, "fn(Int) -> Float"),
+        method("absolute", 1, "fn(Int) -> Int"),
+        method("min", 2, "fn(Int, Int) -> Int"),
+        method("max", 2, "fn(Int, Int) -> Int"),
+        method("power", 2, "fn(Int, Int) -> Result(Int, String)"),
+        method("compare", 2, "fn(Int, Int) -> Order"),
     ],
     constants: &[],
     types: &[],
@@ -278,7 +344,10 @@ pub static INT: Module = Module {
 
 pub static IO: Module = Module {
     name: "io",
-    functions: &[function("print", 1), function("readLine", 0)],
+    functions: &[
+        function("print", 1, "fn(String) -> Unit"),
+        function("readLine", 0, "fn() -> Option(String)"),
+    ],
     constants: &[],
     types: &[],
     tests_only: false,
@@ -287,23 +356,23 @@ pub static IO: Module = Module {
 pub static LIST: Module = Module {
     name: "list",
     functions: &[
-        method("length", 1),
-        method("isEmpty", 1),
-        method("has", 2),
-        method("at", 2),
-        method("update", 3),
-        method("slice", 3),
-        method("append", 2),
-        method("flatten", 1),
-        method("join", 2),
-        method("reverse", 1),
-        function("range", 2),
-        method("each", 2),
-        method("map", 2),
-        method("filter", 2),
-        method("find", 2),
-        method("fold", 3),
-        method("sort", 2),
+        method("length", 1, "fn(List(T)) -> Int"),
+        method("isEmpty", 1, "fn(List(T)) -> Bool"),
+        method("has", 2, "fn(List(T), T) -> Bool").comparable(&["T"]),
+        method("at", 2, "fn(List(T), Int) -> Option(T)"),
+        method("update", 3, "fn(List(T), Int, T) -> Option(List(T))"),
+        method("slice", 3, "fn(List(T), Int, Int) -> List(T)"),
+        method("append", 2, "fn(List(T), List(T)) -> List(T)"),
+        method("flatten", 1, "fn(List(List(T))) -> List(T)"),
+        method("join", 2, "fn(List(String), String) -> String"),
+        method("reverse", 1, "fn(List(T)) -> List(T)"),
+        function("range", 2, "fn(Int, Int) -> List(Int)"),
+        method("each", 2, "fn(List(T), fn(T) -> Unit) -> Unit"),
+        method("map", 2, "fn(List(T), fn(T) -> U) -> List(U)"),
+        method("filter", 2, "fn(List(T), fn(T) -> Bool) -> List(T)"),
+        method("find", 2, "fn(List(T), fn(T) -> Bool) -> Option(T)"),
+        method("fold", 3, "fn(List(T), A, fn(A, T) -> A) -> A"),
+        method("sort", 2, "fn(List(T), fn(T, T) -> Order) -> List(T)"),
     ],
     constants: &[],
     types: &[],
@@ -313,10 +382,10 @@ pub static LIST: Module = Module {
 pub static OPTION: Module = Module {
     name: "option",
     functions: &[
-        method("isSome", 1),
-        method("map", 2),
-        method("withDefault", 2),
-        method("toResult", 2),
+        method("isSome", 1, "fn(Option(T)) -> Bool"),
+        method("map", 2, "fn(Option(T), fn(T) -> U) -> Option(U)"),
+        method("withDefault", 2, "fn(Option(T), T) -> T"),
+        method("toResult", 2, "fn(Option(T), E) -> Result(T, E)"),
     ],
     constants: &[],
     types: &[],
@@ -330,6 +399,7 @@ pub static ORDER: Module = Module {
     types: &[Type {
         name: "Order",
         constructors: &[("Less", &[]), ("Equal", &[]), ("Greater", &[])],
+        definition: "type Order {\n  Less\n  Equal\n  Greater\n}\n",
     }],
     tests_only: false,
 };
@@ -337,11 +407,15 @@ pub static ORDER: Module = Module {
 pub static RESULT: Module = Module {
     name: "result",
     functions: &[
-        method("isOk", 1),
-        method("map", 2),
-        method("mapError", 2),
-        method("withDefault", 2),
-        method("toOption", 1),
+        method("isOk", 1, "fn(Result(T, E)) -> Bool"),
+        method("map", 2, "fn(Result(T, E), fn(T) -> U) -> Result(U, E)"),
+        method(
+            "mapError",
+            2,
+            "fn(Result(T, E), fn(E) -> F) -> Result(T, F)",
+        ),
+        method("withDefault", 2, "fn(Result(T, E), T) -> T"),
+        method("toOption", 1, "fn(Result(T, E)) -> Option(T)"),
     ],
     constants: &[],
     types: &[],
@@ -351,17 +425,17 @@ pub static RESULT: Module = Module {
 pub static SET: Module = Module {
     name: "set",
     functions: &[
-        function("empty", 0),
-        function("fromList", 1),
-        method("toList", 1),
-        method("has", 2),
-        method("insert", 2),
-        method("remove", 2),
-        method("union", 2),
-        method("intersection", 2),
-        method("difference", 2),
-        method("length", 1),
-        method("isEmpty", 1),
+        function("empty", 0, "fn() -> Set(T)"),
+        function("fromList", 1, "fn(List(T)) -> Set(T)").comparable(&["T"]),
+        method("toList", 1, "fn(Set(T)) -> List(T)"),
+        method("has", 2, "fn(Set(T), T) -> Bool").comparable(&["T"]),
+        method("insert", 2, "fn(Set(T), T) -> Set(T)").comparable(&["T"]),
+        method("remove", 2, "fn(Set(T), T) -> Set(T)").comparable(&["T"]),
+        method("union", 2, "fn(Set(T), Set(T)) -> Set(T)").comparable(&["T"]),
+        method("intersection", 2, "fn(Set(T), Set(T)) -> Set(T)").comparable(&["T"]),
+        method("difference", 2, "fn(Set(T), Set(T)) -> Set(T)").comparable(&["T"]),
+        method("length", 1, "fn(Set(T)) -> Int"),
+        method("isEmpty", 1, "fn(Set(T)) -> Bool"),
     ],
     constants: &[],
     types: &[],
@@ -371,22 +445,22 @@ pub static SET: Module = Module {
 pub static STRING: Module = Module {
     name: "string",
     functions: &[
-        method("length", 1),
-        method("isEmpty", 1),
-        method("has", 2),
-        method("hasPrefix", 2),
-        method("hasSuffix", 2),
-        method("graphemes", 1),
-        method("at", 2),
-        method("slice", 3),
-        method("split", 2),
-        method("trim", 1),
-        method("uppercase", 1),
-        method("lowercase", 1),
-        method("replace", 3),
-        method("toInt", 1),
-        method("toFloat", 1),
-        method("compare", 2),
+        method("length", 1, "fn(String) -> Int"),
+        method("isEmpty", 1, "fn(String) -> Bool"),
+        method("has", 2, "fn(String, String) -> Bool"),
+        method("hasPrefix", 2, "fn(String, String) -> Bool"),
+        method("hasSuffix", 2, "fn(String, String) -> Bool"),
+        method("graphemes", 1, "fn(String) -> List(String)"),
+        method("at", 2, "fn(String, Int) -> Option(String)"),
+        method("slice", 3, "fn(String, Int, Int) -> String"),
+        method("split", 2, "fn(String, String) -> List(String)"),
+        method("trim", 1, "fn(String) -> String"),
+        method("uppercase", 1, "fn(String) -> String"),
+        method("lowercase", 1, "fn(String) -> String"),
+        method("replace", 3, "fn(String, String, String) -> String"),
+        method("toInt", 1, "fn(String) -> Result(Int, String)"),
+        method("toFloat", 1, "fn(String) -> Result(Float, String)"),
+        method("compare", 2, "fn(String, String) -> Order"),
     ],
     constants: &[],
     types: &[],
@@ -395,7 +469,7 @@ pub static STRING: Module = Module {
 
 pub static TEST: Module = Module {
     name: "test",
-    functions: &[function("equal", 2)],
+    functions: &[function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"])],
     constants: &[],
     types: &[],
     tests_only: true,
@@ -404,15 +478,16 @@ pub static TEST: Module = Module {
 pub static TIME: Module = Module {
     name: "time",
     functions: &[
-        function("new", 3),
-        function("fromString", 1),
-        method("toString", 1),
-        method("compare", 2),
+        function("new", 3, "fn(Int, Int, Int) -> Result(Time, String)"),
+        function("fromString", 1, "fn(String) -> Result(Time, String)"),
+        method("toString", 1, "fn(Time) -> String"),
+        method("compare", 2, "fn(Time, Time) -> Order"),
     ],
     constants: &[],
     types: &[Type {
         name: "Time",
         constructors: &[("Time", &["hour", "minute", "second", "nanosecond"])],
+        definition: "type Time {\n  Time(hour: Int, minute: Int, second: Int, nanosecond: Int)\n}\n",
     }],
     tests_only: false,
 };
@@ -432,17 +507,26 @@ pub static WEEKDAY: Module = Module {
             ("Saturday", &[]),
             ("Sunday", &[]),
         ],
+        definition: "type Weekday {\n  Monday\n  Tuesday\n  Wednesday\n  Thursday\n  Friday\n  Saturday\n  Sunday\n}\n",
     }],
     tests_only: false,
 };
 
 pub static ZONE: Module = Module {
     name: "zone",
-    functions: &[function("fromName", 1)],
-    constants: &["utc"],
+    functions: &[function(
+        "fromName",
+        1,
+        "fn(String) -> Result(Zone, String)",
+    )],
+    constants: &[Constant {
+        name: "utc",
+        ty: "Zone",
+    }],
     types: &[Type {
         name: "Zone",
         constructors: &[("Zone", &["name"])],
+        definition: "type Zone {\n  Zone(name: String)\n}\n",
     }],
     tests_only: false,
 };

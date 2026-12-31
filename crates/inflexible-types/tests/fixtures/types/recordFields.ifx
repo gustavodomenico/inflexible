@@ -1,0 +1,23 @@
+pub type User {
+  User(name: String, age: Int)
+}
+
+pub fn new(name: String) -> User {
+  User(name: name, age: "thirty")
+}
+
+pub fn older(u: User) -> User {
+  User(..u, age: u.age + 1.0)
+}
+
+pub fn initial(u: User) -> String {
+  u.nmae
+}
+
+pub fn shout(u: User) -> String {
+  u.loud
+}
+
+pub fn loud(u: User) -> String {
+  u.name.uppercase()
+}

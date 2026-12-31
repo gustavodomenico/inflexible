@@ -61,8 +61,8 @@ fn main() -> ExitCode {
     }
 }
 
-/// `inflexible check [path]`: reports the syntax, import and name resolution errors of a
-/// project without running it. A folder is a project root and every `.ifx` file under it is
+/// `inflexible check [path]`: reports the syntax, import, name resolution and type errors of
+/// a project without running it. A folder is a project root and every `.ifx` file under it is
 /// checked, `tests/` included, whether or not a `main` imports it. A file is checked with the
 /// modules it imports, taking its folder as the project root (as `run` does), or the folder
 /// that contains `tests/` for a test file.
@@ -90,10 +90,12 @@ fn check(path: &str) -> ExitCode {
         }
         let folder = path.parent().unwrap_or(Path::new(""));
         // `tests/` sits at the project root (SPEC 12.2), possibly with subfolders, and its
-        // files import the project's modules from there.
+        // files import the project's modules from there. A `tests` folder whose parent has no
+        // `.ifx` file is not a project's: the file is not a test.
         let tests = folder
             .ancestors()
-            .find(|ancestor| ancestor.file_name().is_some_and(|name| name == "tests"));
+            .find(|ancestor| ancestor.file_name().is_some_and(|name| name == "tests"))
+            .filter(|tests| tests.parent().is_some_and(has_source_files));
         let root = tests.and_then(Path::parent).unwrap_or(folder);
         let Some(name) = relative_path(root, path) else {
             eprintln!("inflexible: cannot check {}", path.display());
@@ -203,6 +205,20 @@ pub(crate) fn collect_from_folder(folder: &Path, files: &mut Vec<PathBuf>) -> Re
 
 fn is_source_file(path: &Path) -> bool {
     path.extension().is_some_and(|ext| ext == FILE_EXTENSION)
+}
+
+/// Whether `folder` directly holds a `.ifx` file.
+fn has_source_files(folder: &Path) -> bool {
+    let folder = if folder.as_os_str().is_empty() {
+        Path::new(".")
+    } else {
+        folder
+    };
+    std::fs::read_dir(folder).is_ok_and(|entries| {
+        entries
+            .flatten()
+            .any(|entry| is_source_file(&entry.path()) && entry.path().is_file())
+    })
 }
 
 fn plural(count: usize, word: &str) -> String {

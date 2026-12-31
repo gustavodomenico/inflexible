@@ -1,0 +1,14 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: constants
+---
+main.ifx:1:23: `maxAge` is declared as `Int`, but its value is `Float`
+   | pub let maxAge: Int = 150.5
+   |                       ^^^^^ `Float`
+   = at 1:17: type declared here
+   = help: there is no implicit conversion: use `.round()`, `.floor()`, `.ceiling()` or `.truncate()`
+main.ifx:3:39: this element is `Int`, but the first element is `String`
+   | pub let names: List(String) = ["Ana", maxAge]
+   |                                       ^^^^^^ `Int`
+   = at 3:32: the first element is `String`
+   = help: convert it with `.toString()`

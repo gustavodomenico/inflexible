@@ -1,0 +1,3 @@
+pub let maxAge: Int = 150.5
+
+pub let names: List(String) = ["Ana", maxAge]

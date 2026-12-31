@@ -1,0 +1,13 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: rigidTypeVariables
+---
+main.ifx:4:11: `first` returns `T`, but this is `Int`
+   |     [] -> 0
+   |           ^ `Int`
+   = at 1:30: return type declared here
+   = help: `T` is a type variable: the function works for every type `T`, so it cannot assume a particular one
+main.ifx:9:8: argument 1 of `show` must be `T`, found `Int`
+   |   show(1)
+   |        ^ `Int`
+   = help: `T` is a type variable: the function works for every type `T`, so it cannot assume a particular one

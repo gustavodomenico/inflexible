@@ -1,0 +1,22 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: questionMarkContainers
+---
+main.ifx:2:11: `?` on an `Option` inside `optionInResult`, which returns a `Result`
+   |   let x = xs.at(0)?
+   |           ^^^^^^^^^ an `Option`
+   = at 1:41: `optionInResult` returns `Result(Int, String)`
+   = help: `?` does not mix `Option` and `Result`: convert this value with `.toResult(error)`
+main.ifx:7:11: `?` on a `Result` inside `resultInOption`, which returns an `Option`
+   |   let n = text.toInt()?
+   |           ^^^^^^^^^^^^^ a `Result`
+   = at 6:40: `resultInOption` returns `Option(Int)`
+   = help: `?` does not mix `Option` and `Result`: convert this value with `.toOption()`
+main.ifx:12:11: `?` on a `Result` needs `plain` to return a `Result`, but it returns `Int`
+   |   let n = text.toInt()?
+   |           ^^^^^^^^^^^^^ returns the error from the function
+   = at 11:31: `plain` returns `Int`
+   = help: read the value with `match` instead, or make the function return a `Result`
+main.ifx:17:11: `?` works on `Result` and `Option` values, found `Int`
+   |   let m = n?
+   |           ^ `Int`

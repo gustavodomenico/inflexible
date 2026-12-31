@@ -1,0 +1,7 @@
+import io
+
+pub fn main() -> Unit {
+  let printed = ["a", "b"].map(fn(x) { io::print(x) })
+  let maybe = Some("c").map(io::print)
+  Unit
+}

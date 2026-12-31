@@ -1,0 +1,15 @@
+pub type Counter {
+  Counter(step: fn(Int) -> Int)
+}
+
+pub fn same(f: fn(Int) -> Int, g: fn(Int) -> Int) -> Bool {
+  f == g
+}
+
+pub fn sameCounter(a: Counter, b: Counter) -> Bool {
+  a != b
+}
+
+pub fn mixed(a: Int, b: String) -> Bool {
+  a == b
+}

@@ -1,0 +1,28 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: conversions
+---
+celsius.ifx:11:32: `toString` must return `String`, `Option(String)` or `Result(String, E)`
+   | pub fn toString(c: Celsius) -> Int {
+   |                                ^^^ not a conversion to `String`
+   = help: a function named `toString` converts to `String` (SPEC 3.4); rename it if it does something else
+celsius.ifx:15:25: `toFloat` is a conversion from `Celsius`, so it takes a `Celsius` first
+   | pub fn toFloat(degrees: Float) -> Float {
+   |                         ^^^^^ must be `Celsius`
+   = help: a function named `toFloat` converts the module's own type to `Float` (SPEC 3.4): write `fn toFloat(value: Celsius) -> Float`, or rename it
+celsius.ifx:19:16: `fromInt` is a conversion from `Int`, so it takes one `Int`
+   | pub fn fromInt(a: Int, b: Int) -> Celsius {
+   |                ^^^^^^ must be one `Int`
+   = help: a function named `fromInt` converts from `Int` to the module's own type (SPEC 3.4); rename it if it does something else
+fahrenheit.ifx:9:8: `fahrenheit::fromCelsius` and `celsius::toFahrenheit` are the same conversion
+   | pub fn fromCelsius(degrees: Float) -> Fahrenheit {
+   |        ^^^^^^^^^^^ second way to convert
+   = help: each conversion exists exactly once (SPEC 3.4): keep `celsius::toFahrenheit`, in the module of the source type, and remove this one
+fahrenheit.ifx:9:20: `fromCelsius` is a conversion from `Celsius`, so it takes one `Celsius`
+   | pub fn fromCelsius(degrees: Float) -> Fahrenheit {
+   |                    ^^^^^^^^^^^^^^ must be one `Celsius`
+   = help: a function named `fromCelsius` converts from `Celsius` to the module's own type (SPEC 3.4); rename it if it does something else
+main.ifx:7:8: `toUpper` is named like a conversion, but `Upper` is not a type
+   | pub fn toUpper(text: String) -> String {
+   |        ^^^^^^^ conversion name
+   = help: names that start with `to` and a capital letter are conversions to the type that follows (SPEC 3.4); a function that keeps the type is named without `to`, as `string::uppercase`

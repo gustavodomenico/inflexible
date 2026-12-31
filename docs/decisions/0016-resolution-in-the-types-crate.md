@@ -1,6 +1,7 @@
 # 0016. Loading and name resolution live in the types crate
 
-- Status: accepted
+- Status: accepted; replaced in part by [0018](0018-static-type-checker.md) (method calls
+  resolved from the receiver's type at compile time)
 - Date: 2026-12-30
 - Replaces in part: [0014](0014-tree-walking-interpreter-design.md) (where the pipeline lives,
   and how the IR refers to natives)

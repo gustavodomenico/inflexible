@@ -1,0 +1,19 @@
+pub fn optionInResult(xs: List(Int)) -> Result(Int, String) {
+  let x = xs.at(0)?
+  Ok(x)
+}
+
+pub fn resultInOption(text: String) -> Option(Int) {
+  let n = text.toInt()?
+  Some(n)
+}
+
+pub fn plain(text: String) -> Int {
+  let n = text.toInt()?
+  n
+}
+
+pub fn notResult(n: Int) -> Result(Int, String) {
+  let m = n?
+  Ok(m)
+}

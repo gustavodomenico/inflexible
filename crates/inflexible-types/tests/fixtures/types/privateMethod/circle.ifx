@@ -1,0 +1,11 @@
+pub type Circle {
+  Circle(radius: Int)
+}
+
+pub fn new(radius: Int) -> Circle {
+  Circle(radius: radius)
+}
+
+fn secret(c: Circle) -> Int {
+  c.radius * 3
+}

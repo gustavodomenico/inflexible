@@ -10,6 +10,8 @@
 | M4 | Tree-walking interpreter; the playground's Run button works | done |
 | M5 | Module resolution and type checker; method calls resolved at compile time (decision 0015) | in progress |
 | M5a | Name resolution without running: `inflexible check` and the playground's live errors report resolution errors across modules (decision 0016) | done |
+| M5b | Static type checker: local inference, method calls resolved from the receiver's type, comparable type variables, type-dependent "one way" rules; type errors in `check`, `run`, `test` and the playground's live errors (decision 0018) | done |
+| M5c | Exhaustiveness of `match`, using the types of M5b | next |
 | M6 | "One way only" semantic rules, `inflexible fmt`, `inflexible test` | |
 | M7 | Bytecode VM | |
 

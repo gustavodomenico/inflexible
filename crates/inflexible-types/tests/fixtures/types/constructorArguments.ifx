@@ -1,0 +1,11 @@
+pub fn wrapped(n: Int) -> Option(String) {
+  Some(n)
+}
+
+pub fn failed() -> Result(Int, String) {
+  Err(404)
+}
+
+pub fn plain(n: Int) -> Option(Int) {
+  n
+}

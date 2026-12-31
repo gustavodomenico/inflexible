@@ -21,7 +21,7 @@ use std::ops::Range;
 use chumsky::input::{Input as _, MappedInput, ValueInput};
 use chumsky::prelude::*;
 
-use crate::ast::{Ident, Import, Module};
+use crate::ast::{Ident, Import, Module, TypeExpr};
 use crate::diagnostic::Diagnostic;
 use crate::lexer::lex;
 use crate::source::SourceFile;
@@ -78,6 +78,33 @@ pub fn parse_file(source: &SourceFile) -> (Module, Vec<Diagnostic>) {
 /// be parsed, even when there are errors.
 pub fn parse(tokens: &[Token], source: &SourceFile) -> (Module, Vec<Diagnostic>) {
     parse_declarations(tokens, source, &[])
+}
+
+/// Parses a type written on its own, such as `fn(List(T), fn(T) -> U) -> List(U)`. The
+/// standard library declares its signatures this way, in the language's own type syntax.
+pub fn parse_type(text: &str) -> Result<TypeExpr, Vec<Diagnostic>> {
+    let source = SourceFile::new("<type>", text);
+    let (tokens, lexical) = lex(&source);
+    if !lexical.is_empty() {
+        return Err(lexical);
+    }
+    let tokens: Vec<Token> = tokens
+        .into_iter()
+        .filter(|token| !matches!(token.kind, TokenKind::Newline { .. } | TokenKind::Eof))
+        .collect();
+    let input = tokens
+        .as_slice()
+        .map(Span::empty(text.len()), split_token as SplitToken<'_>);
+    types::type_expr::<TokenStream<'_>>()
+        .then_ignore(end())
+        .parse(input)
+        .into_result()
+        .map_err(|errors| {
+            errors
+                .into_iter()
+                .map(|e| error::to_diagnostic(e, &tokens, "end of the type"))
+                .collect()
+        })
 }
 
 fn parse_declarations(

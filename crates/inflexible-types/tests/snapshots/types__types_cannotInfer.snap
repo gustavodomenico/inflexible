@@ -1,0 +1,12 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: cannotInfer
+---
+main.ifx:2:22: cannot infer the type of `p`
+   |   let name = fn(p) { p.name }
+   |                      ^ type not known when reading `.name`
+   = help: the type must be known where it is used: a lambda gets the types of its parameters from the call it is passed to, so pass it directly to that call
+main.ifx:3:24: cannot infer the type of the values of `+`
+   |   let add = fn(a, b) { a + b }
+   |                        ^^^^^ `Int` or `Float`?
+   = help: `+` works on `Int` and on `Float`: use the values somewhere their type is known

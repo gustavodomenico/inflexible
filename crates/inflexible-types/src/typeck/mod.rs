@@ -1,0 +1,728 @@
+//! Type checking (SPEC 3, 5; decision 0018).
+//!
+//! The checker runs after name resolution, on the syntax tree, so every error points at the
+//! exact source. It does not resolve names again: the resolver records what each name means
+//! ([`Names`]), and the checker reads it.
+//!
+//! - Top-level functions and constants have mandatory annotations. Their type variables (SPEC
+//!   3.2) are quantified: each use instantiates them with fresh inference variables, and inside
+//!   the function itself they are rigid (they only equal themselves).
+//! - Inside a function, `let`s and lambdas are inferred by unification, without
+//!   let-polymorphism. Lambdas take their parameter types from the type expected where they are
+//!   written (`xs.map(fn(x) { x.name })`), and a field access or method call on a value whose
+//!   type is not known yet is deferred to the end of the enclosing top-level function.
+//! - Method calls are resolved from the receiver's type (decision 0015).
+//! - `==` on a type variable makes the variable *comparable*; the constraint flows through
+//!   generic calls, and instantiating a comparable variable with a type that holds a function
+//!   is an error at that call (SPEC 3.5).
+
+mod convert;
+mod infer;
+mod natives;
+mod ty;
+
+use std::collections::{HashMap, HashSet, VecDeque};
+
+use inflexible_syntax::ast::FnDecl;
+use inflexible_syntax::{Diagnostic, Span};
+
+use crate::ir::{ConstantDef, CtorId, FunctionDef, FunctionId};
+use crate::loader::{ImportTarget, ParsedModule};
+use crate::resolve::{ModuleSymbols, Names, TypeSymbols};
+use crate::stdlib::{self, PRELUDE_TYPES};
+
+use convert::{Converter, Lookup, Vars};
+use natives::Natives;
+use ty::{CtorInfo, FieldInfo, Methods, Scheme, Type, TypeId, TypeInfo, builtin};
+
+/// What the resolver knows, for the type checker.
+pub(crate) struct Input<'a> {
+    pub modules: &'a [ParsedModule],
+    pub symbols: &'a [ModuleSymbols],
+    pub names: &'a [Names],
+    pub functions: &'a [FunctionDef],
+    pub constants: &'a [ConstantDef],
+    /// The types of the imported stdlib modules, with their constructor ids.
+    pub natives: &'a HashMap<&'static str, TypeSymbols>,
+    /// Prelude constructor ids, by name.
+    pub prelude: &'a HashMap<String, CtorId>,
+}
+
+/// Everything known about the program before function bodies are checked.
+pub(crate) struct Env<'a> {
+    input: &'a Input<'a>,
+    natives: &'static Natives,
+    types: Vec<TypeInfo>,
+    /// The type declared by each project module.
+    module_types: Vec<Option<TypeId>>,
+    /// By function id (top-level functions only): its module and declaration.
+    fn_decls: Vec<Option<(usize, &'a FnDecl)>>,
+    fn_schemes: Vec<Option<Scheme>>,
+    const_schemes: Vec<Option<Scheme>>,
+    /// Constructor id to its type and its index among the type's constructors.
+    ctors: HashMap<CtorId, (TypeId, usize)>,
+}
+
+/// What generic functions compare, collected while checking bodies (SPEC 3.5).
+#[derive(Default)]
+pub(crate) struct Comparable {
+    /// `(function, variable)`: the body compares values of the variable.
+    direct: Vec<(FunctionId, u32)>,
+    /// `(callee, variable) -> (caller, variable)`: the caller passes values of its variable where
+    /// the callee's variable is expected, so if the callee compares them, so does the caller.
+    edges: Vec<((FunctionId, u32), (FunctionId, u32))>,
+    /// An error in a module that holds if the callee's variable turns out to be compared.
+    pending: Vec<((FunctionId, u32), usize, Diagnostic)>,
+}
+
+/// Checks the types of every module without syntax errors. Returns the errors of each module,
+/// by module index.
+pub(crate) fn check(input: &Input) -> Vec<Vec<Diagnostic>> {
+    let natives = natives::natives();
+    let modules = input.modules;
+    let mut errors: Vec<Vec<Diagnostic>> = vec![Vec::new(); modules.len()];
+    let mut types = natives.types.clone();
+
+    // Project types: names first, so field types can refer to any of them.
+    let mut module_types = vec![None; modules.len()];
+    for (m, module) in modules.iter().enumerate() {
+        if let Some(decl) = &module.ast.type_decl {
+            module_types[m] = Some(types.len() as TypeId);
+            types.push(TypeInfo {
+                name: decl.name.name.clone(),
+                params: decl.params.iter().map(|p| p.name.clone()).collect(),
+                constructors: Vec::new(),
+                methods: Methods::Project(m),
+                module: Some(m),
+                has_function: false,
+            });
+        }
+    }
+
+    // Where each type name lives, to tell "not imported" from "a type variable".
+    let mut homes: HashMap<String, String> = HashMap::new();
+    for module in stdlib::MODULES {
+        for ty in module.types {
+            homes.insert(ty.name.to_string(), module.name.to_string());
+        }
+    }
+    for module in modules {
+        if let Some(decl) = &module.ast.type_decl {
+            homes
+                .entry(decl.name.name.clone())
+                .or_insert_with(|| module.path.clone());
+        }
+    }
+    let namespaces: Vec<HashMap<String, Lookup>> = (0..modules.len())
+        .map(|m| namespace(m, modules, &module_types, &types, natives))
+        .collect();
+    let lookup_in = |m: usize| {
+        let namespace = &namespaces[m];
+        let homes = &homes;
+        move |name: &str| match namespace.get(name) {
+            Some(Lookup::Type(id)) => Lookup::Type(*id),
+            Some(Lookup::Private(id, module)) => Lookup::Private(*id, module.clone()),
+            _ => match homes.get(name) {
+                Some(home) => Lookup::NotImported(home.clone()),
+                None => Lookup::Unknown,
+            },
+        }
+    };
+
+    // Constructor fields.
+    for (m, module) in modules.iter().enumerate() {
+        let (Some(decl), Some(id)) = (&module.ast.type_decl, module_types[m]) else {
+            continue;
+        };
+        let params: Vec<String> = decl.params.iter().map(|p| p.name.clone()).collect();
+        let mut seen: HashMap<&str, Span> = HashMap::new();
+        for param in &decl.params {
+            if let Some(first) = seen.get(param.name.as_str()) {
+                errors[m].push(
+                    Diagnostic::new(
+                        format!("type parameter `{}` is declared twice", param.name),
+                        param.span,
+                    )
+                    .with_secondary(*first, "first declared here")
+                    .with_help("give each type parameter its own name"),
+                );
+            } else if namespaces[m].contains_key(&param.name) || homes.contains_key(&param.name) {
+                errors[m].push(
+                    Diagnostic::new(
+                        format!("type parameter `{}` has the name of a type", param.name),
+                        param.span,
+                    )
+                    .with_label("already a type")
+                    .with_help(
+                        "a type variable cannot have the name of a type: rename it, such as `T`",
+                    ),
+                );
+            }
+            seen.insert(&param.name, param.span);
+        }
+        let lookup = lookup_in(m);
+        let mut converter = Converter {
+            types: &types,
+            lookup: &lookup,
+            vars: Vars::Params {
+                type_name: &decl.name.name,
+                params: &params,
+            },
+            errors: Vec::new(),
+        };
+        let constructors: Vec<CtorInfo> = decl
+            .constructors
+            .iter()
+            .map(|c| CtorInfo {
+                name: c.name.name.clone(),
+                fields: c
+                    .fields
+                    .iter()
+                    .map(|f| FieldInfo {
+                        name: f.name.name.clone(),
+                        ty: converter.convert(&f.ty),
+                        span: Some(f.name.span),
+                    })
+                    .collect(),
+            })
+            .collect();
+        errors[m].extend(converter.errors);
+        types[id as usize].constructors = constructors;
+    }
+    compute_has_function(&mut types);
+
+    // Constructor ids.
+    let mut ctors: HashMap<CtorId, (TypeId, usize)> = HashMap::new();
+    let position = |types: &[TypeInfo], id: TypeId, name: &str| {
+        types[id as usize]
+            .constructors
+            .iter()
+            .position(|c| c.name == name)
+    };
+    for ty in PRELUDE_TYPES {
+        let id = natives.by_name[ty.name];
+        for (name, _) in ty.constructors {
+            if let (Some(&ctor), Some(index)) =
+                (input.prelude.get(*name), position(&types, id, name))
+            {
+                ctors.insert(ctor, (id, index));
+            }
+        }
+    }
+    for symbols in input.natives.values() {
+        let Some(&id) = natives.by_name.get(&symbols.name) else {
+            continue;
+        };
+        for (name, &ctor) in &symbols.constructors {
+            if let Some(index) = position(&types, id, name) {
+                ctors.insert(ctor, (id, index));
+            }
+        }
+    }
+    for (m, symbols) in input.symbols.iter().enumerate() {
+        let (Some(ty), Some(id)) = (&symbols.ty, module_types[m]) else {
+            continue;
+        };
+        for (name, &ctor) in &ty.constructors {
+            if let Some(index) = position(&types, id, name) {
+                ctors.insert(ctor, (id, index));
+            }
+        }
+    }
+
+    // Signatures of top-level functions and constants.
+    let mut fn_decls = vec![None; input.functions.len()];
+    let mut fn_schemes = vec![None; input.functions.len()];
+    let mut const_schemes = vec![None; input.constants.len()];
+    for (m, module) in modules.iter().enumerate() {
+        let lookup = lookup_in(m);
+        let mut signature_errors = Vec::new();
+        for decl in &module.ast.functions {
+            let Some(&(id, _)) = input.symbols[m].functions.get(&decl.name.name) else {
+                continue;
+            };
+            if input.functions[id as usize].span != decl.span {
+                continue;
+            }
+            let mut converter = Converter {
+                types: &types,
+                lookup: &lookup,
+                vars: Vars::Introduce(Vec::new()),
+                errors: Vec::new(),
+            };
+            let params: Vec<Type> = decl
+                .params
+                .iter()
+                .map(|p| converter.convert(&p.ty))
+                .collect();
+            let ret = converter.convert(&decl.return_type);
+            signature_errors.extend(converter.errors);
+            let Vars::Introduce(vars) = converter.vars else {
+                unreachable!("signatures introduce variables")
+            };
+            fn_decls[id as usize] = Some((m, decl));
+            fn_schemes[id as usize] = Some(Scheme {
+                vars,
+                ty: Type::Fn(params, Box::new(ret)),
+            });
+        }
+        for decl in &module.ast.consts {
+            let Some(&(id, _)) = input.symbols[m].constants.get(&decl.name.name) else {
+                continue;
+            };
+            if input.constants[id as usize].span != decl.span {
+                continue;
+            }
+            let mut converter = Converter {
+                types: &types,
+                lookup: &lookup,
+                vars: Vars::Introduce(Vec::new()),
+                errors: Vec::new(),
+            };
+            let ty = converter.convert(&decl.ty);
+            signature_errors.extend(converter.errors);
+            let Vars::Introduce(vars) = converter.vars else {
+                unreachable!("signatures introduce variables")
+            };
+            const_schemes[id as usize] = Some(Scheme { vars, ty });
+        }
+        // A file with syntax errors only reports those (decision 0013).
+        if !module.has_syntax_errors {
+            errors[m].extend(signature_errors);
+        }
+    }
+
+    let env = Env {
+        input,
+        natives,
+        types,
+        module_types,
+        fn_decls,
+        fn_schemes,
+        const_schemes,
+        ctors,
+    };
+
+    for (m, module) in modules.iter().enumerate() {
+        if !module.has_syntax_errors {
+            signature_rules(&env, m, &mut errors[m]);
+        }
+    }
+    conversion_pairs(&env, &mut errors);
+
+    let mut comparable = Comparable::default();
+    for (m, module) in modules.iter().enumerate() {
+        if module.has_syntax_errors {
+            continue;
+        }
+        let mut checker = infer::Checker::new(&env, m, &mut comparable);
+        checker.check_module();
+        errors[m].extend(checker.diagnostics);
+    }
+
+    // Which variables are compared, through any chain of generic calls.
+    let mut compared: HashSet<(FunctionId, u32)> = HashSet::new();
+    let mut queue: VecDeque<(FunctionId, u32)> = VecDeque::new();
+    for var in comparable.direct {
+        if compared.insert(var) {
+            queue.push_back(var);
+        }
+    }
+    let mut callers: HashMap<(FunctionId, u32), Vec<(FunctionId, u32)>> = HashMap::new();
+    for (callee, caller) in comparable.edges {
+        callers.entry(callee).or_default().push(caller);
+    }
+    while let Some(var) = queue.pop_front() {
+        for &caller in callers.get(&var).into_iter().flatten() {
+            if compared.insert(caller) {
+                queue.push_back(caller);
+            }
+        }
+    }
+    for (var, module, diagnostic) in comparable.pending {
+        if compared.contains(&var) {
+            errors[module].push(diagnostic);
+        }
+    }
+    errors
+}
+
+/// The type names usable in module `m`, in the order of SPEC 3.2: built-in types, the module's
+/// own type, the types of imported modules.
+fn namespace(
+    m: usize,
+    modules: &[ParsedModule],
+    module_types: &[Option<TypeId>],
+    types: &[TypeInfo],
+    natives: &Natives,
+) -> HashMap<String, Lookup> {
+    let mut names = HashMap::new();
+    for import in &modules[m].imports {
+        match import.target {
+            ImportTarget::Native(native) => {
+                for ty in native.types {
+                    names.insert(ty.name.to_string(), Lookup::Type(natives.by_name[ty.name]));
+                }
+            }
+            ImportTarget::Project(index) => {
+                if let (Some(id), Some(decl)) = (module_types[index], &modules[index].ast.type_decl)
+                {
+                    let lookup = if decl.public {
+                        Lookup::Type(id)
+                    } else {
+                        Lookup::Private(id, modules[index].path.clone())
+                    };
+                    names.insert(types[id as usize].name.clone(), lookup);
+                }
+            }
+            ImportTarget::Invalid => {}
+        }
+    }
+    if let Some(id) = module_types[m] {
+        names.insert(types[id as usize].name.clone(), Lookup::Type(id));
+    }
+    for (name, _, _) in builtin::TYPES {
+        names.insert(name.to_string(), Lookup::Type(natives.by_name[*name]));
+    }
+    for ty in PRELUDE_TYPES {
+        names.insert(ty.name.to_string(), Lookup::Type(natives.by_name[ty.name]));
+    }
+    names
+}
+
+/// Marks the types some of whose values hold a function.
+fn compute_has_function(types: &mut [TypeInfo]) {
+    loop {
+        let mut changed = false;
+        for index in 0..types.len() {
+            if types[index].has_function {
+                continue;
+            }
+            let found = types[index]
+                .constructors
+                .iter()
+                .flat_map(|c| &c.fields)
+                .any(|f| holds_function(types, &f.ty));
+            if found {
+                types[index].has_function = true;
+                changed = true;
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+}
+
+/// Whether values of `ty` can hold a function (type variables count as not).
+pub(crate) fn holds_function(types: &[TypeInfo], ty: &Type) -> bool {
+    match ty {
+        Type::Fn(..) => true,
+        Type::Con(id, args) => {
+            types[*id as usize].has_function || args.iter().any(|t| holds_function(types, t))
+        }
+        _ => false,
+    }
+}
+
+/// Writes a type the way users write it. `var` names variables.
+pub(crate) fn show_type(types: &[TypeInfo], ty: &Type, var: &dyn Fn(&Type) -> String) -> String {
+    let mut out = String::new();
+    write_type(types, ty, var, &mut out);
+    out
+}
+
+fn write_type(types: &[TypeInfo], ty: &Type, var: &dyn Fn(&Type) -> String, out: &mut String) {
+    match ty {
+        Type::Con(id, args) => {
+            out.push_str(&types[*id as usize].name);
+            if !args.is_empty() {
+                out.push('(');
+                for (index, arg) in args.iter().enumerate() {
+                    if index > 0 {
+                        out.push_str(", ");
+                    }
+                    write_type(types, arg, var, out);
+                }
+                out.push(')');
+            }
+        }
+        Type::Fn(params, ret) => {
+            out.push_str("fn(");
+            for (index, param) in params.iter().enumerate() {
+                if index > 0 {
+                    out.push_str(", ");
+                }
+                write_type(types, param, var, out);
+            }
+            out.push_str(") -> ");
+            write_type(types, ret, var, out);
+        }
+        Type::Error => out.push('_'),
+        other => out.push_str(&var(other)),
+    }
+}
+
+/// `main` and tests have fixed signatures (SPEC 4.10, 12.2); conversions follow SPEC 3.4.
+fn signature_rules(env: &Env, m: usize, errors: &mut Vec<Diagnostic>) {
+    let module = &env.input.modules[m];
+    for decl in &module.ast.functions {
+        let Some(&(id, _)) = env.input.symbols[m].functions.get(&decl.name.name) else {
+            continue;
+        };
+        let Some(scheme) = &env.fn_schemes[id as usize] else {
+            continue;
+        };
+        if env.fn_decls[id as usize].is_none_or(|(_, d)| !std::ptr::eq(d, decl)) {
+            continue;
+        }
+        let Type::Fn(params, ret) = &scheme.ty else {
+            continue;
+        };
+        if module.is_test() {
+            if decl.public && !(params.is_empty() && is_test_result(ret)) {
+                errors.push(
+                    Diagnostic::new(
+                        "a test must have the signature `() -> Result(Unit, String)`",
+                        decl.name.span,
+                    )
+                    .with_label(format!(
+                        "`{}` is a test because it is `pub`",
+                        decl.name.name
+                    ))
+                    .with_help(format!(
+                        "write `pub fn {}() -> Result(Unit, String)`, or remove `pub` if it is a helper",
+                        decl.name.name
+                    )),
+                );
+            }
+        } else if decl.name.name == "main" && !(params.is_empty() && ret.is_con(builtin::UNIT)) {
+            errors.push(
+                Diagnostic::new(
+                    "`main` must have the signature `() -> Unit`",
+                    decl.name.span,
+                )
+                .with_label("the entry point")
+                .with_help(
+                    "write `pub fn main() -> Unit`; command line arguments come from `env::args()`",
+                ),
+            );
+        }
+        conversion_rule(env, m, decl, params, ret, errors);
+    }
+}
+
+fn is_test_result(ty: &Type) -> bool {
+    matches!(ty, Type::Con(id, args) if *id == builtin::RESULT
+        && args.len() == 2
+        && args[0].is_con(builtin::UNIT)
+        && args[1].is_con(builtin::STRING))
+}
+
+/// `toX` or `fromX`, and `X`.
+fn conversion_name(name: &str) -> Option<(&'static str, &str)> {
+    for prefix in ["to", "from"] {
+        if let Some(rest) = name.strip_prefix(prefix)
+            && rest.starts_with(|c: char| c.is_ascii_uppercase())
+        {
+            return Some((prefix, rest));
+        }
+    }
+    None
+}
+
+/// The name of a named type.
+fn type_name<'t>(env: &'t Env, ty: &Type) -> Option<&'t str> {
+    match ty {
+        Type::Con(id, _) => Some(&env.types[*id as usize].name),
+        _ => None,
+    }
+}
+
+/// Whether `ty` is the type named `name`, or an `Option` or `Result` of it.
+fn converts_to(env: &Env, ty: &Type, name: &str) -> bool {
+    if type_name(env, ty) == Some(name) {
+        return true;
+    }
+    match ty {
+        Type::Con(id, args) if *id == builtin::OPTION || *id == builtin::RESULT => {
+            args.first().and_then(|t| type_name(env, t)) == Some(name)
+        }
+        _ => false,
+    }
+}
+
+fn conversion_rule(
+    env: &Env,
+    m: usize,
+    decl: &FnDecl,
+    params: &[Type],
+    ret: &Type,
+    errors: &mut Vec<Diagnostic>,
+) {
+    let Some((prefix, target)) = conversion_name(&decl.name.name) else {
+        return;
+    };
+    let name = &decl.name.name;
+    let module = &env.input.modules[m];
+    let own = env.module_types[m].map(|id| env.types[id as usize].name.as_str());
+    let has_error = params.iter().chain([ret]).any(|t| *t == Type::Error);
+    if has_error {
+        return;
+    }
+    let is_type = env.types.iter().any(|t| t.name == target);
+    if !is_type {
+        errors.push(
+            Diagnostic::new(
+                format!("`{name}` is named like a conversion, but `{target}` is not a type"),
+                decl.name.span,
+            )
+            .with_label("conversion name")
+            .with_help(format!(
+                "names that start with `{prefix}` and a capital letter are conversions {} the type that follows (SPEC 3.4); a function that keeps the type is named without `{prefix}`, as `string::uppercase`",
+                if prefix == "to" { "to" } else { "from" }
+            )),
+        );
+        return;
+    }
+    if prefix == "to" {
+        let Some(own) = own else {
+            errors.push(
+                Diagnostic::new(
+                    format!(
+                        "`{name}` is a conversion, but module `{}` has no type to convert from",
+                        module.path
+                    ),
+                    decl.name.span,
+                )
+                .with_label("conversion")
+                .with_help(format!(
+                    "a function named `to{target}` converts the module's own type to `{target}` (SPEC 3.4): move it to the module of the type it converts, or rename it"
+                )),
+            );
+            return;
+        };
+        if params.first().and_then(|t| type_name(env, t)) != Some(own) {
+            let span = decl.params.first().map_or(decl.name.span, |p| p.ty.span);
+            errors.push(
+                Diagnostic::new(
+                    format!("`{name}` is a conversion from `{own}`, so it takes a `{own}` first"),
+                    span,
+                )
+                .with_label(format!("must be `{own}`"))
+                .with_help(format!(
+                    "a function named `to{target}` converts the module's own type to `{target}` (SPEC 3.4): write `fn {name}(value: {own}) -> {target}`, or rename it"
+                )),
+            );
+        }
+        if !converts_to(env, ret, target) {
+            errors.push(
+                Diagnostic::new(
+                    format!(
+                        "`{name}` must return `{target}`, `Option({target})` or `Result({target}, E)`"
+                    ),
+                    decl.return_type.span,
+                )
+                .with_label("not a conversion to `{target}`".replace("{target}", target))
+                .with_help(format!(
+                    "a function named `to{target}` converts to `{target}` (SPEC 3.4); rename it if it does something else"
+                )),
+            );
+        }
+    } else {
+        let Some(own) = own else {
+            errors.push(
+                Diagnostic::new(
+                    format!(
+                        "`{name}` is a conversion, but module `{}` has no type to convert to",
+                        module.path
+                    ),
+                    decl.name.span,
+                )
+                .with_label("conversion")
+                .with_help(format!(
+                    "a function named `from{target}` converts from `{target}` to the module's own type (SPEC 3.4): move it to the module of the type it creates, or rename it"
+                )),
+            );
+            return;
+        };
+        let takes_target =
+            params.len() == 1 && params.first().and_then(|t| type_name(env, t)) == Some(target);
+        if !takes_target {
+            let span = decl.params.first().map_or(decl.name.span, |p| p.span);
+            errors.push(
+                Diagnostic::new(
+                    format!("`{name}` is a conversion from `{target}`, so it takes one `{target}`"),
+                    span,
+                )
+                .with_label(format!("must be one `{target}`"))
+                .with_help(format!(
+                    "a function named `from{target}` converts from `{target}` to the module's own type (SPEC 3.4); rename it if it does something else"
+                )),
+            );
+        }
+        if !converts_to(env, ret, own) {
+            errors.push(
+                Diagnostic::new(
+                    format!("`{name}` must return `{own}`, `Option({own})` or `Result({own}, E)`"),
+                    decl.return_type.span,
+                )
+                .with_label(format!("not a conversion to `{own}`"))
+                .with_help(format!(
+                    "a function named `from{target}` converts to the module's own type (SPEC 3.4); rename it if it does something else"
+                )),
+            );
+        }
+    }
+}
+
+/// `a::toB` and `b::fromA` cannot both exist (SPEC 3.4).
+fn conversion_pairs(env: &Env, errors: &mut [Vec<Diagnostic>]) {
+    // (source type, target type) -> module of `toTarget`.
+    let mut to: HashMap<(&str, &str), usize> = HashMap::new();
+    for (m, module) in env.input.modules.iter().enumerate() {
+        let Some(own) = env.module_types[m] else {
+            continue;
+        };
+        for decl in &module.ast.functions {
+            if let Some(("to", target)) = conversion_name(&decl.name.name) {
+                to.insert((&env.types[own as usize].name, target), m);
+            }
+        }
+    }
+    for (m, module) in env.input.modules.iter().enumerate() {
+        let Some(own) = env.module_types[m] else {
+            continue;
+        };
+        if module.has_syntax_errors {
+            continue;
+        }
+        let own = env.types[own as usize].name.as_str();
+        for decl in &module.ast.functions {
+            if let Some(("from", source)) = conversion_name(&decl.name.name)
+                && let Some(&other) = to.get(&(source, own))
+            {
+                let other = &env.input.modules[other];
+                errors[m].push(
+                    Diagnostic::new(
+                        format!(
+                            "`{}::{}` and `{}::to{own}` are the same conversion",
+                            module.name(),
+                            decl.name.name,
+                            other.name()
+                        ),
+                        decl.name.span,
+                    )
+                    .with_label("second way to convert")
+                    .with_help(format!(
+                        "each conversion exists exactly once (SPEC 3.4): keep `{}::to{own}`, in the module of the source type, and remove this one",
+                        other.name()
+                    )),
+                );
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

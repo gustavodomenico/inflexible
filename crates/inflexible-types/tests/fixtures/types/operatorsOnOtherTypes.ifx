@@ -1,0 +1,19 @@
+pub fn greeting(name: String) -> String {
+  "hello, " + name
+}
+
+pub fn before(a: String, b: String) -> Bool {
+  a < b
+}
+
+pub fn negative(flag: Bool) -> Bool {
+  -flag
+}
+
+pub fn both(a: Int, b: Bool) -> Bool {
+  a and b
+}
+
+pub fn opposite(n: Int) -> Bool {
+  not n
+}

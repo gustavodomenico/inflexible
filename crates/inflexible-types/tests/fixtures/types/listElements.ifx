@@ -1,0 +1,7 @@
+pub fn mixed() -> List(Int) {
+  [1, 2, "three"]
+}
+
+pub fn prepend(xs: List(String)) -> List(String) {
+  ["first", ..[1, 2]]
+}

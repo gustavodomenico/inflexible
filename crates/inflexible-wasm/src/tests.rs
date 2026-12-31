@@ -247,7 +247,7 @@ fn check_project_columns_count_utf16_code_units() {
     let primary = &value["files"][0]["diagnostics"][0]["primary"];
     assert_eq!(primary["startLine"], 3, "{value}");
     assert_eq!(primary["startColumn"], 3, "{value}");
-    let main = "pub fn main() -> Unit {\n  \"🎉{oops}\"\n}\n";
+    let main = "pub fn greeting() -> String {\n  \"🎉{oops}\"\n}\n";
     let value = check_project_value(&[("main.ifx", main)]);
     let primary = &value["files"][0]["diagnostics"][0]["primary"];
     // `  "` is 3 units and the emoji is 2 more, then `{`.

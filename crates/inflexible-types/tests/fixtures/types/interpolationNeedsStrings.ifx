@@ -1,0 +1,11 @@
+pub type Point {
+  Point(x: Int, y: Int)
+}
+
+pub fn describe(age: Int, p: Point, ok: Bool) -> String {
+  "{age} years at {p} ({ok})"
+}
+
+pub fn toString(p: Point) -> String {
+  "({p.x.toString()}, {p.y.toString()})"
+}

@@ -1,0 +1,30 @@
+import dict
+import entry
+
+pub fn contains(xs: List(T), x: T) -> Bool {
+  match xs {
+    [] -> False
+    [first, ..rest] -> first == x or contains(rest, x)
+  }
+}
+
+pub fn appears(xs: List(T), x: T) -> Bool {
+  contains(xs, x)
+}
+
+pub fn double(n: Int) -> Int {
+  n * 2
+}
+
+pub fn useContains() -> Bool {
+  appears([double], double)
+}
+
+pub fn useHas() -> Bool {
+  [double].has(double)
+}
+
+pub fn useDict() -> Int {
+  let d = dict::fromList([entry::new(double, 1)])
+  d.length()
+}

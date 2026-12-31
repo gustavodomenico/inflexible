@@ -154,8 +154,8 @@ impl Value {
 
 // ----- Accessors ------------------------------------------------------------------------------
 //
-// Until the type checker exists (M5), a value of the wrong type can reach a native function or
-// an operator. These accessors turn that into a fatal error instead of a crash.
+// The type checker keeps values of the wrong type from reaching a native function or an
+// operator. These accessors still turn a mistake into a fatal error instead of a crash.
 
 impl Value {
     /// A short name of the value's type, for error messages.

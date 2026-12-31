@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: equalityOnFunctions
+---
+main.ifx:6:3: functions cannot be compared
+   |   f == g
+   |   ^^^^^^ compares two `fn(Int) -> Int`
+   = help: `==` and `!=` compare data; functions have no equality (SPEC 3.5)
+main.ifx:10:3: `Counter` holds functions, and functions cannot be compared
+   |   a != b
+   |   ^^^^^^ compares two `Counter`
+   = help: `==` and `!=` compare data; functions have no equality (SPEC 3.5)
+main.ifx:14:8: `==` compares values of the same type, found `Int` and `String`
+   |   a == b
+   |        ^ `String`
+   = at 14:3: `Int`

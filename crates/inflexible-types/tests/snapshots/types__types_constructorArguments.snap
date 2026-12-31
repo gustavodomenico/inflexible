@@ -1,0 +1,17 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: constructorArguments
+---
+main.ifx:2:8: the value in `Some` must be `String` here, found `Int`
+   |   Some(n)
+   |        ^ `Int`
+   = help: convert it with `.toString()`
+main.ifx:6:7: the value in `Err` must be `String` here, found `Int`
+   |   Err(404)
+   |       ^^^ `Int`
+   = help: convert it with `.toString()`
+main.ifx:10:3: `plain` returns `Option(Int)`, but this is `Int`
+   |   n
+   |   ^ `Int`
+   = at 9:25: return type declared here
+   = help: wrap it: `Some(...)`

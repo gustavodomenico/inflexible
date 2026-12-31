@@ -1,0 +1,15 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: lambdas
+---
+main.ifx:2:14: the function passed to `list::fold` takes 2 parameters, but this one takes 1
+   |   xs.fold(0, fn(x) { x })
+   |              ^^^^^^ 1 parameter
+   = help: the expected type is `fn(Int, Int) -> Int`; name an unused parameter `_`
+main.ifx:6:21: the function passed to `list::filter` must return `Bool`, found `Int`
+   |   xs.filter(fn(x) { x % 2 })
+   |                     ^^^^^ `Int`
+main.ifx:11:11: argument 2 of `step` must be `_`, found `fn(Int, _) -> _`
+   |   step(1, step)
+   |           ^^^^ `fn(Int, _) -> _`
+   = help: the type would have to contain itself, as when a function is passed to itself

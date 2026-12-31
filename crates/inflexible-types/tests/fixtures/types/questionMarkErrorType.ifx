@@ -1,0 +1,4 @@
+pub fn parse(text: String) -> Result(Int, Int) {
+  let n = text.toInt()?
+  Ok(n * 2)
+}

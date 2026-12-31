@@ -1,6 +1,7 @@
 # 0015. Method calls for functions that take the module's type first
 
-- Status: accepted
+- Status: accepted; replaced in part by [0018](0018-static-type-checker.md) (method calls
+  resolved from the receiver's type at compile time)
 - Date: 2026-12-30
 - Replaces in part: [0007](0007-modules-are-files.md) (the rejection of method syntax, and
   mandatory prefixes for these functions)

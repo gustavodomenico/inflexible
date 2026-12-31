@@ -1,0 +1,12 @@
+pub fn total(xs: List(Int)) -> Int {
+  xs.fold(0, fn(x) { x })
+}
+
+pub fn evens(xs: List(Int)) -> List(Int) {
+  xs.filter(fn(x) { x % 2 })
+}
+
+pub fn selfApplied() -> Int {
+  let step = fn(n, again) { again(n, again) }
+  step(1, step)
+}
