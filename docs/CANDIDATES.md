@@ -18,16 +18,6 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 
 ## Open
 
-### Precedence of `not`
-
-- **Problem:** the approved table puts `not` above comparisons, so `not x == y` means
-  `(not x) == y`, which is a type error for most `x`. In Python it means `not (x == y)`.
-- **Proposal:** put `not` below comparisons.
-- **Costs:** `not` then binds looser than `-` and `*`, unlike the unary minus, and the table in
-  SPEC 5.5 gets one more exception to explain.
-- **What would decide it:** how often the current rule produces a type error in real programs
-  (the exercises and examples are the first source). Noted in decision 0011.
-
 ### `decode` as a method
 
 - **Problem:** `json::decode(j)` and `resource::decode(r)` are called with the module prefix,
@@ -187,6 +177,13 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   loader in the playground.
 - **What would decide it:** after the syntax settles (decisions 0028 and 0029 change imports,
   interpolation and `main`, which the first chapters teach), and before a push for adoption.
+
+## Accepted
+
+Accepted entries become decisions and leave the list above; these are the links.
+
+- Precedence of `not`: decision [0033](decisions/0033-not-before-a-comparison.md) (an error for
+  `not` before a comparison without parentheses; the table does not change).
 
 ## Rejected
 

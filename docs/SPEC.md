@@ -643,6 +643,11 @@ match age >= 18 {
 - Mixing `and` and `or` without parentheses is an error: `(a and b) or c`.
 - `/` on `Int` truncates toward zero; `%` takes the sign of the dividend.
 - Division or remainder by zero (Int or Float) is a fatal error (section 7.3).
+- `not` binds tighter than a comparison, so `not a == b` would mean `(not a) == b`, which reads
+  like `not (a == b)` but is not. To keep one reading, `not` followed by a comparison without
+  parentheses is an error (as is `not a < b`): write the opposite comparison (`a != b`,
+  `a >= b`), `not (a == b)` to negate the result, or `(not a) == b` to compare the result of
+  `not`. Both parenthesized forms are valid.
 - There is no concatenation operator; strings are built with interpolation.
 - There are no user-defined operators.
 
@@ -939,6 +944,7 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | `&&`, `||`, `!` | `and`, `or`, `not` |
 | concatenation operator, `string::concat` | interpolation, `parts.join(separator)` |
 | block comments, end-of-line comments, `///` | `//` on its own line |
+| `not a == b` without parentheses | `a != b`, `not (a == b)` or `(not a) == b` (5.5) |
 | single quotes, multi-line strings | double quotes, `\n`, `resource::load` |
 | hexadecimal, binary, scientific notation, `1.`, `.5` | canonical decimal |
 | `true`/`false`, `()` | `True`/`False`, `Unit` |

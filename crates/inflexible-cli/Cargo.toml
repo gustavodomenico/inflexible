@@ -14,6 +14,6 @@ workspace = true
 
 [dependencies]
 codespan-reporting = "0.13"
-inflexible-eval = { version = "0.4.1", path = "../inflexible-eval" }
-inflexible-syntax = { version = "0.4.1", path = "../inflexible-syntax" }
-inflexible-types = { version = "0.4.1", path = "../inflexible-types" }
+inflexible-eval = { version = "0.4.2", path = "../inflexible-eval" }
+inflexible-syntax = { version = "0.4.2", path = "../inflexible-syntax" }
+inflexible-types = { version = "0.4.2", path = "../inflexible-types" }

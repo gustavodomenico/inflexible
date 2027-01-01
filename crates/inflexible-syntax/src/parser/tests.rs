@@ -52,11 +52,39 @@ fn operators_of_the_same_level_associate_left() {
 }
 
 #[test]
-fn not_binds_tighter_than_comparison() {
+fn not_binds_tighter_than_comparison_so_it_needs_parentheses() {
     assert_eq!(
-        expr_tree("not x == y"),
-        "binary ==\n  not\n    name x\n  name y"
+        expr_tree("(not x) == y"),
+        "binary ==\n  group\n    not\n      name x\n  name y"
     );
+    assert_eq!(
+        expr_tree("not (x == y)"),
+        "not\n  group\n    binary ==\n      name x\n      name y"
+    );
+    assert_eq!(
+        expr_tree("x == not y"),
+        "binary ==\n  name x\n  not\n    name y"
+    );
+}
+
+#[test]
+fn not_followed_by_a_comparison_is_an_error() {
+    for op in ["==", "!=", "<", "<=", ">", ">="] {
+        assert_eq!(
+            messages(&format!("fn f() -> Bool {{\n  not a {op} b\n}}\n")),
+            ["`not` cannot be followed by a comparison without parentheses"],
+            "{op}"
+        );
+    }
+    assert_eq!(messages("fn f() -> Bool {\n  not not a == b\n}\n").len(), 1);
+    let (_, diagnostics, _) = parse_text("fn f() -> Bool {\n  not a < b\n}\n");
+    let help = diagnostics[0].help.clone().unwrap_or_default();
+    assert!(
+        help.contains("`a >= b`") && help.contains("not (a < b)") && help.contains("(not a) < b")
+    );
+    assert!(messages("fn f() -> Bool {\n  (not a) == b\n}\n").is_empty());
+    assert!(messages("fn f() -> Bool {\n  not (a == b)\n}\n").is_empty());
+    assert!(messages("fn f() -> Bool {\n  not a and not b\n}\n").is_empty());
 }
 
 #[test]

@@ -473,6 +473,7 @@ pub(super) fn expr<'src, I: TokenInput<'src>>() -> Boxed<'src, 'src, I, Expr, Ex
                     .collect::<Vec<_>>(),
             )
             .validate(|(first, rest), _, emitter| {
+                check_not_before_comparison(&first, &rest, emitter);
                 if let [((_, first_op), _), ((_, second_op), _), ..] = rest.as_slice() {
                     emitter.emit(ParseError::rule(
                         Diagnostic::new("comparisons cannot be chained", *second_op)
@@ -541,6 +542,49 @@ where
             span: e.span(),
         })
         .boxed()
+}
+
+/// `not` applied to an operand that a comparison follows, without parentheses (SPEC 5.5): it
+/// binds tighter, so `not a == b` means `(not a) == b`, which is rarely what it looks like.
+fn check_not_before_comparison(
+    first: &Expr,
+    rest: &[((BinaryOp, Span), Expr)],
+    emitter: &mut Emitter<ParseError>,
+) {
+    let operands = std::iter::once(first).chain(rest.iter().map(|(_, operand)| operand));
+    for (operand, ((op, op_span), _)) in operands.zip(rest) {
+        if !matches!(
+            operand.kind,
+            ExprKind::Unary {
+                op: UnaryOp::Not,
+                ..
+            }
+        ) {
+            continue;
+        }
+        let better = match op {
+            BinaryOp::Equal => "a != b",
+            BinaryOp::NotEqual => "a == b",
+            BinaryOp::Less => "a >= b",
+            BinaryOp::LessEqual => "a > b",
+            BinaryOp::Greater => "a <= b",
+            _ => "a < b",
+        };
+        emitter.emit(ParseError::rule(
+            Diagnostic::new(
+                "`not` cannot be followed by a comparison without parentheses",
+                *op_span,
+            )
+            .with_label(format!("`{}` compares the result of `not`", op.symbol()))
+            .with_secondary(operand.span, "`not` applies only to its own operand")
+            .with_help(format!(
+                "to negate a comparison, write the opposite one (`{better}`) or `not (a {} b)`; \
+                 to compare the result of `not`, write `(not a) {} b`",
+                op.symbol(),
+                op.symbol()
+            )),
+        ));
+    }
 }
 
 fn fold_binary(first: Expr, rest: Vec<((BinaryOp, Span), Expr)>) -> Expr {
