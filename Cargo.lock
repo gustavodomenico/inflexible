@@ -257,7 +257,7 @@ checksum = "2a0813be332553f857953298749fa19549e8b61b80589757c29b4e2a804fa9c6"
 
 [[package]]
 name = "inflexible-cli"
-version = "0.4.11"
+version = "0.5.0"
 dependencies = [
  "codespan-reporting",
  "inflexible-eval",
@@ -267,7 +267,7 @@ dependencies = [
 
 [[package]]
 name = "inflexible-eval"
-version = "0.4.11"
+version = "0.5.0"
 dependencies = [
  "imbl",
  "inflexible-syntax",
@@ -284,7 +284,7 @@ dependencies = [
 
 [[package]]
 name = "inflexible-syntax"
-version = "0.4.11"
+version = "0.5.0"
 dependencies = [
  "chumsky",
  "insta",
@@ -292,7 +292,7 @@ dependencies = [
 
 [[package]]
 name = "inflexible-types"
-version = "0.4.11"
+version = "0.5.0"
 dependencies = [
  "inflexible-syntax",
  "insta",
@@ -303,7 +303,7 @@ dependencies = [
 
 [[package]]
 name = "inflexible-wasm"
-version = "0.4.11"
+version = "0.5.0"
 dependencies = [
  "inflexible-eval",
  "inflexible-syntax",
