@@ -1,0 +1,46 @@
+import turnstile
+
+// step(Locked, "coin")
+pub fn coinUnlocks() -> Result(Unit, String) {
+  let locked = turnstile::Locked
+  test::equal(locked.step("coin"), turnstile::Unlocked)
+}
+
+// run(["coin", "push", "push"])
+pub fn coinPushPush() -> Result(Unit, String) {
+  test::equal(turnstile::run(["coin", "push", "push"]), turnstile::Locked)
+}
+
+// step(Unlocked, "push")
+pub fn pushLocks() -> Result(Unit, String) {
+  let open = turnstile::Unlocked
+  test::equal(open.step("push"), turnstile::Locked)
+}
+
+// step(Locked, "push")
+pub fn pushWhenLocked() -> Result(Unit, String) {
+  let locked = turnstile::Locked
+  test::equal(locked.step("push"), turnstile::Locked)
+}
+
+// step(Unlocked, "coin")
+pub fn hiddenCoinWhenUnlocked() -> Result(Unit, String) {
+  let open = turnstile::Unlocked
+  test::equal(open.step("coin"), turnstile::Unlocked)
+}
+
+// step(Unlocked, "kick")
+pub fn hiddenUnknownEvent() -> Result(Unit, String) {
+  let open = turnstile::Unlocked
+  test::equal(open.step("kick"), turnstile::Unlocked)
+}
+
+// run([])
+pub fn hiddenNoEvents() -> Result(Unit, String) {
+  test::equal(turnstile::run([]), turnstile::Locked)
+}
+
+// run(["coin", "coin", "kick"])
+pub fn hiddenStaysUnlocked() -> Result(Unit, String) {
+  test::equal(turnstile::run(["coin", "coin", "kick"]), turnstile::Unlocked)
+}

@@ -1,0 +1,5 @@
+<ol>
+  <li>The next state depends on the current state and on the event, so a <code>match</code> with two subjects fits.</li>
+  <li>The last arm, for every other pair, can return the state it was given.</li>
+  <li>Handling a list of events is a fold: the state so far is the accumulator and <code>step</code> is the function.</li>
+</ol>

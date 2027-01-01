@@ -1,0 +1,8 @@
+pub fn countryOf(
+  people: Dict(String, String),
+  cities: Dict(String, String),
+  name: String,
+) -> Option(String) {
+  let city = people.get(name)?
+  cities.get(city)
+}

@@ -1,0 +1,10 @@
+pub fn sorted(a: List(Int), b: List(Int)) -> List(Int) {
+  match a, b {
+    [], _ -> b
+    _, [] -> a
+    [x, ..xs], [y, ..ys] -> match x <= y {
+      True -> [x, ..sorted(xs, b)]
+      False -> [y, ..sorted(a, ys)]
+    }
+  }
+}

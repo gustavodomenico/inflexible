@@ -1,0 +1,18 @@
+pub type Percent {
+  Percent(value: Int)
+}
+
+pub fn new(n: Int) -> Result(Percent, String) {
+  match n < 0, n > 100 {
+    False, False -> Ok(Percent(value: n))
+    _, _ -> Err("percent out of range: {n}")
+  }
+}
+
+pub fn share(p: Percent, amount: Int) -> Int {
+  amount * p.value / 100
+}
+
+pub fn rest(p: Percent) -> Percent {
+  Percent(value: 100 - p.value)
+}

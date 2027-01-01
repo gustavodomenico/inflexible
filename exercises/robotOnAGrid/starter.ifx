@@ -1,0 +1,7 @@
+pub type Robot {
+  Robot(x: Int, y: Int, facing: String)
+}
+
+pub fn run(commands: String) -> Result(Robot, String) {
+  Ok(Robot(x: commands.length(), y: 0, facing: "N"))
+}

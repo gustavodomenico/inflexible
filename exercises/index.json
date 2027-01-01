@@ -29,6 +29,48 @@
       "topic": "match on a condition"
     },
     {
+      "id": "shout",
+      "module": "loud",
+      "title": "Shout",
+      "difficulty": "warmUp",
+      "topic": "string functions, interpolation"
+    },
+    {
+      "id": "keepWithinLimits",
+      "module": "limits",
+      "title": "Keep within limits",
+      "difficulty": "warmUp",
+      "topic": "int min and max"
+    },
+    {
+      "id": "signOfANumber",
+      "module": "sign",
+      "title": "Sign of a number",
+      "difficulty": "warmUp",
+      "topic": "match with two subjects"
+    },
+    {
+      "id": "firstOrAFallback",
+      "module": "fallback",
+      "title": "First or a fallback",
+      "difficulty": "warmUp",
+      "topic": "Option, withDefault"
+    },
+    {
+      "id": "hoursAndMinutes",
+      "module": "clockTime",
+      "title": "Hours and minutes",
+      "difficulty": "warmUp",
+      "topic": "integer division, remainder, padding"
+    },
+    {
+      "id": "leapYear",
+      "module": "leap",
+      "title": "Leap year",
+      "difficulty": "warmUp",
+      "topic": "boolean logic, remainder"
+    },
+    {
       "id": "sumOfList",
       "module": "addition",
       "title": "Sum of a list",
@@ -76,6 +118,69 @@
       "title": "Extract the numbers",
       "difficulty": "easy",
       "topic": "text patterns, findAll"
+    },
+    {
+      "id": "initials",
+      "module": "initials",
+      "title": "Initials",
+      "difficulty": "easy",
+      "topic": "strings, graphemes, map"
+    },
+    {
+      "id": "whoLikedIt",
+      "module": "likes",
+      "title": "Who liked it",
+      "difficulty": "easy",
+      "topic": "list patterns"
+    },
+    {
+      "id": "sumOfTheDigits",
+      "module": "digits",
+      "title": "Sum of the digits",
+      "difficulty": "easy",
+      "topic": "recursion with an accumulator, big numbers"
+    },
+    {
+      "id": "dotProduct",
+      "module": "vectors",
+      "title": "Dot product",
+      "difficulty": "easy",
+      "topic": "zip, fold"
+    },
+    {
+      "id": "whereItAppears",
+      "module": "positions",
+      "title": "Where it appears",
+      "difficulty": "easy",
+      "topic": "indexed, filter"
+    },
+    {
+      "id": "areaOfASize",
+      "module": "area",
+      "title": "Area of a size",
+      "difficulty": "easy",
+      "topic": "Result, question mark, list patterns"
+    },
+    {
+      "id": "numbersInBoth",
+      "module": "overlap",
+      "title": "Numbers in both",
+      "difficulty": "easy",
+      "topic": "sets"
+    },
+    {
+      "id": "shortestFirst",
+      "module": "wordSort",
+      "title": "Shortest first",
+      "difficulty": "easy",
+      "topic": "sorting with compare"
+    },
+    {
+      "id": "countryOfAPerson",
+      "module": "whereabouts",
+      "title": "Country of a person",
+      "difficulty": "easy",
+      "topic": "Option, question mark, dictionaries"
     },
     {
       "id": "factorial",
@@ -134,6 +239,69 @@
       "topic": "capabilities, network requests, testing with fakes"
     },
     {
+      "id": "doubleEveryNumber",
+      "module": "twice",
+      "title": "Double every number",
+      "difficulty": "medium",
+      "topic": "text patterns, replace with a function"
+    },
+    {
+      "id": "binaryDigits",
+      "module": "binary",
+      "title": "Binary digits",
+      "difficulty": "medium",
+      "topic": "tail recursion, accumulators, big numbers"
+    },
+    {
+      "id": "mergeTwoSortedLists",
+      "module": "merge",
+      "title": "Merge two sorted lists",
+      "difficulty": "medium",
+      "topic": "recursion, match with two subjects, list patterns"
+    },
+    {
+      "id": "turnstile",
+      "module": "turnstile",
+      "title": "Turnstile",
+      "difficulty": "medium",
+      "topic": "state machines, sum types, fold"
+    },
+    {
+      "id": "percentage",
+      "module": "percent",
+      "title": "Percentage",
+      "difficulty": "medium",
+      "topic": "records with invariants, private constructors"
+    },
+    {
+      "id": "cityFromAProfile",
+      "module": "profile",
+      "title": "City from a profile",
+      "difficulty": "medium",
+      "topic": "JSON, parse and field, Result to Option"
+    },
+    {
+      "id": "sumTheInput",
+      "module": "tally",
+      "title": "Sum the input",
+      "difficulty": "medium",
+      "topic": "console, recursion, testing with fakes"
+    },
+    {
+      "id": "nextWorkingDay",
+      "module": "workdays",
+      "title": "Next working day",
+      "difficulty": "medium",
+      "topic": "dates, weekdays, Result"
+    },
+    {
+      "id": "itemFromJson",
+      "module": "item",
+      "title": "Item from JSON",
+      "difficulty": "medium",
+      "topic": "JSON, decode, types with a rule"
+    },
+    {
       "id": "binarySearchTree",
       "module": "tree",
       "title": "Binary search tree",
@@ -160,6 +328,48 @@
       "title": "Expression evaluator",
       "difficulty": "hard",
       "topic": "parsing, Result, types"
+    },
+    {
+      "id": "robotOnAGrid",
+      "module": "robot",
+      "title": "Robot on a grid",
+      "difficulty": "hard",
+      "topic": "state machines, records, Result, recursion"
+    },
+    {
+      "id": "runLengthEncoding",
+      "module": "runLength",
+      "title": "Run-length encoding",
+      "difficulty": "hard",
+      "topic": "encoder and decoder, graphemes, text patterns"
+    },
+    {
+      "id": "bankAccount",
+      "module": "account",
+      "title": "Bank account",
+      "difficulty": "hard",
+      "topic": "records with invariants, Result chains, Pair"
+    },
+    {
+      "id": "postfixCalculator",
+      "module": "postfix",
+      "title": "Postfix calculator",
+      "difficulty": "hard",
+      "topic": "a small interpreter, stack, list patterns, Result"
+    },
+    {
+      "id": "matrixProduct",
+      "module": "matrix",
+      "title": "Matrix product",
+      "difficulty": "hard",
+      "topic": "lists of lists, zip, fold, Result"
+    },
+    {
+      "id": "flightArrival",
+      "module": "flight",
+      "title": "Flight arrival",
+      "difficulty": "hard",
+      "topic": "dates and times, durations, time zones, Result"
     }
   ]
 }

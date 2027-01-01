@@ -1,0 +1,50 @@
+pub type Robot {
+  Robot(x: Int, y: Int, facing: String)
+}
+
+pub fn run(commands: String) -> Result(Robot, String) {
+  follow(commands.graphemes(), Robot(x: 0, y: 0, facing: "N"))
+}
+
+fn follow(commands: List(String), robot: Robot) -> Result(Robot, String) {
+  match commands {
+    [] -> Ok(robot)
+    [command, ..rest] -> follow(rest, robot.obey(command)?)
+  }
+}
+
+fn obey(r: Robot, command: String) -> Result(Robot, String) {
+  match command {
+    "F" -> Ok(r.forward())
+    "L" -> Ok(Robot(..r, facing: left(r.facing)))
+    "R" -> Ok(Robot(..r, facing: right(r.facing)))
+    _ -> Err("unknown command: {command}")
+  }
+}
+
+fn forward(r: Robot) -> Robot {
+  match r.facing {
+    "N" -> Robot(..r, y: r.y + 1)
+    "E" -> Robot(..r, x: r.x + 1)
+    "S" -> Robot(..r, y: r.y - 1)
+    _ -> Robot(..r, x: r.x - 1)
+  }
+}
+
+fn left(facing: String) -> String {
+  match facing {
+    "N" -> "W"
+    "W" -> "S"
+    "S" -> "E"
+    _ -> "N"
+  }
+}
+
+fn right(facing: String) -> String {
+  match facing {
+    "N" -> "E"
+    "E" -> "S"
+    "S" -> "W"
+    _ -> "N"
+  }
+}

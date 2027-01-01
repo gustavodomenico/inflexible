@@ -1,0 +1,43 @@
+import merge
+
+// sorted([1, 4, 6], [2, 3, 7])
+pub fn interleaved() -> Result(Unit, String) {
+  test::equal(merge::sorted([1, 4, 6], [2, 3, 7]), [1, 2, 3, 4, 6, 7])
+}
+
+// sorted([], [5])
+pub fn oneEmpty() -> Result(Unit, String) {
+  test::equal(merge::sorted([], [5]), [5])
+}
+
+// sorted([], [])
+pub fn bothEmpty() -> Result(Unit, String) {
+  test::equal(merge::sorted([], []), [])
+}
+
+// sorted([1, 2, 3], [])
+pub fn secondEmpty() -> Result(Unit, String) {
+  test::equal(merge::sorted([1, 2, 3], []), [1, 2, 3])
+}
+
+// sorted([1, 2], [5, 6])
+pub fn hiddenNoOverlap() -> Result(Unit, String) {
+  test::equal(merge::sorted([1, 2], [5, 6]), [1, 2, 5, 6])
+}
+
+// sorted([2, 2, 5], [2, 5])
+pub fn hiddenRepeated() -> Result(Unit, String) {
+  test::equal(merge::sorted([2, 2, 5], [2, 5]), [2, 2, 2, 5, 5])
+}
+
+// sorted([-5, 0], [-7, -1, 3])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(merge::sorted([-5, 0], [-7, -1, 3]), [-7, -5, -1, 0, 3])
+}
+
+// sorted(1_000 even numbers, 1_000 odd numbers)
+pub fn hiddenLong() -> Result(Unit, String) {
+  let evens = list::range(0, 1000).map(fn(n) { n * 2 })
+  let odds = list::range(0, 1000).map(fn(n) { n * 2 + 1 })
+  test::equal(merge::sorted(evens, odds) == list::range(0, 2000), True)
+}

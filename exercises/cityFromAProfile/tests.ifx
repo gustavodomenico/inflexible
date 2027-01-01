@@ -1,0 +1,47 @@
+import profile
+
+// cityOf("{\"address\": {\"city\": \"Recife\"}}")
+pub fn hasCity() -> Result(Unit, String) {
+  test::equal(profile::cityOf("\{\"address\": \{\"city\": \"Recife\"}}"), Some("Recife"))
+}
+
+// cityOf("{\"address\": {}}")
+pub fn noCity() -> Result(Unit, String) {
+  test::equal(profile::cityOf("\{\"address\": \{}}"), None)
+}
+
+// cityOf("{\"name\": \"Ana\", \"address\": {\"street\": \"Rua 1\", \"city\": \"Oslo\"}}")
+pub fn otherFields() -> Result(Unit, String) {
+  let text = "\{\"name\": \"Ana\", \"address\": \{\"street\": \"Rua 1\", \"city\": \"Oslo\"}}"
+  test::equal(profile::cityOf(text), Some("Oslo"))
+}
+
+// cityOf("{\"name\": \"Ana\"}")
+pub fn noAddress() -> Result(Unit, String) {
+  test::equal(profile::cityOf("\{\"name\": \"Ana\"}"), None)
+}
+
+// cityOf("{\"address\": \"Recife\"}")
+pub fn addressIsText() -> Result(Unit, String) {
+  test::equal(profile::cityOf("\{\"address\": \"Recife\"}"), None)
+}
+
+// cityOf("{\"address\": {\"city\": 7}}")
+pub fn hiddenCityIsNumber() -> Result(Unit, String) {
+  test::equal(profile::cityOf("\{\"address\": \{\"city\": 7}}"), None)
+}
+
+// cityOf("not json")
+pub fn hiddenNotJson() -> Result(Unit, String) {
+  test::equal(profile::cityOf("not json"), None)
+}
+
+// cityOf("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(profile::cityOf(""), None)
+}
+
+// cityOf("[]")
+pub fn hiddenListInsteadOfObject() -> Result(Unit, String) {
+  test::equal(profile::cityOf("[]"), None)
+}

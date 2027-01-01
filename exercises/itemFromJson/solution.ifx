@@ -1,0 +1,11 @@
+pub type Item {
+  Item(name: String, cents: Int, note: Option(String))
+}
+
+pub fn fromJson(j: Json) -> Result(Item, String) {
+  let item = j.decode()?
+  match item.cents < 0 {
+    True -> Err("negative price")
+    False -> Ok(item)
+  }
+}

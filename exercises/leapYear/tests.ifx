@@ -1,0 +1,41 @@
+import leap
+
+// isLeap(2024)
+pub fn ordinaryLeap() -> Result(Unit, String) {
+  test::equal(leap::isLeap(2024), True)
+}
+
+// isLeap(1900)
+pub fn centuryNotLeap() -> Result(Unit, String) {
+  test::equal(leap::isLeap(1900), False)
+}
+
+// isLeap(2000)
+pub fn fourHundred() -> Result(Unit, String) {
+  test::equal(leap::isLeap(2000), True)
+}
+
+// isLeap(2023)
+pub fn ordinary() -> Result(Unit, String) {
+  test::equal(leap::isLeap(2023), False)
+}
+
+// isLeap(2100)
+pub fn hiddenNextCentury() -> Result(Unit, String) {
+  test::equal(leap::isLeap(2100), False)
+}
+
+// isLeap(1600)
+pub fn hiddenOldFourHundred() -> Result(Unit, String) {
+  test::equal(leap::isLeap(1600), True)
+}
+
+// isLeap(2026)
+pub fn hiddenTwoRemainder() -> Result(Unit, String) {
+  test::equal(leap::isLeap(2026), False)
+}
+
+// isLeap(4)
+pub fn hiddenFour() -> Result(Unit, String) {
+  test::equal(leap::isLeap(4), True)
+}

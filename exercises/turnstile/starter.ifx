@@ -1,0 +1,15 @@
+pub type Turnstile {
+  pub Locked
+  pub Unlocked
+}
+
+pub fn step(t: Turnstile, event: String) -> Turnstile {
+  match t, event {
+    Locked, "coin" -> Unlocked
+    _, _ -> Locked
+  }
+}
+
+pub fn run(events: List(String)) -> Turnstile {
+  events.fold(Locked, step)
+}

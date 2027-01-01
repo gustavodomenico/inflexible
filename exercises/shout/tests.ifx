@@ -1,0 +1,31 @@
+import loud
+
+// shout("hello")
+pub fn hello() -> Result(Unit, String) {
+  test::equal(loud::shout("hello"), "HELLO!")
+}
+
+// shout("")
+pub fn empty() -> Result(Unit, String) {
+  test::equal(loud::shout(""), "!")
+}
+
+// shout("Hello World")
+pub fn mixedCase() -> Result(Unit, String) {
+  test::equal(loud::shout("Hello World"), "HELLO WORLD!")
+}
+
+// shout("ALREADY LOUD")
+pub fn hiddenAlreadyLoud() -> Result(Unit, String) {
+  test::equal(loud::shout("ALREADY LOUD"), "ALREADY LOUD!")
+}
+
+// shout("ação")
+pub fn hiddenAccents() -> Result(Unit, String) {
+  test::equal(loud::shout("ação"), "AÇÃO!")
+}
+
+// shout("wow!")
+pub fn hiddenAlreadyExcited() -> Result(Unit, String) {
+  test::equal(loud::shout("wow!"), "WOW!!")
+}

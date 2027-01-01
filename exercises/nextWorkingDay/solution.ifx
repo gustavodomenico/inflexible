@@ -1,0 +1,12 @@
+pub fn after(text: String) -> Result(String, String) {
+  let start = date::fromString(text).mapError(fn(_) { "invalid date: {text}" })?
+  Ok(start.addDays(daysToSkip(start)).toString())
+}
+
+fn daysToSkip(start: Date) -> Int {
+  match start.weekday() {
+    Friday -> 3
+    Saturday -> 2
+    _ -> 1
+  }
+}

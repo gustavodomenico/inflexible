@@ -1,0 +1,5 @@
+<ol>
+  <li>The examples on dates and times show that the same instant has a different date and time in each zone. Local time plus a zone makes an instant, and an instant plus a zone makes local time again.</li>
+  <li>Do the arithmetic on the instant, where an amount of minutes is exact, and convert to local time only at the end.</li>
+  <li>Every piece of the input can fail: the zones, the date and the time. Passing each failure on with <code>?</code> keeps the function short once the error message is the one asked for.</li>
+</ol>

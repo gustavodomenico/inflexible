@@ -1,0 +1,10 @@
+pub fn total(n: Int) -> Int {
+  addDigits(n.absolute(), 0)
+}
+
+fn addDigits(n: Int, sum: Int) -> Int {
+  match n {
+    0 -> sum
+    _ -> addDigits(n / 10, sum + n % 10)
+  }
+}

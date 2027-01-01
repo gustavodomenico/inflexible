@@ -1,0 +1,31 @@
+import initials
+
+// of("ana maria silva")
+pub fn threeWords() -> Result(Unit, String) {
+  test::equal(initials::of("ana maria silva"), "AMS")
+}
+
+// of("")
+pub fn empty() -> Result(Unit, String) {
+  test::equal(initials::of(""), "")
+}
+
+// of("Bia")
+pub fn oneWord() -> Result(Unit, String) {
+  test::equal(initials::of("Bia"), "B")
+}
+
+// of("  Ana   Lima ")
+pub fn hiddenExtraSpaces() -> Result(Unit, String) {
+  test::equal(initials::of("  Ana   Lima "), "AL")
+}
+
+// of("érica zé")
+pub fn hiddenAccents() -> Result(Unit, String) {
+  test::equal(initials::of("érica zé"), "ÉZ")
+}
+
+// of("   ")
+pub fn hiddenOnlySpaces() -> Result(Unit, String) {
+  test::equal(initials::of("   "), "")
+}

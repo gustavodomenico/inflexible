@@ -1,0 +1,35 @@
+pub fn encode(text: String) -> String {
+  writeRuns(text.graphemes(), "")
+}
+
+// `written` is the encoding of the symbols already handled.
+fn writeRuns(symbols: List(String), written: String) -> String {
+  match symbols {
+    [] -> written
+    [first, ..rest] -> {
+      let repeated = rest.takeWhile(fn(symbol) { symbol == first })
+      let others = rest.dropWhile(fn(symbol) { symbol == first })
+      writeRuns(others, "{written}{repeated.length() + 1}{first}")
+    }
+  }
+}
+
+pub fn decode(text: String) -> Result(String, String) {
+  let whole = regex::pattern("^([0-9]+[^0-9])*$")
+  match whole.find(text) {
+    None -> Err("invalid encoding")
+    Some(_) -> Ok(expand(text))
+  }
+}
+
+fn expand(text: String) -> String {
+  let pair = regex::pattern("([0-9]+)([^0-9])")
+  pair.findAll(text).map(fn(found) { repeat(found.groups) }).join("")
+}
+
+fn repeat(groups: List(Option(String))) -> String {
+  match groups {
+    [Some(count), Some(symbol)] -> "".padEnd(count.toInt().toOption().withDefault(0), symbol)
+    _ -> ""
+  }
+}

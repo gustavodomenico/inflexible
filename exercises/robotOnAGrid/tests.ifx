@@ -1,0 +1,51 @@
+import robot
+
+fn where(commands: String) -> Result(String, String) {
+  let r = robot::run(commands)?
+  Ok("{r.x},{r.y},{r.facing}")
+}
+
+// run("FFRFF")
+pub fn squareCorner() -> Result(Unit, String) {
+  test::equal(where("FFRFF"), Ok("2,2,E"))
+}
+
+// run("FX")
+pub fn unknownCommand() -> Result(Unit, String) {
+  test::equal(where("FX"), Err("unknown command: X"))
+}
+
+// run("")
+pub fn noCommands() -> Result(Unit, String) {
+  test::equal(where(""), Ok("0,0,N"))
+}
+
+// run("LF")
+pub fn west() -> Result(Unit, String) {
+  test::equal(where("LF"), Ok("-1,0,W"))
+}
+
+// run("RRF")
+pub fn south() -> Result(Unit, String) {
+  test::equal(where("RRF"), Ok("0,-1,S"))
+}
+
+// run("RRRRF")
+pub fn hiddenFullTurn() -> Result(Unit, String) {
+  test::equal(where("RRRRF"), Ok("0,1,N"))
+}
+
+// run("LRF")
+pub fn hiddenLeftThenRight() -> Result(Unit, String) {
+  test::equal(where("LRF"), Ok("0,1,N"))
+}
+
+// run("FFFLFFRRFFFF")
+pub fn hiddenLongRoute() -> Result(Unit, String) {
+  test::equal(where("FFFLFFRRFFFF"), Ok("2,3,E"))
+}
+
+// run("FFxF")
+pub fn hiddenLowercase() -> Result(Unit, String) {
+  test::equal(where("FFxF"), Err("unknown command: x"))
+}

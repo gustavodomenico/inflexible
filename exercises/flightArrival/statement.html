@@ -1,0 +1,6 @@
+<p>A flight leaves at a local time in one zone and lands in another. Complete <code>arrival</code>: it returns the local date and time of landing, written like the departure, <code>YYYY-MM-DD HH:MM:SS</code>. Anything invalid is <code>Err("invalid input")</code>.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>arrival("2026-12-30 22:30:00", "America/Sao_Paulo", 590, "Europe/Lisbon")</code> returns <code>Ok("2026-12-31 11:20:00")</code></li>
+  <li><code>arrival("2026-12-30 22:30:00", "Mars/Olympus", 10, "Europe/Lisbon")</code> returns <code>Err("invalid input")</code></li>
+</ul>

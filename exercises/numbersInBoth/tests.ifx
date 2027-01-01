@@ -1,0 +1,31 @@
+import overlap
+
+// common([3, 1, 2, 3], [2, 3, 4])
+pub fn someShared() -> Result(Unit, String) {
+  test::equal(overlap::common([3, 1, 2, 3], [2, 3, 4]), [2, 3])
+}
+
+// common([1], [2])
+pub fn noneShared() -> Result(Unit, String) {
+  test::equal(overlap::common([1], [2]), [])
+}
+
+// common([], [1, 2])
+pub fn empty() -> Result(Unit, String) {
+  test::equal(overlap::common([], [1, 2]), [])
+}
+
+// common([5, 5, 5], [5])
+pub fn hiddenRepeated() -> Result(Unit, String) {
+  test::equal(overlap::common([5, 5, 5], [5]), [5])
+}
+
+// common([9, 7, 8], [8, 9, 7])
+pub fn hiddenSameNumbers() -> Result(Unit, String) {
+  test::equal(overlap::common([9, 7, 8], [8, 9, 7]), [7, 8, 9])
+}
+
+// common([-1, 0, 4], [4, -1])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(overlap::common([-1, 0, 4], [4, -1]), [-1, 4])
+}

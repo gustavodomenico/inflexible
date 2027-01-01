@@ -1,0 +1,7 @@
+pub type Item {
+  Item(name: String, cents: Int, note: Option(String))
+}
+
+pub fn fromJson(j: Json) -> Result(Item, String) {
+  j.decode()
+}

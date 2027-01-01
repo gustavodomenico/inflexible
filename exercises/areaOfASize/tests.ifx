@@ -1,0 +1,46 @@
+import area
+
+// read("3x4")
+pub fn threeByFour() -> Result(Unit, String) {
+  test::equal(area::read("3x4"), Ok(12))
+}
+
+// read("3x")
+pub fn missingHeight() -> Result(Unit, String) {
+  test::equal(area::read("3x"), Err("bad size: 3x"))
+}
+
+// read("10x10")
+pub fn bigger() -> Result(Unit, String) {
+  test::equal(area::read("10x10"), Ok(100))
+}
+
+// read("0x9")
+pub fn zero() -> Result(Unit, String) {
+  test::equal(area::read("0x9"), Ok(0))
+}
+
+// read("axb")
+pub fn letters() -> Result(Unit, String) {
+  test::equal(area::read("axb"), Err("bad size: axb"))
+}
+
+// read("5")
+pub fn hiddenNoSeparator() -> Result(Unit, String) {
+  test::equal(area::read("5"), Err("bad size: 5"))
+}
+
+// read("3x4x5")
+pub fn hiddenThreeParts() -> Result(Unit, String) {
+  test::equal(area::read("3x4x5"), Err("bad size: 3x4x5"))
+}
+
+// read("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(area::read(""), Err("bad size: "))
+}
+
+// read("x4")
+pub fn hiddenMissingWidth() -> Result(Unit, String) {
+  test::equal(area::read("x4"), Err("bad size: x4"))
+}

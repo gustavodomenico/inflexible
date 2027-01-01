@@ -1,0 +1,3 @@
+pub fn of(xs: List(Int), target: Int) -> List(Int) {
+  [xs.length() + target]
+}

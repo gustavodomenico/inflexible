@@ -1,0 +1,21 @@
+pub type Account {
+  Account(owner: String, balance: Int)
+}
+
+pub fn open(owner: String) -> Account {
+  Account(owner: owner, balance: 0)
+}
+
+pub fn deposit(a: Account, amount: Int) -> Result(Account, String) {
+  Ok(Account(..a, balance: a.balance + amount))
+}
+
+pub fn withdraw(a: Account, amount: Int) -> Result(Account, String) {
+  Ok(Account(..a, balance: a.balance - amount))
+}
+
+pub fn transfer(from: Account, to: Account, amount: Int) -> Result(Pair(Account, Account), String) {
+  let smaller = from.withdraw(amount)?
+  let larger = to.deposit(amount)?
+  Ok(pair::Pair(first: smaller, second: larger))
+}

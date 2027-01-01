@@ -1,0 +1,7 @@
+<p>Complete two functions. <code>encode</code> writes each run of a repeated character as its length and the character. <code>decode</code> undoes that, and returns <code>Err("invalid encoding")</code> for a text that is not made of such pairs. Texts to encode have no digits.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>encode("aaabcc")</code> returns <code>"3a1b2c"</code></li>
+  <li><code>decode("3a1b2c")</code> returns <code>Ok("aaabcc")</code></li>
+  <li><code>decode("a3")</code> returns <code>Err("invalid encoding")</code></li>
+</ul>

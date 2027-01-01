@@ -1,0 +1,46 @@
+import whereabouts
+
+fn people() -> Dict(String, String) {
+  dict::fromList([
+    entry::Entry(key: "Ana", value: "Recife"),
+    entry::Entry(key: "Bo", value: "Oslo"),
+    entry::Entry(key: "Cy", value: "Atlantis"),
+  ])
+}
+
+fn cities() -> Dict(String, String) {
+  dict::fromList([
+    entry::Entry(key: "Recife", value: "Brazil"),
+    entry::Entry(key: "Oslo", value: "Norway"),
+  ])
+}
+
+// countryOf(people, cities, "Ana")
+pub fn knownPerson() -> Result(Unit, String) {
+  test::equal(whereabouts::countryOf(people(), cities(), "Ana"), Some("Brazil"))
+}
+
+// countryOf(people, cities, "Zed")
+pub fn unknownPerson() -> Result(Unit, String) {
+  test::equal(whereabouts::countryOf(people(), cities(), "Zed"), None)
+}
+
+// countryOf(people, cities, "Bo")
+pub fn anotherPerson() -> Result(Unit, String) {
+  test::equal(whereabouts::countryOf(people(), cities(), "Bo"), Some("Norway"))
+}
+
+// countryOf(people, cities, "Cy")
+pub fn hiddenUnknownCity() -> Result(Unit, String) {
+  test::equal(whereabouts::countryOf(people(), cities(), "Cy"), None)
+}
+
+// countryOf(people, cities, "Recife")
+pub fn hiddenCityNameAsPerson() -> Result(Unit, String) {
+  test::equal(whereabouts::countryOf(people(), cities(), "Recife"), None)
+}
+
+// countryOf(empty, cities, "Ana")
+pub fn hiddenNoPeople() -> Result(Unit, String) {
+  test::equal(whereabouts::countryOf(dict::empty(), cities(), "Ana"), None)
+}

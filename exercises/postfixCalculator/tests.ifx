@@ -1,0 +1,61 @@
+import postfix
+
+// calculate("3 4 + 2 *")
+pub fn sample() -> Result(Unit, String) {
+  test::equal(postfix::calculate("3 4 + 2 *"), Ok(14))
+}
+
+// calculate("1 +")
+pub fn missingNumber() -> Result(Unit, String) {
+  test::equal(postfix::calculate("1 +"), Err("invalid expression"))
+}
+
+// calculate("5")
+pub fn oneNumber() -> Result(Unit, String) {
+  test::equal(postfix::calculate("5"), Ok(5))
+}
+
+// calculate("8 2 /")
+pub fn orderOfDivision() -> Result(Unit, String) {
+  test::equal(postfix::calculate("8 2 /"), Ok(4))
+}
+
+// calculate("5 1 -")
+pub fn orderOfSubtraction() -> Result(Unit, String) {
+  test::equal(postfix::calculate("5 1 -"), Ok(4))
+}
+
+// calculate("-7 2 /")
+pub fn divisionTowardZero() -> Result(Unit, String) {
+  test::equal(postfix::calculate("-7 2 /"), Ok(-3))
+}
+
+// calculate("4 0 /")
+pub fn divisionByZero() -> Result(Unit, String) {
+  test::equal(postfix::calculate("4 0 /"), Err("division by zero"))
+}
+
+// calculate("10 2 8 * + 3 -")
+pub fn longer() -> Result(Unit, String) {
+  test::equal(postfix::calculate("10 2 8 * + 3 -"), Ok(23))
+}
+
+// calculate("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(postfix::calculate(""), Err("invalid expression"))
+}
+
+// calculate("2 3")
+pub fn hiddenTwoNumbersNoOperator() -> Result(Unit, String) {
+  test::equal(postfix::calculate("2 3"), Err("invalid expression"))
+}
+
+// calculate("2 3 ^")
+pub fn hiddenUnknownOperator() -> Result(Unit, String) {
+  test::equal(postfix::calculate("2 3 ^"), Err("invalid expression"))
+}
+
+// calculate("99999999999 99999999999 *")
+pub fn hiddenBigNumbers() -> Result(Unit, String) {
+  test::equal(postfix::calculate("99999999999 99999999999 *"), Ok(9_999_999_999_800_000_000_001))
+}

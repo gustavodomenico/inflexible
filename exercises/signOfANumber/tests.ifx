@@ -1,0 +1,36 @@
+import sign
+
+// of(-8)
+pub fn negative() -> Result(Unit, String) {
+  test::equal(sign::of(-8), -1)
+}
+
+// of(25)
+pub fn positive() -> Result(Unit, String) {
+  test::equal(sign::of(25), 1)
+}
+
+// of(0)
+pub fn zero() -> Result(Unit, String) {
+  test::equal(sign::of(0), 0)
+}
+
+// of(1)
+pub fn one() -> Result(Unit, String) {
+  test::equal(sign::of(1), 1)
+}
+
+// of(-1)
+pub fn hiddenMinusOne() -> Result(Unit, String) {
+  test::equal(sign::of(-1), -1)
+}
+
+// of(1_000_000)
+pub fn hiddenLarge() -> Result(Unit, String) {
+  test::equal(sign::of(1_000_000), 1)
+}
+
+// of(-1_000_000)
+pub fn hiddenLargeNegative() -> Result(Unit, String) {
+  test::equal(sign::of(-1_000_000), -1)
+}

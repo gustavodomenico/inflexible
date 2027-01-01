@@ -1,0 +1,3 @@
+pub fn firstOr(xs: List(Int), other: Int) -> Int {
+  xs.at(0).withDefault(other)
+}

@@ -1,0 +1,34 @@
+import likes
+
+// summary([])
+pub fn nobody() -> Result(Unit, String) {
+  test::equal(likes::summary([]), "No one")
+}
+
+// summary(["Ana", "Bia"])
+pub fn two() -> Result(Unit, String) {
+  test::equal(likes::summary(["Ana", "Bia"]), "Ana and Bia")
+}
+
+// summary(["Ana", "Bia", "Caio", "Dora"])
+pub fn four() -> Result(Unit, String) {
+  test::equal(likes::summary(["Ana", "Bia", "Caio", "Dora"]), "Ana, Bia and 2 more")
+}
+
+// summary(["Ana"])
+pub fn hiddenOne() -> Result(Unit, String) {
+  test::equal(likes::summary(["Ana"]), "Ana")
+}
+
+// summary(["Ana", "Bia", "Caio"])
+pub fn hiddenThree() -> Result(Unit, String) {
+  test::equal(likes::summary(["Ana", "Bia", "Caio"]), "Ana, Bia and 1 more")
+}
+
+// summary(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"])
+pub fn hiddenMany() -> Result(Unit, String) {
+  test::equal(
+    likes::summary(["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k"]),
+    "a, b and 9 more",
+  )
+}

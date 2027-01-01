@@ -1,0 +1,5 @@
+<ol>
+  <li>The examples on types and on errors show a private constructor and a module that checks a value before building it. Every rule here is a check that ends in a <code>Result</code>.</li>
+  <li>The check for a positive amount is needed twice, so give it a function of its own. It can return <code>Result(Unit, String)</code> and be used with <code>?</code>.</li>
+  <li>A transfer is a withdrawal followed by a deposit. If either one fails, <code>?</code> makes the whole transfer fail before anything is returned.</li>
+</ol>

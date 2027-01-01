@@ -1,0 +1,3 @@
+pub fn summary(names: List(String)) -> String {
+  names.join(", ")
+}

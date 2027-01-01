@@ -1,0 +1,7 @@
+pub fn of(n: Int) -> Int {
+  match n < 0, n > 0 {
+    True, _ -> -1
+    _, True -> 1
+    _, _ -> 0
+  }
+}

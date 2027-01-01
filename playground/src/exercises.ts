@@ -10,7 +10,7 @@ export type Difficulty = "warmUp" | "easy" | "medium" | "hard";
 
 /** The difficulties from the easiest, with the label the list shows. */
 export const DIFFICULTIES: readonly { readonly id: Difficulty; readonly label: string }[] = [
-  { id: "warmUp", label: "Warm-up" },
+  { id: "warmUp", label: "Very easy" },
   { id: "easy", label: "Easy" },
   { id: "medium", label: "Medium" },
   { id: "hard", label: "Hard" },

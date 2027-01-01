@@ -1,0 +1,4 @@
+pub fn after(text: String) -> Result(String, String) {
+  let start = date::fromString(text).mapError(fn(_) { "invalid date: {text}" })?
+  Ok(start.addDays(1).toString())
+}

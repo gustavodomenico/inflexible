@@ -1,0 +1,25 @@
+pub fn calculate(text: String) -> Result(Int, String) {
+  let tokens = text.split(" ").filter(fn(token) { not token.isEmpty() })
+  run(tokens, [])
+}
+
+// `stack` holds the numbers waiting for an operator, the most recent first.
+fn run(tokens: List(String), stack: List(Int)) -> Result(Int, String) {
+  match tokens, stack {
+    [], [result] -> Ok(result)
+    [], _ -> Err("invalid expression")
+    ["+", ..rest], [b, a, ..others] -> run(rest, [a + b, ..others])
+    ["-", ..rest], [b, a, ..others] -> run(rest, [a - b, ..others])
+    ["*", ..rest], [b, a, ..others] -> run(rest, [a * b, ..others])
+    ["/", .._], [0, _, .._] -> Err("division by zero")
+    ["/", ..rest], [b, a, ..others] -> run(rest, [a / b, ..others])
+    [token, ..rest], _ -> push(token, rest, stack)
+  }
+}
+
+fn push(token: String, rest: List(String), stack: List(Int)) -> Result(Int, String) {
+  match token.toInt() {
+    Ok(n) -> run(rest, [n, ..stack])
+    Err(_) -> Err("invalid expression")
+  }
+}

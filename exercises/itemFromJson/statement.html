@@ -1,0 +1,6 @@
+<p>An <code>Item</code> has a <code>name</code>, a price in <code>cents</code> and an optional <code>note</code>. Complete <code>fromJson</code>: it reads an item from a JSON value. A negative price gives <code>Err("negative price")</code>.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>{"name": "Pen", "cents": 150}</code> gives an item with no note</li>
+  <li><code>{"name": "Pen", "cents": -1}</code> gives <code>Err("negative price")</code></li>
+</ul>

@@ -1,0 +1,41 @@
+import twice
+
+// numbers("2 cats and 10 dogs")
+pub fn catsAndDogs() -> Result(Unit, String) {
+  test::equal(twice::numbers("2 cats and 10 dogs"), "4 cats and 20 dogs")
+}
+
+// numbers("none")
+pub fn noNumbers() -> Result(Unit, String) {
+  test::equal(twice::numbers("none"), "none")
+}
+
+// numbers("")
+pub fn empty() -> Result(Unit, String) {
+  test::equal(twice::numbers(""), "")
+}
+
+// numbers("7")
+pub fn onlyNumber() -> Result(Unit, String) {
+  test::equal(twice::numbers("7"), "14")
+}
+
+// numbers("a5b50c500")
+pub fn hiddenBetweenLetters() -> Result(Unit, String) {
+  test::equal(twice::numbers("a5b50c500"), "a10b100c1000")
+}
+
+// numbers("3.5")
+pub fn hiddenDecimalPoint() -> Result(Unit, String) {
+  test::equal(twice::numbers("3.5"), "6.10")
+}
+
+// numbers("12345678901234567890")
+pub fn hiddenBigNumber() -> Result(Unit, String) {
+  test::equal(twice::numbers("12345678901234567890"), "24691357802469135780")
+}
+
+// numbers("0 and 05")
+pub fn hiddenZeros() -> Result(Unit, String) {
+  test::equal(twice::numbers("0 and 05"), "0 and 10")
+}

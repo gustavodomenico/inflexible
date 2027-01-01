@@ -1,0 +1,4 @@
+pub fn format(minutes: Int) -> String {
+  let rest = (minutes % 60).toString().padStart(2, "0")
+  "{minutes / 60}:{rest}"
+}

@@ -1,0 +1,5 @@
+<ol>
+  <li>For <code>encode</code>, take the text apart into characters and look at the first one: the run is that character plus the ones after it that are equal. Then carry on with what comes after the run.</li>
+  <li>For <code>decode</code>, a pattern that checks the whole text can tell a valid encoding from an invalid one, and another pattern finds each pair with its two parts in groups.</li>
+  <li>To repeat a character some number of times, think of what padding an empty text to that length does.</li>
+</ol>

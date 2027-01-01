@@ -1,0 +1,3 @@
+pub fn sumInput(console: Console) -> Unit {
+  console.print("total: 0")
+}

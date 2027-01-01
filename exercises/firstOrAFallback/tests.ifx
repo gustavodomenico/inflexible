@@ -1,0 +1,31 @@
+import fallback
+
+// firstOr([4, 5, 6], 0)
+pub fn hasElements() -> Result(Unit, String) {
+  test::equal(fallback::firstOr([4, 5, 6], 0), 4)
+}
+
+// firstOr([], 9)
+pub fn isEmpty() -> Result(Unit, String) {
+  test::equal(fallback::firstOr([], 9), 9)
+}
+
+// firstOr([7], 1)
+pub fn single() -> Result(Unit, String) {
+  test::equal(fallback::firstOr([7], 1), 7)
+}
+
+// firstOr([0, 3], 5)
+pub fn hiddenFirstIsZero() -> Result(Unit, String) {
+  test::equal(fallback::firstOr([0, 3], 5), 0)
+}
+
+// firstOr([-2, 8], 5)
+pub fn hiddenNegative() -> Result(Unit, String) {
+  test::equal(fallback::firstOr([-2, 8], 5), -2)
+}
+
+// firstOr([], -1)
+pub fn hiddenNegativeFallback() -> Result(Unit, String) {
+  test::equal(fallback::firstOr([], -1), -1)
+}

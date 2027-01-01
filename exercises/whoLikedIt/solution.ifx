@@ -1,0 +1,8 @@
+pub fn summary(names: List(String)) -> String {
+  match names {
+    [] -> "No one"
+    [only] -> only
+    [first, second] -> "{first} and {second}"
+    [first, second, ..rest] -> "{first}, {second} and {rest.length()} more"
+  }
+}

@@ -1,0 +1,6 @@
+pub fn cityOf(text: String) -> Option(String) {
+  match text.isEmpty() {
+    True -> None
+    False -> Some(text)
+  }
+}

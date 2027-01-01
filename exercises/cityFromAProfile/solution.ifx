@@ -1,0 +1,8 @@
+pub fn cityOf(text: String) -> Option(String) {
+  readCity(text).toOption()
+}
+
+fn readCity(text: String) -> Result(String, String) {
+  let document = json::parse(text)?
+  document.field("address")?.field("city")?.toString()
+}

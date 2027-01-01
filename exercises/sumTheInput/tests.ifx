@@ -1,0 +1,56 @@
+import tally
+
+// sumInput with the lines 4, x, 6
+pub fn mixedLines() -> Result(Unit, String) {
+  let console = test::console(["4", "x", "6"])
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 10"])?
+  test::equal(test::errorOutput(console), ["skipped: x"])
+}
+
+// sumInput with no lines
+pub fn noInput() -> Result(Unit, String) {
+  let console = test::console([])
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 0"])?
+  test::equal(test::errorOutput(console), [])
+}
+
+// sumInput with the lines 1, 2, 3
+pub fn onlyNumbers() -> Result(Unit, String) {
+  let console = test::console(["1", "2", "3"])
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 6"])?
+  test::equal(test::errorOutput(console), [])
+}
+
+// sumInput with the lines a, b
+pub fn onlyWords() -> Result(Unit, String) {
+  let console = test::console(["a", "b"])
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 0"])?
+  test::equal(test::errorOutput(console), ["skipped: a", "skipped: b"])
+}
+
+// sumInput with the lines -5, 12, 3.5
+pub fn hiddenNegativeAndDecimal() -> Result(Unit, String) {
+  let console = test::console(["-5", "12", "3.5"])
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 7"])?
+  test::equal(test::errorOutput(console), ["skipped: 3.5"])
+}
+
+// sumInput with an empty line and the line 9
+pub fn hiddenEmptyLine() -> Result(Unit, String) {
+  let console = test::console(["", "9"])
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 9"])?
+  test::equal(test::errorOutput(console), ["skipped: "])
+}
+
+// sumInput with 2000 lines of 1
+pub fn hiddenManyLines() -> Result(Unit, String) {
+  let console = test::console(list::range(0, 2000).map(fn(_) { "1" }))
+  tally::sumInput(console)
+  test::equal(test::output(console), ["total: 2000"])
+}

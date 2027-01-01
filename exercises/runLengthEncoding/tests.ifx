@@ -1,0 +1,66 @@
+import runLength
+
+// encode("aaabcc")
+pub fn encodeSample() -> Result(Unit, String) {
+  test::equal(runLength::encode("aaabcc"), "3a1b2c")
+}
+
+// decode("3a1b2c")
+pub fn decodeSample() -> Result(Unit, String) {
+  test::equal(runLength::decode("3a1b2c"), Ok("aaabcc"))
+}
+
+// decode("a3")
+pub fn decodeBackwards() -> Result(Unit, String) {
+  test::equal(runLength::decode("a3"), Err("invalid encoding"))
+}
+
+// encode("")
+pub fn encodeEmpty() -> Result(Unit, String) {
+  test::equal(runLength::encode(""), "")
+}
+
+// decode("")
+pub fn decodeEmpty() -> Result(Unit, String) {
+  test::equal(runLength::decode(""), Ok(""))
+}
+
+// encode("abc")
+pub fn noRepeats() -> Result(Unit, String) {
+  test::equal(runLength::encode("abc"), "1a1b1c")
+}
+
+// encode("aabaa")
+pub fn sameCharacterAgain() -> Result(Unit, String) {
+  test::equal(runLength::encode("aabaa"), "2a1b2a")
+}
+
+// encode("xxxxxxxxxxxx")
+pub fn longRun() -> Result(Unit, String) {
+  test::equal(runLength::encode("xxxxxxxxxxxx"), "12x")
+}
+
+// decode("12x")
+pub fn decodeLongRun() -> Result(Unit, String) {
+  test::equal(runLength::decode("12x"), Ok("xxxxxxxxxxxx"))
+}
+
+// encode("😀😀 ")
+pub fn hiddenEmojiAndSpace() -> Result(Unit, String) {
+  test::equal(runLength::encode("😀😀 "), "2😀1 ")
+}
+
+// decode("3")
+pub fn hiddenOnlyLength() -> Result(Unit, String) {
+  test::equal(runLength::decode("3"), Err("invalid encoding"))
+}
+
+// decode("aa")
+pub fn hiddenNoLengths() -> Result(Unit, String) {
+  test::equal(runLength::decode("aa"), Err("invalid encoding"))
+}
+
+// decode(encode("wwwwbbbwwc"))
+pub fn hiddenRoundTrip() -> Result(Unit, String) {
+  test::equal(runLength::decode(runLength::encode("wwwwbbbwwc")), Ok("wwwwbbbwwc"))
+}

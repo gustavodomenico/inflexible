@@ -1,0 +1,72 @@
+import account
+
+fn balance(result: Result(Account, String)) -> Result(Int, String) {
+  Ok(result?.balance)
+}
+
+// open("Ana").deposit(50)
+pub fn depositInNewAccount() -> Result(Unit, String) {
+  test::equal(balance(account::open("Ana").deposit(50)), Ok(50))
+}
+
+// open("Ana").withdraw(80)
+pub fn withdrawTooMuch() -> Result(Unit, String) {
+  test::equal(balance(account::open("Ana").withdraw(80)), Err("insufficient funds"))
+}
+
+// open("Ana").owner
+pub fn owner() -> Result(Unit, String) {
+  test::equal(account::open("Ana").owner, "Ana")
+}
+
+// open("Ana").deposit(0)
+pub fn depositZero() -> Result(Unit, String) {
+  test::equal(balance(account::open("Ana").deposit(0)), Err("amount must be positive"))
+}
+
+// open("Ana").deposit(-5)
+pub fn depositNegative() -> Result(Unit, String) {
+  test::equal(balance(account::open("Ana").deposit(-5)), Err("amount must be positive"))
+}
+
+// deposit(100), then withdraw(100)
+pub fn withdrawEverything() -> Result(Unit, String) {
+  let rich = account::open("Ana").deposit(100)?
+  test::equal(balance(rich.withdraw(100)), Ok(0))
+}
+
+// deposit(100), then withdraw(101)
+pub fn withdrawOneTooMany() -> Result(Unit, String) {
+  let rich = account::open("Ana").deposit(100)?
+  test::equal(balance(rich.withdraw(101)), Err("insufficient funds"))
+}
+
+// deposit(100), then withdraw(-1)
+pub fn hiddenWithdrawNegative() -> Result(Unit, String) {
+  let rich = account::open("Ana").deposit(100)?
+  test::equal(balance(rich.withdraw(-1)), Err("amount must be positive"))
+}
+
+// transfer(ana with 100, bia with 5, 30)
+pub fn hiddenTransfer() -> Result(Unit, String) {
+  let ana = account::open("Ana").deposit(100)?
+  let bia = account::open("Bia").deposit(5)?
+  let moved = ana.transfer(bia, 30)?
+  test::equal([moved.first.balance, moved.second.balance], [70, 35])
+}
+
+// transfer(ana with 10, bia, 30)
+pub fn hiddenTransferWithoutFunds() -> Result(Unit, String) {
+  let ana = account::open("Ana").deposit(10)?
+  let bia = account::open("Bia")
+  let moved = ana.transfer(bia, 30).map(fn(pair) { pair.first.balance })
+  test::equal(moved, Err("insufficient funds"))
+}
+
+// transfer(ana, bia, 0)
+pub fn hiddenTransferZero() -> Result(Unit, String) {
+  let ana = account::open("Ana").deposit(10)?
+  let bia = account::open("Bia")
+  let moved = ana.transfer(bia, 0).map(fn(pair) { pair.first.balance })
+  test::equal(moved, Err("amount must be positive"))
+}

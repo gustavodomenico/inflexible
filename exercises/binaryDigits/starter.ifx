@@ -1,0 +1,3 @@
+pub fn of(n: Int) -> String {
+  n.toString()
+}

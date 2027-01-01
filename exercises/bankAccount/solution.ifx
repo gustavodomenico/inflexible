@@ -1,0 +1,34 @@
+pub type Account {
+  Account(owner: String, balance: Int)
+}
+
+pub fn open(owner: String) -> Account {
+  Account(owner: owner, balance: 0)
+}
+
+pub fn deposit(a: Account, amount: Int) -> Result(Account, String) {
+  checkPositive(amount)?
+  Ok(Account(..a, balance: a.balance + amount))
+}
+
+pub fn withdraw(a: Account, amount: Int) -> Result(Account, String) {
+  checkPositive(amount)?
+  match amount > a.balance {
+    True -> Err("insufficient funds")
+    False -> Ok(Account(..a, balance: a.balance - amount))
+  }
+}
+
+// Returns the account that paid and the account that received, in that order.
+pub fn transfer(from: Account, to: Account, amount: Int) -> Result(Pair(Account, Account), String) {
+  let smaller = from.withdraw(amount)?
+  let larger = to.deposit(amount)?
+  Ok(pair::Pair(first: smaller, second: larger))
+}
+
+fn checkPositive(amount: Int) -> Result(Unit, String) {
+  match amount > 0 {
+    True -> Ok(Unit)
+    False -> Err("amount must be positive")
+  }
+}

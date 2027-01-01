@@ -22,7 +22,7 @@ use inflexible_wasm::{ProjectFile, check_project};
 const DIFFICULTIES: [&str; 4] = ["warmUp", "easy", "medium", "hard"];
 
 /// How many exercises the first set has (decision 0025).
-const EXERCISE_COUNT: usize = 23;
+const EXERCISE_COUNT: usize = 53;
 
 struct Exercise {
     id: String,

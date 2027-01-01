@@ -1,0 +1,3 @@
+pub fn isLeap(year: Int) -> Bool {
+  year % 4 == 0
+}

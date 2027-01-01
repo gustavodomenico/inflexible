@@ -1,0 +1,89 @@
+import flight
+
+// arrival("2026-12-30 22:30:00", "America/Sao_Paulo", 590, "Europe/Lisbon")
+pub fn saoPauloToLisbon() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30 22:30:00", "America/Sao_Paulo", 590, "Europe/Lisbon"),
+    Ok("2026-12-31 11:20:00"),
+  )
+}
+
+// arrival("2026-12-30 22:30:00", "Mars/Olympus", 10, "Europe/Lisbon")
+pub fn unknownZone() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30 22:30:00", "Mars/Olympus", 10, "Europe/Lisbon"),
+    Err("invalid input"),
+  )
+}
+
+// arrival("2026-12-30 13:00:00", "America/New_York", 840, "Asia/Tokyo")
+pub fn newYorkToTokyo() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30 13:00:00", "America/New_York", 840, "Asia/Tokyo"),
+    Ok("2026-12-31 17:00:00"),
+  )
+}
+
+// arrival("2026-12-31 18:00:00", "Asia/Tokyo", 600, "America/Los_Angeles")
+pub fn backToTheSameDay() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-31 18:00:00", "Asia/Tokyo", 600, "America/Los_Angeles"),
+    Ok("2026-12-31 11:00:00"),
+  )
+}
+
+// arrival("2026-07-01 08:00:00", "Europe/London", 420, "America/New_York")
+pub fn summerTime() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-07-01 08:00:00", "Europe/London", 420, "America/New_York"),
+    Ok("2026-07-01 10:00:00"),
+  )
+}
+
+// arrival("2026-03-28 23:00:00", "Europe/London", 180, "Europe/London")
+pub fn clocksGoForward() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-03-28 23:00:00", "Europe/London", 180, "Europe/London"),
+    Ok("2026-03-29 03:00:00"),
+  )
+}
+
+// arrival("2026-12-30 22:30:00", "Europe/Lisbon", 0, "Europe/Lisbon")
+pub fn zeroMinutes() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30 22:30:00", "Europe/Lisbon", 0, "Europe/Lisbon"),
+    Ok("2026-12-30 22:30:00"),
+  )
+}
+
+// arrival("2026-02-30 10:00:00", "Europe/Lisbon", 60, "Europe/Lisbon")
+pub fn hiddenImpossibleDate() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-02-30 10:00:00", "Europe/Lisbon", 60, "Europe/Lisbon"),
+    Err("invalid input"),
+  )
+}
+
+// arrival("2026-12-30 25:00:00", "Europe/Lisbon", 60, "Europe/Lisbon")
+pub fn hiddenImpossibleTime() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30 25:00:00", "Europe/Lisbon", 60, "Europe/Lisbon"),
+    Err("invalid input"),
+  )
+}
+
+// arrival("2026-12-30", "Europe/Lisbon", 60, "Europe/Lisbon")
+pub fn hiddenNoTime() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30", "Europe/Lisbon", 60, "Europe/Lisbon"),
+    Err("invalid input"),
+  )
+}
+
+// arrival("2026-12-30 10:00:00", "Europe/Lisbon", 60, "Nowhere/Land")
+pub fn hiddenUnknownDestination() -> Result(Unit, String) {
+  test::equal(
+    flight::arrival("2026-12-30 10:00:00", "Europe/Lisbon", 60, "Nowhere/Land"),
+    Err("invalid input"),
+  )
+}

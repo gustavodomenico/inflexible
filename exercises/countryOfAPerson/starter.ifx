@@ -1,0 +1,10 @@
+pub fn countryOf(
+  people: Dict(String, String),
+  cities: Dict(String, String),
+  name: String,
+) -> Option(String) {
+  match people.get(name) {
+    Some(city) -> Some(city)
+    None -> cities.get(name)
+  }
+}

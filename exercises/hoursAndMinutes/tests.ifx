@@ -1,0 +1,41 @@
+import clockTime
+
+// format(135)
+pub fn twoFifteen() -> Result(Unit, String) {
+  test::equal(clockTime::format(135), "2:15")
+}
+
+// format(5)
+pub fn fiveMinutes() -> Result(Unit, String) {
+  test::equal(clockTime::format(5), "0:05")
+}
+
+// format(1500)
+pub fn beyondOneDay() -> Result(Unit, String) {
+  test::equal(clockTime::format(1500), "25:00")
+}
+
+// format(0)
+pub fn zero() -> Result(Unit, String) {
+  test::equal(clockTime::format(0), "0:00")
+}
+
+// format(60)
+pub fn hiddenExactHour() -> Result(Unit, String) {
+  test::equal(clockTime::format(60), "1:00")
+}
+
+// format(59)
+pub fn hiddenLastMinute() -> Result(Unit, String) {
+  test::equal(clockTime::format(59), "0:59")
+}
+
+// format(70)
+pub fn hiddenOneTen() -> Result(Unit, String) {
+  test::equal(clockTime::format(70), "1:10")
+}
+
+// format(6005)
+pub fn hiddenManyHours() -> Result(Unit, String) {
+  test::equal(clockTime::format(6005), "100:05")
+}

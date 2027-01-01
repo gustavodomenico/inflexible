@@ -1,0 +1,57 @@
+import item
+
+fn read(text: String) -> Result(Item, String) {
+  item::fromJson(json::parse(text)?)
+}
+
+// fromJson({"name": "Pen", "cents": 150})
+pub fn withoutNote() -> Result(Unit, String) {
+  let pen = read("\{\"name\": \"Pen\", \"cents\": 150}")?
+  test::equal([pen.name, pen.cents.toString()], ["Pen", "150"])?
+  test::equal(pen.note, None)
+}
+
+// fromJson({"name": "Pen", "cents": -1})
+pub fn negativePrice() -> Result(Unit, String) {
+  test::equal(
+    read("\{\"name\": \"Pen\", \"cents\": -1}").map(fn(i) { i.name }),
+    Err("negative price"),
+  )
+}
+
+// fromJson({"name": "Ink", "cents": 900, "note": "blue"})
+pub fn withNote() -> Result(Unit, String) {
+  let ink = read("\{\"name\": \"Ink\", \"cents\": 900, \"note\": \"blue\"}")?
+  test::equal(ink.note, Some("blue"))
+}
+
+// fromJson({"name": "Gift", "cents": 0})
+pub fn free() -> Result(Unit, String) {
+  let gift = read("\{\"name\": \"Gift\", \"cents\": 0}")?
+  test::equal(gift.cents, 0)
+}
+
+// fromJson({"name": "Pen", "cents": 150, "color": "red"})
+pub fn hiddenUnknownFieldsIgnored() -> Result(Unit, String) {
+  let pen = read("\{\"name\": \"Pen\", \"cents\": 150, \"color\": \"red\"}")?
+  test::equal(pen.name, "Pen")
+}
+
+// fromJson({"name": "Pen"})
+pub fn hiddenMissingPrice() -> Result(Unit, String) {
+  test::equal(read("\{\"name\": \"Pen\"}").toOption().map(fn(i) { i.name }), None)
+}
+
+// fromJson({"name": "Pen", "cents": "cheap"})
+pub fn hiddenPriceIsText() -> Result(Unit, String) {
+  test::equal(
+    read("\{\"name\": \"Pen\", \"cents\": \"cheap\"}").toOption().map(fn(i) { i.name }),
+    None,
+  )
+}
+
+// fromJson({"name": "Pen", "cents": -1_000_000_000_000_000_000_000})
+pub fn hiddenVeryNegative() -> Result(Unit, String) {
+  let text = "\{\"name\": \"Pen\", \"cents\": -1000000000000000000000}"
+  test::equal(read(text).map(fn(i) { i.name }), Err("negative price"))
+}

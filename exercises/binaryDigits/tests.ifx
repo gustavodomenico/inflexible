@@ -1,0 +1,43 @@
+import binary
+
+// of(5)
+pub fn five() -> Result(Unit, String) {
+  test::equal(binary::of(5), "101")
+}
+
+// of(0)
+pub fn zero() -> Result(Unit, String) {
+  test::equal(binary::of(0), "0")
+}
+
+// of(-6)
+pub fn negative() -> Result(Unit, String) {
+  test::equal(binary::of(-6), "-110")
+}
+
+// of(1)
+pub fn one() -> Result(Unit, String) {
+  test::equal(binary::of(1), "1")
+}
+
+// of(8)
+pub fn hiddenPowerOfTwo() -> Result(Unit, String) {
+  test::equal(binary::of(8), "1000")
+}
+
+// of(255)
+pub fn hiddenAllOnes() -> Result(Unit, String) {
+  test::equal(binary::of(255), "11111111")
+}
+
+// of(-1)
+pub fn hiddenMinusOne() -> Result(Unit, String) {
+  test::equal(binary::of(-1), "-1")
+}
+
+// of(2 to the power of 100)
+pub fn hiddenBeyondSixtyFourBits() -> Result(Unit, String) {
+  let base = 2
+  let big = base.power(100)?
+  test::equal(binary::of(big), "1".padEnd(101, "0"))
+}

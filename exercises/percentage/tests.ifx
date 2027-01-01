@@ -1,0 +1,53 @@
+import percent
+
+// new(40).share(250)
+pub fn fortyOfTwoFifty() -> Result(Unit, String) {
+  let forty = percent::new(40)?
+  test::equal(forty.share(250), 100)
+}
+
+// new(150)
+pub fn tooBig() -> Result(Unit, String) {
+  test::equal(percent::new(150).map(fn(p) { p.value }), Err("percent out of range: 150"))
+}
+
+// new(-1)
+pub fn negative() -> Result(Unit, String) {
+  test::equal(percent::new(-1).map(fn(p) { p.value }), Err("percent out of range: -1"))
+}
+
+// new(0) and new(100)
+pub fn bounds() -> Result(Unit, String) {
+  let none = percent::new(0)?
+  let all = percent::new(100)?
+  test::equal([none.value, all.value], [0, 100])
+}
+
+// new(101)
+pub fn justOver() -> Result(Unit, String) {
+  test::equal(percent::new(101).map(fn(p) { p.value }), Err("percent out of range: 101"))
+}
+
+// new(33).share(10)
+pub fn hiddenRoundsDown() -> Result(Unit, String) {
+  let third = percent::new(33)?
+  test::equal(third.share(10), 3)
+}
+
+// new(100).share(7)
+pub fn hiddenAll() -> Result(Unit, String) {
+  let all = percent::new(100)?
+  test::equal(all.share(7), 7)
+}
+
+// new(35).rest()
+pub fn hiddenRest() -> Result(Unit, String) {
+  let part = percent::new(35)?
+  test::equal(part.rest().value, 65)
+}
+
+// new(100).rest().share(500)
+pub fn hiddenRestOfAll() -> Result(Unit, String) {
+  let all = percent::new(100)?
+  test::equal(all.rest().share(500), 0)
+}

@@ -1,0 +1,46 @@
+import workdays
+
+// after("2026-12-29")
+pub fn tuesdayToWednesday() -> Result(Unit, String) {
+  test::equal(workdays::after("2026-12-29"), Ok("2026-12-30"))
+}
+
+// after("2027-01-01")
+pub fn fridayToMonday() -> Result(Unit, String) {
+  test::equal(workdays::after("2027-01-01"), Ok("2027-01-04"))
+}
+
+// after("2027-01-02")
+pub fn saturday() -> Result(Unit, String) {
+  test::equal(workdays::after("2027-01-02"), Ok("2027-01-04"))
+}
+
+// after("2027-01-03")
+pub fn sunday() -> Result(Unit, String) {
+  test::equal(workdays::after("2027-01-03"), Ok("2027-01-04"))
+}
+
+// after("2026-12-28")
+pub fn monday() -> Result(Unit, String) {
+  test::equal(workdays::after("2026-12-28"), Ok("2026-12-29"))
+}
+
+// after("2026-12-31")
+pub fn hiddenAcrossTheYear() -> Result(Unit, String) {
+  test::equal(workdays::after("2026-12-31"), Ok("2027-01-01"))
+}
+
+// after("2024-02-29")
+pub fn hiddenLeapDay() -> Result(Unit, String) {
+  test::equal(workdays::after("2024-02-29"), Ok("2024-03-01"))
+}
+
+// after("2026-02-30")
+pub fn hiddenImpossibleDate() -> Result(Unit, String) {
+  test::equal(workdays::after("2026-02-30"), Err("invalid date: 2026-02-30"))
+}
+
+// after("soon")
+pub fn hiddenWord() -> Result(Unit, String) {
+  test::equal(workdays::after("soon"), Err("invalid date: soon"))
+}

@@ -1,0 +1,3 @@
+pub fn format(minutes: Int) -> String {
+  "{minutes}:00"
+}

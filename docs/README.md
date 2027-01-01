@@ -159,7 +159,7 @@ static site: the compiler and the interpreter run in the browser as WebAssembly.
   it runs every test of every test file of the example, as `inflexible test` does, on the text in
   the editor, and shows the report in the **Tests** tab.
 - `?example=types/records` in the URL opens an example.
-- **Exercises** (decision 0025): the second tab of the sidebar, twenty-three problems in one list
+- **Exercises** (decision 0025): the second tab of the sidebar, fifty-three problems in one list
   ordered by difficulty. The editor has the starter code; the statement, hints and a test report
   are on the side. Progress is kept in `localStorage`. `?exercise=doubleIt` opens one.
 
@@ -218,7 +218,7 @@ example.
 ### Exercises
 
 Every exercise is a folder `exercises/<id>/`, listed in `exercises/index.json` in the order the
-playground shows (by difficulty: `warmUp`, `easy`, `medium`, `hard`):
+playground shows (by difficulty: `warmUp` (shown as "Very easy"), `easy`, `medium`, `hard`):
 
 - `statement.html`: the statement, with `<h2>Examples</h2>` and a `<ul>` of sample calls and
   results. It describes the problem, never the technique or the stdlib function;

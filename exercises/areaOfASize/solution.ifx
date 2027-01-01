@@ -1,0 +1,11 @@
+pub fn read(text: String) -> Result(Int, String) {
+  let failure = "bad size: {text}"
+  match text.split("x") {
+    [width, height] -> Ok(number(width, failure)? * number(height, failure)?)
+    _ -> Err(failure)
+  }
+}
+
+fn number(part: String, failure: String) -> Result(Int, String) {
+  part.toInt().mapError(fn(_) { failure })
+}

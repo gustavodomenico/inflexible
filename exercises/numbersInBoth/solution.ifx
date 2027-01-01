@@ -1,0 +1,3 @@
+pub fn common(a: List(Int), b: List(Int)) -> List(Int) {
+  set::fromList(a).intersection(set::fromList(b)).toList()
+}

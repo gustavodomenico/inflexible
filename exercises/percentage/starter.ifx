@@ -1,0 +1,15 @@
+pub type Percent {
+  Percent(value: Int)
+}
+
+pub fn new(n: Int) -> Result(Percent, String) {
+  Ok(Percent(value: n))
+}
+
+pub fn share(p: Percent, amount: Int) -> Int {
+  amount + p.value
+}
+
+pub fn rest(p: Percent) -> Percent {
+  p
+}

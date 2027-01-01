@@ -1,0 +1,36 @@
+import vectors
+
+// dot([1, 2, 3], [4, 5, 6])
+pub fn sameLength() -> Result(Unit, String) {
+  test::equal(vectors::dot([1, 2, 3], [4, 5, 6]), 32)
+}
+
+// dot([1, 2], [3])
+pub fn differentLength() -> Result(Unit, String) {
+  test::equal(vectors::dot([1, 2], [3]), 3)
+}
+
+// dot([], [])
+pub fn empty() -> Result(Unit, String) {
+  test::equal(vectors::dot([], []), 0)
+}
+
+// dot([5], [])
+pub fn oneEmpty() -> Result(Unit, String) {
+  test::equal(vectors::dot([5], []), 0)
+}
+
+// dot([-1, 2], [3, -4])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(vectors::dot([-1, 2], [3, -4]), -11)
+}
+
+// dot([1, 1, 1, 1], [2, 2])
+pub fn hiddenFirstIsLonger() -> Result(Unit, String) {
+  test::equal(vectors::dot([1, 1, 1, 1], [2, 2]), 4)
+}
+
+// dot([0, 7], [9, 0])
+pub fn hiddenZeros() -> Result(Unit, String) {
+  test::equal(vectors::dot([0, 7], [9, 0]), 0)
+}

@@ -1,0 +1,16 @@
+pub fn of(n: Int) -> String {
+  match n {
+    0 -> "0"
+    _ -> match n < 0 {
+      True -> "-{digits(n.absolute(), "")}"
+      False -> digits(n, "")
+    }
+  }
+}
+
+fn digits(n: Int, written: String) -> String {
+  match n {
+    0 -> written
+    _ -> digits(n / 2, "{n % 2}{written}")
+  }
+}

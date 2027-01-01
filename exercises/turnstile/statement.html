@@ -1,0 +1,6 @@
+<p>A turnstile is <code>Locked</code> or <code>Unlocked</code>. The event <code>"coin"</code> unlocks it and the event <code>"push"</code> locks it. Any other event changes nothing. Complete <code>step</code>, which handles one event, and <code>run</code>, which handles a list of events starting from <code>Locked</code>.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>step(Locked, "coin")</code> returns <code>Unlocked</code></li>
+  <li><code>run(["coin", "push", "push"])</code> returns <code>Locked</code></li>
+</ul>

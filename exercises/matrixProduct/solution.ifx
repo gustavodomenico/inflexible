@@ -1,0 +1,21 @@
+pub fn multiply(a: List(List(Int)), b: List(List(Int))) -> Result(List(List(Int)), String) {
+  let columnsOfA = a.at(0).map(list::length).withDefault(0)
+  match columnsOfA == b.length() {
+    True -> Ok(product(a, transpose(b)))
+    False -> Err("sizes do not match")
+  }
+}
+
+// Each row of `a` against each column of `b`.
+fn product(a: List(List(Int)), columns: List(List(Int))) -> List(List(Int)) {
+  a.map(fn(row) { columns.map(fn(column) { dot(row, column) }) })
+}
+
+fn dot(row: List(Int), column: List(Int)) -> Int {
+  row.zip(column).fold(0, fn(total, pair) { total + pair.first * pair.second })
+}
+
+fn transpose(rows: List(List(Int))) -> List(List(Int)) {
+  let width = rows.at(0).map(list::length).withDefault(0)
+  list::range(0, width).map(fn(i) { rows.map(fn(row) { row.at(i).withDefault(0) }) })
+}

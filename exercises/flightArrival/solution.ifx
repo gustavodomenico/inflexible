@@ -1,0 +1,23 @@
+pub fn arrival(
+  departure: String,
+  origin: String,
+  minutes: Int,
+  destination: String,
+) -> Result(String, String) {
+  let start = readDeparture(departure, origin)?
+  let landing = zone::fromString(destination).mapError(fn(_) { "invalid input" })?
+  let end = start.add(duration::minutes(minutes))
+  Ok("{end.toDate(landing)} {end.toTime(landing)}")
+}
+
+fn readDeparture(departure: String, origin: String) -> Result(Instant, String) {
+  let place = zone::fromString(origin).mapError(fn(_) { "invalid input" })?
+  match departure.split(" ") {
+    [day, clock] -> {
+      let date = date::fromString(day).mapError(fn(_) { "invalid input" })?
+      let time = time::fromString(clock).mapError(fn(_) { "invalid input" })?
+      Ok(date.at(time, place))
+    }
+    _ -> Err("invalid input")
+  }
+}

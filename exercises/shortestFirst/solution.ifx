@@ -1,0 +1,8 @@
+pub fn byLength(words: List(String)) -> List(String) {
+  words.sort(fn(a, b) {
+    match a.length().compare(b.length()) {
+      Equal -> a.compare(b)
+      other -> other
+    }
+  })
+}

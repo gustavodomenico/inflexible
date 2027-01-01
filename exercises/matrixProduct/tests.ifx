@@ -1,0 +1,49 @@
+import matrix
+
+// multiply([[1, 2], [3, 4]], [[5, 6], [7, 8]])
+pub fn twoByTwo() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[1, 2], [3, 4]], [[5, 6], [7, 8]]), Ok([[19, 22], [43, 50]]))
+}
+
+// multiply([[1, 2]], [[1, 2]])
+pub fn sizesDoNotMatch() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[1, 2]], [[1, 2]]), Err("sizes do not match"))
+}
+
+// multiply([[1, 2, 3]], [[1], [2], [3]])
+pub fn rowTimesColumn() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[1, 2, 3]], [[1], [2], [3]]), Ok([[14]]))
+}
+
+// multiply([[1], [2], [3]], [[1, 2, 3]])
+pub fn columnTimesRow() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[1], [2], [3]], [[1, 2, 3]]), Ok([[1, 2, 3], [2, 4, 6], [3, 6, 9]]))
+}
+
+// multiply([[4]], [[5]])
+pub fn oneByOne() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[4]], [[5]]), Ok([[20]]))
+}
+
+// multiply([[1, 2], [3, 4]], [[1, 0], [0, 1]])
+pub fn hiddenIdentity() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[1, 2], [3, 4]], [[1, 0], [0, 1]]), Ok([[1, 2], [3, 4]]))
+}
+
+// multiply([[-1, 2], [0, 3]], [[2, -2], [1, 1]])
+pub fn hiddenNegatives() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[-1, 2], [0, 3]], [[2, -2], [1, 1]]), Ok([[0, 4], [3, 3]]))
+}
+
+// multiply([[1, 2], [3, 4]], [[1, 2, 3]])
+pub fn hiddenSecondTooShort() -> Result(Unit, String) {
+  test::equal(matrix::multiply([[1, 2], [3, 4]], [[1, 2, 3]]), Err("sizes do not match"))
+}
+
+// multiply([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]])
+pub fn hiddenTwoByThree() -> Result(Unit, String) {
+  test::equal(
+    matrix::multiply([[1, 2, 3], [4, 5, 6]], [[7, 8], [9, 10], [11, 12]]),
+    Ok([[58, 64], [139, 154]]),
+  )
+}

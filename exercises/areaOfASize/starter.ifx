@@ -1,0 +1,3 @@
+pub fn read(text: String) -> Result(Int, String) {
+  Ok(text.length())
+}

@@ -1,0 +1,8 @@
+pub fn arrival(
+  departure: String,
+  origin: String,
+  minutes: Int,
+  destination: String,
+) -> Result(String, String) {
+  Ok("{departure} {origin} {minutes} {destination}")
+}

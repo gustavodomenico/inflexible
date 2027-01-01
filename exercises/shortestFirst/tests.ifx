@@ -1,0 +1,47 @@
+import wordSort
+
+// byLength(["pear", "fig", "apple", "kiwi"])
+pub fn fruits() -> Result(Unit, String) {
+  test::equal(wordSort::byLength(["pear", "fig", "apple", "kiwi"]), [
+    "fig",
+    "kiwi",
+    "pear",
+    "apple",
+  ])
+}
+
+// byLength(["b", "a"])
+pub fn sameLength() -> Result(Unit, String) {
+  test::equal(wordSort::byLength(["b", "a"]), ["a", "b"])
+}
+
+// byLength([])
+pub fn empty() -> Result(Unit, String) {
+  test::equal(wordSort::byLength([]), [])
+}
+
+// byLength(["only"])
+pub fn single() -> Result(Unit, String) {
+  test::equal(wordSort::byLength(["only"]), ["only"])
+}
+
+// byLength(["bb", "a", "bb", "c"])
+pub fn hiddenRepeated() -> Result(Unit, String) {
+  test::equal(wordSort::byLength(["bb", "a", "bb", "c"]), ["a", "c", "bb", "bb"])
+}
+
+// byLength(["ccc", "bb", "a"])
+pub fn hiddenBackwards() -> Result(Unit, String) {
+  test::equal(wordSort::byLength(["ccc", "bb", "a"]), ["a", "bb", "ccc"])
+}
+
+// byLength(["zoo", "ant", "bee", "at", "by"])
+pub fn hiddenTies() -> Result(Unit, String) {
+  test::equal(wordSort::byLength(["zoo", "ant", "bee", "at", "by"]), [
+    "at",
+    "by",
+    "ant",
+    "bee",
+    "zoo",
+  ])
+}

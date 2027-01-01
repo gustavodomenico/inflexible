@@ -1,0 +1,31 @@
+import digits
+
+// total(1234)
+pub fn fourDigits() -> Result(Unit, String) {
+  test::equal(digits::total(1234), 10)
+}
+
+// total(-905)
+pub fn negative() -> Result(Unit, String) {
+  test::equal(digits::total(-905), 14)
+}
+
+// total(0)
+pub fn zero() -> Result(Unit, String) {
+  test::equal(digits::total(0), 0)
+}
+
+// total(7)
+pub fn hiddenOneDigit() -> Result(Unit, String) {
+  test::equal(digits::total(7), 7)
+}
+
+// total(1000)
+pub fn hiddenZerosInside() -> Result(Unit, String) {
+  test::equal(digits::total(1000), 1)
+}
+
+// total(99_999_999_999_999_999_999)
+pub fn hiddenBeyondSixtyFourBits() -> Result(Unit, String) {
+  test::equal(digits::total(99_999_999_999_999_999_999), 180)
+}

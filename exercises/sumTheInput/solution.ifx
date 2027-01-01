@@ -1,0 +1,20 @@
+pub fn sumInput(console: Console) -> Unit {
+  let lines = readLines(console, [])
+  let total = lines.fold(0, fn(sum, line) { sum + line.toInt().toOption().withDefault(0) })
+  lines.each(fn(line) { complain(console, line) })
+  console.print("total: {total}")
+}
+
+fn readLines(console: Console, lines: List(String)) -> List(String) {
+  match console.readLine() {
+    Some(line) -> readLines(console, lines.append([line]))
+    None -> lines
+  }
+}
+
+fn complain(console: Console, line: String) -> Unit {
+  match line.toInt() {
+    Ok(_) -> Unit
+    Err(_) -> console.printError("skipped: {line}")
+  }
+}
