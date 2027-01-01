@@ -3,84 +3,47 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: network/httpRequests/main.ifx
 ---
 import todo @1:1-1:12
-pub fn main(console: Console, net: Net) -> Unit @3:1-16:2
-  block @3:49-16:2
-    let request @4:3-9:4
-      constructor httpRequest::HttpRequest @4:17-9:4
-        field method @5:5-5:28
-          constructor httpMethod::Get @5:13-5:28
-        field url @6:5-6:56
-          string @6:10-6:56
-            text "https://jsonplaceholder.typicode.com/todos/1"
-        field headers @7:5-7:70
-          list @7:14-7:70
-            constructor entry::Entry @7:15-7:69
-              field key @7:28-7:41
-                string @7:33-7:41
-                  text "Accept"
-              field value @7:43-7:68
-                string @7:50-7:68
-                  text "application/json"
-        field body @8:5-8:13
-          string @8:11-8:13
-    call @10:3-10:38
-      field .print @10:3-10:16
-        name console @10:3-10:10
-      string @10:17-10:37
+pub fn main(console: Console, net: Net) -> Unit @3:1-9:2
+  block @3:49-9:2
+    call @4:3-4:38
+      field .print @4:3-4:16
+        name console @4:3-4:10
+      string @4:17-4:37
         text "asking for to-do 1"
-    match @11:3-15:4
-      call @11:9-11:26
-        field .send @11:9-11:17
-          name net @11:9-11:12
-        name request @11:18-11:25
-      arm Ok(response) -> @12:5-12:46
-        call @12:21-12:46
-          name report @12:21-12:27
-          name console @12:28-12:35
-          name response @12:37-12:45
-      arm Err(problem) -> @14:5-14:63
-        call @14:21-14:63
-          field .printError @14:21-14:39
-            name console @14:21-14:28
-          string @14:40-14:62
-            text "no answer: "
-            name problem @14:53-14:60
-fn report(console: Console, response: HttpResponse) -> Unit @19:1-24:2
-  doc "An answer came, with any status: a 404 or a 500 is an answer too."
-  block @19:61-24:2
-    match @20:3-23:4
-      call @20:9-20:41
-        name todo::fromHttpResponse @20:9-20:31
-        name response @20:32-20:40
-      arm Ok(item) -> @21:5-21:79
-        call @21:17-21:79
-          field .print @21:17-21:30
-            name console @21:17-21:24
-          string @21:31-21:78
+    match @5:3-8:4
+      call @5:9-5:28
+        name todo::fetch @5:9-5:20
+        name net @5:21-5:24
+        int 1 @5:26-5:27
+      arm Ok(item) -> @6:5-6:79
+        call @6:17-6:79
+          field .print @6:17-6:30
+            name console @6:17-6:24
+          string @6:31-6:78
             text "to-do "
-            field .id @21:39-21:46
-              name item @21:39-21:43
+            field .id @6:39-6:46
+              name item @6:39-6:43
             text ": "
-            field .title @21:50-21:60
-              name item @21:50-21:54
+            field .title @6:50-6:60
+              name item @6:50-6:54
             text " ("
-            call @21:64-21:75
-              name state @21:64-21:69
-              name item @21:70-21:74
+            call @6:64-6:75
+              name state @6:64-6:69
+              name item @6:70-6:74
             text ")"
-      arm Err(problem) -> @22:5-22:48
-        call @22:21-22:48
-          field .printError @22:21-22:39
-            name console @22:21-22:28
-          name problem @22:40-22:47
-fn state(item: Todo) -> String @26:1-31:2
-  block @26:32-31:2
-    match @27:3-30:4
-      field .completed @27:9-27:23
-        name item @27:9-27:13
-      arm True -> @28:5-28:19
-        string @28:13-28:19
+      arm Err(problem) -> @7:5-7:48
+        call @7:21-7:48
+          field .printError @7:21-7:39
+            name console @7:21-7:28
+          name problem @7:40-7:47
+fn state(item: Todo) -> String @11:1-16:2
+  block @11:32-16:2
+    match @12:3-15:4
+      field .completed @12:9-12:23
+        name item @12:9-12:13
+      arm True -> @13:5-13:19
+        string @13:13-13:19
           text "done"
-      arm False -> @29:5-29:24
-        string @29:14-29:24
+      arm False -> @14:5-14:24
+        string @14:14-14:24
           text "not done"

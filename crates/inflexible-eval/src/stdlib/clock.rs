@@ -1,9 +1,11 @@
 //! `clock`: the methods of `Clock`, the current instant and time zone, read from the
 //! [`Host`](crate::host::Host) (decisions 0017 and 0027, SPEC 13.2). The CLI reads the system's
-//! clock, the playground the browser's, and tests a fixed one.
+//! clock and the playground the browser's; a test builds its own with `test::clock`
+//! (decision 0032).
 
 use super::capability::expect;
 use super::{instant, method, take, zone};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -22,12 +24,18 @@ pub static MODULE: NativeModule = NativeModule {
 fn now(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [clock] = take(args)?;
     expect(&clock, "Clock")?;
+    if let Some(id) = fake_id(&clock) {
+        return Ok(ctx.fakes().clock_of(id)?.0);
+    }
     instant::make(ctx.host().now())
 }
 
 fn zone(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [clock] = take(args)?;
     expect(&clock, "Clock")?;
+    if let Some(id) = fake_id(&clock) {
+        return Ok(ctx.fakes().clock_of(id)?.1);
+    }
     Ok(zone::named_or_utc(&ctx.host().zone()))
 }
 

@@ -3,6 +3,7 @@
 
 use super::capability::expect;
 use super::{http_request, http_response, method, take};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -25,6 +26,9 @@ fn send(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     // The same mistakes give the same `Err` on every host, tests and the playground included.
     if let Some(problem) = request.problem() {
         return Ok(Value::err(Value::string(request.failure(problem))));
+    }
+    if let Some(id) = fake_id(&net) {
+        return ctx.fakes().net_of(id)?.send(&request);
     }
     Ok(match ctx.host().send_http(&request) {
         Ok(response) => Value::ok(http_response::make(response)),

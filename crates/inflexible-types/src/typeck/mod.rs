@@ -29,7 +29,7 @@ mod ty;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use inflexible_syntax::ast::{FnDecl, TypeExpr, TypeExprKind};
+use inflexible_syntax::ast::{FnDecl, Param, TypeExpr, TypeExprKind};
 use inflexible_syntax::{Diagnostic, Span};
 
 use crate::ir::{ConstantDef, CtorId, Decoder, FunctionDef, FunctionId, NativeId};
@@ -555,10 +555,11 @@ enum Entry {
     Test,
 }
 
-/// `main` and tests take the capabilities they use, each at most once, in the order of
+/// `main` takes the capabilities it uses, each at most once, in the order of
 /// [`stdlib::CAPABILITIES`] (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`), and
-/// nothing else; `main` returns `Unit` and a test `Result(Unit, String)` (SPEC 4.10, 12.2;
-/// decisions 0029, 0030 and 0031). The first problem is reported, with the signature that fixes
+/// nothing else; a test takes no parameters (it builds the capabilities it uses, decision 0032);
+/// `main` returns `Unit` and a test `Result(Unit, String)` (SPEC 4.10, 12.2; decisions 0029,
+/// 0030, 0031 and 0032). The first problem is reported, with the signature that fixes
 /// every problem of the declaration.
 fn entry_signature(
     env: &Env,
@@ -578,6 +579,11 @@ fn entry_signature(
     };
     let names = stdlib::CAPABILITIES;
     let order_text = stdlib::CAPABILITY_ORDER;
+    if entry == Entry::Test
+        && let Some((param, ty)) = decl.params.iter().zip(params).next()
+    {
+        return Some(test_parameter(decl, param, order(ty)));
+    }
     let subject = match entry {
         Entry::Main => "`main`".to_string(),
         Entry::Test => format!("the test `{}`", decl.name.name),
@@ -699,6 +705,44 @@ fn entry_signature(
         );
     }
     None
+}
+
+/// The error for a test that has a parameter: a test takes none (decision 0032), and one that
+/// asks for a capability is told which function of the `test` module builds it.
+fn test_parameter(decl: &FnDecl, param: &Param, capability: Option<usize>) -> Diagnostic {
+    let test = &decl.name.name;
+    match capability {
+        Some(index) => {
+            let name = stdlib::CAPABILITIES[index];
+            let builder = match name {
+                "Console" => "test::console([])",
+                "Files" => "test::files([])",
+                "Env" => "test::env([], [])",
+                "Clock" => "test::clock(now, zone)",
+                "Random" => "test::random([], [])",
+                "Process" => "test::process([])",
+                _ => "test::net([])",
+            };
+            Diagnostic::new(
+                format!("the test `{test}` asks for the capability `{name}` as a parameter"),
+                param.ty.span,
+            )
+            .with_label("a test takes no parameters")
+            .with_help(format!(
+                "a test builds the capabilities it uses: write `let {} = {builder}` in the body and write `pub fn {test}() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call",
+                param.name.name
+            ))
+        }
+        None => Diagnostic::new(
+            format!("the test `{test}` takes a parameter, but a test takes none"),
+            param.ty.span,
+        )
+        .with_label(format!("`{}`", type_text(&param.ty)))
+        .with_help(format!(
+            "write `pub fn {test}() -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper that the tests call; the type here is `{}`",
+            type_text(&param.ty)
+        )),
+    }
 }
 
 /// Whether a type is written as the single name `name`, with no arguments.

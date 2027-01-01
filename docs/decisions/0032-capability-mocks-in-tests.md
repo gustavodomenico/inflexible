@@ -133,10 +133,10 @@ pub fn reportsAnErrorStatus() -> Result(Unit, String) {
   test::equal(weather::describe(net, "Lisbon"), Err("the weather service answered 503"))
 }
 
-pub fn passesOnAFailedConnection() -> Result(Unit, String) {
-  let failure = Err("cannot send GET https://api.example.com/weather?city=Lisbon: timeout")
-  let net = test::net([entry::Entry(key: forecastRequest("Lisbon"), value: failure)])
-  test::equal(weather::describe(net, "Lisbon"), failure)
+pub fn passesOnFailedConnection() -> Result(Unit, String) {
+  let problem = "cannot send GET https://api.example.com/weather?city=Lisbon: timeout"
+  let net = test::net([entry::Entry(key: forecastRequest("Lisbon"), value: Err(problem))])
+  test::equal(weather::describe(net, "Lisbon"), Err(problem))
 }
 ```
 

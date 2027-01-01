@@ -1,0 +1,12 @@
+pub fn greet(console: Console) -> Unit {
+  match console.readLine() {
+    Some(name) -> console.print("hello, {name}")
+    None -> console.printError("no name given")
+  }
+}
+
+pub fn status(net: Net, url: String) -> Result(Int, String) {
+  let request = httpRequest::HttpRequest(method: httpMethod::Get, url: url, headers: [], body: "")
+  let response = net.send(request)?
+  Ok(response.status)
+}

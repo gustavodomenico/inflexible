@@ -1,0 +1,17 @@
+pub fn describe(net: Net, city: String) -> Result(String, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://api.example.com/weather?city={city}",
+    headers: [],
+    body: "",
+  )
+  let response = net.send(request)?
+  match response.status {
+    200 -> Ok(response.body)
+    status -> Err("the weather service answered {status}")
+  }
+}
+
+pub fn total(console: Console, numbers: List(Int)) -> Unit {
+  console.print("total: {numbers.fold(0, fn(sum, n) { sum + n })}")
+}

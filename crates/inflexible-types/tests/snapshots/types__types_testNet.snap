@@ -1,9 +1,0 @@
----
-source: crates/inflexible-types/tests/types.rs
-description: testNet
----
-tests/mainTest.ifx:13:42: `Random` comes before `Net` in the parameters of the test `netBeforeRandom`
-   | pub fn netBeforeRandom(net: Net, random: Random) -> Result(Unit, String) {
-   |                                          ^^^^^^ out of order
-   = at 13:29: `Net` is here
-   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`: write `pub fn netBeforeRandom(random: Random, net: Net) -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper

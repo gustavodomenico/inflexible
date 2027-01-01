@@ -5,6 +5,7 @@
 //! [`NativeFunction::function`], passing a [`Context`] so higher-order functions (`list::map`)
 //! can call back into the program.
 
+use crate::fake::Fakes;
 use crate::fatal::Fatal;
 use crate::host::Host;
 use crate::value::Value;
@@ -15,6 +16,8 @@ pub trait Context {
     fn call(&mut self, function: &Value, args: Vec<Value>) -> Result<Value, Fatal>;
     /// The outside world: output, input, files, environment.
     fn host(&mut self) -> &mut dyn Host;
+    /// The state of the fake capabilities that the running test made (decision 0032).
+    fn fakes(&mut self) -> &mut Fakes;
 
     /// Calls a top-level function of the program, by its index in the program's function table
     /// (`decode` calls the conversion `fromJson` of another module, decision 0024).

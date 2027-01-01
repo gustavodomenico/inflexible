@@ -1,0 +1,5 @@
+pub fn status(net: Net, url: String) -> Result(Int, String) {
+  let request = httpRequest::HttpRequest(method: httpMethod::Get, url: url, headers: [], body: "")
+  let response = net.send(request)?
+  Ok(response.status)
+}

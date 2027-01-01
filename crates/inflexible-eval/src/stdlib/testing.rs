@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use imbl::Vector;
 
+use crate::fake::Fakes;
 use crate::fatal::Fatal;
 use crate::host::{BufferedHost, Host};
 use crate::native::{Context, NativeFunction, NativeModule};
@@ -15,6 +16,7 @@ use crate::value::{Function, Value};
 #[derive(Default)]
 pub struct TestContext {
     pub host: BufferedHost,
+    pub fakes: Fakes,
 }
 
 impl Context for TestContext {
@@ -38,6 +40,10 @@ impl Context for TestContext {
 
     fn host(&mut self) -> &mut dyn Host {
         &mut self.host
+    }
+
+    fn fakes(&mut self) -> &mut Fakes {
+        &mut self.fakes
     }
 }
 

@@ -2,9 +2,10 @@
 //!
 //! The interpreter never touches stdout, stderr, files, environment variables, the clock, random
 //! numbers, other programs, the exit code or the network directly: it asks the host. The CLI uses
-//! [`SystemHost`]; tests use [`BufferedHost`], which collects the output in memory, has no file
+//! [`SystemHost`]; [`BufferedHost`] collects the output in memory, has no file
 //! system, a clock that never moves and a generator with a fixed seed, runs no programs and sends
-//! no requests.
+//! no requests. A test never reaches any host: it builds fake capabilities (decision 0032), whose
+//! state lives in the interpreter.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
@@ -212,8 +213,9 @@ fn read_line_from(input: &mut impl BufRead) -> Option<String> {
 
 /// An in-memory host: output is collected, input comes from a list of lines, files live in a
 /// map, the clock always reads [`FIXED_NOW`] in [`FIXED_ZONE`], random numbers come from
-/// [`FIXED_SEED`], no other program can be run and no request can be sent. Used by tests and, with the browser's clock
-/// and a seed from the browser, by the playground.
+/// [`FIXED_SEED`], no other program can be run and no request can be sent. Used to run the
+/// examples' `main` in tests and, with the browser's clock and a seed from the browser, by the
+/// playground; a test runner passes it too, but a test's fake capabilities never call it.
 #[derive(Debug)]
 pub struct BufferedHost {
     /// Every line printed with `console.print`, each followed by `\n`.

@@ -1,0 +1,58 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: testing/fakes/weather.ifx
+---
+pub fn describe(net: Net, city: String) -> Result(String, String) @2:1-14:2
+  doc "Asks a weather service for the forecast of a city."
+  block @2:67-14:2
+    let request @3:3-8:4
+      constructor httpRequest::HttpRequest @3:17-8:4
+        field method @4:5-4:28
+          constructor httpMethod::Get @4:13-4:28
+        field url @5:5-5:55
+          string @5:10-5:55
+            text "https://api.example.com/weather?city="
+            name city @5:49-5:53
+        field headers @6:5-6:16
+          list @6:14-6:16
+        field body @7:5-7:13
+          string @7:11-7:13
+    let response @9:3-9:36
+      try ? @9:18-9:36
+        call @9:18-9:35
+          field .send @9:18-9:26
+            name net @9:18-9:21
+          name request @9:27-9:34
+    match @10:3-13:4
+      field .status @10:9-10:24
+        name response @10:9-10:17
+      arm 200 -> @11:5-11:29
+        constructor Ok @11:12-11:29
+          field .body @11:15-11:28
+            name response @11:15-11:23
+      arm status -> @12:5-12:59
+        constructor Err @12:15-12:59
+          string @12:19-12:58
+            text "the weather service answered "
+            name status @12:50-12:56
+pub fn report(console: Console, net: Net, city: String) -> Unit @17:1-22:2
+  doc "Prints the forecast, or the reason there is none."
+  block @17:65-22:2
+    match @18:3-21:4
+      call @18:9-18:28
+        name describe @18:9-18:17
+        name net @18:18-18:21
+        name city @18:23-18:27
+      arm Ok(forecast) -> @19:5-19:56
+        call @19:21-19:56
+          field .print @19:21-19:34
+            name console @19:21-19:28
+          string @19:35-19:55
+            name city @19:37-19:41
+            text ": "
+            name forecast @19:45-19:53
+      arm Err(reason) -> @20:5-20:46
+        call @20:20-20:46
+          field .printError @20:20-20:38
+            name console @20:20-20:27
+          name reason @20:39-20:45

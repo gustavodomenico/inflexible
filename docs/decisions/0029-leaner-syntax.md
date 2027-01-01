@@ -2,7 +2,9 @@
 
 - Status: accepted; extended by [0030](0030-command-line-essentials.md) (two more capabilities,
   `Random` and `Process`, at the end of the order `main` and tests take them in) and by
-  [0031](0031-network-and-http-client.md) (`Net`, after them)
+  [0031](0031-network-and-http-client.md) (`Net`, after them); replaced in part by
+  [0032](0032-capability-mocks-in-tests.md) (a test no longer asks for capabilities as
+  parameters and gets test versions of them: it builds fakes)
 - Date: 2027-01-01
 - Replaces in part: [0002](0002-functional-static-immutable.md) and
   [0007](0007-modules-are-files.md) (values built and copied only inside their module),

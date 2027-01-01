@@ -1,0 +1,40 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: testCapabilityParameters
+---
+tests/mainTest.ifx:1:32: the test `asksForConsole` asks for the capability `Console` as a parameter
+   | pub fn asksForConsole(console: Console) -> Result(Unit, String) {
+   |                                ^^^^^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let console = test::console([])` in the body and write `pub fn asksForConsole() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:5:28: the test `asksForFiles` asks for the capability `Files` as a parameter
+   | pub fn asksForFiles(files: Files) -> Result(Unit, String) {
+   |                            ^^^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let files = test::files([])` in the body and write `pub fn asksForFiles() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:9:24: the test `asksForEnv` asks for the capability `Env` as a parameter
+   | pub fn asksForEnv(env: Env) -> Result(Unit, String) {
+   |                        ^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let env = test::env([], [])` in the body and write `pub fn asksForEnv() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:13:28: the test `asksForClock` asks for the capability `Clock` as a parameter
+   | pub fn asksForClock(clock: Clock) -> Result(Unit, String) {
+   |                            ^^^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let clock = test::clock(now, zone)` in the body and write `pub fn asksForClock() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:17:30: the test `asksForRandom` asks for the capability `Random` as a parameter
+   | pub fn asksForRandom(random: Random) -> Result(Unit, String) {
+   |                              ^^^^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let random = test::random([], [])` in the body and write `pub fn asksForRandom() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:21:32: the test `asksForProcess` asks for the capability `Process` as a parameter
+   | pub fn asksForProcess(process: Process) -> Result(Unit, String) {
+   |                                ^^^^^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let process = test::process([])` in the body and write `pub fn asksForProcess() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:26:24: the test `asksForNet` asks for the capability `Net` as a parameter
+   | pub fn asksForNet(net: Net) -> Result(Unit, String) {
+   |                        ^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let net = test::net([])` in the body and write `pub fn asksForNet() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call
+tests/mainTest.ifx:30:22: the test `takesAnInt` takes a parameter, but a test takes none
+   | pub fn takesAnInt(n: Int) -> Result(Unit, String) {
+   |                      ^^^ `Int`
+   = help: write `pub fn takesAnInt() -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper that the tests call; the type here is `Int`
+tests/mainTest.ifx:34:28: the test `asksForTwo` asks for the capability `Console` as a parameter
+   | pub fn asksForTwo(console: Console, clock: Clock) -> Result(Unit, String) {
+   |                            ^^^^^^^ a test takes no parameters
+   = help: a test builds the capabilities it uses: write `let console = test::console([])` in the body and write `pub fn asksForTwo() -> Result(Unit, String)` (decision 0032, SPEC 12.2), or remove `pub` if it is a helper that the tests call

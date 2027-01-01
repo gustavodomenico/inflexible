@@ -3,6 +3,7 @@
 
 use super::capability::expect;
 use super::{method, take};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -21,7 +22,10 @@ pub static MODULE: NativeModule = NativeModule {
 fn args(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [env] = take(args)?;
     expect(&env, "Env")?;
-    let arguments = ctx.host().args();
+    let arguments = match fake_id(&env) {
+        Some(id) => ctx.fakes().env_of(id)?.args().to_vec(),
+        None => ctx.host().args(),
+    };
     Ok(Value::List(
         arguments.into_iter().map(Value::string).collect(),
     ))
@@ -30,7 +34,11 @@ fn args(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 fn variable(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [env, name] = take(args)?;
     expect(&env, "Env")?;
-    let value = ctx.host().variable(name.as_str()?);
+    let name = name.as_str()?;
+    let value = match fake_id(&env) {
+        Some(id) => ctx.fakes().env_of(id)?.variable(name).cloned(),
+        None => ctx.host().variable(name),
+    };
     Ok(Value::option(value.map(Value::string)))
 }
 

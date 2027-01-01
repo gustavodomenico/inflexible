@@ -1,0 +1,6 @@
+import weather
+
+pub fn main(console: Console, net: Net) -> Unit {
+  console.print("asking for the weather in Lisbon")
+  weather::report(console, net, "Lisbon")
+}

@@ -10,22 +10,60 @@ pub fn fromJson(j: Json) -> Result(Todo, String) @6:1-8:2
     call @7:3-7:13
       field .decode @7:3-7:11
         name j @7:3-7:4
-pub fn fromHttpResponse(response: HttpResponse) -> Result(Todo, String) @11:1-16:2
-  doc "Reads the to-do in the answer of the server: only a 200 has one."
-  block @11:73-16:2
-    match @12:3-15:4
-      field .status @12:9-12:24
-        name response @12:9-12:17
-      arm 200 -> @13:5-13:49
-        call @13:12-13:49
-          name fromJson @13:12-13:20
-          try ? @13:21-13:48
-            call @13:21-13:47
-              name json::parse @13:21-13:32
-              field .body @13:33-13:46
-                name response @13:33-13:41
-      arm status -> @14:5-14:50
-        constructor Err @14:15-14:50
-          string @14:19-14:49
+pub fn fetch(net: Net, id: Int) -> Result(Todo, String) @11:1-21:2
+  doc "Asks the server for a to-do."
+  block @11:57-21:2
+    let request @12:3-17:4
+      constructor httpRequest::HttpRequest @12:17-17:4
+        field method @13:5-13:28
+          constructor httpMethod::Get @13:13-13:28
+        field url @14:5-14:59
+          string @14:10-14:59
+            text "https://jsonplaceholder.typicode.com/todos/"
+            name id @14:55-14:57
+        field headers @15:5-15:70
+          list @15:14-15:70
+            constructor entry::Entry @15:15-15:69
+              field key @15:28-15:41
+                string @15:33-15:41
+                  text "Accept"
+              field value @15:43-15:68
+                string @15:50-15:68
+                  text "application/json"
+        field body @16:5-16:13
+          string @16:11-16:13
+    let response @19:3-19:85
+      try ? @19:18-19:85
+        call @19:18-19:84
+          field .mapError @19:18-19:44
+            call @19:18-19:35
+              field .send @19:18-19:26
+                name net @19:18-19:21
+              name request @19:27-19:34
+          lambda(problem) @19:45-19:83
+            block @19:57-19:83
+              string @19:59-19:81
+                text "no answer: "
+                name problem @19:72-19:79
+    call @20:3-20:29
+      name fromHttpResponse @20:3-20:19
+      name response @20:20-20:28
+pub fn fromHttpResponse(response: HttpResponse) -> Result(Todo, String) @25:1-30:2
+  doc "Reads the to-do in the answer of the server: only a 200 has one. A 404 or a 500 is an\nanswer too."
+  block @25:73-30:2
+    match @26:3-29:4
+      field .status @26:9-26:24
+        name response @26:9-26:17
+      arm 200 -> @27:5-27:49
+        call @27:12-27:49
+          name fromJson @27:12-27:20
+          try ? @27:21-27:48
+            call @27:21-27:47
+              name json::parse @27:21-27:32
+              field .body @27:33-27:46
+                name response @27:33-27:41
+      arm status -> @28:5-28:50
+        constructor Err @28:15-28:50
+          string @28:19-28:49
             text "the server answered "
-            name status @14:41-14:47
+            name status @28:41-28:47

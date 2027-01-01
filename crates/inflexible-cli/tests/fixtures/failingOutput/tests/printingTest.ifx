@@ -1,6 +1,0 @@
-pub fn showsWhatItPrinted(console: Console) -> Result(Unit, String) {
-  console.print("first line")
-  console.printError("a warning")
-  console.print("second line")
-  test::equal(1 + 1, 3)
-}

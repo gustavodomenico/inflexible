@@ -1,10 +1,12 @@
 //! `random`: the methods of `Random`, pseudo-random numbers from the generator of the
 //! [`Host`](crate::host::Host) (decision 0030, SPEC 13.2). The CLI seeds it from the operating
-//! system; tests and the examples use a fixed seed, so their results never change; the
-//! playground uses a seed from the browser.
+//! system; the examples use a fixed seed, so their results never change; the
+//! playground uses a seed from the browser; a test builds its own with `test::random`
+//! (decision 0032).
 
 use super::capability::expect;
 use super::{method, take};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -26,11 +28,22 @@ fn int(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [random, start, end] = take(args)?;
     expect(&random, "Random")?;
     let (start, end) = (start.as_int()?, end.as_int()?);
-    match ctx.host().random().int(start, end) {
-        Some(n) => Ok(Value::int(n)),
-        None => Err(Fatal::new(format!(
+    let empty = || {
+        Fatal::new(format!(
             "empty range: random.int({start}, {end}) has no numbers; the end must be greater than the start"
-        ))),
+        ))
+    };
+    if end <= start {
+        return Err(empty());
+    }
+    match fake_id(&random) {
+        Some(id) => Ok(Value::int(ctx.fakes().random_of(id)?.int(start, end)?)),
+        None => ctx
+            .host()
+            .random()
+            .int(start, end)
+            .map(Value::int)
+            .ok_or_else(empty),
     }
 }
 
@@ -38,7 +51,10 @@ fn int(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 fn float(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [random] = take(args)?;
     expect(&random, "Random")?;
-    Ok(Value::Float(ctx.host().random().float()))
+    match fake_id(&random) {
+        Some(id) => Ok(Value::Float(ctx.fakes().random_of(id)?.float()?)),
+        None => Ok(Value::Float(ctx.host().random().float())),
+    }
 }
 
 #[cfg(test)]

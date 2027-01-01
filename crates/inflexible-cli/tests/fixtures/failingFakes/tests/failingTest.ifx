@@ -1,0 +1,49 @@
+import app
+
+fn getRequest(url: String) -> HttpRequest {
+  httpRequest::HttpRequest(method: httpMethod::Get, url: url, headers: [], body: "")
+}
+
+fn okResponse() -> HttpResponse {
+  httpResponse::HttpResponse(status: 200, headers: [], body: "")
+}
+
+pub fn unexpectedRequest() -> Result(Unit, String) {
+  let net = test::net([
+    entry::Entry(key: getRequest("https://example.com/a"), value: Ok(okResponse())),
+  ])
+  test::equal(app::status(net, "https://example.com/b"), Ok(200))
+}
+
+pub fn unusedExchange() -> Result(Unit, String) {
+  let net = test::net([
+    entry::Entry(key: getRequest("https://example.com/a"), value: Ok(okResponse())),
+    entry::Entry(key: getRequest("https://example.com/b"), value: Ok(okResponse())),
+  ])
+  test::equal(app::status(net, "https://example.com/a"), Ok(200))
+}
+
+pub fn failedTestKeepsItsOwnMessage() -> Result(Unit, String) {
+  let net = test::net([
+    entry::Entry(key: getRequest("https://example.com/a"), value: Ok(okResponse())),
+  ])
+  test::equal(app::status(net, "https://example.com/a"), Ok(404))
+}
+
+pub fn randomRunsOut() -> Result(Unit, String) {
+  let random = test::random([3], [])
+  test::equal([random.int(1, 7), random.int(1, 7)], [3, 3])
+}
+
+pub fn randomOutOfRange() -> Result(Unit, String) {
+  let random = test::random([9], [])
+  test::equal(random.int(1, 7), 9)
+}
+
+pub fn duplicatePath() -> Result(Unit, String) {
+  let files = test::files([
+    entry::Entry(key: "a.txt", value: "1"),
+    entry::Entry(key: "a.txt", value: "2"),
+  ])
+  test::equal(files.read("a.txt"), Ok("1"))
+}

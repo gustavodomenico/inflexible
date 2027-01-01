@@ -506,7 +506,13 @@ fn fatal_text(program: &Program, fatal: &Fatal) -> String {
             source.name()
         ))
     });
-    format!("fatal error: {}{}", fatal.message, at.unwrap_or_default())
+    // The location goes after the first line of the message: a fake's message lists what was
+    // configured on the lines below (decision 0032).
+    let (first, rest) = match fatal.message.split_once('\n') {
+        Some((first, rest)) => (first, format!("\n{rest}")),
+        None => (fatal.message.as_str(), String::new()),
+    };
+    format!("fatal error: {first}{}{rest}", at.unwrap_or_default())
 }
 
 fn compile_error(entry: &str, errors: &[FileErrors]) -> RunResult {

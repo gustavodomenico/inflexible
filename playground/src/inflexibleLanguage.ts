@@ -154,7 +154,22 @@ const STDLIB: Record<string, StdlibModule> = {
     functions: ["load"],
     methods: ["decode", "field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
   },
-  test: { functions: ["equal"], methods: [] },
+  test: {
+    functions: [
+      "equal",
+      "console",
+      "files",
+      "env",
+      "clock",
+      "random",
+      "process",
+      "net",
+      "output",
+      "errorOutput",
+      "exitCode",
+    ],
+    methods: [],
+  },
 };
 
 /** Every stdlib method name, with the modules that define it (for `value.` completion). */

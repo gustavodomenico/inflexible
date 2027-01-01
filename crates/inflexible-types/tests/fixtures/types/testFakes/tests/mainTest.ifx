@@ -1,0 +1,35 @@
+pub fn buildersHaveTypes() -> Result(Unit, String) {
+  let console = test::console([])
+  let files = test::files([entry::Entry(key: "a.txt", value: "hi")])
+  let env = test::env(["--verbose"], [])
+  let clock = test::clock(instant::fromString("2024-01-01T00:00:00Z")?, zone::utc)
+  let random = test::random([1], [0.5])
+  let process = test::process([])
+  let net = test::net([])
+  test::equal(files.read("a.txt"), Ok("hi"))?
+  test::equal([test::output(console), test::errorOutput(console)], [
+    env.args(),
+    [clock.now().toString(), random.int(1, 2).toString()],
+  ])?
+  test::equal(test::exitCode(process), None)?
+  test::equal(
+    net.send(
+      httpRequest::HttpRequest(method: httpMethod::Get, url: "", headers: [], body: ""),
+    ).toOption(),
+    None,
+  )
+}
+
+pub fn wrongArguments() -> Result(Unit, String) {
+  let console = test::console("one line")
+  let files = test::files([entry::Entry(key: "a.txt", value: 1)])
+  let env = test::env([])
+  let random = test::random([1.5], [])
+  let process = test::process([entry::Entry(key: "git status", value: Ok("clean"))])
+  let net = test::net([entry::Entry(key: "https://example.com", value: Err("no"))])
+  test::equal(test::output(files), test::exitCode(console))
+}
+
+pub fn aFakeIsNotData() -> Result(Unit, String) {
+  test::equal(json::serialize(test::console([])), "")
+}

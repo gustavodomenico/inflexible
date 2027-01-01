@@ -107,7 +107,8 @@
       "id": "testing",
       "title": "Tests",
       "examples": [
-        { "id": "unitTests", "title": "Unit tests" }
+        { "id": "unitTests", "title": "Unit tests" },
+        { "id": "fakes", "title": "Fakes" }
       ]
     }
   ]

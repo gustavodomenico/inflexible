@@ -5,9 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use inflexible_eval::{
-    self as eval, FIXED_NOW, FIXED_SEED, FIXED_ZONE, Fatal, FileErrors, Generator, Host,
-    HttpRequest, HttpResponse, ProcessOutput, Program, RunOptions, SourceProvider, SystemHost,
-    Timestamp, Value,
+    self as eval, BufferedHost, Fatal, FileErrors, Program, RunOptions, SourceProvider, SystemHost,
+    Value,
 };
 use inflexible_syntax::{FILE_EXTENSION, SourceFile};
 
@@ -228,83 +227,6 @@ enum Outcome {
     Fail(String),
 }
 
-/// A host for tests: output and error output are captured (and shown only when the test
-/// fails), there is no input, files and environment variables are the real ones, the clock is
-/// fixed at 2000-01-01T00:00:00Z in UTC and random numbers come from a fixed seed, so no test
-/// depends on when or where it runs (decisions 0017 and 0030). Other programs cannot be run, no
-/// request reaches the network (decision 0031), and the exit code a test sets is ignored.
-struct TestHost {
-    output: String,
-    errors: String,
-    system: SystemHost,
-    random: Generator,
-}
-
-impl Default for TestHost {
-    fn default() -> Self {
-        Self {
-            output: String::new(),
-            errors: String::new(),
-            system: SystemHost::default(),
-            random: Generator::from_seed(FIXED_SEED),
-        }
-    }
-}
-
-impl Host for TestHost {
-    fn print(&mut self, text: &str) {
-        self.output.push_str(text);
-        self.output.push('\n');
-    }
-
-    fn print_error(&mut self, text: &str) {
-        self.errors.push_str(text);
-        self.errors.push('\n');
-    }
-
-    fn read_line(&mut self) -> Option<String> {
-        None
-    }
-
-    fn read_file(&mut self, path: &str) -> Result<String, String> {
-        self.system.read_file(path)
-    }
-
-    fn write_file(&mut self, path: &str, content: &str) -> Result<(), String> {
-        self.system.write_file(path, content)
-    }
-
-    fn args(&self) -> Vec<String> {
-        Vec::new()
-    }
-
-    fn variable(&self, name: &str) -> Option<String> {
-        self.system.variable(name)
-    }
-
-    fn now(&self) -> Timestamp {
-        FIXED_NOW
-    }
-
-    fn zone(&self) -> String {
-        FIXED_ZONE.to_string()
-    }
-
-    fn random(&mut self) -> &mut Generator {
-        &mut self.random
-    }
-
-    fn set_exit_code(&mut self, _code: u8) {}
-
-    fn run_process(&mut self, command: &str, _args: &[String]) -> Result<ProcessOutput, String> {
-        Err(eval::no_processes_in_tests(command))
-    }
-
-    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String> {
-        Err(eval::no_network_in_tests(request))
-    }
-}
-
 /// `inflexible test [project]`: runs every public function of every `.ifx` file under
 /// `<project>/tests/` (SPEC 12.2).
 pub fn test(project_folder: &str) -> ExitCode {
@@ -344,11 +266,11 @@ fn run_tests(project: &Project, entries: &[String]) -> u8 {
         };
         let module = eval::entry_module(&program);
         for name in eval::public_functions(&program, &module) {
-            let mut host = TestHost::default();
-            // A test takes the capabilities it asks for, as `main` does (SPEC 12.2).
-            let capabilities = eval::capabilities(&program, &module, &name);
-            let result =
-                eval::call_function(&program, &module, &name, capabilities, &mut host, &options);
+            // A test takes no parameters and builds the fake capabilities it uses, which touch
+            // neither the terminal, the disk nor the network, so the host has nothing to do
+            // (decision 0032).
+            let mut host = BufferedHost::default();
+            let result = eval::run_test(&program, &module, &name, &mut host, &options);
             match outcome(result, |fatal| describe_fatal(project, &program, fatal)) {
                 Outcome::Pass => {
                     passed += 1;
@@ -359,15 +281,6 @@ fn run_tests(project: &Project, entries: &[String]) -> u8 {
                     println!("FAIL {entry} {name}");
                     for line in reason.lines() {
                         println!("  {line}");
-                    }
-                    for (title, text) in [("output", &host.output), ("error output", &host.errors)]
-                    {
-                        if !text.is_empty() {
-                            println!("  {title}:");
-                            for line in text.lines() {
-                                println!("    {line}");
-                            }
-                        }
                     }
                 }
             }
@@ -404,7 +317,13 @@ fn is_unit(value: &Value) -> bool {
 
 /// A fatal error on one or two lines: the message, where it happened and the internal note.
 fn describe_fatal(project: &Project, program: &Program, fatal: &Fatal) -> String {
-    let mut text = format!("fatal error: {}", fatal.message);
+    // The location goes after the first line of the message: a fake's message lists what was
+    // configured on the lines below (decision 0032).
+    let (first, rest) = match fatal.message.split_once('\n') {
+        Some((first, rest)) => (first, Some(rest)),
+        None => (fatal.message.as_str(), None),
+    };
+    let mut text = format!("fatal error: {first}");
     if let Some((module, span)) = &fatal.location
         && let Some(source) = program.source(module)
     {
@@ -415,6 +334,10 @@ fn describe_fatal(project: &Project, program: &Program, fatal: &Fatal) -> String
             at.line,
             at.column
         ));
+    }
+    if let Some(rest) = rest {
+        text.push('\n');
+        text.push_str(rest);
     }
     let trace = trace_text(project, program, fatal, "\n");
     if !trace.is_empty() {

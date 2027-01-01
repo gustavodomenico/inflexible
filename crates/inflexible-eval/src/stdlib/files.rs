@@ -3,6 +3,7 @@
 
 use super::capability::expect;
 use super::{method, take};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -22,7 +23,17 @@ pub static MODULE: NativeModule = NativeModule {
 fn read(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [files, path] = take(args)?;
     expect(&files, "Files")?;
-    Ok(match ctx.host().read_file(path.as_str()?) {
+    let path = path.as_str()?;
+    let content = match fake_id(&files) {
+        Some(id) => ctx
+            .fakes()
+            .files_of(id)?
+            .get(path)
+            .cloned()
+            .ok_or_else(|| format!("cannot read {path}: file not found")),
+        None => ctx.host().read_file(path),
+    };
+    Ok(match content {
         Ok(content) => Value::ok(Value::string(content)),
         Err(message) => Value::err(Value::string(message)),
     })
@@ -32,12 +43,20 @@ fn read(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 fn write(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [files, path, content] = take(args)?;
     expect(&files, "Files")?;
-    Ok(
-        match ctx.host().write_file(path.as_str()?, content.as_str()?) {
-            Ok(()) => Value::ok(Value::unit()),
-            Err(message) => Value::err(Value::string(message)),
-        },
-    )
+    let (path, content) = (path.as_str()?, content.as_str()?);
+    let written = match fake_id(&files) {
+        Some(id) => {
+            ctx.fakes()
+                .files_of(id)?
+                .insert(path.to_string(), content.to_string());
+            Ok(())
+        }
+        None => ctx.host().write_file(path, content),
+    };
+    Ok(match written {
+        Ok(()) => Value::ok(Value::unit()),
+        Err(message) => Value::err(Value::string(message)),
+    })
 }
 
 #[cfg(test)]

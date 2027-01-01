@@ -1,0 +1,171 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: testing/fakes/weather.ifx
+---
+  1:1   Comment("Asks a weather service for the forecast of a city.")
+  1:54  Newline { blank_line_after: false }
+  2:1   Pub
+  2:5   Fn
+  2:8   LowerIdent("describe")
+  2:16  LeftParen
+  2:17  LowerIdent("net")
+  2:20  Colon
+  2:22  UpperIdent("Net")
+  2:25  Comma
+  2:27  LowerIdent("city")
+  2:31  Colon
+  2:33  UpperIdent("String")
+  2:39  RightParen
+  2:41  Arrow
+  2:44  UpperIdent("Result")
+  2:50  LeftParen
+  2:51  UpperIdent("String")
+  2:57  Comma
+  2:59  UpperIdent("String")
+  2:65  RightParen
+  2:67  LeftBrace
+  2:68  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("request")
+  3:15  Equals
+  3:17  LowerIdent("httpRequest")
+  3:28  ColonColon
+  3:30  UpperIdent("HttpRequest")
+  3:41  LeftParen
+  4:5   LowerIdent("method")
+  4:11  Colon
+  4:13  LowerIdent("httpMethod")
+  4:23  ColonColon
+  4:25  UpperIdent("Get")
+  4:28  Comma
+  5:5   LowerIdent("url")
+  5:8   Colon
+  5:10  StringStart
+  5:11  StringText("https://api.example.com/weather?city=")
+  5:48  InterpolationStart
+  5:49  LowerIdent("city")
+  5:53  InterpolationEnd
+  5:54  StringEnd
+  5:55  Comma
+  6:5   LowerIdent("headers")
+  6:12  Colon
+  6:14  LeftBracket
+  6:15  RightBracket
+  6:16  Comma
+  7:5   LowerIdent("body")
+  7:9   Colon
+  7:11  StringStart
+  7:12  StringEnd
+  7:13  Comma
+  8:3   RightParen
+  8:4   Newline { blank_line_after: false }
+  9:3   Let
+  9:7   LowerIdent("response")
+  9:16  Equals
+  9:18  LowerIdent("net")
+  9:21  Dot
+  9:22  LowerIdent("send")
+  9:26  LeftParen
+  9:27  LowerIdent("request")
+  9:34  RightParen
+  9:35  Question
+  9:36  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("response")
+ 10:17  Dot
+ 10:18  LowerIdent("status")
+ 10:25  LeftBrace
+ 10:26  Newline { blank_line_after: false }
+ 11:5   Int("200")
+ 11:9   Arrow
+ 11:12  UpperIdent("Ok")
+ 11:14  LeftParen
+ 11:15  LowerIdent("response")
+ 11:23  Dot
+ 11:24  LowerIdent("body")
+ 11:28  RightParen
+ 11:29  Newline { blank_line_after: false }
+ 12:5   LowerIdent("status")
+ 12:12  Arrow
+ 12:15  UpperIdent("Err")
+ 12:18  LeftParen
+ 12:19  StringStart
+ 12:20  StringText("the weather service answered ")
+ 12:49  InterpolationStart
+ 12:50  LowerIdent("status")
+ 12:56  InterpolationEnd
+ 12:57  StringEnd
+ 12:58  RightParen
+ 12:59  Newline { blank_line_after: false }
+ 13:3   RightBrace
+ 13:4   Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Comment("Prints the forecast, or the reason there is none.")
+ 16:53  Newline { blank_line_after: false }
+ 17:1   Pub
+ 17:5   Fn
+ 17:8   LowerIdent("report")
+ 17:14  LeftParen
+ 17:15  LowerIdent("console")
+ 17:22  Colon
+ 17:24  UpperIdent("Console")
+ 17:31  Comma
+ 17:33  LowerIdent("net")
+ 17:36  Colon
+ 17:38  UpperIdent("Net")
+ 17:41  Comma
+ 17:43  LowerIdent("city")
+ 17:47  Colon
+ 17:49  UpperIdent("String")
+ 17:55  RightParen
+ 17:57  Arrow
+ 17:60  UpperIdent("Unit")
+ 17:65  LeftBrace
+ 17:66  Newline { blank_line_after: false }
+ 18:3   Match
+ 18:9   LowerIdent("describe")
+ 18:17  LeftParen
+ 18:18  LowerIdent("net")
+ 18:21  Comma
+ 18:23  LowerIdent("city")
+ 18:27  RightParen
+ 18:29  LeftBrace
+ 18:30  Newline { blank_line_after: false }
+ 19:5   UpperIdent("Ok")
+ 19:7   LeftParen
+ 19:8   LowerIdent("forecast")
+ 19:16  RightParen
+ 19:18  Arrow
+ 19:21  LowerIdent("console")
+ 19:28  Dot
+ 19:29  LowerIdent("print")
+ 19:34  LeftParen
+ 19:35  StringStart
+ 19:36  InterpolationStart
+ 19:37  LowerIdent("city")
+ 19:41  InterpolationEnd
+ 19:42  StringText(": ")
+ 19:44  InterpolationStart
+ 19:45  LowerIdent("forecast")
+ 19:53  InterpolationEnd
+ 19:54  StringEnd
+ 19:55  RightParen
+ 19:56  Newline { blank_line_after: false }
+ 20:5   UpperIdent("Err")
+ 20:8   LeftParen
+ 20:9   LowerIdent("reason")
+ 20:15  RightParen
+ 20:17  Arrow
+ 20:20  LowerIdent("console")
+ 20:27  Dot
+ 20:28  LowerIdent("printError")
+ 20:38  LeftParen
+ 20:39  LowerIdent("reason")
+ 20:45  RightParen
+ 20:46  Newline { blank_line_after: false }
+ 21:3   RightBrace
+ 21:4   Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

@@ -5,6 +5,7 @@ use num_traits::ToPrimitive;
 
 use super::capability::expect;
 use super::{method, process_output, take};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -31,7 +32,10 @@ fn set_exit_code(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal
             "exit code must be between 0 and 255, found {code}"
         )));
     };
-    ctx.host().set_exit_code(code);
+    match fake_id(&process) {
+        Some(id) => ctx.fakes().process_of(id)?.set_exit_code(code),
+        None => ctx.host().set_exit_code(code),
+    }
     Ok(Value::unit())
 }
 
@@ -47,6 +51,11 @@ fn run(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
         .iter()
         .map(|argument| argument.as_str().map(str::to_string))
         .collect::<Result<Vec<String>, Fatal>>()?;
+    if let Some(id) = fake_id(&process) {
+        let mut line = vec![command.to_string()];
+        line.extend(arguments);
+        return ctx.fakes().process_of(id)?.run(&line);
+    }
     Ok(match ctx.host().run_process(command, &arguments) {
         Ok(output) => Value::ok(process_output::make(output)),
         Err(message) => Value::err(Value::string(message)),

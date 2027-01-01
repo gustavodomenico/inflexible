@@ -749,7 +749,31 @@ pub static STRING: Module = Module {
 
 pub static TEST: Module = Module {
     name: "test",
-    functions: &[function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"])],
+    functions: &[
+        function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"]),
+        function("console", 1, "fn(List(String)) -> Console"),
+        function("files", 1, "fn(List(Entry(String, String))) -> Files"),
+        function(
+            "env",
+            2,
+            "fn(List(String), List(Entry(String, String))) -> Env",
+        ),
+        function("clock", 2, "fn(Instant, Zone) -> Clock"),
+        function("random", 2, "fn(List(Int), List(Float)) -> Random"),
+        function(
+            "process",
+            1,
+            "fn(List(Entry(List(String), Result(ProcessOutput, String)))) -> Process",
+        ),
+        function(
+            "net",
+            1,
+            "fn(List(Entry(HttpRequest, Result(HttpResponse, String)))) -> Net",
+        ),
+        function("output", 1, "fn(Console) -> List(String)"),
+        function("errorOutput", 1, "fn(Console) -> List(String)"),
+        function("exitCode", 1, "fn(Process) -> Option(Int)"),
+    ],
     constants: &[],
     types: &[],
     tests_only: true,

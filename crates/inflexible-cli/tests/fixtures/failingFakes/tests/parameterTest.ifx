@@ -1,0 +1,3 @@
+pub fn asksForConsole(console: Console) -> Result(Unit, String) {
+  test::equal(console.readLine(), None)
+}

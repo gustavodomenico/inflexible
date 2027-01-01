@@ -1,6 +1,14 @@
 import todo
 
-// A test has no network, so it checks the code that reads an answer with one built by hand.
+fn todoRequest(id: Int) -> HttpRequest {
+  httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://jsonplaceholder.typicode.com/todos/{id}",
+    headers: [entry::Entry(key: "Accept", value: "application/json")],
+    body: "",
+  )
+}
+
 pub fn readsTheToDoOfA200() -> Result(Unit, String) {
   let body = "\{\"userId\": 1, \"id\": 7, \"title\": \"water the plants\", \"completed\": true}"
   let response = httpResponse::HttpResponse(status: 200, headers: [], body: body)
@@ -11,4 +19,25 @@ pub fn readsTheToDoOfA200() -> Result(Unit, String) {
 pub fn anyOtherStatusIsAnError() -> Result(Unit, String) {
   let response = httpResponse::HttpResponse(status: 404, headers: [], body: "\{}")
   test::equal(todo::fromHttpResponse(response), Err("the server answered 404"))
+}
+
+// The fake network expects the exact request and gives the answer the test writes.
+pub fn fetchesTheToDo() -> Result(Unit, String) {
+  let body = "\{\"userId\": 1, \"id\": 7, \"title\": \"water the plants\", \"completed\": true}"
+  let response = httpResponse::HttpResponse(status: 200, headers: [], body: body)
+  let net = test::net([entry::Entry(key: todoRequest(7), value: Ok(response))])
+  let item = todo::fetch(net, 7)?
+  test::equal(item.id, 7)?
+  test::equal(item.title, "water the plants")
+}
+
+pub fn fetchReportsAnErrorStatus() -> Result(Unit, String) {
+  let response = httpResponse::HttpResponse(status: 500, headers: [], body: "")
+  let net = test::net([entry::Entry(key: todoRequest(7), value: Ok(response))])
+  test::equal(todo::fetch(net, 7), Err("the server answered 500"))
+}
+
+pub fn fetchReportsNoAnswer() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: todoRequest(7), value: Err("timeout"))])
+  test::equal(todo::fetch(net, 7), Err("no answer: timeout"))
 }

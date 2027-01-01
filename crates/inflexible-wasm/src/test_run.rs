@@ -108,16 +108,9 @@ fn run_tests_with_limit(files: Vec<ProjectFile>, entry: &str, step_limit: u64) -
             continue;
         }
         let mut host = BufferedHost::default();
-        // A test takes the capabilities it asks for, as `main` does (SPEC 12.2).
-        let capabilities = inflexible_eval::capabilities(&program, &module, &name);
-        let result = inflexible_eval::call_function(
-            &program,
-            &module,
-            &name,
-            capabilities,
-            &mut host,
-            &options,
-        );
+        // A test builds the fake capabilities it uses; they touch nothing of the host
+        // (decision 0032).
+        let result = inflexible_eval::run_test(&program, &module, &name, &mut host, &options);
         stopped = judge(&mut case, &program, result);
         cases.push(case);
     }

@@ -15,8 +15,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use inflexible_eval::{
-    BufferedHost, Fatal, Program, RunOptions, SourceProvider, Value, call_function, capabilities,
-    entry_module, load, public_functions, run_main,
+    BufferedHost, Fatal, Program, RunOptions, SourceProvider, Value, entry_module, load,
+    public_functions, run_main, run_test,
 };
 
 fn examples_root() -> PathBuf {
@@ -216,14 +216,7 @@ fn every_example_test_passes() {
             assert!(!names.is_empty(), "{id}/{file} has no test");
             for name in names {
                 let mut host = BufferedHost::default();
-                let result = call_function(
-                    &program,
-                    &module,
-                    &name,
-                    capabilities(&program, &module, &name),
-                    &mut host,
-                    &RunOptions::default(),
-                );
+                let result = run_test(&program, &module, &name, &mut host, &RunOptions::default());
                 assert_eq!(result, Ok(Value::ok(Value::unit())), "{id}/{file} {name}");
                 test_count += 1;
             }

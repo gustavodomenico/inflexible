@@ -3,6 +3,7 @@
 
 use super::capability::expect;
 use super::{method, take};
+use crate::fake::fake_id;
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
 use crate::value::Value;
@@ -23,7 +24,10 @@ pub static MODULE: NativeModule = NativeModule {
 fn print(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [console, text] = take(args)?;
     expect(&console, "Console")?;
-    ctx.host().print(text.as_str()?);
+    match fake_id(&console) {
+        Some(id) => ctx.fakes().console_of(id)?.print(text.as_str()?),
+        None => ctx.host().print(text.as_str()?),
+    }
     Ok(Value::unit())
 }
 
@@ -31,7 +35,10 @@ fn print(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 fn print_error(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [console, text] = take(args)?;
     expect(&console, "Console")?;
-    ctx.host().print_error(text.as_str()?);
+    match fake_id(&console) {
+        Some(id) => ctx.fakes().console_of(id)?.print_error(text.as_str()?),
+        None => ctx.host().print_error(text.as_str()?),
+    }
     Ok(Value::unit())
 }
 
@@ -39,7 +46,11 @@ fn print_error(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> 
 fn read_line(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [console] = take(args)?;
     expect(&console, "Console")?;
-    Ok(Value::option(ctx.host().read_line().map(Value::string)))
+    let line = match fake_id(&console) {
+        Some(id) => ctx.fakes().console_of(id)?.read_line(),
+        None => ctx.host().read_line(),
+    };
+    Ok(Value::option(line.map(Value::string)))
 }
 
 #[cfg(test)]

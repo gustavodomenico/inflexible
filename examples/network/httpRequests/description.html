@@ -1,8 +1,8 @@
-<p>Ask a public test API for a to-do, read the JSON answer into a type of the project, and handle a request that gets no answer.</p>
+<p>Ask a public test API for a to-do and read the JSON answer into a type of the project.</p>
 <h2>What to notice</h2>
 <ul>
   <li>The network is a capability, so <code>main</code> asks for it: <code>main(console: Console, net: Net)</code>.</li>
-  <li><code>net.send(request)</code> sends every kind of request. The request is a record built with <code>httpRequest::HttpRequest(...)</code>.</li>
-  <li><code>Err</code> means no answer came at all. An answer with any status, even 404 or 500, is <code>Ok(response)</code>; <code>fromHttpResponse</code> decides that only a 200 holds a to-do.</li>
-  <li>Tests and the playground have no network, so the output above is the <code>Err</code> case. On a machine with internet, <code>inflexible run main.ifx</code> prints the to-do.</li>
+  <li><code>net.send(request)</code> sends every kind of request. <code>Err</code> means no answer came at all; an answer with any status, even 404, is <code>Ok(response)</code>.</li>
+  <li>The tests use <code>test::net</code> to give <code>fetch</code> the answer they want, so they need no internet.</li>
+  <li>The playground has no network, so the output above is the <code>Err</code> case. On a machine with internet, <code>inflexible run main.ifx</code> prints the to-do.</li>
 </ul>

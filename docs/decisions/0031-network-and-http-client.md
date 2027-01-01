@@ -1,6 +1,7 @@
 # 0031. Network capability and HTTP client
 
-- Status: accepted
+- Status: accepted; replaced in part by [0032](0032-capability-mocks-in-tests.md) (a test no
+  longer gets a `Net` that refuses: it builds one with `test::net`)
 - Date: 2027-01-01
 - Extends: [0027](0027-effects-and-resources.md) and [0030](0030-command-line-essentials.md) (a
   seventh capability, `Net`, at the end of the order)

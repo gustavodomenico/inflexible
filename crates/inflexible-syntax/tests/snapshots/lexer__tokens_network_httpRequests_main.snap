@@ -21,212 +21,106 @@ description: network/httpRequests/main.ifx
   3:44  UpperIdent("Unit")
   3:49  LeftBrace
   3:50  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("request")
-  4:15  Equals
-  4:17  LowerIdent("httpRequest")
-  4:28  ColonColon
-  4:30  UpperIdent("HttpRequest")
-  4:41  LeftParen
-  5:5   LowerIdent("method")
-  5:11  Colon
-  5:13  LowerIdent("httpMethod")
-  5:23  ColonColon
-  5:25  UpperIdent("Get")
-  5:28  Comma
-  6:5   LowerIdent("url")
-  6:8   Colon
-  6:10  StringStart
-  6:11  StringText("https://jsonplaceholder.typicode.com/todos/1")
-  6:55  StringEnd
-  6:56  Comma
-  7:5   LowerIdent("headers")
-  7:12  Colon
-  7:14  LeftBracket
-  7:15  LowerIdent("entry")
-  7:20  ColonColon
-  7:22  UpperIdent("Entry")
-  7:27  LeftParen
-  7:28  LowerIdent("key")
-  7:31  Colon
-  7:33  StringStart
-  7:34  StringText("Accept")
-  7:40  StringEnd
-  7:41  Comma
-  7:43  LowerIdent("value")
-  7:48  Colon
-  7:50  StringStart
-  7:51  StringText("application/json")
-  7:67  StringEnd
-  7:68  RightParen
-  7:69  RightBracket
-  7:70  Comma
-  8:5   LowerIdent("body")
-  8:9   Colon
-  8:11  StringStart
-  8:12  StringEnd
-  8:13  Comma
-  9:3   RightParen
-  9:4   Newline { blank_line_after: false }
- 10:3   LowerIdent("console")
- 10:10  Dot
- 10:11  LowerIdent("print")
- 10:16  LeftParen
- 10:17  StringStart
- 10:18  StringText("asking for to-do 1")
- 10:36  StringEnd
- 10:37  RightParen
- 10:38  Newline { blank_line_after: false }
- 11:3   Match
- 11:9   LowerIdent("net")
- 11:12  Dot
- 11:13  LowerIdent("send")
- 11:17  LeftParen
- 11:18  LowerIdent("request")
- 11:25  RightParen
- 11:27  LeftBrace
- 11:28  Newline { blank_line_after: false }
- 12:5   UpperIdent("Ok")
- 12:7   LeftParen
- 12:8   LowerIdent("response")
- 12:16  RightParen
- 12:18  Arrow
- 12:21  LowerIdent("report")
- 12:27  LeftParen
- 12:28  LowerIdent("console")
- 12:35  Comma
- 12:37  LowerIdent("response")
- 12:45  RightParen
- 12:46  Newline { blank_line_after: false }
- 13:5   Comment("No answer at all: no network, a host that does not exist, a timeout...")
- 13:78  Newline { blank_line_after: false }
- 14:5   UpperIdent("Err")
- 14:8   LeftParen
- 14:9   LowerIdent("problem")
- 14:16  RightParen
- 14:18  Arrow
- 14:21  LowerIdent("console")
- 14:28  Dot
- 14:29  LowerIdent("printError")
- 14:39  LeftParen
- 14:40  StringStart
- 14:41  StringText("no answer: ")
- 14:52  InterpolationStart
- 14:53  LowerIdent("problem")
- 14:60  InterpolationEnd
- 14:61  StringEnd
- 14:62  RightParen
- 14:63  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("asking for to-do 1")
+  4:36  StringEnd
+  4:37  RightParen
+  4:38  Newline { blank_line_after: false }
+  5:3   Match
+  5:9   LowerIdent("todo")
+  5:13  ColonColon
+  5:15  LowerIdent("fetch")
+  5:20  LeftParen
+  5:21  LowerIdent("net")
+  5:24  Comma
+  5:26  Int("1")
+  5:27  RightParen
+  5:29  LeftBrace
+  5:30  Newline { blank_line_after: false }
+  6:5   UpperIdent("Ok")
+  6:7   LeftParen
+  6:8   LowerIdent("item")
+  6:12  RightParen
+  6:14  Arrow
+  6:17  LowerIdent("console")
+  6:24  Dot
+  6:25  LowerIdent("print")
+  6:30  LeftParen
+  6:31  StringStart
+  6:32  StringText("to-do ")
+  6:38  InterpolationStart
+  6:39  LowerIdent("item")
+  6:43  Dot
+  6:44  LowerIdent("id")
+  6:46  InterpolationEnd
+  6:47  StringText(": ")
+  6:49  InterpolationStart
+  6:50  LowerIdent("item")
+  6:54  Dot
+  6:55  LowerIdent("title")
+  6:60  InterpolationEnd
+  6:61  StringText(" (")
+  6:63  InterpolationStart
+  6:64  LowerIdent("state")
+  6:69  LeftParen
+  6:70  LowerIdent("item")
+  6:74  RightParen
+  6:75  InterpolationEnd
+  6:76  StringText(")")
+  6:77  StringEnd
+  6:78  RightParen
+  6:79  Newline { blank_line_after: false }
+  7:5   UpperIdent("Err")
+  7:8   LeftParen
+  7:9   LowerIdent("problem")
+  7:16  RightParen
+  7:18  Arrow
+  7:21  LowerIdent("console")
+  7:28  Dot
+  7:29  LowerIdent("printError")
+  7:39  LeftParen
+  7:40  LowerIdent("problem")
+  7:47  RightParen
+  7:48  Newline { blank_line_after: false }
+  8:3   RightBrace
+  8:4   Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Fn
+ 11:4   LowerIdent("state")
+ 11:9   LeftParen
+ 11:10  LowerIdent("item")
+ 11:14  Colon
+ 11:16  UpperIdent("Todo")
+ 11:20  RightParen
+ 11:22  Arrow
+ 11:25  UpperIdent("String")
+ 11:32  LeftBrace
+ 11:33  Newline { blank_line_after: false }
+ 12:3   Match
+ 12:9   LowerIdent("item")
+ 12:13  Dot
+ 12:14  LowerIdent("completed")
+ 12:24  LeftBrace
+ 12:25  Newline { blank_line_after: false }
+ 13:5   UpperIdent("True")
+ 13:10  Arrow
+ 13:13  StringStart
+ 13:14  StringText("done")
+ 13:18  StringEnd
+ 13:19  Newline { blank_line_after: false }
+ 14:5   UpperIdent("False")
+ 14:11  Arrow
+ 14:14  StringStart
+ 14:15  StringText("not done")
+ 14:23  StringEnd
+ 14:24  Newline { blank_line_after: false }
  15:3   RightBrace
  15:4   Newline { blank_line_after: false }
  16:1   RightBrace
- 16:2   Newline { blank_line_after: true }
- 18:1   Comment("An answer came, with any status: a 404 or a 500 is an answer too.")
- 18:69  Newline { blank_line_after: false }
- 19:1   Fn
- 19:4   LowerIdent("report")
- 19:10  LeftParen
- 19:11  LowerIdent("console")
- 19:18  Colon
- 19:20  UpperIdent("Console")
- 19:27  Comma
- 19:29  LowerIdent("response")
- 19:37  Colon
- 19:39  UpperIdent("HttpResponse")
- 19:51  RightParen
- 19:53  Arrow
- 19:56  UpperIdent("Unit")
- 19:61  LeftBrace
- 19:62  Newline { blank_line_after: false }
- 20:3   Match
- 20:9   LowerIdent("todo")
- 20:13  ColonColon
- 20:15  LowerIdent("fromHttpResponse")
- 20:31  LeftParen
- 20:32  LowerIdent("response")
- 20:40  RightParen
- 20:42  LeftBrace
- 20:43  Newline { blank_line_after: false }
- 21:5   UpperIdent("Ok")
- 21:7   LeftParen
- 21:8   LowerIdent("item")
- 21:12  RightParen
- 21:14  Arrow
- 21:17  LowerIdent("console")
- 21:24  Dot
- 21:25  LowerIdent("print")
- 21:30  LeftParen
- 21:31  StringStart
- 21:32  StringText("to-do ")
- 21:38  InterpolationStart
- 21:39  LowerIdent("item")
- 21:43  Dot
- 21:44  LowerIdent("id")
- 21:46  InterpolationEnd
- 21:47  StringText(": ")
- 21:49  InterpolationStart
- 21:50  LowerIdent("item")
- 21:54  Dot
- 21:55  LowerIdent("title")
- 21:60  InterpolationEnd
- 21:61  StringText(" (")
- 21:63  InterpolationStart
- 21:64  LowerIdent("state")
- 21:69  LeftParen
- 21:70  LowerIdent("item")
- 21:74  RightParen
- 21:75  InterpolationEnd
- 21:76  StringText(")")
- 21:77  StringEnd
- 21:78  RightParen
- 21:79  Newline { blank_line_after: false }
- 22:5   UpperIdent("Err")
- 22:8   LeftParen
- 22:9   LowerIdent("problem")
- 22:16  RightParen
- 22:18  Arrow
- 22:21  LowerIdent("console")
- 22:28  Dot
- 22:29  LowerIdent("printError")
- 22:39  LeftParen
- 22:40  LowerIdent("problem")
- 22:47  RightParen
- 22:48  Newline { blank_line_after: false }
- 23:3   RightBrace
- 23:4   Newline { blank_line_after: false }
- 24:1   RightBrace
- 24:2   Newline { blank_line_after: true }
- 26:1   Fn
- 26:4   LowerIdent("state")
- 26:9   LeftParen
- 26:10  LowerIdent("item")
- 26:14  Colon
- 26:16  UpperIdent("Todo")
- 26:20  RightParen
- 26:22  Arrow
- 26:25  UpperIdent("String")
- 26:32  LeftBrace
- 26:33  Newline { blank_line_after: false }
- 27:3   Match
- 27:9   LowerIdent("item")
- 27:13  Dot
- 27:14  LowerIdent("completed")
- 27:24  LeftBrace
- 27:25  Newline { blank_line_after: false }
- 28:5   UpperIdent("True")
- 28:10  Arrow
- 28:13  StringStart
- 28:14  StringText("done")
- 28:18  StringEnd
- 28:19  Newline { blank_line_after: false }
- 29:5   UpperIdent("False")
- 29:11  Arrow
- 29:14  StringStart
- 29:15  StringText("not done")
- 29:23  StringEnd
- 29:24  Newline { blank_line_after: false }
- 30:3   RightBrace
- 30:4   Newline { blank_line_after: false }
- 31:1   RightBrace
- 31:2   Newline { blank_line_after: false }
- 32:1   Eof
+ 16:2   Newline { blank_line_after: false }
+ 17:1   Eof

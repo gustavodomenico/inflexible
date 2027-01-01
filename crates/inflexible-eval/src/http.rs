@@ -174,7 +174,8 @@ fn is_token_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte)
 }
 
-/// Why a test cannot send a request: its result would depend on the network (decision 0031).
+/// Why the in-memory host of the examples cannot send a request: its result would depend on the
+/// network (decision 0031). A test builds a fake `Net` instead (decision 0032).
 pub fn no_network_in_tests(request: &HttpRequest) -> String {
     request.failure("tests cannot use the network")
 }

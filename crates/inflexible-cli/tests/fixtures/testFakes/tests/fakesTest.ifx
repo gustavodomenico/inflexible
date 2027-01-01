@@ -1,0 +1,94 @@
+import app
+
+pub fn consoleGivesItsLines() -> Result(Unit, String) {
+  let console = test::console(["one", "two"])
+  test::equal([console.readLine(), console.readLine(), console.readLine()], [
+    Some("one"),
+    Some("two"),
+    None,
+  ])
+}
+
+pub fn printedLinesAreKeptApart() -> Result(Unit, String) {
+  let console = test::console(["Ana"])
+  app::greet(console)
+  app::greet(console)
+  test::equal([test::output(console), test::errorOutput(console)], [
+    ["hello, Ana"],
+    ["no name given"],
+  ])
+}
+
+pub fn filesAreTheOnesConfigured() -> Result(Unit, String) {
+  let files = test::files([entry::Entry(key: "a.txt", value: "hi")])
+  files.write("b.txt", "bye")?
+  test::equal([files.read("a.txt"), files.read("b.txt"), files.read("c.txt")], [
+    Ok("hi"),
+    Ok("bye"),
+    Err("cannot read c.txt: file not found"),
+  ])
+}
+
+pub fn envIsExactlyWhatWasConfigured() -> Result(Unit, String) {
+  let env = test::env(["--verbose"], [entry::Entry(key: "HOME", value: "/home/ana")])
+  test::equal(env.args(), ["--verbose"])?
+  test::equal(env.variable("HOME"), Some("/home/ana"))?
+  test::equal(env.variable("PATH"), None)
+}
+
+pub fn clockSaysWhatItWasTold() -> Result(Unit, String) {
+  let now = instant::fromString("2024-03-01T23:30:00Z")?
+  let clock = test::clock(now, zone::utc)
+  test::equal([clock.now(), clock.now()], [now, now])
+}
+
+pub fn randomHandsOutTheNumbers() -> Result(Unit, String) {
+  let random = test::random([4, 1], [0.25])
+  test::equal([random.int(1, 7), random.int(1, 7)], [4, 1])?
+  test::equal(random.float(), 0.25)
+}
+
+pub fn processRunsWhatWasConfigured() -> Result(Unit, String) {
+  let output = processOutput::ProcessOutput(
+    exitCode: 0,
+    standardOutput: "clean\n",
+    standardError: "",
+  )
+  let process = test::process([entry::Entry(key: ["git", "status"], value: Ok(output))])
+  test::equal(test::exitCode(process), None)?
+  process.setExitCode(3)
+  process.setExitCode(4)
+  test::equal(process.run("git", ["status"]), Ok(output))?
+  test::equal(test::exitCode(process), Some(4))
+}
+
+pub fn netAnswersTheRequest() -> Result(Unit, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com/ok",
+    headers: [],
+    body: "",
+  )
+  let response = httpResponse::HttpResponse(status: 204, headers: [], body: "")
+  let net = test::net([entry::Entry(key: request, value: Ok(response))])
+  test::equal(app::status(net, "https://example.com/ok"), Ok(204))
+}
+
+pub fn netPassesOnFailedConnection() -> Result(Unit, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com/down",
+    headers: [],
+    body: "",
+  )
+  let net = test::net([entry::Entry(key: request, value: Err("cannot send: timeout"))])
+  test::equal(app::status(net, "https://example.com/down"), Err("cannot send: timeout"))
+}
+
+pub fn netChecksTheRequestFirst() -> Result(Unit, String) {
+  let net = test::net([])
+  test::equal(
+    app::status(net, "example.com"),
+    Err("cannot send GET example.com: the URL must start with http:// or https://"),
+  )
+}

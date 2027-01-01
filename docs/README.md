@@ -115,12 +115,14 @@ inflexible fmt examples                                 # rewrites in canonical 
   to stdout and `console.printError` to stderr. A fatal error is reported on stderr with its
   stack trace, innermost call first (decision 0030). `net.send` makes real HTTP requests, with
   the system's certificates and the proxy of `HTTPS_PROXY`/`HTTP_PROXY` (decision 0031).
-- `test` runs every public function in `tests/`. A test asks for capabilities like `main` does
-  (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`, in that order): its console
-  has no input and its output and error output are captured (a failing test shows both), its
-  clock is fixed at 2000-01-01T00:00:00Z UTC, its random numbers come from a fixed seed (the same
-  every run), `process.setExitCode` does nothing, and `process.run` and `net.send` return an
-  `Err`.
+- `test` runs every public function in `tests/`. A test takes no parameters: it builds each
+  capability it uses with a function of the `test` module (`test::console([])`, `test::files`,
+  `test::env`, `test::clock`, `test::random`, `test::process`, `test::net`) from lists written in
+  the test, and reads what the code did with `test::output`, `test::errorOutput` and
+  `test::exitCode` (decision 0032). Nothing is pre-configured and nothing touches the real
+  terminal, files, clock, network or programs, so a test gives the same result on every machine,
+  in the CLI and in the playground. A call the test did not configure fails the test, with a
+  stack trace, and so does an exchange, command or random number that was never used.
 - `check` reports every compile error without running anything: syntax, names, types, `match`
   coverage, the "one way" rules (decision 0021) and formatting (SPEC 8). `run` and `test` refuse
   a program that has any.
@@ -194,9 +196,10 @@ Every example is a small project of its own in `examples/<category>/<example>/`:
   fatal error and its stack trace as the playground shows them
   (`fatal error: division by zero at main.ifx:14:3`, then one line per call).
 
-The examples run on the host of the tests, so the clock and the random numbers are fixed, a
-request gets the tests' `Err`, and the expected output is always the same; in the playground the
-clock and the random numbers are real.
+The examples run `main` on an in-memory host, so the clock and the random numbers are fixed, a
+request gets an `Err`, and the expected output is always the same; in the playground the clock
+and the random numbers are real. The tests of an example build their own fake capabilities
+(`test::console`, `test::net`...), so they do not depend on that host.
 
 `examples/index.json` lists the categories and their examples, in sidebar order, with their
 titles. To add an example, create its folder with those files and add it to `index.json`:
@@ -228,7 +231,8 @@ starter or the solution) and `tests/<module>Test.ifx` (`tests.ifx`), so `tests.i
 defines `Tree` has the module `tree`.
 
 Cases are written like any test (SPEC 12.2): `pub fn name() -> Result(Unit, String)` with
-`test::equal`. Two conventions give them more to show:
+`test::equal` (an exercise about code that takes a capability can build the fake it needs with
+`test::console`, `test::net` and the others). Two conventions give them more to show:
 
 - a test whose name starts with `hidden` is a hidden case: the report shows hidden cases as a
   count ("4 hidden cases passed"), and in full only when one fails;

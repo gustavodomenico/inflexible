@@ -1,0 +1,7 @@
+<p>Test code that calls a weather API without any network: the test builds the fake Net and the fake Console it uses.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>test::net</code> lists each request the test expects, as the key, and the answer to give, as the value. A request that is not listed, or a listed one never sent, fails the test.</li>
+  <li>The code under test does not change: <code>describe</code> takes a <code>Net</code> like <code>main</code> does.</li>
+  <li><code>test::console</code> gives the lines to read, and <code>test::output</code> and <code>test::errorOutput</code> return what was printed.</li>
+</ul>

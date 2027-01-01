@@ -108,7 +108,7 @@ export interface WorkerRequest {
   /**
    * Starts the random numbers of a `run` (the `Random` capability, decision 0030): a whole
    * number below 2^53, drawn with `crypto.getRandomValues` for each run. Tests ignore it: they
-   * always use the fixed seed.
+   * build their own fake `Random` with `test::random` (decision 0032).
    */
   readonly seed: number;
 }

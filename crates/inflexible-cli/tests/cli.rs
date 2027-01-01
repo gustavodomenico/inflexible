@@ -469,19 +469,6 @@ fn test_reports_failures_and_fatal_errors() {
 }
 
 #[test]
-fn test_gives_every_test_the_same_clock() {
-    let output = inflexible(&["test", "tests/fixtures/clock"]);
-    assert!(output.status.success(), "stdout:\n{}", stdout(&output));
-    assert_eq!(
-        stdout(&output),
-        "PASS tests/clockTest.ifx nowIsTheFixedInstant\n\
-         PASS tests/clockTest.ifx saoPauloIsStillInTheLastCentury\n\
-         PASS tests/clockTest.ifx zoneIsUtc\n\
-         3 passed, 0 failed\n"
-    );
-}
-
-#[test]
 fn run_reads_the_system_clock_and_zone() {
     let output = Command::new(env!("CARGO_BIN_EXE_inflexible"))
         .args(["run", "tests/fixtures/run/systemClock.ifx"])
@@ -781,41 +768,92 @@ fn run_reads_environment_variables() {
     assert_eq!(stdout(&output), "INFLEXIBLE_TEST_VARIABLE is not set\n");
 }
 
-// ----- the capabilities of a test (decisions 0027, 0029, 0030 and 0031) ----------------------
+// ----- the fake capabilities of a test (decision 0032) ---------------------------------------
 
+/// What `inflexible test tests/fixtures/testFakes` prints. The WebAssembly test of the same file
+/// (`inflexible-wasm`, `the_same_fakes_give_the_same_results_as_the_cli`) expects the same names
+/// and results.
 #[test]
-fn test_gives_each_test_the_capabilities_it_asks_for() {
-    let output = inflexible(&["test", "tests/fixtures/testCapabilities"]);
+fn test_builds_the_fake_capabilities_it_uses() {
+    let output = inflexible(&["test", "tests/fixtures/testFakes"]);
     assert!(output.status.success(), "stdout:\n{}", stdout(&output));
     assert_eq!(
         stdout(&output),
-        "PASS tests/capabilitiesTest.ifx argumentsAreEmpty\n\
-         PASS tests/capabilitiesTest.ifx consoleHasNoInput\n\
-         PASS tests/capabilitiesTest.ifx errorsAreCapturedToo\n\
-         PASS tests/capabilitiesTest.ifx filesAreTheRealOnes\n\
-         PASS tests/capabilitiesTest.ifx fixedSeedGivesTheSameNumbers\n\
-         PASS tests/capabilitiesTest.ifx networkCannotBeUsed\n\
-         PASS tests/capabilitiesTest.ifx printingDoesNotReachTheTerminal\n\
-         PASS tests/capabilitiesTest.ifx programsCannotBeRun\n\
-         PASS tests/capabilitiesTest.ifx severalInTheirOrder\n\
-         9 passed, 0 failed\n"
+        "PASS tests/fakesTest.ifx clockSaysWhatItWasTold\n\
+         PASS tests/fakesTest.ifx consoleGivesItsLines\n\
+         PASS tests/fakesTest.ifx envIsExactlyWhatWasConfigured\n\
+         PASS tests/fakesTest.ifx filesAreTheOnesConfigured\n\
+         PASS tests/fakesTest.ifx netAnswersTheRequest\n\
+         PASS tests/fakesTest.ifx netChecksTheRequestFirst\n\
+         PASS tests/fakesTest.ifx netPassesOnFailedConnection\n\
+         PASS tests/fakesTest.ifx printedLinesAreKeptApart\n\
+         PASS tests/fakesTest.ifx processRunsWhatWasConfigured\n\
+         PASS tests/fakesTest.ifx randomHandsOutTheNumbers\n\
+         10 passed, 0 failed\n"
     );
 }
 
 #[test]
-fn test_shows_the_output_of_a_failing_test() {
-    let output = inflexible(&["test", "tests/fixtures/failingOutput"]);
+fn test_fails_on_what_a_fake_was_not_told() {
+    let output = inflexible(&["test", "tests/fixtures/failingFakes"]);
     assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
-    assert_eq!(
-        stdout(&output),
-        "FAIL tests/printingTest.ifx showsWhatItPrinted\n\
-         \x20 expected 3, found 2\n\
-         \x20 output:\n\
-         \x20   first line\n\
-         \x20   second line\n\
-         \x20 error output:\n\
-         \x20   a warning\n\
-         0 passed, 1 failed\n"
+    let text = stdout(&output);
+    let folder = "tests/fixtures/failingFakes";
+    // A call that was not configured is a fatal error of the test, with its stack trace.
+    assert!(
+        text.contains(&format!(
+            "FAIL tests/failingTest.ifx unexpectedRequest\n\
+             \x20 fatal error: test::net: unexpected request at {folder}/app.ifx:3:18\n\
+             \x20   GET https://example.com/b\n\
+             \x20 expected one of these (none used yet):\n\
+             \x20   GET https://example.com/a\n\
+             \x20 in `status` at {folder}/app.ifx:3:18\n\
+             \x20 called from `unexpectedRequest` at {folder}/tests/failingTest.ifx:15:15\n"
+        )),
+        "{text}"
+    );
+    // An exchange that was never used fails a test that returned `Ok`.
+    assert!(
+        text.contains(
+            "FAIL tests/failingTest.ifx unusedExchange\n\
+             \x20 test::net: 1 of 2 exchanges was never used: GET https://example.com/b\n"
+        ),
+        "{text}"
+    );
+    // A test that returned `Err` keeps its own message, even with an exchange left over.
+    assert!(
+        text.contains(
+            "FAIL tests/failingTest.ifx failedTestKeepsItsOwnMessage\n\x20 expected Ok(404), found Ok(200)\n"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("  fatal error: test::random: random.int was called a 2nd time, but only 1 integer was configured at "),
+        "{text}"
+    );
+    assert!(
+        text.contains("  fatal error: test::random: random.int(1, 7) was given 9, the 1st integer configured, which it could never return (it gives 1 up to 6) at "),
+        "{text}"
+    );
+    assert!(
+        text.contains("  fatal error: test::files: the path \"a.txt\" is configured twice at "),
+        "{text}"
+    );
+    // A test that asks for a capability as a parameter does not compile.
+    assert!(
+        text.contains("FAIL tests/parameterTest.ifx (does not compile)\n"),
+        "{text}"
+    );
+    let errors = stderr(&output);
+    assert!(
+        errors
+            .contains("the test `asksForConsole` asks for the capability `Console` as a parameter")
+            && errors.contains("let console = test::console([])"),
+        "{errors}"
+    );
+    assert!(
+        text.ends_with("0 passed, 6 failed, 1 file did not compile\n"),
+        "{text}"
     );
 }
 

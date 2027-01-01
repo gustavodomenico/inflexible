@@ -1,0 +1,57 @@
+pub fn asksForConsole(console: Console) -> Result(Unit, String) {
+  test::equal(console.readLine(), None)
+}
+
+pub fn asksForFiles(files: Files) -> Result(Unit, String) {
+  test::equal(files.read("a.txt").toOption(), None)
+}
+
+pub fn asksForEnv(env: Env) -> Result(Unit, String) {
+  test::equal(env.args(), [])
+}
+
+pub fn asksForClock(clock: Clock) -> Result(Unit, String) {
+  test::equal(clock.zone(), zone::utc)
+}
+
+pub fn asksForRandom(random: Random) -> Result(Unit, String) {
+  test::equal(random.int(0, 1), 0)
+}
+
+pub fn asksForProcess(process: Process) -> Result(Unit, String) {
+  process.setExitCode(1)
+  Ok(Unit)
+}
+
+pub fn asksForNet(net: Net) -> Result(Unit, String) {
+  test::equal(net.send(request()).toOption(), None)
+}
+
+pub fn takesAnInt(n: Int) -> Result(Unit, String) {
+  test::equal(n, 1)
+}
+
+pub fn asksForTwo(console: Console, clock: Clock) -> Result(Unit, String) {
+  console.print(clock.now().toString())
+  Ok(Unit)
+}
+
+// A helper without `pub` may take capabilities; the tests hand it the fakes.
+fn request() -> HttpRequest {
+  httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com",
+    headers: [],
+    body: "",
+  )
+}
+
+fn helper(console: Console) -> Unit {
+  console.print("helped")
+}
+
+pub fn callsTheHelper() -> Result(Unit, String) {
+  let console = test::console([])
+  helper(console)
+  test::equal(test::output(console), ["helped"])
+}

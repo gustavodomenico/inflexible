@@ -3,5 +3,5 @@
 <ul>
   <li>Reading the clock is an effect, so it comes from a capability: <code>main(console: Console, clock: Clock)</code>. <code>clock.now()</code> gives an <code>Instant</code> and <code>clock.zone()</code> the time zone.</li>
   <li>There is no <code>today()</code>: the date depends on where you are, so it is <code>clock.now().toDate(zone)</code>.</li>
-  <li>The playground shows the real time. Tests always see the same clock, 2000-01-01T00:00:00Z.</li>
+  <li>The playground shows the real time. A test builds its own clock with <code>test::clock</code>, so its date is written in the test.</li>
 </ul>

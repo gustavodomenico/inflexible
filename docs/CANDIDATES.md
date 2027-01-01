@@ -90,18 +90,16 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 - **What would decide it:** after the Rust code generator, or if natives become hard to keep in sync with
   their declarations.
 
-### Mocks for capabilities
+### Fake databases
 
-- **Problem:** a test cannot ask for a fake file system, environment, console, clock or network.
-  It gets the real ones, except the clock, which is fixed, the console, which has no input and
-  captures the output (decisions 0027 and 0029), and `Process` and `Net`, which refuse to run
-  programs and send requests (decisions 0030 and 0031). A test of code that calls an API builds
-  an `HttpResponse` by hand and tests the function that reads it, but not the call itself.
-- **Proposal:** a test-only way to substitute capabilities, to be decided in its own ADR
-  together with fake databases; for `Net`, a table of requests and the responses to give.
-- **Costs:** capabilities have no public constructor (SPEC 4.6), so fakes need a rule for who may
-  build one and how a program under test receives it.
-- **What would decide it:** the first test that needs a fake file system or a fake `Postgres`.
+- **Problem:** there is no database capability yet (decision 0027 sketched `Postgres` and
+  `MongoDB`), so there is nothing to fake. When one exists, a test of code that queries it needs
+  a fake like the other capabilities.
+- **Proposal:** follow decision 0032: a `test::` function that takes what the test says exists,
+  a fatal error for a query nobody configured, and the same value passed down. The decision that
+  adds the capability will say what the lists hold.
+- **Costs:** the shape of a query and of a row, which depend on the capability.
+- **What would decide it:** the decision that adds the first database capability.
 
 ### An HTTP server
 
@@ -176,6 +174,9 @@ Accepted entries become decisions and leave the list above; these are the links.
   `not` before a comparison without parentheses; the table does not change).
 - `decode` as a method: decision [0034](decisions/0034-decode-is-a-method.md) (`j.decode()` and
   `r.decode()`).
+- Mocks for capabilities: decision [0032](decisions/0032-capability-mocks-in-tests.md) (a test
+  builds each capability it uses with `test::console`, `test::net` and the others; fake
+  databases stay open above).
 
 ## Rejected
 

@@ -1,0 +1,1 @@
+cannot send GET https://api.example.com/weather?city=Lisbon: tests cannot use the network

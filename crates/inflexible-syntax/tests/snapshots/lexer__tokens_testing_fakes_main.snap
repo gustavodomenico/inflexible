@@ -1,0 +1,48 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: testing/fakes/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("weather")
+  1:15  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("console")
+  3:20  Colon
+  3:22  UpperIdent("Console")
+  3:29  Comma
+  3:31  LowerIdent("net")
+  3:34  Colon
+  3:36  UpperIdent("Net")
+  3:39  RightParen
+  3:41  Arrow
+  3:44  UpperIdent("Unit")
+  3:49  LeftBrace
+  3:50  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("asking for the weather in Lisbon")
+  4:50  StringEnd
+  4:51  RightParen
+  4:52  Newline { blank_line_after: false }
+  5:3   LowerIdent("weather")
+  5:10  ColonColon
+  5:12  LowerIdent("report")
+  5:18  LeftParen
+  5:19  LowerIdent("console")
+  5:26  Comma
+  5:28  LowerIdent("net")
+  5:31  Comma
+  5:33  StringStart
+  5:34  StringText("Lisbon")
+  5:40  StringEnd
+  5:41  RightParen
+  5:42  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: false }
+  7:1   Eof

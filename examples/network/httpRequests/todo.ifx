@@ -7,7 +7,21 @@ pub fn fromJson(j: Json) -> Result(Todo, String) {
   j.decode()
 }
 
-// Reads the to-do in the answer of the server: only a 200 has one.
+// Asks the server for a to-do.
+pub fn fetch(net: Net, id: Int) -> Result(Todo, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://jsonplaceholder.typicode.com/todos/{id}",
+    headers: [entry::Entry(key: "Accept", value: "application/json")],
+    body: "",
+  )
+  // No answer at all: no network, a host that does not exist, a timeout...
+  let response = net.send(request).mapError(fn(problem) { "no answer: {problem}" })?
+  fromHttpResponse(response)
+}
+
+// Reads the to-do in the answer of the server: only a 200 has one. A 404 or a 500 is an
+// answer too.
 pub fn fromHttpResponse(response: HttpResponse) -> Result(Todo, String) {
   match response.status {
     200 -> fromJson(json::parse(response.body)?)

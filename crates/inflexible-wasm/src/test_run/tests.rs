@@ -92,91 +92,125 @@ pub fn refuses() -> Result(Unit, String) {
     assert_eq!(value["cases"][0]["expected"], Json::Null);
 }
 
-#[test]
-fn tests_get_a_fixed_seed_and_cannot_run_programs() {
-    // Decision 0030: the same numbers in every run, and no other program, so a test never
-    // depends on the machine it runs on.
-    let tests = "\
-import doubling
-
-pub fn theSeedIsFixed(random: Random) -> Result(Unit, String) {
-  test::equal([random.int(1, 7), random.int(1, 7), random.int(1, 7)], [5, 3, 1])
-}
-
-pub fn programsCannotBeRun(console: Console, process: Process) -> Result(Unit, String) {
-  console.printError(\"about to run\")
-  process.setExitCode(doubling::double(2))
-  match process.run(\"ls\", []) {
-    Ok(_) -> Err(\"ls ran\")
-    Err(reason) -> test::equal(reason, \"cannot run ls: tests cannot run other programs\")
-  }
-}
-";
-    let value = report(MODULE, tests);
-    assert_eq!(value["status"], "ok", "{value}");
-    assert_eq!(value["cases"][0]["passed"], true, "{value}");
-    assert_eq!(value["cases"][1]["passed"], true, "{value}");
+/// The project of a CLI fixture (`crates/inflexible-cli/tests/fixtures/<name>`): the module
+/// `app.ifx` and one test file, so the browser runs the very files the CLI runs.
+fn fixture_report(app: &str, tests_name: &str, tests: &str) -> Json {
+    let files = json!([
+        { "name": "app.ifx", "source": app },
+        { "name": format!("tests/{tests_name}.ifx"), "source": tests },
+    ])
+    .to_string();
+    let text = run_tests_json(&files, &format!("tests/{tests_name}.ifx"));
+    serde_json::from_str(&text).expect("a JSON report")
 }
 
 #[test]
-fn tests_cannot_use_the_network() {
-    // Decision 0031: no request leaves a test, in the browser as in the CLI.
-    let tests = "\
-import doubling
-
-pub fn requestsAreRefused(net: Net) -> Result(Unit, String) {
-  let request = httpRequest::HttpRequest(
-    method: httpMethod::Get,
-    url: \"https://example.com/{doubling::double(2)}\",
-    headers: [],
-    body: \"\",
-  )
-  match net.send(request) {
-    Ok(_) -> Err(\"the request was sent\")
-    Err(reason) -> test::equal(
-      reason,
-      \"cannot send GET https://example.com/4: tests cannot use the network\",
-    )
-  }
-}
-";
-    let value = report(MODULE, tests);
+fn the_same_fakes_give_the_same_results_as_the_cli() {
+    // Decision 0032: the fakes are part of the interpreter, so the test of the CLI fixture
+    // `testFakes` passes here too, case for case (`test_builds_the_fake_capabilities_it_uses`
+    // in `inflexible-cli` lists the same names).
+    let value = fixture_report(
+        include_str!("../../../inflexible-cli/tests/fixtures/testFakes/app.ifx"),
+        "fakesTest",
+        include_str!("../../../inflexible-cli/tests/fixtures/testFakes/tests/fakesTest.ifx"),
+    );
     assert_eq!(value["status"], "ok", "{value}");
-    assert_eq!(value["cases"][0]["passed"], true, "{value}");
-}
-
-#[test]
-fn tests_get_the_capabilities_they_ask_for() {
-    // A test asks for capabilities like `main` does (decision 0029): here the fixed clock, a
-    // console with no input whose output is kept, and files in memory.
-    let tests = "\
-import doubling
-
-pub fn theClockIsFixed(clock: Clock) -> Result(Unit, String) {
-  test::equal(clock.now().toString(), \"2000-01-01T00:00:00Z\")
-}
-
-pub fn theConsoleHasNoInput(console: Console) -> Result(Unit, String) {
-  console.print(\"twice {doubling::double(2)}\")
-  test::equal(console.readLine(), None)
-}
-
-pub fn severalInTheirOrder(console: Console, files: Files, clock: Clock) -> Result(Unit, String) {
-  console.print(clock.zone().name)
-  test::equal(files.read(\"missing.txt\").toOption(), None)
-}
-";
-    let value = report(MODULE, tests);
-    assert_eq!(value["status"], "ok", "{value}");
-    let passed: Vec<&Json> = value["cases"]
+    let mut cases: Vec<(&str, bool)> = value["cases"]
         .as_array()
         .expect("cases")
         .iter()
-        .map(|case| &case["passed"])
+        .map(|case| {
+            (
+                case["name"].as_str().expect("a name"),
+                case["passed"].as_bool().expect("a flag"),
+            )
+        })
         .collect();
+    cases.sort();
+    let expected = [
+        "clockSaysWhatItWasTold",
+        "consoleGivesItsLines",
+        "envIsExactlyWhatWasConfigured",
+        "filesAreTheOnesConfigured",
+        "netAnswersTheRequest",
+        "netChecksTheRequestFirst",
+        "netPassesOnFailedConnection",
+        "printedLinesAreKeptApart",
+        "processRunsWhatWasConfigured",
+        "randomHandsOutTheNumbers",
+    ];
     assert_eq!(
-        passed,
-        [&json!(true), &json!(true), &json!(true)],
+        cases,
+        expected
+            .iter()
+            .map(|name| (*name, true))
+            .collect::<Vec<_>>(),
+        "{value}"
+    );
+}
+
+#[test]
+fn the_same_failures_are_reported_as_in_the_cli() {
+    let value = fixture_report(
+        include_str!("../../../inflexible-cli/tests/fixtures/failingFakes/app.ifx"),
+        "failingTest",
+        include_str!("../../../inflexible-cli/tests/fixtures/failingFakes/tests/failingTest.ifx"),
+    );
+    assert_eq!(value["status"], "ok", "{value}");
+    let message = |name: &str| -> String {
+        let case = value["cases"]
+            .as_array()
+            .expect("cases")
+            .iter()
+            .find(|case| case["name"] == name)
+            .unwrap_or_else(|| panic!("no case {name}: {value}"));
+        assert_eq!(case["passed"], false, "{name}: {value}");
+        case["message"].as_str().unwrap_or_default().to_string()
+    };
+    // A call that was not configured is a fatal error of the test; the location goes after the
+    // first line of the message.
+    assert_eq!(
+        message("unexpectedRequest"),
+        "fatal error: test::net: unexpected request (line 3 of app.ifx)\n  \
+         GET https://example.com/b\nexpected one of these (none used yet):\n  \
+         GET https://example.com/a"
+    );
+    assert_eq!(
+        message("unusedExchange"),
+        "test::net: 1 of 2 exchanges was never used: GET https://example.com/b"
+    );
+    assert!(
+        message("randomRunsOut").starts_with(
+            "fatal error: test::random: random.int was called a 2nd time, but only 1 integer was configured"
+        )
+    );
+    assert!(message("randomOutOfRange").contains("was given 9, the 1st integer configured"));
+    assert!(message("duplicatePath").contains("the path \"a.txt\" is configured twice"));
+    let failed = &value["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .find(|case| case["name"] == "failedTestKeepsItsOwnMessage")
+        .expect("a case");
+    assert_eq!(failed["expected"], "Ok(404)");
+    assert_eq!(failed["actual"], "Ok(200)");
+}
+
+#[test]
+fn a_test_that_asks_for_a_capability_does_not_compile() {
+    let tests = "\
+pub fn asksForConsole(console: Console) -> Result(Unit, String) {
+  test::equal(console.readLine(), None)
+}
+";
+    let value = report(MODULE, tests);
+    assert_eq!(value["status"], "compileError", "{value}");
+    let diagnostic = &value["diagnostics"][0];
+    assert!(
+        diagnostic["message"]
+            .as_str()
+            .expect("a message")
+            .contains("asks for the capability `Console` as a parameter"),
         "{value}"
     );
 }

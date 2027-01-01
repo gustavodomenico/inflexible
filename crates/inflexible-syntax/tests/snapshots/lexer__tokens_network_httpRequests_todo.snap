@@ -55,60 +55,171 @@ description: network/httpRequests/todo.ifx
   7:13  Newline { blank_line_after: false }
   8:1   RightBrace
   8:2   Newline { blank_line_after: true }
- 10:1   Comment("Reads the to-do in the answer of the server: only a 200 has one.")
- 10:68  Newline { blank_line_after: false }
+ 10:1   Comment("Asks the server for a to-do.")
+ 10:32  Newline { blank_line_after: false }
  11:1   Pub
  11:5   Fn
- 11:8   LowerIdent("fromHttpResponse")
- 11:24  LeftParen
- 11:25  LowerIdent("response")
- 11:33  Colon
- 11:35  UpperIdent("HttpResponse")
- 11:47  RightParen
- 11:49  Arrow
- 11:52  UpperIdent("Result")
- 11:58  LeftParen
- 11:59  UpperIdent("Todo")
- 11:63  Comma
- 11:65  UpperIdent("String")
- 11:71  RightParen
- 11:73  LeftBrace
- 11:74  Newline { blank_line_after: false }
- 12:3   Match
- 12:9   LowerIdent("response")
- 12:17  Dot
- 12:18  LowerIdent("status")
- 12:25  LeftBrace
- 12:26  Newline { blank_line_after: false }
- 13:5   Int("200")
- 13:9   Arrow
- 13:12  LowerIdent("fromJson")
- 13:20  LeftParen
- 13:21  LowerIdent("json")
- 13:25  ColonColon
- 13:27  LowerIdent("parse")
- 13:32  LeftParen
- 13:33  LowerIdent("response")
- 13:41  Dot
- 13:42  LowerIdent("body")
- 13:46  RightParen
- 13:47  Question
- 13:48  RightParen
- 13:49  Newline { blank_line_after: false }
- 14:5   LowerIdent("status")
- 14:12  Arrow
- 14:15  UpperIdent("Err")
- 14:18  LeftParen
- 14:19  StringStart
- 14:20  StringText("the server answered ")
- 14:40  InterpolationStart
- 14:41  LowerIdent("status")
- 14:47  InterpolationEnd
- 14:48  StringEnd
- 14:49  RightParen
- 14:50  Newline { blank_line_after: false }
- 15:3   RightBrace
- 15:4   Newline { blank_line_after: false }
- 16:1   RightBrace
- 16:2   Newline { blank_line_after: false }
- 17:1   Eof
+ 11:8   LowerIdent("fetch")
+ 11:13  LeftParen
+ 11:14  LowerIdent("net")
+ 11:17  Colon
+ 11:19  UpperIdent("Net")
+ 11:22  Comma
+ 11:24  LowerIdent("id")
+ 11:26  Colon
+ 11:28  UpperIdent("Int")
+ 11:31  RightParen
+ 11:33  Arrow
+ 11:36  UpperIdent("Result")
+ 11:42  LeftParen
+ 11:43  UpperIdent("Todo")
+ 11:47  Comma
+ 11:49  UpperIdent("String")
+ 11:55  RightParen
+ 11:57  LeftBrace
+ 11:58  Newline { blank_line_after: false }
+ 12:3   Let
+ 12:7   LowerIdent("request")
+ 12:15  Equals
+ 12:17  LowerIdent("httpRequest")
+ 12:28  ColonColon
+ 12:30  UpperIdent("HttpRequest")
+ 12:41  LeftParen
+ 13:5   LowerIdent("method")
+ 13:11  Colon
+ 13:13  LowerIdent("httpMethod")
+ 13:23  ColonColon
+ 13:25  UpperIdent("Get")
+ 13:28  Comma
+ 14:5   LowerIdent("url")
+ 14:8   Colon
+ 14:10  StringStart
+ 14:11  StringText("https://jsonplaceholder.typicode.com/todos/")
+ 14:54  InterpolationStart
+ 14:55  LowerIdent("id")
+ 14:57  InterpolationEnd
+ 14:58  StringEnd
+ 14:59  Comma
+ 15:5   LowerIdent("headers")
+ 15:12  Colon
+ 15:14  LeftBracket
+ 15:15  LowerIdent("entry")
+ 15:20  ColonColon
+ 15:22  UpperIdent("Entry")
+ 15:27  LeftParen
+ 15:28  LowerIdent("key")
+ 15:31  Colon
+ 15:33  StringStart
+ 15:34  StringText("Accept")
+ 15:40  StringEnd
+ 15:41  Comma
+ 15:43  LowerIdent("value")
+ 15:48  Colon
+ 15:50  StringStart
+ 15:51  StringText("application/json")
+ 15:67  StringEnd
+ 15:68  RightParen
+ 15:69  RightBracket
+ 15:70  Comma
+ 16:5   LowerIdent("body")
+ 16:9   Colon
+ 16:11  StringStart
+ 16:12  StringEnd
+ 16:13  Comma
+ 17:3   RightParen
+ 17:4   Newline { blank_line_after: false }
+ 18:3   Comment("No answer at all: no network, a host that does not exist, a timeout...")
+ 18:76  Newline { blank_line_after: false }
+ 19:3   Let
+ 19:7   LowerIdent("response")
+ 19:16  Equals
+ 19:18  LowerIdent("net")
+ 19:21  Dot
+ 19:22  LowerIdent("send")
+ 19:26  LeftParen
+ 19:27  LowerIdent("request")
+ 19:34  RightParen
+ 19:35  Dot
+ 19:36  LowerIdent("mapError")
+ 19:44  LeftParen
+ 19:45  Fn
+ 19:47  LeftParen
+ 19:48  LowerIdent("problem")
+ 19:55  RightParen
+ 19:57  LeftBrace
+ 19:59  StringStart
+ 19:60  StringText("no answer: ")
+ 19:71  InterpolationStart
+ 19:72  LowerIdent("problem")
+ 19:79  InterpolationEnd
+ 19:80  StringEnd
+ 19:82  RightBrace
+ 19:83  RightParen
+ 19:84  Question
+ 19:85  Newline { blank_line_after: false }
+ 20:3   LowerIdent("fromHttpResponse")
+ 20:19  LeftParen
+ 20:20  LowerIdent("response")
+ 20:28  RightParen
+ 20:29  Newline { blank_line_after: false }
+ 21:1   RightBrace
+ 21:2   Newline { blank_line_after: true }
+ 23:1   Comment("Reads the to-do in the answer of the server: only a 200 has one. A 404 or a 500 is an")
+ 23:89  Newline { blank_line_after: false }
+ 24:1   Comment("answer too.")
+ 24:15  Newline { blank_line_after: false }
+ 25:1   Pub
+ 25:5   Fn
+ 25:8   LowerIdent("fromHttpResponse")
+ 25:24  LeftParen
+ 25:25  LowerIdent("response")
+ 25:33  Colon
+ 25:35  UpperIdent("HttpResponse")
+ 25:47  RightParen
+ 25:49  Arrow
+ 25:52  UpperIdent("Result")
+ 25:58  LeftParen
+ 25:59  UpperIdent("Todo")
+ 25:63  Comma
+ 25:65  UpperIdent("String")
+ 25:71  RightParen
+ 25:73  LeftBrace
+ 25:74  Newline { blank_line_after: false }
+ 26:3   Match
+ 26:9   LowerIdent("response")
+ 26:17  Dot
+ 26:18  LowerIdent("status")
+ 26:25  LeftBrace
+ 26:26  Newline { blank_line_after: false }
+ 27:5   Int("200")
+ 27:9   Arrow
+ 27:12  LowerIdent("fromJson")
+ 27:20  LeftParen
+ 27:21  LowerIdent("json")
+ 27:25  ColonColon
+ 27:27  LowerIdent("parse")
+ 27:32  LeftParen
+ 27:33  LowerIdent("response")
+ 27:41  Dot
+ 27:42  LowerIdent("body")
+ 27:46  RightParen
+ 27:47  Question
+ 27:48  RightParen
+ 27:49  Newline { blank_line_after: false }
+ 28:5   LowerIdent("status")
+ 28:12  Arrow
+ 28:15  UpperIdent("Err")
+ 28:18  LeftParen
+ 28:19  StringStart
+ 28:20  StringText("the server answered ")
+ 28:40  InterpolationStart
+ 28:41  LowerIdent("status")
+ 28:47  InterpolationEnd
+ 28:48  StringEnd
+ 28:49  RightParen
+ 28:50  Newline { blank_line_after: false }
+ 29:3   RightBrace
+ 29:4   Newline { blank_line_after: false }
+ 30:1   RightBrace
+ 30:2   Newline { blank_line_after: false }
+ 31:1   Eof

@@ -1,3 +1,7 @@
 pub fn main(console: Console) -> Unit {
   console.print("hi")
 }
+
+pub fn fake() -> Console {
+  test::console([])
+}

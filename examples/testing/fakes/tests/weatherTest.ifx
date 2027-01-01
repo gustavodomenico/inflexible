@@ -1,0 +1,46 @@
+import weather
+
+fn forecastRequest(city: String) -> HttpRequest {
+  httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://api.example.com/weather?city={city}",
+    headers: [],
+    body: "",
+  )
+}
+
+// The test says what the fake network receives and answers: nothing is set up elsewhere.
+pub fn readsTheForecast() -> Result(Unit, String) {
+  let response = httpResponse::HttpResponse(status: 200, headers: [], body: "sunny")
+  let net = test::net([entry::Entry(key: forecastRequest("Lisbon"), value: Ok(response))])
+  test::equal(weather::describe(net, "Lisbon"), Ok("sunny"))
+}
+
+pub fn reportsAnErrorStatus() -> Result(Unit, String) {
+  let response = httpResponse::HttpResponse(status: 503, headers: [], body: "")
+  let net = test::net([entry::Entry(key: forecastRequest("Lisbon"), value: Ok(response))])
+  test::equal(weather::describe(net, "Lisbon"), Err("the weather service answered 503"))
+}
+
+pub fn passesOnFailedConnection() -> Result(Unit, String) {
+  let problem = "cannot send GET https://api.example.com/weather?city=Porto: timeout"
+  let net = test::net([entry::Entry(key: forecastRequest("Porto"), value: Err(problem))])
+  test::equal(weather::describe(net, "Porto"), Err(problem))
+}
+
+pub fn printsTheForecast() -> Result(Unit, String) {
+  let response = httpResponse::HttpResponse(status: 200, headers: [], body: "sunny")
+  let net = test::net([entry::Entry(key: forecastRequest("Lisbon"), value: Ok(response))])
+  let console = test::console([])
+  weather::report(console, net, "Lisbon")
+  test::equal(test::output(console), ["Lisbon: sunny"])
+}
+
+pub fn printsTheReasonAsAnError() -> Result(Unit, String) {
+  let response = httpResponse::HttpResponse(status: 404, headers: [], body: "")
+  let net = test::net([entry::Entry(key: forecastRequest("Lisbon"), value: Ok(response))])
+  let console = test::console([])
+  weather::report(console, net, "Lisbon")
+  test::equal(test::output(console), [])?
+  test::equal(test::errorOutput(console), ["the weather service answered 404"])
+}

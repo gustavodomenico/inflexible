@@ -1,0 +1,22 @@
+// Asks a weather service for the forecast of a city.
+pub fn describe(net: Net, city: String) -> Result(String, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://api.example.com/weather?city={city}",
+    headers: [],
+    body: "",
+  )
+  let response = net.send(request)?
+  match response.status {
+    200 -> Ok(response.body)
+    status -> Err("the weather service answered {status}")
+  }
+}
+
+// Prints the forecast, or the reason there is none.
+pub fn report(console: Console, net: Net, city: String) -> Unit {
+  match describe(net, city) {
+    Ok(forecast) -> console.print("{city}: {forecast}")
+    Err(reason) -> console.printError(reason)
+  }
+}

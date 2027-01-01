@@ -4,14 +4,15 @@
 //!   (both done by `inflexible-types`) and returns a [`Program`], or the compile errors per
 //!   file.
 //! - [`run_main`] runs `pub fn main(...) -> Unit` with the capabilities it asks for;
-//!   [`call_function`] runs any function, and [`capabilities`] gives the capabilities a test asks
-//!   for (used by the test runners).
+//!   [`call_function`] runs any function, and [`run_test`] runs a test with its own fake
+//!   capabilities (used by the test runners).
 //! - The outside world is reached through a [`Host`]; the standard library is implemented in
 //!   Rust (`stdlib`) on top of [`native`].
 //!
 //! Every backend implements [`Backend`], so a future bytecode VM can replace the tree-walker
 //! without touching the front end.
 
+pub mod fake;
 pub mod fatal;
 pub mod host;
 pub mod http;
@@ -114,8 +115,8 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
 }
 
 /// The capabilities the `pub` function `name` of `module` asks for, in the order of its
-/// parameters, as the values to call it with: what the host gives `main` and the test runner
-/// gives a test (SPEC 4.10, 12.2). Empty when it asks for none.
+/// parameters, as the values to call it with: what the host gives `main` (SPEC 4.10). Empty when
+/// it asks for none. A test asks for none: it builds its own fakes (decision 0032).
 pub fn capabilities(program: &Program, module: &str, name: &str) -> Vec<Value> {
     program
         .module_id(module)
@@ -129,6 +130,17 @@ pub fn capabilities(program: &Program, module: &str, name: &str) -> Vec<Value> {
         .unwrap_or_default()
 }
 
+fn find_function(program: &Program, module: &str, name: &str) -> Result<ir::FunctionId, Fatal> {
+    let Some(module_id) = program.module_id(module) else {
+        return Err(Fatal::new(format!("there is no module `{module}`")));
+    };
+    program.modules[module_id as usize]
+        .functions
+        .get(name)
+        .copied()
+        .ok_or_else(|| Fatal::new(format!("module `{module}` has no function `{name}`")))
+}
+
 /// Calls the function `name` of the module `module` (a module path such as `user`, or
 /// `tests::userTest` for `tests/userTest.ifx`) with `args`.
 pub fn call_function(
@@ -139,16 +151,33 @@ pub fn call_function(
     host: &mut dyn Host,
     options: &RunOptions,
 ) -> Result<Value, Fatal> {
-    let Some(module_id) = program.module_id(module) else {
-        return Err(Fatal::new(format!("there is no module `{module}`")));
-    };
-    let Some(&function) = program.modules[module_id as usize].functions.get(name) else {
-        return Err(Fatal::new(format!(
-            "module `{module}` has no function `{name}`"
-        )));
-    };
+    let function = find_function(program, module, name)?;
     let mut interp = interp::Interp::new(program, host, options);
     interp.call_top_level(function, args)
+}
+
+/// Runs the test `name` of the module `module` (`tests::userTest` for `tests/userTest.ifx`),
+/// which takes no parameters: it builds the fake capabilities it uses with the `test` module
+/// (decision 0032). The fakes live and die with this call. A test that returned `Ok` fails when
+/// a configured exchange, command or random number was never used, so the result is then an
+/// `Err` with the message of the fake.
+pub fn run_test(
+    program: &Program,
+    module: &str,
+    name: &str,
+    host: &mut dyn Host,
+    options: &RunOptions,
+) -> Result<Value, Fatal> {
+    use crate::native::Context as _;
+    let function = find_function(program, module, name)?;
+    let mut interp = interp::Interp::new(program, host, options);
+    let result = interp.call_top_level(function, Vec::new())?;
+    let passed =
+        matches!(result.as_result(), Ok(Ok(Value::Data(data))) if &*data.type_name == "Unit");
+    if passed && let Some(message) = interp.fakes().unused() {
+        return Ok(Value::err(Value::string(message)));
+    }
+    Ok(result)
 }
 
 /// The module path of the entry file, such as `main` or `tests::userTest`.

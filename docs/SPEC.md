@@ -104,6 +104,7 @@ defined in the prelude (section 3.1).
 - The fractional part has no separator and does not end in zero, except when it is exactly `0`
   (`1.5`, `1.0`, `2.25`; never `1.50`).
 - There is no `1.`, `.5` or scientific notation.
+- A float literal too large for a 64-bit float is an error.
 
 Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 
@@ -136,7 +137,7 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 - Calling `toString()` as the last step of an interpolation is an error, since the
   interpolation calls it already: `"{n.toString()} items"` is written `"{n} items"`. A
   `toString()` followed by another call is not the last step and stays:
-  `"{x.toString().padStart(2, " ")}"`.
+  `"no. {x.toString().padStart(2, " ")}"`.
 - A string that is only one interpolation is an error, whatever the type: `"{name}"` is a second
   spelling of `name`, so the compiler says to write `name`, and `"{n}"` is `n.toString()`. A
   string with text around the interpolation, or with several (`"{a}{b}"`, `"x{a}"`), is valid.
@@ -164,22 +165,23 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Unit` | `type Unit { Unit }`: the "nothing useful" value |
 | `Dict(K, V)` | immutable dictionary; built with the `dict` module (13.2) |
 | `Set(T)` | immutable set; built with the `set` module (13.2) |
-| `Console` | standard output, standard error and input; `main` and tests ask for it (4.10, 13.2) |
-| `Files` | reading and writing text files; `main` and tests ask for it (4.10, 13.2) |
-| `Env` | command line arguments and environment variables; `main` and tests ask for it (4.10, 13.2) |
-| `Clock` | the current instant and time zone; `main` and tests ask for it (4.10, 13.2) |
-| `Random` | random numbers; `main` and tests ask for it (4.10, 13.2) |
-| `Process` | the exit code and other programs; `main` and tests ask for it (4.10, 13.2) |
-| `Net` | HTTP requests; `main` and tests ask for it (4.10, 13.2) |
+| `Console` | standard output, standard error and input; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
+| `Files` | reading and writing text files; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
+| `Env` | command line arguments and environment variables; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
+| `Clock` | the current instant and time zone; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
+| `Random` | random numbers; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
+| `Process` | the exit code and other programs; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
+| `Net` | HTTP requests; `main` asks for it, a test builds a fake (4.10, 12.2, 13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
 prefix: a built-in type name in a type position (`Dict(String, Int)`, `Set(Int)`, `Console`)
-needs no import. The functions of their modules follow 4.2 like any other: a function written
-with its prefix needs the import (`import dict` for `dict::fromList(entries)`, `import list` for
-`list::range(1, 4)`), and a method call needs none (`d.get(key)`, `xs.length()`). `Dict` and
-`Set` have no constructors: their values come from `dict` and `set` functions. The last seven
+needs no import. The functions of their modules follow 4.2 like any other stdlib module: they
+need no import either, written with the prefix when they have no receiver
+(`dict::fromList(entries)`, `list::range(1, 4)`) or as a method call (`d.get(key)`,
+`xs.length()`). `Dict` and `Set` have no constructors: their values come from `dict` and `set` functions. The last seven
 are *capabilities* (4.10): they have no constructors either, no program can build one, and their
-methods need no import.
+methods need no import. The one exception is not a constructor: in a test, the functions of the
+`test` module (`test::console`, `test::net`...) make fake capabilities (12.2, decision 0032).
 
 There are no tuples (use records), no `Char` (use `String`), no arrays (use `List`) and no
 `null`.
@@ -290,7 +292,8 @@ import user
 - There is no `import ... as` and no importing of individual names.
 - Two imports with the same last segment are an error. A project module cannot have the name of
   a stdlib module, so a prefix such as `list::` always names the stdlib module.
-- Circular imports are an error: dependencies form a tree.
+- Circular imports are an error: a module cannot import itself, directly or through others (a
+  module may be imported by several others).
 - `import user` also makes the type name `User` available, without prefix, in type positions.
 - An import that is never used is an error. A module is used when one of its names is written
   with its prefix (`user::new`) or when its type is named in a type position. A method call or a
@@ -359,6 +362,9 @@ pub type User {
 - **A constructor is private to its module unless it is marked `pub`** (decision 0029). Outside
   the module, fields can be read (`u.age`) and patterns matched, but only a `pub` constructor
   builds or copies a value, with the module prefix: `shape::Circle(radius: 1.0)`,
+- A type that holds values of any type declares its type variables in parentheses after its
+  name, as `Option(T)` does: `pub type Box(T) { pub Box(value: T) }`. Unlike a function
+  signature (3.2), a type declaration must list the type variables its fields use.
   `point::Point(..p, x: 3)`. A private constructor is used only inside its module, and the
   other modules get values from the module's functions, such as `user::new`, which validates.
   This guarantees the type's invariants hold forever. `pub` goes on each constructor: a type
@@ -375,7 +381,9 @@ pub type User {
 - A type with no constructor at all can never be built by a program. The capabilities
   `Console`, `Files`, `Env`, `Clock`, `Random`, `Process` and `Net` (3.1) are such types: only
   the host makes them, and having one is the permission to use it. Writing `Console()` is an
-  error that says so.
+  error that says so. In a test, the test host makes fake capabilities, and a test asks for them
+  with the functions of the `test` module (`test::console([])`, 12.2, decision 0032): they are
+  functions of the standard library, not constructors, and only `tests/` can use them.
 
 Construction, always with every field named, in the order of the declaration:
 
@@ -391,8 +399,9 @@ Another way to build a value inside its module is decoding a document: `j.decode
 (13.2), and are only allowed inside the module that defines the target type (the top-level
 type, after peeling `List`, `Option`, `Dict`, `Pair` and `Entry`). The target type is not the
 receiver's: it comes from where the result is used, such as the declared return type of the
-function. Writing `json::decode(j)` is the usual error for a method called as a function. Types of other modules found inside it are read
-through that module's `pub fromJson` or `fromResource`, so their validation always runs.
+function. Writing `json::decode(j)` is the usual error for a method called as a function. Types
+of other modules found inside it are read through that module's `pub fromJson` or
+`fromResource`, so their validation always runs.
 
 Copy with changes (creates a new value; the original does not change). Only for types with a
 single constructor (records): a value of a type with several may be another constructor.
@@ -490,6 +499,11 @@ and only those:
 - **Exit code.** `main` returns `Unit` and the program always runs to its end: there is no
   function that stops it in the middle. It exits with the last code set with
   `process.setExitCode`, or 0 if none was set. A code outside 0 to 255 is a fatal error (7.3).
+- A test does not ask the host for capabilities: the test host makes fake ones when the test
+  calls `test::console`, `test::files`, `test::env`, `test::clock`, `test::random`,
+  `test::process` or `test::net`, with the behavior the test wrote in the arguments (12.2,
+  decision 0032). They are the same in the CLI and in the playground, and touch neither the
+  terminal, the disk, the environment, the clock nor the network.
   The codes are the program's own: the CLI's codes (1 for compile errors, 2 for a fatal error,
   101 for a bug of inflexible, 12.1) only happen when the program does not run to its end, and
   a fatal error after `setExitCode` still exits with 2. The playground shows "exited with code
@@ -672,7 +686,7 @@ let text = files.read(path)?
   same name, or whose body is `None` while one of its patterns is `None`.
 
 ```
-// error: the `Err(reason) -> Err(reason)` arm only propagates the failure; use `?`
+// error: the arm `Err(reason) -> Err(reason)` only propagates the failure; use `?`
 match user::new("Ana", 30, None) {
   Ok(u) -> Ok(u.contact())
   Err(reason) -> Err(reason)
@@ -758,7 +772,10 @@ no way to abort the program. The runtime aborts, reporting file, line and messag
   what `list::range`, `string::padStart` and `string::padEnd` report, before trying, when the
   result cannot fit in memory;
 - in the playground, a test of an exercise that takes too many steps (it may never end):
-  `the program ran too long (more than N steps); it may never end`.
+  `the program ran too long (more than N steps); it may never end`;
+- in a test, a call to a fake capability that the test did not configure, and a builder of the
+  `test` module given the same path or variable twice (decision 0032, 12.2):
+  `test::net: unexpected request`, followed by the request and what was configured.
 
 Fatal errors cannot be caught. A `match` with no arm for a value is not one of them: it does
 not compile (5.3). The interpreter still checks for it as a safety net; if a program ever stops
@@ -937,7 +954,8 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | `http.get(url)`, `http.post(url, body)`, a request builder, `getJson` | `net.send(request)` with an `httpRequest::HttpRequest` (13.2); JSON with `json::serialize` and `json::parse` |
 | an error for a 404 or a 500, redirects followed for you | `Ok(response)`: `match` on `response.status`, and read the `location` header of a 3xx (13.2) |
 | `random.choice`, `random.shuffle`, a random range that includes its end | `random.int(start, end)` (end left out) and a few lines of code |
-| `System`, `system.console()`, `test::system()` | `main` and tests ask for each capability as a parameter: `main(console: Console)` (4.10) |
+| `System`, `system.console()`, `test::system()` | `main` asks for each capability as a parameter: `main(console: Console)` (4.10); a test builds each one it uses with `test::console`, `test::net` and the others (12.2) |
+| a capability as a parameter of a test, a test version of a capability chosen by the runner, mocks with matchers, a function that answers for a fake | `test::console`, `test::files`, `test::env`, `test::clock`, `test::random`, `test::process` and `test::net`, with lists of what the fake gives (12.2, 13.2) |
 | `result::isOk`, `pair::new`, `entry::new` | `r.toOption() != None`, `pair::Pair(first: a, second: b)`, `entry::Entry(key: k, value: v)` |
 | macros, custom operators, FFI | functions, stdlib modules |
 | `import ... as`, importing individual names, own-module prefix | `import module` and rule 4.3 |
@@ -1253,61 +1271,81 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 
 | Command | Purpose |
 |---|---|
-| `inflexible run file.ifx` | compiles and runs `main` |
-| `inflexible check` | only compiles and reports errors |
-| `inflexible fmt` | rewrites files in canonical form; `--check` only lists those that are not |
-| `inflexible test` | runs the tests in `tests/` |
+| `inflexible run file.ifx [args...]` | compiles and runs `main`; `env.args()` returns the arguments |
+| `inflexible check [path]` | only compiles and reports errors; a folder is a whole project |
+| `inflexible fmt [--check] [path]` | rewrites files in canonical form; `--check` only lists those that are not |
+| `inflexible test [project]` | runs the tests in `tests/` |
+| `inflexible --version` | prints the version |
+| `inflexible debug tokens file.ifx`, `inflexible debug ast file.ifx` | print the tokens or the syntax tree of a file |
 
-Exit codes: 0 success; 1 compile errors, failed tests or files that are not canonical; 2 a
-fatal runtime error, reported on stderr with its stack trace (7.3); 101 a bug of inflexible. A
-program that runs to its end exits with the code it set with `process.setExitCode` (4.10), 0 by
-default.
+Exit codes: 0 success; 1 compile errors, failed tests, files that are not canonical or that `fmt`
+cannot format (syntax errors); 2 a fatal runtime error, reported on stderr with its stack trace
+(7.3); 101 a bug of inflexible. A program that runs to its end exits with the code it set with
+`process.setExitCode` (4.10), 0 by default.
 
 ### 12.2 Tests
 
 - They live in `tests/`, mirroring the project: the test for `geometry/shape.ifx` is
   `tests/geometry/shapeTest.ifx`.
-- Every `pub fn` in a test file is a test and returns `Result(Unit, String)`. Its parameters
-  are the capabilities it uses, with the rules of `main` (4.10): `Console`, `Files`, `Env`,
-  `Clock`, `Random`, `Process`, `Net`, in this order, each at most once, and nothing else. Functions
-  without `pub` are helpers.
-- The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. Like every
-  stdlib module, `test` needs no import, and only the files inside `tests/` can use it.
+- Every `pub fn` in a test file is a test: `pub fn name() -> Result(Unit, String)`, with no
+  parameters at all. A parameter is an error, and for a capability (`Console`, `Files`...) the
+  help names the function that builds it (`test::console([])`, decision 0032). Functions without
+  `pub` are helpers and may take capabilities like any function; the tests hand them the fakes.
+- The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. The rest of the
+  `test` module builds fake capabilities and reads them (below, 13.2). Like every stdlib module,
+  `test` needs no import, and only the files inside `tests/` can use it.
 - Tests only see the public API of modules, and rule 4.6 applies: they construct values of
   other modules only through `pub` constructors and the modules' functions.
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each
   other. Only the runner can display values of any type, to show "expected" and "actual".
-- The runner gives a test the capabilities it asks for, in their test versions (decisions
-  0017, 0027, 0029, 0030 and 0031). The `Clock` is the same in every test: `clock.now()` is
-  2000-01-01T00:00:00Z and `clock.zone()` is UTC, so no test depends on when or where it runs.
-  The `Console` has no input (`readLine` gives `None`); its output and its error output
-  (`printError`) are captured separately and shown only when the test fails. The `Random` starts
-  from the same fixed seed in every test, so a test sees the same numbers every run. In the
-  `Process`, `setExitCode` does nothing (a test passes or fails by its result) and `run`
-  returns `Err("cannot run git: tests cannot run other programs")`. The `Net` sends nothing:
-  `net.send` returns `Err("cannot send GET https://example.com/: tests cannot use the network")`
-  (after the checks every host makes, 13.2), so a test checks the code that reads a response
-  with an `httpResponse::HttpResponse` built by hand. A test that stops with a fatal error shows
-  the error with its stack trace. The `Env` has no arguments. In the CLI,
-  `Files` and environment variables are the real ones; in the playground, files are kept in
-  memory and there are no environment variables.
+- **Fakes** (decision 0032). A test builds each capability it uses with one function of the
+  `test` module, and nothing is pre-configured: what a fake receives and gives is what the test
+  wrote in the arguments, as lists of values. `test::console(input)` makes a `Console` that reads
+  the lines of `input`, then `None`; `test::files`, `test::env`, `test::clock`, `test::random`,
+  `test::process` and `test::net` do the same for the other capabilities (13.2). The result is a
+  value of the capability's own type, so the code under test takes it as a parameter exactly as
+  it does for `main` and cannot tell it from the real one. The test reads what the code did with
+  the same values: `test::output(console)` and `test::errorOutput(console)` give the lines
+  printed (the two streams apart), `files.read(path)` what was written, and
+  `test::exitCode(process)` the last code set.
+- A call that the test did not configure is a fatal error of the test, shown with its stack
+  trace: `net.send` with a request that is not in the list (or no longer: each entry answers
+  one request, in order), `process.run` with a command that is not in the list, `random.int` or
+  `random.float` after the numbers ran out, an integer that the range asked of `random.int`
+  could never give, and two entries with the same path or variable name. The message names the
+  call and lists what was configured. A `Net` or `Process` entry that was never matched, and a
+  `Random` number never handed out, fail a test that returned `Ok`; lines of console input,
+  files, variables and the clock may go unused. What a fake does not configure by omission
+  (a file that does not exist: an `Err`; a variable that is not set: `None`; the end of the
+  input: `None`) is not a failure.
+- The state of a fake (lines printed, files written, entries used, numbers handed out, exit
+  code) lives in the test host and is dropped when the test ends, so a fake is new in every test
+  and no test sees another's; every call of a builder makes a new fake. The fakes behave the same
+  in the CLI and in the playground and touch neither the terminal, the disk, the environment,
+  the clock nor the network, so a test gives the same result on every machine. A check of the
+  real host is not a test of the language. A test that stops with a fatal error shows the error
+  with its stack trace.
 
 ```
 // tests/reportTest.ifx
 import report
 
-pub fn printsTheTotal(console: Console) -> Result(Unit, String) {
+pub fn printsTheTotal() -> Result(Unit, String) {
+  let console = test::console([])
   report::printTotal(console, [1, 2])
-  Ok(Unit)
+  test::equal(test::output(console), ["total: 3"])
 }
 
-pub fn datesComeFromTheClock(clock: Clock) -> Result(Unit, String) {
-  test::equal(clock.now().toString(), "2000-01-01T00:00:00Z")
+pub fn datesComeFromTheClock() -> Result(Unit, String) {
+  let clock = test::clock(instant::fromString("2024-03-01T12:00:00Z")?, zone::utc)
+  test::equal(clock.now().toString(), "2024-03-01T12:00:00Z")
 }
 ```
 
-- A function that takes a capability is tested by asking for it in the test and passing it on,
-  and a pure function is tested with no parameter at all (decision 0027).
+- A function that takes a capability is tested by building the fake in the test and passing it
+  on, and a pure function is tested with no fake at all (decision 0027). The `testing/fakes`
+  example shows a function that calls an API, tested with a 200, an error status and a failed
+  connection.
 
 ---
 
@@ -1523,12 +1561,13 @@ written in any module.
 | `toString` | `(w: Weekday) -> String` (the name of the constructor: `Monday`) |
 
 **The capabilities** (decisions 0027, 0029, 0030 and 0031): `Console`, `Files`, `Env`, `Clock`,
-`Random`, `Process` and `Net` are prelude types (3.1) with no constructors, which `main` and
-tests ask for as parameters (4.10, 12.2). Their methods need no import and are called on a value
-(`console.print(text)`); each table below is the module that holds them, and its name is
-reserved like any stdlib module. They go through the host, which is the real terminal, file
-system and network in the CLI, and, in the playground, an in-memory one with the browser's
-clock (below).
+`Random`, `Process` and `Net` are prelude types (3.1) with no constructors, which `main` asks
+for as parameters (4.10) and a test builds as fakes with the `test` module (12.2, below). Their
+methods need no import and are called on a value (`console.print(text)`); each table below is
+the module that holds them, and its name is reserved like any stdlib module. They go through
+the host, which is the real terminal, file system and network in the CLI, and, in the
+playground, an in-memory one with the browser's clock (below); a fake capability of a test
+never reaches the host.
 
 **`console`**: the methods of `Console`.
 
@@ -1552,8 +1591,8 @@ clock (below).
 | `args` | `(e: Env) -> List(String)` |
 | `variable` | `(e: Env, name: String) -> Option(String)` |
 
-**`clock`**: the methods of `Clock`: reading the clock, through the host. `inflexible test` gives
-every test that asks for a `Clock` the same one: 2000-01-01T00:00:00Z in UTC.
+**`clock`**: the methods of `Clock`: reading the clock, through the host. A test builds its own
+with `test::clock(now, zone)`, so the date is written in the test.
 
 | Function | Signature |
 |---|---|
@@ -1564,8 +1603,8 @@ There is no `today()`: it is `clock.now().toDate(zone)` (13.1, rule 7).
 
 **`random`**: the methods of `Random` (decision 0030). In the CLI the numbers come from a
 generator in the interpreter (xoshiro256**) seeded by the operating system at the first use; in
-the playground it is seeded by the browser; in tests the seed is fixed, so a test sees the same
-numbers every run. The numbers are not fit for passwords or keys.
+the playground it is seeded by the browser; a test chooses the numbers itself with
+`test::random(ints, floats)`. The numbers are not fit for passwords or keys.
 
 | Function | Signature |
 |---|---|
@@ -1585,9 +1624,9 @@ There is no `choice` or `shuffle`: they are a few lines on top of `random.int`.
 is no shell: the command is looked up on the `PATH`, the arguments reach it exactly as given
 (no quoting, globbing, pipes or redirection), and its standard input is empty. `Err` means the
 program could not be started (`cannot run gti: No such file or directory (os error 2)`); a
-program that ran and failed is an `Ok` with its exit code. In tests it returns
-`Err("cannot run git: tests cannot run other programs")` and in the playground
-`Err("cannot run git: the playground cannot run other programs")`.
+program that ran and failed is an `Ok` with its exit code. In the playground it returns
+`Err("cannot run git: the playground cannot run other programs")`; a test builds a `Process`
+with `test::process`, which runs nothing and gives what the test wrote.
 
 ```
 match process.run("git", ["status", "--short"]) {
@@ -1629,9 +1668,10 @@ than 10 MB.
   U+FFFD; a `charset` is not read); the body of a `Head` is empty.
 - HTTPS certificates are always verified, against the certificates the operating system trusts.
   Proxies come from the environment (`HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, `NO_PROXY`).
-- In tests it returns `Err("cannot send GET https://example.com/: tests cannot use the
-  network")` and in the playground `Err("cannot send GET https://example.com/: the playground
-  cannot use the network")`.
+- In the playground it returns `Err("cannot send GET https://example.com/: the playground
+  cannot use the network")`. A test builds a `Net` with `test::net`, which sends nothing and
+  gives the response the test wrote for the request it expects; a request it did not expect
+  fails the test.
 
 ```
 let request = httpRequest::HttpRequest(
@@ -1729,7 +1769,8 @@ is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` i
 keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and
 unknown keys are ignored.
 
-**`test`** (only inside `tests/`)
+**`test`** (only inside `tests/`): the assertion, and the functions that make and read fake
+capabilities (decision 0032, 12.2).
 
 | Function | Signature |
 |---|---|
@@ -1742,3 +1783,44 @@ vector, internal `String` operations, arbitrary precision `Int`) are native to t
 The rest of the stdlib is written in inflexible. There is no FFI for programmers: when something
 is missing, the answer is a new stdlib module.
 
+| `console` | `(input: List(String)) -> Console`: `readLine` returns the lines of `input`, then `None` |
+| `files` | `(files: List(Entry(String, String))) -> Files`: files with those paths and contents, and no others |
+| `env` | `(args: List(String), variables: List(Entry(String, String))) -> Env`: exactly those arguments and variables |
+| `clock` | `(now: Instant, zone: Zone) -> Clock`: always says `now` and `zone` |
+| `random` | `(ints: List(Int), floats: List(Float)) -> Random`: the numbers to hand out, one per call |
+| `process` | `(runs: List(Entry(List(String), Result(ProcessOutput, String)))) -> Process`: the programs it may run and what each gives |
+| `net` | `(exchanges: List(Entry(HttpRequest, Result(HttpResponse, String)))) -> Net`: the requests it expects and what each gives |
+| `output` | `(console: Console) -> List(String)`: what was passed to `console.print`, one item per call, without the line break |
+| `errorOutput` | `(console: Console) -> List(String)`: the same for `console.printError` |
+| `exitCode` | `(process: Process) -> Option(Int)`: the last code given to `process.setExitCode`, or `None` |
+
+The builders give a value of the capability's own type, one builder per capability, with no
+optional parameters and no function that builds them all. Each call makes a new fake with its
+own state; a fake is not data (it cannot be serialized). `output`, `errorOutput` and `exitCode`
+only take a fake made by `test::console` and `test::process`.
+
+- **`net`**: each entry is a request the test expects (the key) and what to give back (an
+  `Ok(HttpResponse)` or an `Err(String)`). A request matches by being equal to the key: same
+  method, URL, headers in the same order, and body; there are no partial matches. The checks
+  every host makes before a request leaves (the URL, the body of a `Get`, the header names)
+  still run first, with the same messages: a request that fails them is an `Err` for the code
+  under test and needs no entry. Each entry answers one request, so a request sent twice needs
+  two entries, used in the order listed.
+- **`process`**: the key is the command followed by its arguments as one list
+  (`["git", "status", "--short"]`), and the value is what `process.run` returns (`Ok` with any
+  exit code, or `Err`). Each entry answers one call, in the order listed.
+  `process.setExitCode` is recorded, and a code outside 0 to 255 is still a fatal error (7.3).
+- **`files`**: paths are opaque text compared exactly, as in the playground's in-memory files.
+  `files.write` creates or replaces a file in the fake and a later `files.read` sees it; a path
+  that is not in the list and was not written gives the `Err` of a missing file. Two entries
+  with the same path are an error of the test.
+- **`env`**: a variable that was not configured is `None`; two variables with the same name are
+  an error of the test.
+- **`console`**: `print` and `printError` are recorded and read with `test::output` and
+  `test::errorOutput`; after the last line of input, `readLine` gives `None`.
+- **`clock`**: one instant and one zone, returned by every call (there is no clock that moves).
+- **`random`**: the integers are given one per `random.int` call and the floats one per
+  `random.float` call, each list in the order written; nothing comes from a seed. An integer
+  outside the range `random.int` was asked for (`random.int(1, 7)` given `9`) fails the test.
+- A call the test did not configure is a fatal error of the test, and an entry of `net` or
+  `process`, or a number of `random`, never used fails a test that returned `Ok` (12.2).

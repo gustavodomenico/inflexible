@@ -64,6 +64,7 @@ use num_bigint::BigInt;
 use num_traits::Zero;
 
 use crate::RunOptions;
+use crate::fake::Fakes;
 use crate::fatal::{Code, Fatal};
 use crate::host::Host;
 use crate::ir::{
@@ -277,6 +278,9 @@ enum ConstState {
 pub(crate) struct Interp<'p, 'h> {
     program: &'p Program,
     host: &'h mut dyn Host,
+    /// The fake capabilities that the running test built (decision 0032); dropped with the
+    /// interpreter, so each test starts with none.
+    fakes: Fakes,
     max_depth: usize,
     max_callback_depth: usize,
     /// Machine steps left before the run aborts; `u64::MAX` when there is no limit.
@@ -363,6 +367,7 @@ impl<'p, 'h> Interp<'p, 'h> {
         Self {
             program,
             host,
+            fakes: Fakes::default(),
             max_depth: options.max_depth,
             max_callback_depth: options.max_callback_depth,
             steps_left: options.max_steps.unwrap_or(u64::MAX),
@@ -1911,6 +1916,10 @@ impl Context for Interp<'_, '_> {
 
     fn host(&mut self) -> &mut dyn Host {
         &mut *self.host
+    }
+
+    fn fakes(&mut self) -> &mut Fakes {
+        &mut self.fakes
     }
 
     fn call_function(&mut self, function: u32, args: Vec<Value>) -> Result<Value, Fatal> {

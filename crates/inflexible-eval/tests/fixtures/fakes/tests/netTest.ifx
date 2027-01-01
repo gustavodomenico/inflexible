@@ -1,0 +1,120 @@
+import app
+
+fn forecast(city: String) -> HttpRequest {
+  httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://api.example.com/weather?city={city}",
+    headers: [],
+    body: "",
+  )
+}
+
+fn answer(status: Int, body: String) -> Result(HttpResponse, String) {
+  Ok(httpResponse::HttpResponse(status: status, headers: [], body: body))
+}
+
+pub fn ok() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: forecast("Lisbon"), value: answer(200, "sunny"))])
+  test::equal(app::describe(net, "Lisbon"), Ok("sunny"))
+}
+
+pub fn errorStatus() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: forecast("Lisbon"), value: answer(503, ""))])
+  test::equal(app::describe(net, "Lisbon"), Err("the weather service answered 503"))
+}
+
+pub fn failedConnection() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: forecast("Lisbon"), value: Err("timeout"))])
+  test::equal(app::describe(net, "Lisbon"), Err("timeout"))
+}
+
+pub fn twiceNeedsTwoEntries() -> Result(Unit, String) {
+  let net = test::net([
+    entry::Entry(key: forecast("Lisbon"), value: answer(200, "first")),
+    entry::Entry(key: forecast("Lisbon"), value: answer(200, "second")),
+  ])
+  test::equal([app::describe(net, "Lisbon"), app::describe(net, "Lisbon")], [
+    Ok("first"),
+    Ok("second"),
+  ])
+}
+
+pub fn otherCity() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: forecast("Lisbon"), value: answer(200, "sunny"))])
+  test::equal(app::describe(net, "Porto"), Ok("sunny"))
+}
+
+pub fn thirdTime() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: forecast("Lisbon"), value: answer(200, "sunny"))])
+  test::equal(app::describe(net, "Lisbon"), Ok("sunny"))?
+  test::equal(app::describe(net, "Lisbon"), Ok("sunny"))
+}
+
+pub fn afterAnError() -> Result(Unit, String) {
+  let net = test::net([entry::Entry(key: forecast("Lisbon"), value: Err("down"))])
+  match app::describe(net, "Porto") {
+    Ok(_) -> Ok(Unit)
+    Err(_) -> Ok(Unit)
+  }
+}
+
+pub fn unusedExchange() -> Result(Unit, String) {
+  let net = test::net([
+    entry::Entry(key: forecast("Lisbon"), value: answer(200, "a")),
+    entry::Entry(key: forecast("Porto"), value: answer(200, "b")),
+  ])
+  test::equal(app::describe(net, "Lisbon"), Ok("a"))
+}
+
+pub fn ownMessageWins() -> Result(Unit, String) {
+  let net = test::net([
+    entry::Entry(key: forecast("Lisbon"), value: answer(200, "a")),
+    entry::Entry(key: forecast("Porto"), value: answer(200, "b")),
+  ])
+  test::equal(app::describe(net, "Lisbon"), Ok("x"))
+}
+
+pub fn headersCount() -> Result(Unit, String) {
+  let expected = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com",
+    headers: [entry::Entry(key: "Accept", value: "text/plain")],
+    body: "",
+  )
+  let sent = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com",
+    headers: [],
+    body: "",
+  )
+  let net = test::net([entry::Entry(key: expected, value: Err("x"))])
+  test::equal(net.send(sent), Err("x"))
+}
+
+pub fn badUrl() -> Result(Unit, String) {
+  let net = test::net([])
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "example.com",
+    headers: [],
+    body: "",
+  )
+  test::equal(
+    net.send(request),
+    Err("cannot send GET example.com: the URL must start with http:// or https://"),
+  )
+}
+
+pub fn bodyOfGet() -> Result(Unit, String) {
+  let net = test::net([])
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com",
+    headers: [],
+    body: "x",
+  )
+  test::equal(
+    net.send(request),
+    Err("cannot send GET https://example.com: a GET request has no body"),
+  )
+}

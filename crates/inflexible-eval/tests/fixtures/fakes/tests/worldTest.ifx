@@ -1,0 +1,140 @@
+import app
+
+pub fn consoleLines() -> Result(Unit, String) {
+  let console = test::console(["a", "b"])
+  console.print("one")
+  console.printError("two")
+  console.print("")
+  test::equal([console.readLine(), console.readLine(), console.readLine(), console.readLine()], [
+    Some("a"),
+    Some("b"),
+    None,
+    None,
+  ])?
+  test::equal(test::output(console), ["one", ""])?
+  test::equal(test::errorOutput(console), ["two"])
+}
+
+pub fn fileContents() -> Result(Unit, String) {
+  let files = test::files([entry::Entry(key: "a.txt", value: "x")])
+  test::equal(files.read("a.txt"), Ok("x"))?
+  test::equal(files.read("dir/a.txt"), Err("cannot read dir/a.txt: file not found"))?
+  files.write("a.txt", "y")?
+  files.write("dir/a.txt", "z")?
+  test::equal([files.read("a.txt"), files.read("dir/a.txt")], [Ok("y"), Ok("z")])
+}
+
+pub fn environment() -> Result(Unit, String) {
+  let env = test::env(["-v", "x"], [entry::Entry(key: "HOME", value: "/h")])
+  test::equal(env.args(), ["-v", "x"])?
+  test::equal(env.variable("HOME"), Some("/h"))?
+  test::equal(env.variable("home"), None)
+}
+
+pub fn clockValues() -> Result(Unit, String) {
+  let now = instant::fromString("2024-05-06T07:08:09Z")?
+  let zone = zone::fromString("America/Sao_Paulo")?
+  let clock = test::clock(now, zone)
+  test::equal([clock.now(), clock.now()], [now, now])?
+  test::equal(clock.zone(), zone)
+}
+
+pub fn randomNumbers() -> Result(Unit, String) {
+  let random = test::random([6, 1, 6], [0.25, 0.75])
+  test::equal([random.int(1, 7), random.int(1, 7), random.int(-1, 7)], [6, 1, 6])?
+  test::equal([random.float(), random.float()], [0.25, 0.75])
+}
+
+pub fn twoFakesAreTwo() -> Result(Unit, String) {
+  let first = test::console([])
+  let second = test::console([])
+  first.print("only first")
+  test::equal([test::output(first), test::output(second)], [["only first"], []])
+}
+
+pub fn processRuns() -> Result(Unit, String) {
+  let bad = processOutput::ProcessOutput(exitCode: 1, standardOutput: "", standardError: "bad")
+  let process = test::process([
+    entry::Entry(key: ["git", "status"], value: Ok(bad)),
+    entry::Entry(key: ["git", "status"], value: Err("second")),
+  ])
+  test::equal(process.run("git", ["status"]), Ok(bad))?
+  test::equal(process.run("git", ["status"]), Err("second"))?
+  process.setExitCode(9)
+  test::equal(test::exitCode(process), Some(9))
+}
+
+fn printTotal(console: Console) -> Unit {
+  app::total(console, [1, 2])
+}
+
+pub fn helperGetsTheFake() -> Result(Unit, String) {
+  let console = test::console([])
+  printTotal(console)
+  test::equal(test::output(console), ["total: 3"])
+}
+
+pub fn unusedCommand() -> Result(Unit, String) {
+  let process = test::process([entry::Entry(key: ["git", "status"], value: Err("no git"))])
+  test::equal(test::exitCode(process), None)
+}
+
+pub fn unusedNumbers() -> Result(Unit, String) {
+  let random = test::random([1, 2, 3], [0.5])
+  test::equal(random.int(0, 9), 1)
+}
+
+pub fn factsMayGoUnused() -> Result(Unit, String) {
+  let console = test::console(["never read"])
+  let files = test::files([entry::Entry(key: "a.txt", value: "x")])
+  let env = test::env(["a"], [entry::Entry(key: "A", value: "b")])
+  let clock = test::clock(instant::fromString("2024-01-01T00:00:00Z")?, zone::utc)
+  test::equal(test::output(console), [])?
+  test::equal(files.read("b.txt").toOption(), None)?
+  test::equal(env.args().length(), 1)?
+  test::equal(clock.zone(), zone::utc)
+}
+
+pub fn outOfRange() -> Result(Unit, String) {
+  let random = test::random([9], [])
+  test::equal(random.int(1, 7), 9)
+}
+
+pub fn ranOut() -> Result(Unit, String) {
+  let random = test::random([1, 2], [])
+  test::equal([random.int(1, 7), random.int(1, 7), random.int(1, 7)], [1, 2, 3])
+}
+
+pub fn floatRanOut() -> Result(Unit, String) {
+  let random = test::random([], [])
+  test::equal(random.float(), 0.5)
+}
+
+pub fn emptyRangeStaysFatal() -> Result(Unit, String) {
+  let random = test::random([1], [])
+  test::equal(random.int(5, 5), 1)
+}
+
+pub fn samePath() -> Result(Unit, String) {
+  let files = test::files([
+    entry::Entry(key: "notes.txt", value: "a"),
+    entry::Entry(key: "notes.txt", value: "b"),
+  ])
+  test::equal(files.read("notes.txt"), Ok("a"))
+}
+
+pub fn sameVariable() -> Result(Unit, String) {
+  let env = test::env([], [entry::Entry(key: "A", value: "a"), entry::Entry(key: "A", value: "b")])
+  test::equal(env.args(), [])
+}
+
+pub fn badExitCode() -> Result(Unit, String) {
+  let process = test::process([])
+  process.setExitCode(256)
+  Ok(Unit)
+}
+
+pub fn commandNobodyConfigured() -> Result(Unit, String) {
+  let process = test::process([])
+  test::equal(process.run("ls", []).toOption(), None)
+}

@@ -1,0 +1,18 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: testing/fakes/main.ifx
+---
+import weather @1:1-1:15
+pub fn main(console: Console, net: Net) -> Unit @3:1-6:2
+  block @3:49-6:2
+    call @4:3-4:52
+      field .print @4:3-4:16
+        name console @4:3-4:10
+      string @4:17-4:51
+        text "asking for the weather in Lisbon"
+    call @5:3-5:42
+      name weather::report @5:3-5:18
+      name console @5:19-5:26
+      name net @5:28-5:31
+      string @5:33-5:41
+        text "Lisbon"

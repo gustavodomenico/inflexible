@@ -1,0 +1,56 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: testFakes
+---
+main.ifx:6:3: the `test` module can only be used by tests
+   |   test::console([])
+   |   ^^^^ not inside `tests/`
+   = help: move the tests to a file inside the `tests/` folder
+tests/mainTest.ifx:24:31: argument 1 of `test::console` must be `List(String)`, found `String`
+   |   let console = test::console("one line")
+   |                               ^^^^^^^^^^ `String`
+tests/mainTest.ifx:25:27: argument 1 of `test::files` must be `List(Entry(String, String))`, found `List(Entry(String, Int))`
+   |   let files = test::files([entry::Entry(key: "a.txt", value: 1)])
+   |                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `List(Entry(String, Int))`
+tests/mainTest.ifx:26:7: `env` is never used
+   |   let env = test::env([])
+   |       ^^^ never used
+   = help: remove the `let`, or use `env`
+tests/mainTest.ifx:26:13: `test::env` takes 2 arguments, but 1 was given
+   |   let env = test::env([])
+   |             ^^^^^^^^^^^^^ wrong number of arguments
+   = help: the arguments of `test::env` are (List(String), List(Entry(String, String)))
+tests/mainTest.ifx:27:7: `random` is never used
+   |   let random = test::random([1.5], [])
+   |       ^^^^^^ never used
+   = help: remove the `let`, or use `random`
+tests/mainTest.ifx:27:29: argument 1 of `test::random` must be `List(Int)`, found `List(Float)`
+   |   let random = test::random([1.5], [])
+   |                             ^^^^^ `List(Float)`
+tests/mainTest.ifx:28:7: `process` is never used
+   |   let process = test::process([entry::Entry(key: "git status", value: Ok("clean"))])
+   |       ^^^^^^^ never used
+   = help: remove the `let`, or use `process`
+tests/mainTest.ifx:28:31: argument 1 of `test::process` must be `List(Entry(List(String), Result(ProcessOutput, String)))`, found `List(Entry(String, Result(String, String)))`
+   |   let process = test::process([entry::Entry(key: "git status", value: Ok("clean"))])
+   |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `List(Entry(String, Result(String, String)))`
+tests/mainTest.ifx:29:7: `net` is never used
+   |   let net = test::net([entry::Entry(key: "https://example.com", value: Err("no"))])
+   |       ^^^ never used
+   = help: remove the `let`, or use `net`
+tests/mainTest.ifx:29:23: argument 1 of `test::net` must be `List(Entry(HttpRequest, Result(HttpResponse, String)))`, found `List(Entry(String, Result(HttpResponse, String)))`
+   |   let net = test::net([entry::Entry(key: "https://example.com", value: Err("no"))])
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `List(Entry(String, Result(HttpResponse, String)))`
+tests/mainTest.ifx:30:28: argument 1 of `test::output` must be `Console`, found `Files`
+   |   test::equal(test::output(files), test::exitCode(console))
+   |                            ^^^^^ `Files`
+tests/mainTest.ifx:30:36: argument 2 of `test::equal` must be `List(String)`, found `Option(Int)`
+   |   test::equal(test::output(files), test::exitCode(console))
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^ `Option(Int)`
+tests/mainTest.ifx:30:51: argument 1 of `test::exitCode` must be `Process`, found `Console`
+   |   test::equal(test::output(files), test::exitCode(console))
+   |                                                   ^^^^^^^ `Console`
+tests/mainTest.ifx:34:15: `json::serialize` works on data, but `Console` is not data
+   |   test::equal(json::serialize(test::console([])), "")
+   |               ^^^^^^^^^^^^^^^ not a data type
+   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
