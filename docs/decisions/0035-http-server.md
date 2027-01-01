@@ -338,7 +338,8 @@ Each is a separate decision when a program needs it:
 
 - content negotiation, cookies and sessions (cookies are headers, which a handler can write and
   read);
-- TLS, HTTP/2 and HTTP/3 (the handler sees a request and a response either way);
+- TLS, HTTP/2 and HTTP/3 (the handler sees a request and a response either way, and `hyper`
+  and `rustls` can be added without changing `serve`);
 - WebSockets and server-sent events (a connection that outlives a request has no place in a
   function from a request to a response);
 - streaming bodies, multipart and form bodies (bodies are one `String` in memory; multipart
@@ -352,32 +353,47 @@ Each is a separate decision when a program needs it:
 
 ### 14. Implementation
 
-**A small server of our own on `std::net` and `httparse`, with `ctrlc` for the signals.** The
-interpreter is synchronous, so the server is blocking and threaded, like the client of 0031.
+**`hyper`, HTTP/1 only, on a runtime of its own in a thread of the host, with `ctrlc` for the
+signals.** The interpreter is synchronous and stays so: the server thread runs `hyper` on a small
+`tokio` runtime, and the only thing that reaches the interpreter's thread is an owned request
+through a channel, as in 0031's choice of a synchronous client for the interpreter's side.
 
-- **`tiny_http` 0.12.2** does not give the limits of section 9: header lines are read one byte at
-  a time with no limit on their length or number, a plain socket has no read timeout, and a body
-  over 1 KB is read lazily by whoever holds the request, which here is the interpreter's thread,
-  so a slow client would block every handler. Fixing that is a patch to a library we would keep,
-  or a wrapper that reads the request ourselves, which is most of the server.
-- **`std::net` with `httparse` 1.10** (MIT OR Apache-2.0, no dependencies, already in the lock
-  file through `ureq-proto`): read up to the end of the headers with a size limit and a socket
-  timeout, read `content-length` bytes with a limit, no chunked bodies, no keep-alive, no TLS,
-  one write of the response. A few hundred lines in one file, with the limits as constants and
-  real-socket tests. 0031 rejected a hand-written client because chunked responses, keep-alive,
-  proxies and TLS are where client bugs are; the server has none of them by decision.
-- **Rejected**: `rouille` (a router and form parsing in a library, which section 7 refuses);
-  `hyper`, `axum` and `actix-web` (async, built on an executor, which the interpreter does not
-  have).
+- **Why a library and not our own loop.** Parsing requests from strangers, the limits, the
+  timeouts, `Expect: 100-continue`, HTTP/1.0 and 1.1 and shutdown are where servers have their
+  bugs, and a hand-written parser is a security-relevant surface that the project would maintain
+  alone. `hyper` is the library the Rust servers are built on. It also keeps the door open for
+  what section 13 leaves out (TLS with `rustls`, HTTP/2, WebSockets, streaming bodies) without
+  replacing the transport later. The handler is still a synchronous function of values; nothing
+  async is visible to a program (no second kind of function, 0005).
+- **What we still write.** The checks that are ours: the address (section 2), the response
+  (section 3), the limit of 256 connections, the `501` for a method that is not one of the six
+  (`hyper` accepts extension methods), the fixed answers of section 9 where `hyper` would answer
+  differently, and the recovery from a fatal error (below). The limits of section 9 are set
+  through `hyper`'s settings (header size and read timeout) or by our own checks, and the
+  real-socket tests assert the status of each, so a default of the library cannot change one
+  silently.
+- **Features.** Only the server and HTTP/1 parts of `hyper`, with `hyper-util` for the runtime
+  glue; no TLS, no HTTP/2, no client. The number of crates this adds to `Cargo.lock` and the size
+  of the CLI are not measured (nothing is built yet) and are recorded in a note on this
+  decision when measured, as 0031 did. `ureq` stays the client: the client never needed an
+  executor, and the server's runtime lives only inside the server thread.
+- **Rejected**: `tiny_http` 0.12.2, which, read for this decision, does not give section 9 (header
+  lines read a byte at a time with no limit on their length or number, no read timeout on a plain
+  socket, and a body read lazily by whoever holds the request, here the interpreter's thread),
+  and has no TLS or HTTP/2 to grow into; our own loop on `std::net` and `httparse` (the parser
+  is already in the lock file through `ureq-proto`), which is the smallest in dependencies and the
+  largest in code we would own, and every item of section 13 would be new code of the same kind;
+  `rouille`, `axum` and `actix-web` (routers, which section 7 leaves to a later decision, on top
+  of `hyper` anyway).
 
-**Threads.** One accept thread and one short thread per connection (at most 256) that reads the
-request with the limits, hands it to the interpreter's thread through a channel, waits for the
-response bytes and writes them. Only owned bytes and strings cross threads, never a program
-value, so `Rc` is not a problem.
+**Threads.** The runtime's threads accept and read connections and write responses; a request is
+handed to the interpreter's thread through a channel and its response comes back through
+another. Only owned bytes and strings cross threads, never a program value, so `Rc` is not a
+problem (0014). The handler runs one request at a time (section 5).
 
 **Signals.** `ctrlc` 3.5 with its `termination` feature (`SIGTERM` and `SIGHUP` with `SIGINT`;
-Windows included). `signal-hook` is Unix only. The handler only sets a flag and closes the
-listening socket, and is installed when `serve` starts.
+Windows included). The handler only sets a flag that starts `hyper`'s graceful shutdown, and is
+installed when `serve` starts.
 
 **Where it lives.** The `Host` trait (0014) gains `listen(address) -> Result<Listener, String>`,
 with `next() -> Event` (a request with an id, or `Stopped`) and `respond(id, response)`. The
@@ -387,11 +403,15 @@ host. The host never calls the interpreter. Recovering from a fatal error of a h
 native receives it as a value from the nested loop, unwinds the value stack to where the call
 began and goes on; it is the delicate part and has its own tests.
 
-**WebAssembly.** The server and `ctrlc` are dependencies of `inflexible-eval` only for targets
-that are not WebAssembly, where `ureq` and `jiff` already are. The binary size is not measured
-(nothing is built) and will be recorded in a note on this decision, as 0031 did. The native
-speed of the handler belongs to the candidate "Rust code generation", which would reuse this
-signature unchanged.
+**WebAssembly: nothing of the server is compiled in.** `hyper`, `tokio`, `ctrlc` and the
+listener are dependencies of `inflexible-eval` only for targets that are not WebAssembly
+(`[target.'cfg(not(target_family = "wasm"))'.dependencies]`, where `ureq` and `jiff` already
+are), so the playground's module has none of their code or size. What it does keep is the
+language side: the type `HttpServer` and the module `httpServer` (so a program that asks for a
+server type-checks), the address and response checks, and a `serve` that returns the `Err` of
+section 11. That is a few declarations and one function, as 0031 measured for the client (9 KB).
+The native speed of the handler belongs to the candidate "Rust code generation", which would
+reuse this signature unchanged.
 
 ### 15. What happens to the candidates
 
@@ -446,8 +466,9 @@ signature unchanged.
 - **The server is sequential**, so a slow handler delays every other request, and a handler that
   calls another API inherits its latency. The evidence to revisit section 5 is a real program
   where this matters.
-- **The HTTP parsing is ours** (on `httparse`), which is a security-relevant surface; the
-  malformed-request rules and the limits of section 9 are its tests.
+- **The HTTP parsing is `hyper`'s**, not ours; what is ours is the set of limits and answers of
+  section 9, and the real-socket tests assert each. The price is more dependencies and a larger
+  CLI than a hand-written loop (not measured yet), and a runtime inside the server thread.
 - **Every server has the same limits and the same shutdown**, none of them in the program. A
   wrong limit is a later decision that changes a number.
 - **Two guarantees a program relies on**: a request that does not parse never reaches the
@@ -466,13 +487,13 @@ signature unchanged.
 - **Stdlib and type checker**: the type `HttpServer` and the module `httpServer` with `serve`,
   generic in the state; `CAPABILITIES` and `CAPABILITY_ORDER` end with `HttpServer`; the
   messages that list the order gain it.
-- **Host and interpreter**: `http/server.rs` (outside WebAssembly) with the listener, threads,
-  limits, fixed answers and signals; the native `serve` with the address checks, the loop, the
+- **Host and interpreter**: `http/server.rs` (outside WebAssembly) with the `hyper` service, the
+  channel to the interpreter's thread, limits, fixed answers and signals; the native `serve` with the address checks, the loop, the
   conversion of requests and responses, the response checks and the recovery from a fatal error;
   `Host` gains `listen`; the other hosts answer `Err` (section 11).
 - **Playground**: completions (`httpServer`, `HttpServer`, `serve`) and the cheat sheet.
-- **Dependencies**: `ctrlc` (feature `termination`) for targets that are not WebAssembly, and
-  `httparse` named directly.
+- **Dependencies**: `hyper` (server and HTTP/1 only), `hyper-util`, `tokio` (a small runtime)
+  and `ctrlc` (feature `termination`), all for targets that are not WebAssembly only.
 - **Tests**: the address and response checks, the messages and the limits; real-socket tests (a
   `GET` and a `POST`, `HEAD`, each limit and its status, a malformed request that never reaches
   the handler, a slow client that does not block another, an unknown method, a
