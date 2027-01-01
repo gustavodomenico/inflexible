@@ -29,12 +29,32 @@ fn version_prints_the_workspace_version() {
 }
 
 #[test]
-fn help_mentions_the_version_flag() {
-    let output = inflexible(&["--help"]);
-    assert_eq!(exit_code(&output), Some(0));
-    let text = stdout(&output);
-    assert!(text.starts_with(&format!("inflexible {}", env!("CARGO_PKG_VERSION"))));
-    assert!(text.contains("--version"));
+fn help_prints_the_usage_on_stdout() {
+    for flag in ["--help", "-h"] {
+        let output = inflexible(&[flag]);
+        assert_eq!(exit_code(&output), Some(0), "{flag}");
+        assert_eq!(stderr(&output), "", "{flag}");
+        let text = stdout(&output);
+        assert!(
+            text.starts_with(&format!("inflexible {}", env!("CARGO_PKG_VERSION"))),
+            "{flag}"
+        );
+        for expected in [
+            "--version (or -V)",
+            "--help (or -h)",
+            "inflexible run <file.ifx>",
+            "inflexible test",
+            "inflexible check",
+            "inflexible fmt",
+            "inflexible debug tokens",
+            "inflexible debug ast",
+            "exit codes: 0 success, 1 compile errors",
+            "2 fatal runtime error",
+            "101 a bug of inflexible",
+        ] {
+            assert!(text.contains(expected), "{flag}: {expected}\n{text}");
+        }
+    }
 }
 
 #[test]
@@ -385,6 +405,52 @@ fn run_reports_compile_errors_with_exit_code_1() {
         "{errors}"
     );
     assert!(errors.contains("found 1 error in 1 file"), "{errors}");
+}
+
+#[test]
+fn run_of_a_file_without_main_is_a_compile_error() {
+    let output = inflexible(&["run", "tests/fixtures/run/noMain.ifx"]);
+    assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "");
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: `noMain.ifx` has no `pub fn main`"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("tests/fixtures/run/noMain.ifx:1:1"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("taking the capabilities the program uses"),
+        "{errors}"
+    );
+    assert!(errors.contains("found 1 error in 1 file"), "{errors}");
+    // A library module is still valid for `check`.
+    let output = inflexible(&["check", "tests/fixtures/run/noMain.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+}
+
+#[test]
+fn run_reports_out_of_memory_before_allocating() {
+    for fixture in ["paddingOutOfMemory", "rangeOutOfMemory"] {
+        let output = inflexible(&["run", &format!("tests/fixtures/run/{fixture}.ifx")]);
+        assert_eq!(
+            exit_code(&output),
+            Some(2),
+            "{fixture}: {}",
+            stderr(&output)
+        );
+        let errors = stderr(&output);
+        assert!(
+            errors.contains("error: fatal error: out of memory"),
+            "{fixture}: {errors}"
+        );
+        assert!(
+            errors.contains(&format!("tests/fixtures/run/{fixture}.ifx:2:17")),
+            "{fixture}: {errors}"
+        );
+    }
 }
 
 #[test]

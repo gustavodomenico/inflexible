@@ -225,11 +225,19 @@ impl Value {
         Value::data("Order", constructor, &[], Vec::new())
     }
 
+    /// A finite float. Float has one zero (SPEC 3.1): `-0.0` becomes `0.0` here, so `==`,
+    /// `compare`, `toString`, JSON and the keys of a `Dict` agree, and `-0.0` never prints.
+    /// Every `Float` the interpreter makes goes through this function, or through
+    /// [`Value::float`], which also refuses NaN and infinity.
+    pub fn finite(x: f64) -> Value {
+        Value::Float(if x == 0.0 { 0.0 } else { x })
+    }
+
     /// A float, or a fatal error when the result is NaN or infinite (they do not exist in
     /// inflexible).
     pub fn float(x: f64) -> Result<Value, Fatal> {
         if x.is_finite() {
-            Ok(Value::Float(x))
+            Ok(Value::finite(x))
         } else {
             Err(Fatal::new("float result is too large or undefined"))
         }
@@ -371,7 +379,8 @@ impl Ord for Value {
     fn cmp(&self, other: &Self) -> Ordering {
         match (self, other) {
             (Value::Int(a), Value::Int(b)) => a.cmp(b),
-            (Value::Float(a), Value::Float(b)) => a.total_cmp(b),
+            // The zeros are equal: a `-0.0` that was not normalized still agrees with `0.0`.
+            (Value::Float(a), Value::Float(b)) => (a + 0.0).total_cmp(&(b + 0.0)),
             (Value::String(a), Value::String(b)) => a.cmp(b),
             (Value::List(a), Value::List(b)) => a.iter().cmp(b.iter()),
             (Value::Dict(a), Value::Dict(b)) => a.iter().cmp(b.iter()),
@@ -523,6 +532,8 @@ fn format_int(n: &BigInt) -> String {
 /// A float with at least one digit after the point and no trailing zeros: `1.0`, `2.5`.
 /// `float::toString` uses the same format.
 pub fn format_float(x: f64) -> String {
+    // `-0.0` never prints: Float has one zero (SPEC 3.1).
+    let x = x + 0.0;
     let text = format!("{x}");
     if text.contains('.') || text.contains('e') || text.contains("inf") || text.contains("NaN") {
         text
@@ -534,6 +545,20 @@ pub fn format_float(x: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn float_has_one_zero() {
+        let Value::Float(made) = Value::finite(-0.0) else {
+            panic!("not a float");
+        };
+        assert!(made.is_sign_positive());
+        // Even a `-0.0` that was built without `finite` agrees with `0.0`.
+        assert_eq!(Value::Float(-0.0), Value::Float(0.0));
+        assert_eq!(Value::Float(-0.0).cmp(&Value::Float(0.0)), Ordering::Equal);
+        assert_eq!(format_float(-0.0), "0.0");
+        assert_eq!(Value::Float(-0.0).show(), "0.0");
+        assert_eq!(Value::float(-0.0).map(|v| v.show()), Ok("0.0".to_string()));
+    }
 
     #[test]
     fn show_writes_source_code() {

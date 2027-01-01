@@ -1,6 +1,7 @@
 # 0032. Capability fakes in tests
 
-- Status: accepted
+- Status: accepted; corrected: the failure display of section 4 is the real output of
+  `inflexible test`, and the range check of `Random` covers the floats of `test::random` too
 - Date: 2027-01-01
 - Extends: [0027](0027-effects-and-resources.md), [0029](0029-leaner-syntax.md),
   [0030](0030-command-line-essentials.md) and [0031](0031-network-and-http-client.md) (tests build
@@ -169,7 +170,10 @@ pub fn passesOnFailedConnection() -> Result(Unit, String) {
   `random.float` call, each list in the order written. The test chooses the numbers; nothing is
   derived from a seed, so nothing has to be looked up to know what a test will see. An integer
   outside the range that `random.int` was asked for (`random.int(1, 7)` given `9`) fails the
-  test, because the real `Random` could never return it.
+  test, because the real `Random` could never return it. The same holds for a float outside
+  `0.0` (included) up to `1.0` (not included), checked when `random.float` hands it out:
+  `test::random: random.float was given 1.0, the 1st float configured, which it could never
+  return (it gives 0.0 up to, but not including, 1.0)`.
 
 ### 3. The test checks what the code did, by reading the fake with values
 
@@ -235,18 +239,23 @@ fake never invents an answer, and it never returns an `Err` that the code under 
 handle or swallow and then pass by accident.
 
 ```
-test weatherTest::readsTheForecast failed: test::net: unexpected request
-  POST https://api.example.com/weather?city=Lisbon
-expected one of these (none used yet):
-  GET https://api.example.com/weather?city=Lisbon
+FAIL tests/aTest.ifx readsTheForecast
+  fatal error: test::net: unexpected request at tests/aTest.ifx:15:14
+    POST https://api.example.com/weather?city=Lisbon
+  expected one of these (none used yet):
+    GET https://api.example.com/weather?city=Lisbon
+0 passed, 1 failed
 ```
+
+(This is the output of `inflexible test`. An earlier draft of this section showed `test
+weatherTest::readsTheForecast failed: ...`, which is not what the command prints.)
 
 The cases:
 
 - `net.send` with a request that is not (or no longer) in the list, `process.run` with a command
   that is not in the list, `random.int` or `random.float` after the numbers ran out (`test::random:
-  random.int was called a 3rd time, but only 2 integers were configured`), an integer out of
-  range, and a fake given two entries with the same path or variable name.
+  random.int was called a 3rd time, but only 2 integers were configured`), an integer or a
+  float out of range, and a fake given two entries with the same path or variable name.
 - Not failures, because the fake is correct and not missing something: `files.read` of a path
   that does not exist (an `Err`, which is what a missing file is, for the code to handle),
   `env.variable` of a name that was not configured (`None`), and `console.readLine` at the end

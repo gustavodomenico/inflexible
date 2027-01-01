@@ -14,6 +14,10 @@ celsius.ifx:19:16: `fromInt` is a conversion from `Int`, so it takes one `Int`
    | pub fn fromInt(a: Int, b: Int) -> Celsius {
    |                ^^^^^^ must be one `Int`
    = help: a function named `fromInt` converts from `Int` to the module's own type (SPEC 3.4); rename it if it does something else
+celsius.ifx:23:8: `fromCelsius` converts `Celsius` to `Celsius`, which is not a conversion
+   | pub fn fromCelsius(c: Celsius) -> Celsius {
+   |        ^^^^^^^^^^^ `Celsius` is this module's own type
+   = help: `fromCelsius` only exists when the source module is not yours (SPEC 3.4): a function that takes and returns `Celsius` is an ordinary function, so give it a name that says what it does, such as `normalize`
 fahrenheit.ifx:5:8: `fahrenheit::fromCelsius` and `celsius::toFahrenheit` are the same conversion
    | pub fn fromCelsius(degrees: Float) -> Fahrenheit {
    |        ^^^^^^^^^^^ second way to convert

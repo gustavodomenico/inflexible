@@ -62,7 +62,9 @@ the same code give different answers on different machines.
   last valid day: January 31 plus one month is February 28 (29 in a leap year). Leap seconds do
   not exist, as in Unix time. When `date.at(time, zone)` names a local time that a daylight
   saving change skips, the result moves forward by the length of the gap; when the local time
-  happens twice, it is the earlier one. Arithmetic whose result leaves years 1 to 9999
+  happens twice, it is the earlier one. An `Instant` goes from 0001-01-01T00:00:00Z to
+  9999-12-30T22:00:00.999999999Z, where `jiff` timestamps end (still a date of year 9999 in every
+  zone), a little short of the end of year 9999. Arithmetic whose result leaves years 1 to 9999
   (`addDays`, `addMonths`, `add`) is a fatal error, like division by zero (SPEC 7.3): no
   real program reaches it, and a `Result` on every addition would make the common case noisy.
 - **The clock is part of the host** (decision 0014). The CLI reads the system clock and zone;

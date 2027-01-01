@@ -884,9 +884,9 @@ fn modules_call_each_other() {
 import geometry::shape
 
 pub fn total() -> Int {
-  let s = shape::Square(side: 3)
+  let s = shape::Shape(side: 3)
   let size = match s {
-    Square(side: side) -> side
+    Shape(side: side) -> side
   }
   s.area() + size + shape::unit
 }
@@ -896,7 +896,7 @@ pub fn total() -> Int {
             "geometry/shape.ifx",
             "\
 pub type Shape {
-  pub Square(side: Int)
+  pub Shape(side: Int)
 }
 
 pub let unit: Int = 1
@@ -1253,4 +1253,83 @@ fn count(n: Int) -> Int {
         ..RunOptions::default()
     };
     assert!(call_with(source, "work", &tight).is_err());
+}
+
+#[test]
+fn float_has_one_zero() {
+    let source = "\
+pub fn zeros() -> Result(List(Float), String) {
+  let negated = -0.0
+  let product = 0.0 * -1.0
+  let quotient = 0.0 / -1.0
+  let remainder = -1.0 % 1.0
+  let smallest = (0.0).min(-0.0)
+  let largest = (-0.0).max(-0.0)
+  let absolute = (-0.0).absolute()
+  let root = (-0.0).squareRoot()?
+  let parsed = \"-0.0\".toFloat()?
+  let fromJson = json::parse(\"-0.0\")?.toFloat()?
+  let fromInt = (-0).toFloat()
+  let first = [negated, product, quotient, remainder, smallest, largest]
+  Ok(first.append([absolute, root, parsed, fromJson, fromInt]))
+}
+
+pub fn printed() -> List(String) {
+  let negative = 0.0 * -1.0
+  [negative.toString(), \"x{negative}y\", json::serialize([negative])]
+}
+
+pub fn equal() -> Bool {
+  0.0 * -1.0 == 0.0
+}
+
+pub fn unequal() -> Bool {
+  0.0 * -1.0 != 0.0
+}
+
+pub fn ordered() -> String {
+  match (0.0 * -1.0).compare(0.0) {
+    Equal -> \"equal\"
+    _ -> \"different\"
+  }
+}
+
+pub fn elements() -> Int {
+  let negative = 0.0 * -1.0
+  set::fromList([0.0, negative]).length()
+}
+
+pub fn keys() -> Int {
+  let negative = 0.0 * -1.0
+  let entries = [entry::Entry(key: negative, value: 1), entry::Entry(key: 0.0, value: 2)]
+  dict::fromList(entries).length()
+}
+";
+    let zeros = value(source, "zeros");
+    let Value::Data(result) = &zeros else {
+        panic!("not a Result: {zeros:?}");
+    };
+    assert_eq!(&*result.constructor, "Ok", "{zeros:?}");
+    let Value::List(items) = result.fields[0].clone() else {
+        panic!("not a list");
+    };
+    assert_eq!(items.len(), 11);
+    for (index, item) in items.iter().enumerate() {
+        let Value::Float(x) = item else {
+            panic!("not a float");
+        };
+        assert!(
+            !(*x == 0.0 && x.is_sign_negative()),
+            "source {index} gave a negative zero"
+        );
+    }
+    assert_eq!(
+        value(source, "printed").show(),
+        "[\"0.0\", \"x0.0y\", \"[0.0]\"]"
+    );
+    assert_eq!(value(source, "equal"), Value::bool(true));
+    assert_eq!(value(source, "unequal"), Value::bool(false));
+    assert_eq!(value(source, "ordered"), Value::string("equal"));
+    assert_eq!(value(source, "elements"), int(1));
+    assert_eq!(value(source, "keys"), int(1));
 }

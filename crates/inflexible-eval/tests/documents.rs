@@ -795,6 +795,28 @@ pub fn run(text: String) -> Result(String, String) {
 }
 
 #[test]
+fn a_negative_zero_in_a_document_is_the_one_zero() {
+    let main = "
+pub fn run(text: String) -> Result(String, String) {
+  let r = resource::load(\"zero.yaml\")
+  let fromResource = r.field(\"x\")?.toFloat()?
+  let fromJson = json::parse(text)?.toFloat()?
+  match fromResource == fromJson {
+    True -> Ok(\"{fromResource} {fromJson} same\")
+    False -> Ok(\"{fromResource} {fromJson} different\")
+  }
+}
+";
+    assert_eq!(
+        outcome(
+            &[("main.ifx", main), ("resources/zero.yaml", "x: -0.0\n")],
+            "-0.0"
+        ),
+        Ok("0.0 0.0 same".to_string())
+    );
+}
+
+#[test]
 fn a_resource_can_be_serialized() {
     let main = "
 pub fn run(text: String) -> String {

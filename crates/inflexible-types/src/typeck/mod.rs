@@ -133,6 +133,7 @@ pub(crate) fn check(input: &Input) -> Checked {
                 methods: Methods::Project(m),
                 module: Some(m),
                 has_function: false,
+                has_capability: false,
             });
         }
     }
@@ -227,7 +228,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         errors[m].extend(converter.errors);
         types[id as usize].constructors = constructors;
     }
-    compute_has_function(&mut types);
+    compute_holds(&mut types);
 
     // Constructor ids.
     let mut ctors: HashMap<CtorId, (TypeId, usize)> = HashMap::new();
@@ -445,23 +446,24 @@ fn namespace(
     names
 }
 
-/// Marks the types some of whose values hold a function.
-fn compute_has_function(types: &mut [TypeInfo]) {
+/// Marks the types some of whose values hold a function, and those that are a capability or
+/// hold one.
+fn compute_holds(types: &mut [TypeInfo]) {
     loop {
         let mut changed = false;
         for index in 0..types.len() {
-            if types[index].has_function {
-                continue;
-            }
-            let found = types[index]
-                .constructors
-                .iter()
-                .flat_map(|c| &c.fields)
-                .any(|f| holds_function(types, &f.ty));
-            if found {
+            let fields = || types[index].constructors.iter().flat_map(|c| &c.fields);
+            let function =
+                !types[index].has_function && fields().any(|f| holds_function(types, &f.ty));
+            let capability =
+                !types[index].has_capability && fields().any(|f| holds_capability(types, &f.ty));
+            if function {
                 types[index].has_function = true;
-                changed = true;
             }
+            if capability {
+                types[index].has_capability = true;
+            }
+            changed |= function || capability;
         }
         if !changed {
             break;
@@ -475,6 +477,17 @@ pub(crate) fn holds_function(types: &[TypeInfo], ty: &Type) -> bool {
         Type::Fn(..) => true,
         Type::Con(id, args) => {
             types[*id as usize].has_function || args.iter().any(|t| holds_function(types, t))
+        }
+        _ => false,
+    }
+}
+
+/// Whether values of `ty` are capabilities or can hold one (type variables count as not): a
+/// capability has no equality (SPEC 3.5).
+pub(crate) fn holds_capability(types: &[TypeInfo], ty: &Type) -> bool {
+    match ty {
+        Type::Con(id, args) => {
+            types[*id as usize].has_capability || args.iter().any(|t| holds_capability(types, t))
         }
         _ => false,
     }
@@ -907,6 +920,19 @@ fn conversion_rule(
             );
             return;
         };
+        if target == own {
+            errors.push(
+                Diagnostic::new(
+                    format!("`{name}` converts `{own}` to `{own}`, which is not a conversion"),
+                    decl.name.span,
+                )
+                .with_label(format!("`{own}` is this module's own type"))
+                .with_help(format!(
+                    "`from{target}` only exists when the source module is not yours (SPEC 3.4): a function that takes and returns `{own}` is an ordinary function, so give it a name that says what it does, such as `normalize`"
+                )),
+            );
+            return;
+        }
         let takes_target =
             params.len() == 1 && params.first().and_then(|t| type_name(env, t)) == Some(target);
         if !takes_target {

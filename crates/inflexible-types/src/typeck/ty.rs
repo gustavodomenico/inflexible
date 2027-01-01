@@ -186,4 +186,7 @@ pub(crate) struct TypeInfo {
     /// Whether some value of the type holds a function, ignoring its type arguments: such
     /// values cannot be compared (SPEC 3.5).
     pub has_function: bool,
+    /// Whether the type is a capability or some value of it holds one, ignoring its type
+    /// arguments: a capability is not data, so such values cannot be compared (SPEC 3.5).
+    pub has_capability: bool,
 }

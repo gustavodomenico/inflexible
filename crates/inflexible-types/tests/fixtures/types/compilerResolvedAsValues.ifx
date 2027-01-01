@@ -1,0 +1,12 @@
+pub fn patterns() -> List(Regex) {
+  ["a+"].map(regex::pattern)
+}
+
+pub fn documents() -> List(Resource) {
+  ["config.yaml"].map(resource::load)
+}
+
+pub fn later() -> Regex {
+  let make = regex::pattern
+  make("a+")
+}

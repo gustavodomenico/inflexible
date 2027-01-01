@@ -1,7 +1,8 @@
 # 0023. Pairs, `zip`, `indexed`, `takeWhile`/`dropWhile`, padding and weekday names
 
 - Status: accepted; replaced in part by [0029](0029-leaner-syntax.md) (`pair::new` is gone: the
-  constructors of `Pair`, and of `Entry` and `Weekday`, are `pub`)
+  constructors of `Pair`, and of `Entry` and `Weekday`, are `pub`); the limits of padding and
+  of `list::range` are fixed (SPEC 7.3)
 - Date: 2026-12-31
 
 ## Context
@@ -44,8 +45,10 @@ general way to write them is recursion, and there is no tuple type to return two
   - `fill` has several graphemes: it repeats and is cut to the graphemes missing, from its start,
     on both sides: `"7".padStart(4, "ab")` is `aba7` and `"7".padEnd(4, "ab")` is `7aba`.
   - `fill` is empty: `s` unchanged, the same as `replace` with an empty `old`.
-  - Padding too large to fit in memory is the "out of memory" fatal error, as for `list::range`
-    (SPEC 7.3).
+  - Padding of more than 268,435,456 bytes (256 MiB) is the "out of memory" fatal error, as a
+    range of more than 10,000,000 numbers is for `list::range`: both are fixed limits, checked
+    before anything is built (SPEC 7.3). (This replaces "too large to fit in memory", which
+    left the limit to the machine.)
   The fill has no default (SPEC 9: no default parameters), so the space is always written.
 - **`weekday::toString(w) -> String`** gives the name of the constructor, `Monday` to `Sunday`.
   It is the `toString` conversion of rule 3.4, a method of the source type. It is not localized:

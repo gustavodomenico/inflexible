@@ -1,6 +1,9 @@
 # 0028. Stdlib without imports, constructors in patterns without prefix
 
-- Status: accepted
+- Status: accepted; the module `system` was removed by [0029](0029-leaner-syntax.md) (`main` asks
+  for each capability as a parameter), which also settled who may build a value and the
+  `pub` constructors (`Pair`, `Entry`, `Weekday`, `Order` have `pub` constructors; no
+  function that only forwards to a constructor)
 - Date: 2026-12-31
 - Replaces in part: [0007](0007-modules-are-files.md) (imports mandatory for the stdlib, the
   prefix on constructors in patterns outside their module), [0015](0015-method-calls.md) (imports
@@ -41,7 +44,7 @@ That is weighed here too, since it is also about what an import line says.
 
 - Every stdlib module (everything declared in `stdlib.rs`: `list`, `string`, `int`, `float`,
   `option`, `result`, `dict`, `set`, `json`, `resource`, `date`, `time`, `instant`, `duration`,
-  `zone`, `weekday`, `order`, `pair`, `entry`, the capability modules `system`, `console`,
+  `zone`, `weekday`, `order`, `pair`, `entry`, the capability modules `system` (gone, decision 0029), `console`,
   `files`, `env`, `clock`, and `test`) is always available: `list::range(1, 10)`,
   `test::equal(...)` and `json::parse(...)` work without an import.
 - Their types are always available in type positions too: `Date`, `Json`, `Order`, `Pair`... are

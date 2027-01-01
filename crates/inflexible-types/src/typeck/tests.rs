@@ -1125,17 +1125,229 @@ fn a_pattern_waits_for_the_type_of_a_lambda_parameter() {
     accepts(
         "\
 pub type Main {
-  Circle(radius: Int)
+  Main(radius: Int)
 }
 
 pub fn sizeOf(m: Main) -> Int {
   let get = fn(x) {
     match x {
-      Circle(radius: r) -> r + 1
+      Main(radius: r) -> r + 1
     }
   }
   get(m)
 }
 ",
     );
+}
+
+#[test]
+fn a_record_constructor_has_the_name_of_its_type() {
+    rejects(
+        "\
+pub type Shape {
+  Circle(radius: Float)
+}
+",
+        "the only constructor of `Shape` is named `Circle`",
+    );
+    accepts(
+        "\
+pub type Shape {
+  Circle(radius: Float)
+  Square(side: Float)
+}
+",
+    );
+}
+
+#[test]
+fn functions_the_compiler_resolves_cannot_be_values() {
+    let regex = "\
+pub fn all() -> List(Regex) {
+  [\"a+\"].map(regex::pattern)
+}
+";
+    project_rejects(
+        &[("main.ifx", regex)],
+        "`regex::pattern` takes a string literal that the compiler checks, so it cannot be passed as a value",
+    );
+    let resource = "\
+pub fn all() -> List(Resource) {
+  [\"a.yaml\"].map(resource::load)
+}
+";
+    project_rejects(
+        &[("main.ifx", resource), ("resources/a.yaml", "a: 1\n")],
+        "`resource::load` reads a file of `resources/` that the compiler embeds, so it cannot be passed as a value",
+    );
+    let bound = "\
+pub fn build() -> Regex {
+  let make = regex::pattern
+  make(\"a+\")
+}
+";
+    project_rejects(&[("main.ifx", bound)], "cannot be passed as a value");
+    // A call with a literal is the one way.
+    project_accepts(&[(
+        "main.ifx",
+        "pub fn build() -> Regex {\n  regex::pattern(\"a+\")\n}\n",
+    )]);
+}
+
+#[test]
+fn decode_cannot_be_a_value_in_any_form() {
+    for (name, text) in [
+        ("json", "json::decode"),
+        ("resource", "resource::decode"),
+        ("json", "j.decode"),
+    ] {
+        let source = format!(
+            "\
+pub type User {{
+  User(name: String)
+}}
+
+pub fn fromJson(j: Json) -> Result(User, String) {{
+  let read = {text}
+  read(j)
+}}
+"
+        );
+        let errors = check_project(&[("user.ifx", &source)]);
+        assert!(!errors.is_empty(), "{name}: `{text}` was accepted");
+    }
+}
+
+#[test]
+fn decode_passed_to_map_is_an_error_at_the_place_it_is_written() {
+    for (module, param) in [("json", "Json"), ("resource", "Resource")] {
+        let source = format!(
+            "\
+pub type User {{
+  User(name: String)
+}}
+
+pub fn all(docs: List({param})) -> List(Result(User, String)) {{
+  docs.map({module}::decode)
+}}
+"
+        );
+        project_rejects(
+            &[("user.ifx", &source)],
+            &format!("`{module}::decode` must be called where it is named"),
+        );
+    }
+}
+
+#[test]
+fn capabilities_have_no_equality() {
+    let reason = "is a capability, not a value: two capabilities cannot be compared";
+    // `==` and `!=` on a capability.
+    for op in ["==", "!="] {
+        project_rejects(
+            &[(
+                "main.ifx",
+                &format!("pub fn same(a: Console, b: Console) -> Bool {{\n  a {op} b\n}}\n"),
+            )],
+            &format!("a `Console` {reason}"),
+        );
+    }
+    // Every capability, and a type that holds one (directly or inside another type).
+    for capability in ["Files", "Env", "Clock", "Random", "Process", "Net"] {
+        project_rejects(
+            &[(
+                "main.ifx",
+                &format!(
+                    "pub fn same(a: {capability}, b: {capability}) -> Bool {{\n  a == b\n}}\n"
+                ),
+            )],
+            &format!("a `{capability}` {reason}"),
+        );
+    }
+    project_rejects(
+        &[(
+            "main.ifx",
+            "pub fn same(a: Option(Console), b: Option(Console)) -> Bool {\n  a == b\n}\n",
+        )],
+        "`Option(Console)` holds a capability, and a capability is not a value",
+    );
+    let holder = "\
+pub type App {
+  App(out: Console, name: String)
+}
+";
+    let wrapper = "\
+import app
+
+pub type Wrapper {
+  Wrapper(app: App)
+}
+
+pub fn same(a: Wrapper, b: Wrapper) -> Bool {
+  a == b
+}
+";
+    project_rejects(
+        &[("app.ifx", holder), ("wrapper.ifx", wrapper)],
+        "`Wrapper` holds a capability, and a capability is not a value",
+    );
+    // The comparable constraint of the stdlib functions and of generic project functions.
+    for (call, function) in [
+        ("xs.has(console)", "list::has"),
+        (
+            "dict::fromList([entry::Entry(key: console, value: 1)]).length() == 1",
+            "dict::fromList",
+        ),
+        ("set::fromList(xs).length() == 1", "set::fromList"),
+    ] {
+        project_rejects(
+            &[(
+                "main.ifx",
+                &format!(
+                    "pub fn check(console: Console) -> Bool {{\n  let xs = [console]\n  {call}\n}}\n"
+                ),
+            )],
+            &format!("`{function}` compares its"),
+        );
+    }
+    project_rejects(
+        &[(
+            "main.ifx",
+            "\
+pub fn same(a: T, b: T) -> Bool {
+  a == b
+}
+
+pub fn use(console: Console) -> Bool {
+  same(console, console)
+}
+",
+        )],
+        "`same` compares its `T` values, but here `T` is `Console`",
+    );
+    // `test::equal` on two fakes does not leak the fake.
+    project_rejects(
+        &[
+            (
+                "main.ifx",
+                "pub fn main(console: Console) -> Unit {\n  console.print(\"x\")\n}\n",
+            ),
+            (
+                "tests/mainTest.ifx",
+                "\
+pub fn same() -> Result(Unit, String) {
+  let a = test::console([])
+  let b = test::console([])
+  test::equal(a, b)
+}
+",
+            ),
+        ],
+        "`test::equal` compares its `T` values, but here `T` is `Console`",
+    );
+    // Data is still comparable, including types with no capability.
+    project_accepts(&[(
+        "main.ifx",
+        "pub fn same(a: Option(Int), b: List(String)) -> Bool {\n  a == Some(1) and b == [\"x\"]\n}\n",
+    )]);
 }

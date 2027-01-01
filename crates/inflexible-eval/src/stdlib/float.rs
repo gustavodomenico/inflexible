@@ -67,17 +67,17 @@ fn ceiling(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 
 fn absolute(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [x] = take(args)?;
-    Ok(Value::Float(x.as_float()?.abs()))
+    Ok(Value::finite(x.as_float()?.abs()))
 }
 
 fn min(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [a, b] = take(args)?;
-    Ok(Value::Float(a.as_float()?.min(b.as_float()?)))
+    Ok(Value::finite(a.as_float()?.min(b.as_float()?)))
 }
 
 fn max(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [a, b] = take(args)?;
-    Ok(Value::Float(a.as_float()?.max(b.as_float()?)))
+    Ok(Value::finite(a.as_float()?.max(b.as_float()?)))
 }
 
 fn square_root(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {

@@ -1,0 +1,23 @@
+pub fn same(a: Console, b: Console) -> Bool {
+  a == b
+}
+
+pub fn different(a: Option(Files), b: Option(Files)) -> Bool {
+  a != b
+}
+
+pub fn found(console: Console) -> Bool {
+  [console].has(console)
+}
+
+pub fn keys(console: Console) -> Int {
+  dict::fromList([entry::Entry(key: console, value: 1)]).length()
+}
+
+pub fn generic(a: T, b: T) -> Bool {
+  a == b
+}
+
+pub fn useGeneric(console: Console) -> Bool {
+  generic(console, console)
+}

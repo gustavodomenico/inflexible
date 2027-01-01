@@ -362,6 +362,23 @@ fn run_reports_compile_errors_with_their_file() {
 }
 
 #[test]
+fn run_of_a_file_without_main_is_a_compile_error() {
+    let value = run_value(
+        &[("main.ifx", "pub fn double(n: Int) -> Int {\n  n * 2\n}\n")],
+        "main.ifx",
+    );
+    assert_eq!(value["status"], "compileError", "{value}");
+    let diagnostic = &value["diagnostics"][0];
+    assert_eq!(diagnostic["file"], "main.ifx", "{value}");
+    assert!(
+        diagnostic["message"]
+            .as_str()
+            .is_some_and(|m| m.contains("has no `pub fn main`")),
+        "{value}"
+    );
+}
+
+#[test]
 fn run_reports_syntax_errors_in_editor_coordinates() {
     let value = run_value(
         &[("main.ifx", "pub fn main() -> Unit {\n  'a'\n}\n")],

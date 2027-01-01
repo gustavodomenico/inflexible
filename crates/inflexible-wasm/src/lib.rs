@@ -465,6 +465,9 @@ pub fn run(files: Vec<ProjectFile>, entry: &str, seed: u64) -> RunResult {
         Ok(program) => program,
         Err(errors) => return compile_error(entry, &errors),
     };
+    if let Err(errors) = inflexible_eval::require_main(&program) {
+        return compile_error(entry, &errors);
+    }
     let mut host = PlaygroundHost::new(seed);
     let options = RunOptions::default();
     match inflexible_eval::run_main(&program, &mut host, &options) {

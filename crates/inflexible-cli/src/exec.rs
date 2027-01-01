@@ -132,6 +132,10 @@ fn run_entry(project: &Project, entry: &str, args: Vec<String>) -> u8 {
             return EXIT_COMPILE_ERROR;
         }
     };
+    if let Err(errors) = eval::require_main(&program) {
+        report_compile_errors(&reporter, project, &project.display(entry), &errors);
+        return EXIT_COMPILE_ERROR;
+    }
     let mut host = SystemHost::new(args);
     match eval::run_main(&program, &mut host, &run_options()) {
         Ok(()) => host.exit_code,

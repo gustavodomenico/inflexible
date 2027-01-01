@@ -510,6 +510,14 @@ mod tests {
             method("at", vec![date(1, 1, 1), time, zone]),
             Err(Fatal::new("date out of range: years go from 1 to 9999"))
         );
+        // The instants end on 9999-12-30T22:00:00.999999999Z (SPEC 13.2).
+        let utc = zone::make(&zone::lookup("UTC").unwrap(), "UTC");
+        let time = time::make(civil::time(0, 0, 0, 0));
+        assert_eq!(
+            method("at", vec![date(9999, 12, 31), time.clone(), utc.clone()]),
+            Err(Fatal::new("date out of range: years go from 1 to 9999"))
+        );
+        assert!(method("at", vec![date(9999, 12, 30), time, utc]).is_ok());
     }
 
     #[test]

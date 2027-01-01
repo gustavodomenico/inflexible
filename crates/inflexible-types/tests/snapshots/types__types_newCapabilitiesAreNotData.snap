@@ -9,7 +9,7 @@ main.ifx:2:16: unknown constructor `Process`
 main.ifx:3:17: `json::serialize` works on data, but `Random` is not data
    |   console.print(json::serialize(random))
    |                 ^^^^^^^^^^^^^^^ not a data type
-   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
+   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Int, Float, String, List, Dict with String keys, Bool, Option, Date, Entry, HttpMethod, HttpRequest, HttpResponse, Instant, Json, Order, Pair, ProcessOutput, RegexMatch, Resource, Time, Weekday, Zone and project types made only of those
 main.ifx:4:19: `Process` has no `toString`, so it cannot be interpolated
    |   console.print("{process}")
    |                   ^^^^^^^ `Process`

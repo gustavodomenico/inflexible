@@ -1,0 +1,24 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: equalityOnCapabilities
+---
+main.ifx:2:3: a `Console` is a capability, not a value: two capabilities cannot be compared
+   |   a == b
+   |   ^^^^^^ compares two `Console`
+   = help: a capability is a permission to reach the world, not data, so it has no equality (SPEC 3.5); compare what was done through it instead (in a test, read the fake: `test::output(console)`, `files.read(path)`, `test::exitCode(process)`), or compare the other data of the type that holds it
+main.ifx:6:3: `Option(Files)` holds a capability, and a capability is not a value: two capabilities cannot be compared
+   |   a != b
+   |   ^^^^^^ compares two `Option(Files)`
+   = help: a capability is a permission to reach the world, not data, so it has no equality (SPEC 3.5); compare what was done through it instead (in a test, read the fake: `test::output(console)`, `files.read(path)`, `test::exitCode(process)`), or compare the other data of the type that holds it
+main.ifx:10:13: `list::has` compares its `T` values, but here `T` is `Console`: a `Console` is a capability, not a value: two capabilities cannot be compared
+   |   [console].has(console)
+   |             ^^^ capabilities cannot be compared
+   = help: `list::has` uses `==` on values of type `T` (directly or through the functions it calls); a capability is a permission to reach the world, not data, so it has no equality (SPEC 3.5); compare what was done through it instead (in a test, read the fake: `test::output(console)`, `files.read(path)`, `test::exitCode(process)`), or compare the other data of the type that holds it
+main.ifx:14:3: `dict::fromList` compares its `K` values, but here `K` is `Console`: a `Console` is a capability, not a value: two capabilities cannot be compared
+   |   dict::fromList([entry::Entry(key: console, value: 1)]).length()
+   |   ^^^^^^^^^^^^^^ capabilities cannot be compared
+   = help: `dict::fromList` uses `==` on values of type `K` (directly or through the functions it calls); a capability is a permission to reach the world, not data, so it has no equality (SPEC 3.5); compare what was done through it instead (in a test, read the fake: `test::output(console)`, `files.read(path)`, `test::exitCode(process)`), or compare the other data of the type that holds it
+main.ifx:22:3: `generic` compares its `T` values, but here `T` is `Console`: a `Console` is a capability, not a value: two capabilities cannot be compared
+   |   generic(console, console)
+   |   ^^^^^^^ capabilities cannot be compared
+   = help: `generic` uses `==` on values of type `T` (directly or through the functions it calls); a capability is a permission to reach the world, not data, so it has no equality (SPEC 3.5); compare what was done through it instead (in a test, read the fake: `test::output(console)`, `files.read(path)`, `test::exitCode(process)`), or compare the other data of the type that holds it

@@ -1,22 +1,22 @@
 pub type Main {
-  Circle(radius: Int)
+  Main(radius: Int)
 }
 
 // The type of `x` is known once `get` is called with a `Main`: the pattern waits for it.
 pub fn sizeOf(m: Main) -> Int {
   let get = fn(x) {
     match x {
-      Circle(radius: r) -> r
+      Main(radius: r) -> r
     }
   }
   get(m)
 }
 
-// Here nothing ever says what `x` is, so `Circle` cannot be found.
+// Here nothing ever says what `x` is, so `Main` cannot be found.
 pub fn count() -> Int {
   let get = fn(x) {
     match x {
-      Circle(radius: r) -> r
+      Main(radius: r) -> r
     }
   }
   [get].length()

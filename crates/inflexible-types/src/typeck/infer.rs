@@ -14,7 +14,7 @@ use super::convert::plural;
 use super::data::{self, Problem, Source};
 use super::exhaustive::{self, Pat, Printer};
 use super::ty::{FieldInfo, Methods, Type, TypeInfo, builtin};
-use super::{Comparable, Env, MethodTarget, holds_function, show_type};
+use super::{Comparable, Env, MethodTarget, holds_capability, holds_function, show_type};
 use crate::ir::{ConstId, CtorId, Decoder, FunctionId, NativeId};
 use crate::resolve::{NameRef, Names};
 use crate::stdlib::{self, MODULES};
@@ -687,6 +687,14 @@ impl<'e, 'a> Checker<'e, 'a> {
                             "`==` and `!=` compare data; functions have no equality (SPEC 3.5)",
                         ),
                 );
+            } else if holds_capability(&self.env.types, &ty) {
+                let shown = self.show(&ty);
+                let message = self.capabilities_cannot_be_compared(&ty);
+                self.error(
+                    Diagnostic::new(message, span)
+                        .with_label(format!("compares two `{shown}`"))
+                        .with_help(CAPABILITY_EQUALITY_HELP),
+                );
             }
             self.mark_compared(&ty);
         }
@@ -742,6 +750,9 @@ impl<'e, 'a> Checker<'e, 'a> {
                     if holds_function(&env.types, &ty) {
                         let diagnostic = self.compares_function(&instance, var, &ty);
                         self.error(diagnostic);
+                    } else if holds_capability(&env.types, &ty) {
+                        let diagnostic = self.compares_capability(&instance, var, &ty);
+                        self.error(diagnostic);
                     }
                     self.mark_compared(&ty);
                 }
@@ -766,6 +777,9 @@ impl<'e, 'a> Checker<'e, 'a> {
                     }
                     if holds_function(&env.types, &ty) {
                         let diagnostic = self.compares_function(&instance, &scheme.vars[n], &ty);
+                        self.comparable.pending.push((key, self.module, diagnostic));
+                    } else if holds_capability(&env.types, &ty) {
+                        let diagnostic = self.compares_capability(&instance, &scheme.vars[n], &ty);
                         self.comparable.pending.push((key, self.module, diagnostic));
                     }
                 }
@@ -802,7 +816,8 @@ impl<'e, 'a> Checker<'e, 'a> {
                 )
                 .with_label("not a data type")
                 .with_help(format!(
-                    "{reason}; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those"
+                    "{reason}; {}",
+                    data::data_types_help(&self.env.types)
                 )),
             ),
         };
@@ -841,6 +856,38 @@ impl<'e, 'a> Checker<'e, 'a> {
                 );
             }
         }
+    }
+
+    /// Why `==` on `ty`, which is or holds a capability, is an error (SPEC 3.5).
+    fn capabilities_cannot_be_compared(&self, ty: &Type) -> String {
+        let shown = self.show(ty);
+        match ty {
+            Type::Con(id, _) if self.env.types[*id as usize].constructors.is_empty() => {
+                format!(
+                    "a `{shown}` is a capability, not a value: two capabilities cannot be compared"
+                )
+            }
+            _ => format!(
+                "`{shown}` holds a capability, and a capability is not a value: two capabilities cannot be compared"
+            ),
+        }
+    }
+
+    fn compares_capability(&self, instance: &Instance, var: &str, ty: &Type) -> Diagnostic {
+        let shown = self.show(ty);
+        Diagnostic::new(
+            format!(
+                "`{}` compares its `{var}` values, but here `{var}` is `{shown}`: {}",
+                instance.name,
+                self.capabilities_cannot_be_compared(ty)
+            ),
+            instance.span,
+        )
+        .with_label("capabilities cannot be compared")
+        .with_help(format!(
+            "`{}` uses `==` on values of type `{var}` (directly or through the functions it calls); {CAPABILITY_EQUALITY_HELP}",
+            instance.name
+        ))
     }
 
     fn compares_function(&self, instance: &Instance, var: &str, ty: &Type) -> Diagnostic {
@@ -1423,6 +1470,17 @@ impl<'e, 'a> Checker<'e, 'a> {
             },
             Some(&NameRef::Native(id)) => {
                 let name = native_name(id);
+                if let Some((why, help)) = resolved_by_the_compiler(&name) {
+                    self.error(
+                        Diagnostic::new(
+                            format!("`{name}` {why}, so it cannot be passed as a value"),
+                            span,
+                        )
+                        .with_label("used as a value")
+                        .with_help(help),
+                    );
+                    return Type::Error;
+                }
                 self.instantiate_native(id, span, name)
             }
             Some(&NameRef::NativeConstant(id)) => {
@@ -2983,6 +3041,26 @@ fn is_numeric(ty: &Type) -> bool {
 }
 
 /// `list::map`
+/// Why a native function that the compiler replaces before the program runs cannot be used as
+/// a value, and what to write instead: a call that names its literal right where it is written
+/// (SPEC 4.7).
+fn resolved_by_the_compiler(name: &str) -> Option<(&'static str, &'static str)> {
+    match name {
+        "regex::pattern" => Some((
+            "takes a string literal that the compiler checks",
+            "call it with a literal where the `Regex` is needed: `regex::pattern(\"a+\")`",
+        )),
+        "resource::load" => Some((
+            "reads a file of `resources/` that the compiler embeds",
+            "call it with a literal where the `Resource` is needed: `resource::load(\"config.yaml\")`",
+        )),
+        _ => None,
+    }
+}
+
+/// What to do instead of comparing capabilities (SPEC 3.5).
+const CAPABILITY_EQUALITY_HELP: &str = "a capability is a permission to reach the world, not data, so it has no equality (SPEC 3.5); compare what was done through it instead (in a test, read the fake: `test::output(console)`, `files.read(path)`, `test::exitCode(process)`), or compare the other data of the type that holds it";
+
 fn native_name(id: NativeId) -> String {
     let module = MODULES[id.module as usize];
     format!("{}::{}", module.name, stdlib::native_function(id).name)

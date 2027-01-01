@@ -53,6 +53,31 @@ pub fn load(entry: &str, sources: &dyn SourceProvider) -> Result<Program, Vec<Fi
     resolve::resolve(loader::load(&[entry], sources), sources)
 }
 
+/// A program is run from `pub fn main` of its entry file (SPEC 4.10, 12.1): a file without one is
+/// a valid library module for [`check`], but `run` needs a program, so it is a compile error of
+/// the entry file. Call it on the result of [`load`] when the program is about to run.
+pub fn require_main(program: &Program) -> Result<(), Vec<FileErrors>> {
+    let entry = &program.modules[program.entry as usize];
+    if entry.functions.contains_key("main") {
+        return Ok(());
+    }
+    let Some(source) = program.source(&entry.path) else {
+        return Ok(());
+    };
+    let diagnostic = Diagnostic::new(
+        format!("`{}` has no `pub fn main`", source.name()),
+        inflexible_syntax::Span::empty(0),
+    )
+    .with_label("a program starts at `pub fn main`")
+    .with_help(
+        "`run` needs `pub fn main` in this file, taking the capabilities the program uses (SPEC 4.10), such as `pub fn main(console: Console) -> Unit`; a file without `main` is a library module, which `check` accepts",
+    );
+    Err(vec![FileErrors {
+        source: source.clone(),
+        diagnostics: vec![diagnostic],
+    }])
+}
+
 /// Checks a whole project: every file in `files` (paths relative to the project root) and every
 /// module they import, whether or not a `main` reaches them. Returns the errors of each file
 /// that has any, sorted by file name; an empty list means the project compiles.

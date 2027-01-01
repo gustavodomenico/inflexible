@@ -52,8 +52,8 @@ fn float(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [random] = take(args)?;
     expect(&random, "Random")?;
     match fake_id(&random) {
-        Some(id) => Ok(Value::Float(ctx.fakes().random_of(id)?.float()?)),
-        None => Ok(Value::Float(ctx.host().random().float())),
+        Some(id) => Ok(Value::finite(ctx.fakes().random_of(id)?.float()?)),
+        None => Ok(Value::finite(ctx.host().random().float())),
     }
 }
 

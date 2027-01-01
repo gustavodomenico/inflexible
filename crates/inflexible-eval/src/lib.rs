@@ -28,7 +28,7 @@ pub use host::{
     BufferedHost, FIXED_NOW, FIXED_ZONE, Host, ProcessOutput, SystemHost, no_processes_in_tests,
 };
 pub use http::{HttpRequest, HttpResponse, no_network_in_tests};
-pub use inflexible_types::{FileErrors, SourceProvider, load};
+pub use inflexible_types::{FileErrors, SourceProvider, load, require_main};
 pub use ir::Program;
 /// The type of [`Host::now`], re-exported so hosts do not need their own dependency on `jiff`.
 pub use jiff::Timestamp;
@@ -100,7 +100,7 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
     // bug in inflexible: these errors are not `internal`.
     let Some(&main) = entry.functions.get("main") else {
         return Err(Fatal::new(format!(
-            "`{}` has no `pub fn main() -> Unit`",
+            "`{}` has no `pub fn main` (taking the capabilities it uses)",
             program.source(path).map_or(path, |source| source.name())
         ))
         .at(path, inflexible_syntax::Span::empty(0)));

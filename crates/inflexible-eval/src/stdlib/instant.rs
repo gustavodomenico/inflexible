@@ -365,6 +365,36 @@ mod tests {
     }
 
     #[test]
+    fn the_range_of_instants_ends_where_the_timestamps_of_jiff_end() {
+        // The first instant is 0001-01-01T00:00:00Z; the last is 9999-12-30T22:00:00.999999999Z
+        // (SPEC 7.3, 13.2), which is still a date of year 9999 in every zone. Both are valid and
+        // one nanosecond beyond either is not.
+        for edge in ["0001-01-01T00:00:00Z", "9999-12-30T22:00:00.999999999Z"] {
+            assert_eq!(text(instant(edge)), edge);
+        }
+        assert_eq!(
+            parse_error("0000-12-31T23:59:59.999999999Z"),
+            "\"0000-12-31T23:59:59.999999999Z\" is not a valid instant: year must be between 1 and 9999, found 0"
+        );
+        for text in [
+            "0001-01-01T00:00:00+01:00",
+            "9999-12-30T22:00:01Z",
+            "9999-12-30T23:00:01+01:00",
+            "9999-12-31T00:00:00Z",
+        ] {
+            assert_eq!(
+                parse_error(text),
+                format!("\"{text}\" is not a valid instant: years go from 1 to 9999"),
+                "{text}"
+            );
+        }
+        // At the upper edge, even the zone farthest ahead still gives a date of year 9999.
+        let last = instant("9999-12-30T22:00:00.999999999Z");
+        let value = call(&MODULE, "toDate", vec![last, zone("Pacific/Kiritimati")]).unwrap();
+        assert_eq!(date::format(date::read(&value).unwrap()), "9999-12-31");
+    }
+
+    #[test]
     fn compare_orders_instants() {
         let cmp = |a: &str, b: &str| call(&MODULE, "compare", vec![instant(a), instant(b)]);
         assert_eq!(

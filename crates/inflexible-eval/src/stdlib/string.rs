@@ -173,6 +173,10 @@ fn replace(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     Ok(Value::string(split_whole(text, old).join(new)))
 }
 
+/// The most bytes of padding `padStart` and `padEnd` add (SPEC 7.3, 13.2): more is the fatal
+/// error `out of memory`, reported before building anything.
+const MAX_PADDING_BYTES: usize = 256 * 1024 * 1024;
+
 /// The graphemes that `padStart` and `padEnd` add so that `s` has `length` graphemes: `fill`
 /// repeated and cut to the graphemes that are missing. `None` when nothing is added: `s` already
 /// has `length` graphemes or more, or `fill` is empty.
@@ -182,7 +186,8 @@ fn padding(s: &str, length: &BigInt, fill: &str) -> Result<Option<String>, Fatal
     if fill.is_empty() || missing <= BigInt::ZERO {
         return Ok(None);
     }
-    // Padding that does not fit in memory is the "out of memory" fatal error (SPEC 7.3).
+    // Padding over the limit is the "out of memory" fatal error (SPEC 7.3), decided from the
+    // arguments before any text is built.
     let out_of_memory = || Fatal::new("out of memory");
     let missing = missing.to_usize().ok_or_else(out_of_memory)?;
     let whole = fill.concat();
@@ -190,7 +195,7 @@ fn padding(s: &str, length: &BigInt, fill: &str) -> Result<Option<String>, Fatal
     (missing / fill.len())
         .checked_mul(whole.len())
         .and_then(|bytes| bytes.checked_add(rest.len()))
-        .filter(|&bytes| bytes <= isize::MAX as usize)
+        .filter(|&bytes| bytes <= MAX_PADDING_BYTES)
         .ok_or_else(out_of_memory)?;
     Ok(Some(whole.repeat(missing / fill.len()) + &rest))
 }
@@ -255,7 +260,7 @@ fn to_float(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
         None
     };
     Ok(match parsed {
-        Some(x) if x.is_finite() => Value::ok(Value::Float(x)),
+        Some(x) if x.is_finite() => Value::ok(Value::finite(x)),
         Some(_) => Value::err(Value::string(format!(
             "\"{text}\" is too large for a float"
         ))),
@@ -464,5 +469,17 @@ mod tests {
             call(&MODULE, "padStart", vec![string("a"), huge, string(" ")]).expect_err("too large");
         assert_eq!(error.message, "out of memory");
         assert!(!error.internal);
+        // Short enough for a `usize`, but over the limit: refused before allocating.
+        for name in ["padStart", "padEnd"] {
+            let length = Value::int(BigInt::from(100_000_000_000_000_u64));
+            let args = vec![string("a"), length, string("x")];
+            let error = call(&MODULE, name, args).expect_err("over the limit");
+            assert_eq!(error.message, "out of memory", "{name}");
+        }
+        // The limit counts bytes: one more than the limit is refused.
+        let length = Value::int(BigInt::from(MAX_PADDING_BYTES + 1));
+        let args = vec![string(""), length, string("x")];
+        let error = call(&MODULE, "padEnd", args).expect_err("one over");
+        assert_eq!(error.message, "out of memory");
     }
 }

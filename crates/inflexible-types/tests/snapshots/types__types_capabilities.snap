@@ -5,7 +5,7 @@ description: capabilities
 app.ifx:6:3: `json::serialize` works on data, but `App` is not data
    |   json::serialize(app)
    |   ^^^^^^^^^^^^^^^ not a data type
-   = help: field `console` of `App`: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
+   = help: field `console` of `App`: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Int, Float, String, List, Dict with String keys, Bool, Option, Date, Entry, HttpMethod, HttpRequest, HttpResponse, Instant, Json, Order, Pair, ProcessOutput, RegexMatch, Resource, Time, Weekday, Zone and project types made only of those
 main.ifx:4:16: unknown constructor `Clock`
    |   let forged = Clock
    |                ^^^^^ not defined
@@ -21,4 +21,4 @@ main.ifx:7:22: `Console` has no field `print`
 main.ifx:8:14: `json::serialize` works on data, but `Console` is not data
    |   let text = json::serialize(console)
    |              ^^^^^^^^^^^^^^^ not a data type
-   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
+   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Int, Float, String, List, Dict with String keys, Bool, Option, Date, Entry, HttpMethod, HttpRequest, HttpResponse, Instant, Json, Order, Pair, ProcessOutput, RegexMatch, Resource, Time, Weekday, Zone and project types made only of those

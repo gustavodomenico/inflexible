@@ -17,7 +17,7 @@ main.ifx:6:19: `Regex` has no `toString`, so it cannot be interpolated
 main.ifx:7:17: `json::serialize` works on data, but `Regex` is not data
    |   console.print(json::serialize(re))
    |                 ^^^^^^^^^^^^^^^ not a data type
-   = help: a `Regex` has no data form: a pattern is only built from the source, so keep its text in a `String`; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
+   = help: a `Regex` has no data form: a pattern is only built from the source, so keep its text in a `String`; data types are Int, Float, String, List, Dict with String keys, Bool, Option, Date, Entry, HttpMethod, HttpRequest, HttpResponse, Instant, Json, Order, Pair, ProcessOutput, RegexMatch, Resource, Time, Weekday, Zone and project types made only of those
 main.ifx:8:29: argument 1 of `string::split` must be `String`, found `Regex`
    |   console.print("abc".split(re).join(","))
    |                             ^^ `Regex`

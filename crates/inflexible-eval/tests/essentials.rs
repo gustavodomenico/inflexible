@@ -101,3 +101,41 @@ pub fn main(console: Console, process: Process) -> Unit {
         "cannot run git: tests cannot run other programs\n"
     );
 }
+
+#[test]
+fn stdlib_orders_and_splits_as_the_spec_says() {
+    // SPEC 13.2: `"".split(",")` has one empty piece; `string::compare` goes by code point (an
+    // emoji is after U+FFFF, and "B" before "a"); dicts and sets list their keys and elements
+    // in order.
+    let main = "\
+pub fn main(console: Console) -> Unit {
+  let parts = \"\".split(\",\")
+  console.print(\"{parts.length()} [{parts.join(\"|\")}]\")
+  console.print(name(\"B\".compare(\"a\")))
+  console.print(name(\"\u{1F600}\".compare(\"\u{FFFF}\")))
+  let d = dict::fromList([
+    entry::Entry(key: \"b\", value: 1),
+    entry::Entry(key: \"a\", value: 2),
+    entry::Entry(key: \"B\", value: 3),
+  ])
+  console.print(d.keys().join(\",\"))
+  console.print(d.values().map(int::toString).join(\",\"))
+  console.print(d.toList().map(fn(e) { e.key }).join(\",\"))
+  console.print(set::fromList([3, 1, 2, 1]).toList().map(int::toString).join(\",\"))
+}
+
+fn name(o: Order) -> String {
+  match o {
+    Less -> \"less\"
+    Equal -> \"equal\"
+    Greater -> \"greater\"
+  }
+}
+";
+    let mut host = BufferedHost::default();
+    run(main, &mut host);
+    assert_eq!(
+        host.output,
+        "1 []\nless\ngreater\nB,a,b\n3,2,1\nB,a,b\n1,2,3\n"
+    );
+}

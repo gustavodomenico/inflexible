@@ -89,7 +89,8 @@ millisecond to check, so the check must stay cheap even for unusual matches.
 ## Consequences
 
 - The `internal` fatal error for a `match` disappears from reachable programs; every fatal error
-  a compiled program can hit is one of the four of SPEC 7.3.
+  a compiled program can hit is one of those listed in SPEC 7.3 (which has grown since: the
+  list is there, not counted here).
 - A `match` on `Int` or `String` must end with `_` or a name, even when the program only ever
   passes the listed values.
 - Missing cases inside `Int` or `String` positions are written `_` (`Some(_)` for

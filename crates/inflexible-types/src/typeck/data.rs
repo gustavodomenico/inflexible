@@ -82,6 +82,32 @@ fn has_no_data_form(name: &str) -> Option<&'static str> {
     }
 }
 
+/// The names of the stdlib types that are data: every built-in, prelude and stdlib type that
+/// has a data form, in the order of their ids. The error help lists these, so it cannot go
+/// stale, and a test compares them with the list of SPEC 13.2.
+pub(super) fn data_type_names(types: &[super::ty::TypeInfo]) -> Vec<&str> {
+    types
+        .iter()
+        .filter(|info| info.module.is_none() && has_no_data_form(&info.name).is_none())
+        .map(|info| info.name.as_str())
+        .collect()
+}
+
+/// The end of the help of an error about a type that is not data.
+pub(super) fn data_types_help(types: &[super::ty::TypeInfo]) -> String {
+    let names: Vec<String> = data_type_names(types)
+        .into_iter()
+        .map(|name| match name {
+            "Dict" => "Dict with String keys".to_string(),
+            name => name.to_string(),
+        })
+        .collect();
+    format!(
+        "data types are {} and project types made only of those",
+        names.join(", ")
+    )
+}
+
 /// How many instances of one type, with different type arguments, the check of a data type
 /// follows inside each other before it decides that the type grows without end.
 const MAX_INSTANCES: usize = 16;
@@ -357,7 +383,81 @@ impl Builder<'_, '_> {
         let shown = self.show(ty);
         DecodeError {
             message: format!("`decode` cannot read `{shown}`: {why}"),
-            help: "data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone and project types made only of those".into(),
+            help: data_types_help(&self.env.types),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use super::{data_type_names, data_types_help};
+    use crate::typeck::natives::natives;
+
+    /// The names in backticks of the paragraph "Data types" of SPEC 13.2, up to "and project
+    /// types": the types that `serialize` and `decode` work on.
+    fn spec_data_types() -> BTreeSet<String> {
+        let spec =
+            std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/SPEC.md"))
+                .expect("SPEC.md is readable");
+        let start = spec
+            .find("**Data types.**")
+            .expect("SPEC 13.2 has a paragraph of data types");
+        let paragraph = &spec[start..];
+        let end = paragraph
+            .find("and project types")
+            .expect("the list ends with the project types");
+        paragraph[..end]
+            .split('`')
+            .skip(1)
+            .step_by(2)
+            // `serialize` and `decode` in the first sentence are functions, not types.
+            .filter(|name| name.starts_with(|c: char| c.is_ascii_uppercase()))
+            .map(str::to_string)
+            .collect()
+    }
+
+    #[test]
+    fn the_data_types_of_the_spec_are_those_of_the_checker() {
+        let types = &natives().types;
+        let checker: BTreeSet<String> = data_type_names(types)
+            .into_iter()
+            .map(str::to_string)
+            .collect();
+        assert_eq!(
+            spec_data_types(),
+            checker,
+            "SPEC 13.2 (Data types) and the stdlib types that have a data form differ: a type \
+             was added to one and not to the other"
+        );
+    }
+
+    #[test]
+    fn the_help_lists_every_data_type() {
+        let help = data_types_help(&natives().types);
+        for name in spec_data_types() {
+            let shown = if name == "Dict" {
+                "Dict with String keys".to_string()
+            } else {
+                name.clone()
+            };
+            assert!(
+                help.contains(&shown),
+                "the help leaves out `{name}`: {help}"
+            );
+        }
+        for name in [
+            "RegexMatch",
+            "Order",
+            "Weekday",
+            "ProcessOutput",
+            "HttpRequest",
+        ] {
+            assert!(help.contains(name), "{help}");
+        }
+        for name in ["Regex,", "Duration", "Set", "Console", "Result", "Unit"] {
+            assert!(!help.contains(name), "{name} is not data: {help}");
         }
     }
 }

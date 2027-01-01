@@ -13,9 +13,9 @@
 //! There are no anchors, aliases, tags, flow collections (`[a, b]`, `{a: 1}`), multi-line plain
 //! or quoted scalars, or multiple documents. Plain scalars have no implicit types beyond the
 //! unambiguous ones: `true`, `false`, `null`, integers and floats in the forms of the language
-//! (an optional `-`, digits, and for floats a `.` with digits on both sides; the `_` separator
-//! of SPEC 2.5 is also read). Anything else is a string, so `no`, `yes`, `0755` and `1e3` stay
-//! strings; quote a value to keep a number or a keyword as text. Keys are strings and unique.
+//! (SPEC 2.5: an optional `-`, digits with `_` from 5 digits on and no leading zero, and for
+//! floats a `.` with digits on both sides that do not end in zero, except `0`). Anything else is
+//! a string, so `no`, `yes`, `0755`, `1e3`, `1.50`, `1_000` and `10000` stay strings; quote a value to keep a number or a keyword as text. Keys are strings and unique.
 
 use std::collections::HashMap;
 
@@ -717,7 +717,8 @@ fn plain(text: &str) -> Doc {
     }
 }
 
-/// `0`, or digits without a leading zero, or groups of three after `_` (SPEC 2.5).
+/// The canonical integer of SPEC 2.5: `0`, or digits without a leading zero, written plainly up
+/// to 4 digits and with `_` in groups of 3 counted from the right from 5 digits on.
 fn unsigned(text: &str) -> Option<String> {
     if text == "0" {
         return Some("0".to_string());
@@ -726,7 +727,7 @@ fn unsigned(text: &str) -> Option<String> {
         return None;
     }
     if text.bytes().all(|b| b.is_ascii_digit()) {
-        return Some(text.to_string());
+        return (text.len() <= 4).then(|| text.to_string());
     }
     let mut groups = text.split('_');
     let head = groups.next()?;
@@ -734,15 +735,13 @@ fn unsigned(text: &str) -> Option<String> {
         return None;
     }
     let mut digits = head.to_string();
-    let mut any = false;
     for group in groups {
         if group.len() != 3 || !group.bytes().all(|b| b.is_ascii_digit()) {
             return None;
         }
         digits.push_str(group);
-        any = true;
     }
-    any.then_some(digits)
+    (digits.len() >= 5).then_some(digits)
 }
 
 fn integer(text: &str) -> Option<BigInt> {
@@ -760,7 +759,11 @@ fn float(text: &str) -> Option<f64> {
         None => (false, text),
     };
     let (whole, fraction) = body.split_once('.')?;
-    if fraction.is_empty() || !fraction.bytes().all(|b| b.is_ascii_digit()) {
+    // The fraction has no separator and does not end in zero, unless it is exactly `0` (SPEC 2.5).
+    if fraction.is_empty()
+        || !fraction.bytes().all(|b| b.is_ascii_digit())
+        || (fraction != "0" && fraction.ends_with('0'))
+    {
         return None;
     }
     let x: f64 = format!("{}.{fraction}", unsigned(whole)?).parse().ok()?;
@@ -802,7 +805,7 @@ mod tests {
     #[test]
     fn reads_scalars_by_their_form() {
         let doc = ok(
-            "a: true\nb: false\nc: null\nd: 42\ne: -7\nf: 1.5\ng: -0.25\nh: 10_000\ni: hello world\n",
+            "a: true\nb: false\nc: null\nd: 42\ne: -7\nf: 1.5\ng: -0.25\nh: 10_000\ni: hello world\nj: 1.0\nk: 1000\nl: 1_000_000.5\n",
         );
         assert_eq!(
             doc,
@@ -816,6 +819,9 @@ mod tests {
                 ("g", Doc::Float(-0.25)),
                 ("h", int(10_000)),
                 ("i", string("hello world")),
+                ("j", Doc::Float(1.0)),
+                ("k", int(1000)),
+                ("l", Doc::Float(1_000_000.5)),
             ])
         );
     }
@@ -823,7 +829,7 @@ mod tests {
     #[test]
     fn ambiguous_scalars_stay_strings() {
         let doc = ok(
-            "a: no\nb: yes\nc: 0755\nd: 1e3\ne: 0x1F\nf: .5\ng: 1.\nh: +1\ni: ~\nj: True\nk: 1_00\nl: 007\n",
+            "a: no\nb: yes\nc: 0755\nd: 1e3\ne: 0x1F\nf: .5\ng: 1.\nh: +1\ni: ~\nj: True\nk: 1_00\nl: 007\nm: 1.50\nn: 1_000\no: 10000\np: 1.10\nq: 1.00\nr: 10_00\ns: 1_0000\n",
         );
         assert_eq!(
             doc,
@@ -840,13 +846,20 @@ mod tests {
                 ("j", string("True")),
                 ("k", string("1_00")),
                 ("l", string("007")),
+                ("m", string("1.50")),
+                ("n", string("1_000")),
+                ("o", string("10000")),
+                ("p", string("1.10")),
+                ("q", string("1.00")),
+                ("r", string("10_00")),
+                ("s", string("1_0000")),
             ])
         );
     }
 
     #[test]
     fn large_integers_keep_their_digits() {
-        let doc = ok("id: 123456789012345678901234567890\n");
+        let doc = ok("id: 123_456_789_012_345_678_901_234_567_890\n");
         let Doc::Object(entries) = doc else {
             panic!("an object")
         };

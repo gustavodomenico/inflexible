@@ -54,6 +54,7 @@ fn build() -> Natives {
             methods: Methods::Native(module_index(module)),
             module: None,
             has_function: false,
+            has_capability: false,
         });
     }
 
@@ -94,11 +95,13 @@ fn build() -> Natives {
             methods: *methods,
             module: None,
             has_function: false,
+            has_capability: false,
         });
         decls.push(decl);
     }
     for (id, name) in builtin::CAPABILITIES.iter().zip(stdlib::CAPABILITIES) {
         assert_eq!(types[*id as usize].name, *name);
+        types[*id as usize].has_capability = true;
     }
     assert_eq!(types[builtin::BOOL as usize].name, "Bool");
     assert_eq!(types[builtin::UNIT as usize].name, "Unit");

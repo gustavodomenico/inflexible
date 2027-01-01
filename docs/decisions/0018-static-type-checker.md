@@ -4,7 +4,9 @@
   [0027](0027-effects-and-resources.md) (`pub fn main(system: System) -> Unit`) and then by
   [0029](0029-leaner-syntax.md) (`main` takes the capabilities it uses); replaced in part
   by [0028](0028-stdlib-without-imports.md) (stdlib types need no import; constructors in
-  patterns are found from the type matched)
+  patterns are found from the type matched); the "comparable" constraint also refuses
+  capabilities: `==` on a capability, or a comparing function instantiated with one, is an
+  error (SPEC 3.5)
 - Date: 2026-12-30
 - Replaces in part: [0015](0015-method-calls.md) (method calls resolved when they run) and
   [0016](0016-resolution-in-the-types-crate.md) (a method call accepted if any module has a

@@ -308,6 +308,8 @@ mod tests {
             r"(?i)\w{20}",
             r"(?-u:\d)+",
             "^$|a",
+            // `(?R)` is a flag of a real pattern (ADR 0036).
+            "(?R)a+",
         ] {
             assert!(check(text).is_ok(), "{text}: {:?}", check(text).err());
         }
@@ -391,6 +393,8 @@ mod tests {
         assert!(error("^$").help.contains("text.isEmpty()"));
         assert!(error("^").help.contains("hasPrefix(\"\")"));
         assert!(error("(?:abc)").help.contains("text.has"));
+        // `(?R)` does not make fixed text a pattern (ADR 0036).
+        assert!(error("(?R)abc").help.contains("text.has"));
         // Digits have no case, so the flag changes nothing.
         assert!(error("(?i)123").help.contains("text.has"));
         assert!(error(r"\{").help.contains(r#"`text.has("\{")`"#));

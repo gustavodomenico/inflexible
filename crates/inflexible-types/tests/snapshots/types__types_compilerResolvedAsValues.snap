@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: compilerResolvedAsValues
+---
+main.ifx:2:21: `regex::pattern` takes a string literal that the compiler checks, so it cannot be passed as a value
+   |   ["a+"].map(regex::pattern)
+   |                     ^^^^^^^ used as a value
+   = help: call it with a literal where the `Regex` is needed: `regex::pattern("a+")`
+main.ifx:6:33: `resource::load` reads a file of `resources/` that the compiler embeds, so it cannot be passed as a value
+   |   ["config.yaml"].map(resource::load)
+   |                                 ^^^^ used as a value
+   = help: call it with a literal where the `Resource` is needed: `resource::load("config.yaml")`
+main.ifx:10:21: `regex::pattern` takes a string literal that the compiler checks, so it cannot be passed as a value
+   |   let make = regex::pattern
+   |                     ^^^^^^^ used as a value
+   = help: call it with a literal where the `Regex` is needed: `regex::pattern("a+")`

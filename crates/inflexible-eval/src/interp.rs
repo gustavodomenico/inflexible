@@ -328,7 +328,7 @@ impl<'p, 'h> Interp<'p, 'h> {
             .iter()
             .map(|literal| match literal {
                 Literal::Int(n) => Value::int(n.clone()),
-                Literal::Float(x) => Value::Float(*x),
+                Literal::Float(x) => Value::finite(*x),
                 Literal::String(text) => Value::string(text.as_str()),
             })
             .collect();
@@ -891,7 +891,7 @@ impl<'p, 'h> Interp<'p, 'h> {
     fn negate(&mut self, unary: &'p ir::Unary, value: Value) -> R<Value> {
         match value {
             Value::Int(n) => Ok(Value::int(-&*n)),
-            Value::Float(x) => Ok(Value::Float(-x)),
+            Value::Float(x) => Ok(Value::finite(-x)),
             other => {
                 let message = format!("`-` needs an Int or a Float, found {}", other.type_name());
                 self.fail(Fatal::type_error(message), unary.span)

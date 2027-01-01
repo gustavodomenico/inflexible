@@ -417,6 +417,26 @@ fn declare_module(
                 )),
             );
         }
+        // A record is a type with a single constructor, named after the type (SPEC 4.6).
+        if let [only] = decl.constructors.as_slice()
+            && only.name.name != decl.name.name
+            && !module.has_syntax_errors
+        {
+            errors.push(
+                Diagnostic::new(
+                    format!(
+                        "the only constructor of `{}` is named `{}`",
+                        decl.name.name, only.name.name
+                    ),
+                    only.name.span,
+                )
+                .with_label(format!("not `{}`", decl.name.name))
+                .with_help(format!(
+                    "a type with a single constructor is a record (SPEC 4.6): rename the constructor to `{}`, or add another constructor",
+                    decl.name.name
+                )),
+            );
+        }
         let mut constructors = HashMap::new();
         let mut public_constructors = HashSet::new();
         let mut constructor_spans: HashMap<&str, Span> = HashMap::new();

@@ -71,9 +71,9 @@ impl Reader<'_> {
                 _ => Err(self.expected("Int", doc)),
             }),
             Shape::Float => Ok(match view {
-                View::Float(x) => Ok(Value::Float(x)),
+                View::Float(x) => Ok(Value::finite(x)),
                 View::Int(n) => match n.as_int()?.to_f64().filter(|x| x.is_finite()) {
-                    Some(x) => Ok(Value::Float(x)),
+                    Some(x) => Ok(Value::finite(x)),
                     None => Err(format!(
                         "the Int{} is too large for a Float",
                         document::at_text(&self.path)

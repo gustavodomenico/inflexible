@@ -110,6 +110,11 @@ pub fn floatRanOut() -> Result(Unit, String) {
   test::equal(random.float(), 0.5)
 }
 
+pub fn floatOutOfRange() -> Result(Unit, String) {
+  let random = test::random([], [1.0])
+  test::equal(random.float(), 1.0)
+}
+
 pub fn emptyRangeStaysFatal() -> Result(Unit, String) {
   let random = test::random([1], [])
   test::equal(random.int(5, 5), 1)

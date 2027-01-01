@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: recordConstructorName
+---
+shape.ifx:2:3: the only constructor of `Shape` is named `Circle`
+   |   Circle(radius: Float)
+   |   ^^^^^^ not `Shape`
+   = help: a type with a single constructor is a record (SPEC 4.6): rename the constructor to `Shape`, or add another constructor

@@ -1,6 +1,10 @@
 # 0024. JSON and YAML resources
 
-- Status: accepted
+- Status: accepted; `json::decode(j)` was replaced by the method `j.decode()` (and
+  `resource::decode(r)` by `r.decode()`) in [0034](0034-decode-is-a-method.md); YAML numbers are
+  read only in the canonical forms of source code: `1.50`, `1_000` and `10000` are strings
+  (SPEC 13.2); `resource::load` and `decode` are only written as calls, never passed as values
+  (SPEC 4.7)
 - Date: 2026-12-31
 - Replaces in part: SPEC 13.2 (`resource::text`)
 
@@ -40,8 +44,10 @@ A conversion `fromX` takes an `X` (SPEC 3.4, checked since 0018). The SPEC plann
   one private validation function.
 
 - **Automatic decoding inside the conversion.** The compiler knows the shape of every type, so
-  nobody writes field-by-field code: `json::decode(j: Json) -> Result(T, String)` and
-  `resource::decode(r: Resource) -> Result(T, String)`, with `T` from the context.
+  nobody writes field-by-field code: `j.decode()` with `j: Json` gives `Result(T, String)` and
+  `r.decode()` with `r: Resource` does the same, with `T` from the context (written
+  `json::decode(j)` and `resource::decode(r)` when this decision was made; decision 0034 made
+  them methods).
   - Decoding builds a value, so it follows 4.6: it is allowed only where a `T` may be built,
     inside `T`'s module.
   - A nested value of a project type from another module is read by that module's conversion
@@ -83,14 +89,15 @@ A conversion `fromX` takes an `X` (SPEC 3.4, checked since 0018). The SPEC plann
   literals (`|`, `>`), comments. No anchors, aliases, tags, flow collections or multiple
   documents. Scalars have no implicit types beyond the unambiguous ones: `true`/`false`,
   integers and floats in the language's own canonical forms, `null`; anything else is a
-  string, so `no` and `0755` stay strings. Keys are strings and unique.
+  string, so `no` and `0755` stay strings, and so do `10000`, `1_000` and `1.50`, which are not
+  canonical (`10_000`, `1.5`). Keys are strings and unique.
 
 Usage:
 
 ```
 // user.ifx
 pub fn fromJson(j: Json) -> Result(User, String) {
-  let user = json::decode(j)?
+  let user = j.decode()?
   match user.age < 0 {
     True -> Err("age cannot be negative")
     False -> Ok(user)
@@ -99,7 +106,7 @@ pub fn fromJson(j: Json) -> Result(User, String) {
 
 // config.ifx
 pub fn fromResource(r: Resource) -> Result(Config, String) {
-  resource::decode(r)
+  r.decode()
 }
 
 // main.ifx

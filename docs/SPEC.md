@@ -106,7 +106,10 @@ defined in the prelude (section 3.1).
 - There is no `1.`, `.5` or scientific notation.
 - A float literal too large for a 64-bit float is an error.
 
-Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
+Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`). `Float` has one
+zero: `-0.0`, however it comes about (`-0.0`, `0.0 * -1.0`, `0.0 / -1.0`, `-1.0 % 1.0`,
+`"-0.0".toFloat()`, a number of JSON or YAML), is the value `0.0`, so it is never printed as
+`-0.0` (3.5).
 
 ### 2.6 Strings
 
@@ -159,7 +162,7 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | Type | Description |
 |---|---|
 | `Int` | **arbitrary precision** integer: never overflows |
-| `Float` | 64-bit floating point; `NaN` and `Infinity` do not exist |
+| `Float` | 64-bit floating point; `NaN` and `Infinity` do not exist, and there is one zero (`-0.0` is `0.0`, 2.5) |
 | `Bool` | `type Bool { True False }` |
 | `String` | immutable UTF-8 text; the unit of text is the grapheme |
 | `List(T)` | immutable sequence (persistent vector) |
@@ -254,6 +257,19 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
 - `==` and `!=` compare values of the same type structurally. Functions are not comparable:
   using `==` on a function type, or on a type whose values hold functions (a record with a
   function field, `List(fn(Int) -> Int)`), is a compile error.
+- Capabilities are not comparable either. A capability is a permission to reach the world, not
+  data, so it has no structural equality: `==` and `!=` on a `Console` (or any capability, or a
+  type that holds one, such as `Option(Console)` or a record with a `Files` field) is a compile
+  error ("a `Console` is a capability, not a value: two capabilities cannot be compared"), and
+  so is calling a comparing function with one (`list::has`, a `dict` key, a `set` element,
+  `test::equal`, or a generic function of the program, below). To check what was done through
+  a capability, compare what it recorded or gave (in a test, `test::output(console)`,
+  `files.read(path)`, `test::exitCode(process)`, 12.2), or compare the other data of the type
+  that holds it (4.10).
+- `Float` has one zero: `-0.0` does not exist as a value, it is `0.0` wherever a float is made
+  (literals, arithmetic, `min`, `max`, `string::toFloat`, JSON and YAML numbers), so
+  `0.0 == -0.0` is `True`, `compare` says `Equal`, `toString` and `json::serialize` write
+  `0.0`, and the two are one key of a `Dict` and one element of a `Set`.
 - Generic code may compare values of a type variable: `fn count(xs: List(T), x: T)` may use
   `y == x`. The type variable is then *comparable*, and so is every type variable passed to it
   from other generic functions. Calling such a function with a type that holds functions is a
@@ -431,6 +447,15 @@ pub fn area(s: Shape) -> Float {
   is called `s.area()` (4.3).
 - The body is always a block in braces.
 - Named functions only exist at the top level of a module; there are no nested named functions.
+- A function can be passed as a value (`xs.map(double)`), except the few that the compiler
+  resolves before the program runs: `regex::pattern` and `resource::load` take a string literal
+  that the compiler checks and replaces with the value, and `decode` takes the type it reads
+  from the call. They exist only as calls written where the value is needed, so
+  `["a+"].map(regex::pattern)` and `["a.yaml"].map(resource::load)` are compile errors at the
+  place they are written (`regex::pattern` takes a string literal that the compiler checks, so
+  it cannot be passed as a value), and `json::decode` and `resource::decode` used as a value
+  are errors too (`must be called where it is named`). The interpreter still stops with an
+  internal error if one of them is ever run by name, as a safety net; no program can reach it.
 
 ### 4.8 Lambdas
 
@@ -531,8 +556,9 @@ fn greeting(name: String) -> String {
 
 A function that takes no capability cannot print, read a file or ask the time: given the same
 arguments it gives the same result. `greeting` above is such a function, and most functions
-of a program are. A capability is never data: it cannot be written or read as JSON, and no data
-type (13.2) can hold one.
+of a program are. A capability is never data: it cannot be written or read as JSON, no data
+type (13.2) can hold one, and it has no equality: two capabilities cannot be compared with `==`
+or `!=`, nor passed to a function that compares (3.5).
 
 Convention: when what is printed takes more than one line (formatting, deciding what to print,
 reuse), write a function whose first parameter is `console: Console`; when it is a single line in
@@ -763,7 +789,10 @@ no way to abort the program. The runtime aborts, reporting file, line and messag
   large`;
 - date and time arithmetic whose result leaves years 1 to 9999 (`addDays`, `addMonths`,
   `instant::add`, and the conversions `date::at` and `instant::toDate` at the edges of that
-  range): `date out of range: years go from 1 to 9999` (decision 0017);
+  range): `date out of range: years go from 1 to 9999` (decision 0017). An `Instant` ends before
+  the end of year 9999 (13.2), so `date::at` fails for `9999-12-31` at midnight in UTC, and for
+  `0001-01-01` at midnight in a zone ahead of UTC; `instant::toDate` fails for
+  `0001-01-01T00:00:00Z` in a zone behind UTC, which is a date of year 0;
 - a `Zone` whose name the time zone database no longer has, which only happens when the
   database changes while the program runs: `time zone America/Sao_Paulo is no longer available`;
 - stack overflow caused by recursion outside tail position: `stack overflow`;
@@ -772,12 +801,15 @@ no way to abort the program. The runtime aborts, reporting file, line and messag
 - `process.setExitCode` with a code outside 0 to 255: `exit code must be between 0 and 255,
   found 256`;
 - running out of memory: `out of memory`. Besides the memory of the machine running out, this is
-  what `list::range`, `string::padStart` and `string::padEnd` report, before trying, when the
-  result cannot fit in memory;
+  what `list::range`, `string::padStart` and `string::padEnd` report, before building anything,
+  when the result is over a fixed limit: a range of more than 10,000,000 numbers, or padding of
+  more than 268,435,456 bytes (256 MiB);
 - in the playground, a test of an exercise that takes too many steps (it may never end):
   `the program ran too long (more than N steps); it may never end`;
-- in a test, a call to a fake capability that the test did not configure, and a builder of the
-  `test` module given the same path or variable twice (decision 0032, 12.2):
+- in a test, a call to a fake capability that the test did not configure (`random.int` given an
+  integer it could never return, and `random.float` given a float outside `0.0` up to but not
+  including `1.0`, included), and a builder of the `test` module given the same
+  path or variable twice (decision 0032, 12.2):
   `test::net: unexpected request`, followed by the request and what was configured.
 
 Fatal errors cannot be caught. A `match` with no arm for a value is not one of them: it does
@@ -949,6 +981,9 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | overloading, optional/default/named/variadic parameters | distinct functions, fixed parameters |
 | type annotations on lambdas | inference |
 | a lambda that only forwards its arguments | the function itself |
+| `regex::pattern`, `resource::load` or `decode` passed as a value (`["a+"].map(regex::pattern)`) | the call written where the value is needed, with its literal (4.7) |
+| comparing capabilities (`console == console`, `test::equal(a, b)` on two fakes) | compare what was done through them: `test::output(console)`, `files.read(path)` (3.5, 12.2) |
+| a negative zero (`-0.0` as a value different from `0.0`) | there is one zero, `0.0` (3.5) |
 | a `match` arm that only propagates a failure (`Err(e) -> Err(e)`, `None -> None`) | `?` |
 | constructing or copying a type outside its module with a private constructor | the module's functions |
 | a function that only passes its parameters on to a constructor (`point::new(x, y)`) | a `pub` constructor: `point::Point(x: x, y: y)` (4.6) |
@@ -1276,11 +1311,12 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 
 | Command | Purpose |
 |---|---|
-| `inflexible run file.ifx [args...]` | compiles and runs `main`; `env.args()` returns the arguments |
+| `inflexible run file.ifx [args...]` | compiles and runs `main`; `env.args()` returns the arguments; the file needs a `pub fn main` (4.10), and without one it is a compile error (`check` accepts such a file as a library module) |
 | `inflexible check [path]` | only compiles and reports errors; a folder is a whole project |
 | `inflexible fmt [--check] [path]` | rewrites files in canonical form; `--check` only lists those that are not |
 | `inflexible test [project]` | runs the tests in `tests/` |
-| `inflexible --version` | prints the version |
+| `inflexible --version` (`-V`) | prints the version |
+| `inflexible --help` (`-h`) | prints the usage (each command with one line, and the exit codes) on stdout, with exit code 0; with no arguments the CLI prints the version |
 | `inflexible debug tokens file.ifx`, `inflexible debug ast file.ifx` | print the tokens or the syntax tree of a file |
 
 Exit codes: 0 success; 1 compile errors, failed tests, files that are not canonical or that `fmt`
@@ -1317,7 +1353,8 @@ cannot format (syntax errors); 2 a fatal runtime error, reported on stderr with 
   trace: `net.send` with a request that is not in the list (or no longer: each entry answers
   one request, in order), `process.run` with a command that is not in the list, `random.int` or
   `random.float` after the numbers ran out, an integer that the range asked of `random.int`
-  could never give, and two entries with the same path or variable name. The message names the
+  could never give, a float outside `0.0` (included) to `1.0` (not included) handed out by
+  `random.float`, and two entries with the same path or variable name. The message names the
   call and lists what was configured. A `Net` or `Process` entry that was never matched, and a
   `Random` number never handed out, fail a test that returned `Ok`; lines of console input,
   files, variables and the clock may go unused. What a fake does not configure by omission
@@ -1363,8 +1400,9 @@ pub fn datesComeFromTheClock() -> Result(Unit, String) {
 2. A function argument comes last.
 3. Predicates start with `is` (a property of the value) or `has` (membership).
 4. One name per concept across all modules: `length`, `isEmpty`, `has`, `insert`, `remove`,
-   `withDefault`, `compare`. Never `size`, `count`, `contains`, `add`, `push`, `delete`,
-   `unwrapOr`.
+   `withDefault`, `compare`. Never `size`, `count`, `contains`, `push`, `delete`, `unwrapOr`.
+   `add` is only the addition of time values (`instant::add`, `duration::add`, and the
+   `addDays` and `addMonths` of `date`); a collection gets a value with `insert`.
 5. Normal absence returns `Option`; failure with a reason returns `Result`.
 6. Conversions follow rule 3.4.
 7. No function that is merely a simple combination of others (there is no `list::first`,
@@ -1415,14 +1453,14 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 | `graphemes` | `(s: String) -> List(String)` |
 | `at` | `(s: String, index: Int) -> Option(String)` |
 | `slice` | `(s: String, start: Int, end: Int) -> String` (same rules as `list::slice`) |
-| `split` | `(s: String, separator: String) -> List(String)` |
+| `split` | `(s: String, separator: String) -> List(String)` (`"".split(",")` is a list with one empty string; with an empty separator, the graphemes of `s`) |
 | `trim` | `(s: String) -> String` |
 | `uppercase` / `lowercase` | `(s: String) -> String` |
 | `replace` | `(s: String, old: String, new: String) -> String` |
-| `padStart` / `padEnd` | `(s: String, length: Int, fill: String) -> String` (adds `fill` at the start or the end until `s` has `length` graphemes: `fill` repeats and is cut to the graphemes missing, so `"7".padStart(3, "ab")` is `ab7`; `s` is returned unchanged when it already has `length` graphemes or more, or when `fill` is empty) |
+| `padStart` / `padEnd` | `(s: String, length: Int, fill: String) -> String` (adds `fill` at the start or the end until `s` has `length` graphemes: `fill` repeats and is cut to the graphemes missing, so `"7".padStart(3, "ab")` is `ab7`; `s` is returned unchanged when it already has `length` graphemes or more, or when `fill` is empty; more than 268,435,456 bytes of padding is the fatal error `out of memory`, 7.3) |
 | `toInt` | `(s: String) -> Result(Int, String)` |
 | `toFloat` | `(s: String) -> Result(Float, String)` |
-| `compare` | `(a: String, b: String) -> Order` |
+| `compare` | `(a: String, b: String) -> Order` (by code point, so `"B"` comes before `"a"`; not by locale) |
 
 **`regex`**: regular expressions (decision 0036). Defines `type Regex { Regex(source: String) }`
 with a private constructor, so a `Regex` only exists if its text was checked. Positions count
@@ -1440,12 +1478,14 @@ graphemes, like `string`.
 interpolation: the compiler checks the pattern and embeds the value, as `resource::load` does, so
 the call cannot fail at run time and returns a `Regex`, not a `Result`. A wrong pattern is a
 compile error whose caret points inside the pattern. A pattern that is only fixed text, with at
-most `^` before it and `$` after it, is an error too: the `string` functions do that
-(`has`, `hasPrefix`, `hasSuffix`, `==`, `split`, `replace`), as a lambda that only forwards its
-arguments is an error and the function is the way. A pattern that is not in the source (read from
+most `^` (or `\A`) before it and `$` (or `\z`) after it, is an error too: the `string` functions
+do that (`has`, `hasPrefix`, `hasSuffix`, `==`, `split`, `replace`), as a lambda that only
+forwards its arguments is an error and the function is the way. A pattern that is not in the source (read from
 a file, typed by a person, put together with an interpolation) is not part of the language yet. A
 pattern used in several places is written once in a function with no parameters (a constant
-cannot call a function, 4.9).
+cannot call a function, 4.9). For the same reason `regex::pattern` cannot be passed as a value
+(`["a+"].map(regex::pattern)` is a compile error, 4.7): it is only written as a call with its
+literal.
 
 The notation is the one of the Rust `regex` crate: classes (`[a-z]`, `\d`, `\w`, `\s`, `\p{L}`),
 groups, alternation, greedy and lazy repetition, anchors (`^`, `$`, `\b`, `\A`, `\z`) and inline
@@ -1487,7 +1527,7 @@ opening parentheses, group 0 left out: `None` when the group did not take part
 | `flatten` | `(xss: List(List(T))) -> List(T)` |
 | `reverse` | `(xs: List(T)) -> List(T)` |
 | `join` | `(parts: List(String), separator: String) -> String` |
-| `range` | `(start: Int, end: Int) -> List(Int)` (exclusive end) |
+| `range` | `(start: Int, end: Int) -> List(Int)` (exclusive end; a range of more than 10,000,000 numbers is the fatal error `out of memory`, 7.3) |
 | `zip` | `(xs: List(T), ys: List(U)) -> List(Pair(T, U))` (stops at the end of the shorter list) |
 | `indexed` | `(xs: List(T)) -> List(Pair(Int, T))` (each element with its index, from 0) |
 | `each` | `(xs: List(T), f: fn(T) -> Unit) -> Unit` |
@@ -1528,12 +1568,12 @@ built as `entry::Entry(key: k, value: v)`.
 | Function | Signature |
 |---|---|
 | `empty` | `() -> Dict(K, V)` |
-| `fromList` / `toList` | `(entries: List(Entry(K, V))) -> Dict(K, V)` / `(d: Dict(K, V)) -> List(Entry(K, V))` |
+| `fromList` / `toList` | `(entries: List(Entry(K, V))) -> Dict(K, V)` / `(d: Dict(K, V)) -> List(Entry(K, V))` (`toList` is sorted by key) |
 | `get` | `(d: Dict(K, V), key: K) -> Option(V)` |
 | `has` | `(d: Dict(K, V), key: K) -> Bool` |
 | `insert` | `(d: Dict(K, V), key: K, value: V) -> Dict(K, V)` |
 | `remove` | `(d: Dict(K, V), key: K) -> Dict(K, V)` |
-| `keys` / `values` | `(d: Dict(K, V)) -> List(K)` / `List(V)` |
+| `keys` / `values` | `(d: Dict(K, V)) -> List(K)` / `List(V)` (in the order of the keys, as `toList`: a dict is sorted by key) |
 | `length` / `isEmpty` | `(d: Dict(K, V)) -> Int` / `Bool` |
 
 **`set`**
@@ -1541,7 +1581,7 @@ built as `entry::Entry(key: k, value: v)`.
 | Function | Signature |
 |---|---|
 | `empty` | `() -> Set(T)` |
-| `fromList` / `toList` | `(xs: List(T)) -> Set(T)` / `(s: Set(T)) -> List(T)` |
+| `fromList` / `toList` | `(xs: List(T)) -> Set(T)` / `(s: Set(T)) -> List(T)` (`toList` is sorted, and has no repeated element) |
 | `has` | `(s: Set(T), x: T) -> Bool` |
 | `insert` / `remove` | `(s: Set(T), x: T) -> Set(T)` |
 | `union` / `intersection` / `difference` | `(a: Set(T), b: Set(T)) -> Set(T)` |
@@ -1553,7 +1593,11 @@ time), `Zone` (an IANA time zone) and `Weekday`. There is no `DateTime`: every c
 the timeline and the calendar takes a `Zone`, and there is no implicit local zone
 (`clock.zone()` returns the machine's). Fields can be read and matched anywhere; values are only
 built by the functions below, which validate them (4.6). The calendar is the proleptic Gregorian
-one, years 1 to 9999, without leap seconds. Text is ISO 8601 only.
+one, years 1 to 9999, without leap seconds. Text is ISO 8601 only. An `Instant` goes from
+`0001-01-01T00:00:00Z` to `9999-12-30T22:00:00.999999999Z` (the end of the timestamps of the
+implementation, which is still a date of year 9999 in every zone); an instant outside that range is
+not valid text for `instant::fromString` and is the fatal error below for `instant::add`. A
+`Date` goes from `0001-01-01` to `9999-12-31`.
 
 **`instant`**: defines `type Instant { Instant(nanoseconds: Int) }`, nanoseconds since
 1970-01-01T00:00:00Z.
@@ -1629,7 +1673,7 @@ never reaches the host.
 |---|---|
 | `print` | `(c: Console, text: String) -> Unit` (writes to stdout; always ends with a newline) |
 | `printError` | `(c: Console, text: String) -> Unit` (writes to stderr; always ends with a newline) |
-| `readLine` | `(c: Console) -> Option(String)` (`None` at end of input) |
+| `readLine` | `(c: Console) -> Option(String)` (`None` at end of input; the line comes without its line break, `\n` or `\r\n`) |
 
 **`files`**: the methods of `Files`.
 
@@ -1804,20 +1848,23 @@ The argument of `load` must be a string literal: a relative path ending in `.yam
 `resources/` folder at the project root (no `..`, no `\`, no empty segments). The compiler checks
 that the file exists and is valid YAML, and embeds the parsed document in the program, so a
 mistake in a resource is a compile error, reported both at the call and inside the YAML file.
+`load` is only written as a call with its literal: `["a.yaml"].map(resource::load)` is a compile
+error, because the compiler has to read the file where it is named (4.7).
 
 The YAML is a strict subset: block maps and block lists, plain and quoted scalars, `|` and `>`
 blocks (with `-` and `+` chomping), comments and one leading `---`. Anchors, aliases, tags, flow
 collections (`[a, b]`, `{a: 1}`), several documents, multi-line plain or quoted scalars and
-duplicate keys are errors. Scalars: `true`, `false` and `null` are keywords; integers are
-`-?(0|[1-9][0-9]*)` (with `_` between groups of digits) and floats are `digits.digits`; every
-other scalar is a string, so `no`, `yes`, `0755`, `1e3` and `~` stay text.
+duplicate keys are errors. Scalars: `true`, `false` and `null` are keywords; integers and floats
+are read only in the canonical forms of source code (2.5): `10_000`, not `10000` or `1_000`;
+`1.5` and `1.0`, not `1.50`; every other scalar is a string, so `no`, `yes`, `0755`, `1e3`, `~`,
+`10000` and `1.50` stay text (quote the value or write the canonical form).
 
 **Data types.** `serialize` and `decode` work on data types: `Bool`, `Int`, `Float`, `String`,
 `List`, `Option`, `Dict` with `String` keys, `Pair`, `Entry`, `Date`, `Time`, `Instant`, `Zone`
 (as text), `Json`, `Resource`, `Order`, `Weekday`, `ProcessOutput`, `HttpMethod`,
-`HttpRequest`, `HttpResponse`, and project types made only of data types. Functions,
-capabilities (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`), `Set`,
-`Duration`, `Unit`, `Result` and type variables are not data. Mapping to
+`HttpRequest`, `HttpResponse`, `RegexMatch`, and project types made only of data types.
+Functions, capabilities (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`), `Set`,
+`Duration`, `Regex`, `Unit`, `Result` and type variables are not data. Mapping to
 JSON: a record is an object; a sum case without fields is a string (`"Red"`); a case with fields
 is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` is `null`; dict
 keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and
@@ -1867,7 +1914,11 @@ only take a fake made by `test::console` and `test::process`.
 - **`clock`**: one instant and one zone, returned by every call (there is no clock that moves).
 - **`random`**: the integers are given one per `random.int` call and the floats one per
   `random.float` call, each list in the order written; nothing comes from a seed. An integer
-  outside the range `random.int` was asked for (`random.int(1, 7)` given `9`) fails the test.
+  outside the range `random.int` was asked for (`random.int(1, 7)` given `9`) fails the test,
+  and so does a float outside `0.0` (included) to `1.0` (not included), when `random.float`
+  hands it out: the real `Random` could never return either (`test::random: random.float was
+  given 1.0, the 1st float configured, which it could never return (it gives 0.0 up to, but not
+  including, 1.0)`).
 - A call the test did not configure is a fatal error of the test, and an entry of `net` or
   `process`, or a number of `random`, never used fails a test that returned `Ok` (12.2).
 

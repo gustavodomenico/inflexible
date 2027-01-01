@@ -118,6 +118,10 @@ fn reverse(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     Ok(Value::List(xs.as_list()?.iter().rev().cloned().collect()))
 }
 
+/// The most elements `list::range` builds (SPEC 7.3, 13.2): a longer range is the fatal error
+/// `out of memory`, reported before building anything.
+const MAX_RANGE_LENGTH: usize = 10_000_000;
+
 /// The integers in `[start, end)`; empty when `end <= start`.
 fn range(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [start, end] = take(args)?;
@@ -126,10 +130,11 @@ fn range(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     if !count.is_positive() {
         return Ok(Value::List(Vector::new()));
     }
-    // A range that does not fit in memory is the "out of memory" fatal error (SPEC 7.3).
+    // A range over the limit is the "out of memory" fatal error (SPEC 7.3), decided from the
+    // arguments before any element is built.
     let count = count
         .to_usize()
-        .filter(|&count| count <= isize::MAX as usize / std::mem::size_of::<Value>())
+        .filter(|&count| count <= MAX_RANGE_LENGTH)
         .ok_or_else(|| Fatal::new("out of memory"))?;
     let mut items = Vector::new();
     let mut n: BigInt = start.clone();
@@ -401,6 +406,14 @@ mod tests {
         let huge = Value::int(BigInt::from(10).pow(30));
         let error = call(&MODULE, "range", vec![int(0), huge]).expect_err("too large");
         assert_eq!(error.message, "out of memory");
+        // Too long for the limit, yet short enough to fit in a `usize`: refused at once.
+        let error = call(&MODULE, "range", vec![int(0), int(100_000_000_000_000)])
+            .expect_err("over the limit");
+        assert_eq!(error.message, "out of memory");
+        let error = call(&MODULE, "range", vec![int(0), int(10_000_001)]).expect_err("one over");
+        assert_eq!(error.message, "out of memory");
+        let at_limit = call(&MODULE, "range", vec![int(5), int(10_000_005)]).expect("at the limit");
+        assert_eq!(at_limit.as_list().expect("a list").len(), 10_000_000);
     }
 
     #[test]

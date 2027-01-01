@@ -21,7 +21,8 @@ fn usage() -> String {
     format!(
         "inflexible {VERSION}\n\n\
          usage:\n  \
-         inflexible --version (or -V)\n  \
+         inflexible --version (or -V)         print the version\n  \
+         inflexible --help (or -h)            print this usage\n  \
          inflexible run <file.ifx> [args...]  run `main`; the project root is the file's folder\n  \
          inflexible test [project]            run the tests in <project>/tests (default: .)\n  \
          inflexible check [path]              report compile errors without running anything:\n                                       \
@@ -33,7 +34,8 @@ fn usage() -> String {
          inflexible debug tokens <file>       print the tokens of a file\n  \
          inflexible debug ast <file>          print the syntax tree of a file\n\n\
          exit codes: 0 success, 1 compile errors, failed tests, files that cannot be\n\
-         formatted or (with --check) files that are not canonical, 2 fatal runtime error;\n\
+         formatted or (with --check) files that are not canonical, 2 fatal runtime error,\n\
+         101 a bug of inflexible;\n\
          a program that runs to its end exits with the code it set with\n\
          process.setExitCode (0 by default)"
     )

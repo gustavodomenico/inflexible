@@ -467,6 +467,13 @@ impl RandomFake {
             )));
         };
         self.floats_given += 1;
+        if !(0.0..1.0).contains(&x) {
+            return Err(Fatal::new(format!(
+                "test::random: random.float was given {}, the {} float configured, which it could never return (it gives 0.0 up to, but not including, 1.0)",
+                Value::Float(x).show(),
+                ordinal(call)
+            )));
+        }
         Ok(x)
     }
 }
@@ -665,6 +672,25 @@ mod tests {
             random.float().expect_err("ran out").message,
             "test::random: random.float was called a 2nd time, but only 1 float was configured"
         );
+    }
+
+    #[test]
+    fn random_floats_are_checked_against_zero_up_to_one() {
+        let mut fakes = Fakes::default();
+        let random = fakes.random(Vec::new(), vec![0.0, 0.999, 1.0, -0.5, 2.5]);
+        let id = fake_id(&random).expect("a fake");
+        let random = fakes.random_of(id).expect("a Random");
+        assert_eq!(random.float(), Ok(0.0));
+        assert_eq!(random.float(), Ok(0.999));
+        assert_eq!(
+            random.float().expect_err("one is out").message,
+            "test::random: random.float was given 1.0, the 3rd float configured, which it could never return (it gives 0.0 up to, but not including, 1.0)"
+        );
+        assert_eq!(
+            random.float().expect_err("negative").message,
+            "test::random: random.float was given -0.5, the 4th float configured, which it could never return (it gives 0.0 up to, but not including, 1.0)"
+        );
+        assert!(random.float().is_err());
     }
 
     #[test]

@@ -80,7 +80,7 @@ pub(crate) fn int(kind: &str, value: BigInt) -> Value {
 }
 
 pub(crate) fn float(kind: &str, value: f64) -> Value {
-    make(kind, "Float", "value", Value::Float(value))
+    make(kind, "Float", "value", Value::finite(value))
 }
 
 pub(crate) fn string(kind: &str, value: impl Into<Rc<str>>) -> Value {
@@ -230,9 +230,9 @@ pub(crate) fn to_int(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fat
 pub(crate) fn to_float(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [doc] = take(args)?;
     match view(&doc)? {
-        View::Float(x) => Ok(Value::ok(Value::Float(x))),
+        View::Float(x) => Ok(Value::ok(Value::finite(x))),
         View::Int(n) => match n.as_int()?.to_f64().filter(|x| x.is_finite()) {
-            Some(x) => Ok(Value::ok(Value::Float(x))),
+            Some(x) => Ok(Value::ok(Value::finite(x))),
             None => fail(format!(
                 "the Int{} is too large for a Float",
                 at_text(path_of(&doc))

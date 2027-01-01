@@ -1,6 +1,8 @@
 # 0036. Regular expressions
 
-- Status: accepted
+- Status: accepted; corrected: the help texts of section 9 are the ones the compiler writes,
+  and `(?R)` is a flag of a real pattern only; `regex::pattern` cannot be passed as a value
+  (`["a+"].map(regex::pattern)` is an error, SPEC 4.7)
 - Date: 2027-01-01
 - Extends: [0023](0023-pairs-zip-padding-and-weekday-names.md) (the grapheme is the unit of text)
   and [0024](0024-json-and-yaml-resources.md) (a literal checked by the compiler)
@@ -101,7 +103,9 @@ Regular expressions come with design problems that the rest of the stdlib did no
   read it. Non-capturing groups `(?:...)` exist and do not take a number. The Unicode properties
   that are not compiled in (section 8) are errors too (`\p{Greek}`).
 - **Flags are inline, in the pattern: `(?i)`, `(?m)`, `(?s)`, `(?x)`, `(?R)` and `(?U)`**, in the
-  whole pattern or a group (`(?i:abc)`). There are no optional parameters (4.7), so `re.find(text,
+  whole pattern or a group (`(?i:abc)`). `(?R)` (CRLF mode, for `^`, `$` and `.` with `(?m)`)
+  is only meaningful inside a real pattern: it does not turn fixed text into a pattern, so
+  `(?R)abc` is an error like `abc`, while `(?R)a+` is accepted. There are no optional parameters (4.7), so `re.find(text,
   ignoreCase: True)` cannot exist, and a parameter of type `Bool` or a second function for each
   flag (`findIgnoreCase`) would double the API. `(?-u)` turns Unicode off, as in `(?-u:\d)` for
   the digits `0` to `9`; the engine refuses a pattern that could then match part of a character.
@@ -396,7 +400,7 @@ invisible: it changes time, never a result.
   7 │   let re = regex::pattern("^(\\d\{4})-(\\d\{2}$")
     │                                       ^ this group is never closed
     │
-    = help: add the missing `)`; a pattern in the source is checked when the program is compiled
+    = help: add the missing `)`
 
   found 1 error in 1 file
   ```
@@ -404,14 +408,20 @@ invisible: it changes time, never a result.
   Other errors, with the same shape: `` `(a)\1` is not a valid pattern `` with the label "a
   backreference" and the help "this engine has no backreferences or look-around, so that
   matching takes time proportional to the text; to compare two parts of a text, find them with
-  groups and compare the strings"; `` a named group `(?<year>...)` `` with the help "groups are
-  read by position: write `(...)` and name the parts in the `match`, as in `[Some(year),
-  Some(month)] -> ...`"; a fixed-text pattern with the help "a pattern that is only the text
-  `abc` is `text.has("abc")` (or `hasPrefix`, `hasSuffix`, `split`, `replace`, SPEC 13.2)"; a
-  pattern over the size limit with the help "the compiled pattern is over 1 MiB; use a smaller
-  repetition count or an ASCII class such as `[A-Za-z0-9_]` in place of `\w`". A non-literal
+  groups and compare the strings"; `` `(?<year>a)` has a named group `(?<year>` `` with the label
+  "groups are read by position" and the help "write `(...)` and name the parts in the `match`,
+  as in `[Some(year), Some(month)] -> ...`"; a fixed-text pattern (`abc`) with the label "this is only fixed text"
+  and the help "a pattern that is only fixed text is `text.has("abc")`, or `text.split("abc")`
+  and `text.replace("abc", ...)`; the `string` functions do that, and a pattern is for what
+  they cannot say" (the function follows the anchors: `hasPrefix` for `^abc`, `hasSuffix` for
+  `abc$`, `text == "abc"` for `^abc$`, `text.isEmpty()` for an empty pattern); a pattern over
+  the size limit with the label "too large: the compiled pattern is over 1 MiB" and the help
+  "use a smaller repetition count or an ASCII class such as `[A-Za-z0-9_]` in place of `\w`". A non-literal
   is `` `regex::pattern` takes a string literal ``, label "not a literal pattern", help "the
   compiler checks the pattern, so it is written in the source: `regex::pattern(\"^\\\\d+$\")`".
+  `regex::pattern` as a value (`["a+"].map(regex::pattern)`) is an error too: "`regex::pattern`
+  takes a string literal that the compiler checks, so it cannot be passed as a value", with the
+  help to call it with a literal (SPEC 4.7).
 - **The playground**: completions for `regex` (the function `pattern` and the methods `find`,
   `findAll`, `replace`, `split` after `re.`), the module `regexMatch` and the types `Regex` and
   `RegexMatch`. The errors are the compiler's, so a wrong pattern is a live error at the position

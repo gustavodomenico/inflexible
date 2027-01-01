@@ -1,0 +1,3 @@
+pub fn main(console: Console) -> Unit {
+  console.print("a".padStart(100_000_000_000_000, "x"))
+}

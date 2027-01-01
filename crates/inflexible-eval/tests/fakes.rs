@@ -183,6 +183,10 @@ fn random_numbers_are_checked() {
         message("floatRanOut"),
         "test::random: random.float was called a 1st time, but no floats were configured"
     );
+    assert_eq!(
+        message("floatOutOfRange"),
+        "test::random: random.float was given 1.0, the 1st float configured, which it could never return (it gives 0.0 up to, but not including, 1.0)"
+    );
     assert!(message("emptyRangeStaysFatal").starts_with("empty range: random.int(5, 5)"));
 }
 
