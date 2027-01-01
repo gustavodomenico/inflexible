@@ -555,10 +555,11 @@ enum Entry {
     Test,
 }
 
-/// `main` and tests take the capabilities they use, each at most once, in the order `Console`,
-/// `Files`, `Env`, `Clock`, `Random`, `Process`, and nothing else; `main` returns `Unit` and a test `Result(Unit,
-/// String)` (SPEC 4.10, 12.2; decisions 0029 and 0030). The first problem is reported, with the signature
-/// that fixes every problem of the declaration.
+/// `main` and tests take the capabilities they use, each at most once, in the order of
+/// [`stdlib::CAPABILITIES`] (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`), and
+/// nothing else; `main` returns `Unit` and a test `Result(Unit, String)` (SPEC 4.10, 12.2;
+/// decisions 0029, 0030 and 0031). The first problem is reported, with the signature that fixes
+/// every problem of the declaration.
 fn entry_signature(
     env: &Env,
     module: &ParsedModule,

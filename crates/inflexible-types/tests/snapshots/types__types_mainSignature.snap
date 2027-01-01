@@ -5,4 +5,4 @@ description: mainSignature
 main.ifx:1:19: `main` takes only capabilities, but `args` is `List(String)`
    | pub fn main(args: List(String)) -> Int {
    |                   ^^^^^^^^^^^^ not a capability
-   = help: the parameters of `main` are the capabilities it uses, in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`: write `pub fn main() -> Unit` (SPEC 4.10)
+   = help: the parameters of `main` are the capabilities it uses, in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`: write `pub fn main() -> Unit` (SPEC 4.10)

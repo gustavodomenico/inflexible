@@ -64,8 +64,8 @@ pub mod test_run;
 use std::collections::BTreeMap;
 
 use inflexible_eval::{
-    BufferedHost, Fatal, FileErrors, Generator, Host, ProcessOutput, Program, RunOptions,
-    SourceProvider, Timestamp,
+    BufferedHost, Fatal, FileErrors, Generator, Host, HttpRequest, HttpResponse, ProcessOutput,
+    Program, RunOptions, SourceProvider, Timestamp,
 };
 use inflexible_syntax::{Diagnostic, FILE_EXTENSION, Label, SourceFile, Span, ast, parse_file};
 use serde::{Deserialize, Serialize};
@@ -299,8 +299,8 @@ impl SourceProvider for MemorySources {
 /// The host of a playground run: a [`BufferedHost`] (no input, arguments or environment
 /// variables, files in memory) whose clock and zone are the browser's (decision 0017), whose
 /// random numbers come from a seed the browser sends with the run, and which cannot run other
-/// programs (decision 0030). What the program prints goes to `lines`, standard output and
-/// standard error together, in order.
+/// programs (decision 0030) or send requests (decision 0031). What the program prints goes to
+/// `lines`, standard output and standard error together, in order.
 struct PlaygroundHost {
     buffer: BufferedHost,
     lines: Vec<OutputLine>,
@@ -321,6 +321,13 @@ impl PlaygroundHost {
 /// Why the playground cannot run another program.
 fn no_processes_in_the_playground(command: &str) -> String {
     format!("cannot run {command}: the playground cannot run other programs")
+}
+
+/// Why the playground cannot send a request: a browser only lets a page reach the servers that
+/// allow it (CORS), and follows redirects itself, so requests would not behave as in the CLI
+/// (decision 0031).
+fn no_network_in_the_playground(request: &HttpRequest) -> String {
+    request.failure("the playground cannot use the network")
 }
 
 impl Host for PlaygroundHost {
@@ -376,6 +383,10 @@ impl Host for PlaygroundHost {
 
     fn run_process(&mut self, command: &str, _args: &[String]) -> Result<ProcessOutput, String> {
         Err(no_processes_in_the_playground(command))
+    }
+
+    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String> {
+        Err(no_network_in_the_playground(request))
     }
 }
 

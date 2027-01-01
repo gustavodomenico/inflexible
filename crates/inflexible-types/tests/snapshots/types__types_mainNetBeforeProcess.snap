@@ -1,0 +1,9 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: mainNetBeforeProcess
+---
+main.ifx:1:32: `Process` comes before `Net` in the parameters of `main`
+   | pub fn main(net: Net, process: Process) -> Unit {
+   |                                ^^^^^^^ out of order
+   = at 1:18: `Net` is here
+   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`: write `pub fn main(process: Process, net: Net) -> Unit` (SPEC 4.10)

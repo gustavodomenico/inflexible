@@ -1,0 +1,26 @@
+import note
+
+// Posts a note as JSON to the URL given as the argument and reads back the note it answers with.
+pub fn main(console: Console, env: Env, net: Net) -> Unit {
+  let url = env.args().at(0).withDefault("http://127.0.0.1:1/")
+  match save(net, url, note::Note(title: "buy milk", done: False)) {
+    Ok(saved) -> console.print("saved: {saved.title}")
+    Err(problem) -> console.printError(problem)
+  }
+}
+
+fn save(net: Net, url: String, draft: Note) -> Result(Note, String) {
+  let headers = [entry::Entry(key: "Content-Type", value: "application/json")]
+  let body = json::serialize(draft)
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Post,
+    url: url,
+    headers: headers,
+    body: body,
+  )
+  let response = net.send(request)?
+  match response.status {
+    201 -> note::fromJson(json::parse(response.body)?)
+    status -> Err("the server answered {status}: {response.body}")
+  }
+}

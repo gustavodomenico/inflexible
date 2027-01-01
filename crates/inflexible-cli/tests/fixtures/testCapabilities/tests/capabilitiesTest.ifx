@@ -28,6 +28,22 @@ pub fn programsCannotBeRun(process: Process) -> Result(Unit, String) {
   }
 }
 
+pub fn networkCannotBeUsed(net: Net) -> Result(Unit, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com/",
+    headers: [],
+    body: "",
+  )
+  match net.send(request) {
+    Ok(_) -> Err("the request was sent")
+    Err(reason) -> test::equal(
+      reason,
+      "cannot send GET https://example.com/: tests cannot use the network",
+    )
+  }
+}
+
 pub fn errorsAreCapturedToo(console: Console) -> Result(Unit, String) {
   console.printError("only captured")
   Ok(Unit)
@@ -40,11 +56,22 @@ pub fn severalInTheirOrder(
   clock: Clock,
   random: Random,
   process: Process,
+  net: Net,
 ) -> Result(Unit, String) {
   process.setExitCode(random.int(0, 256))
   console.print("the time is {clock.now()}")
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Head,
+    url: "https://example.com/",
+    headers: [],
+    body: "",
+  )
+  let sent = net.send(request).toOption().map(fn(response) { response.body })
   test::equal(
-    files.read("tests/fixtures/testCapabilities/missing.txt").toOption(),
-    env.variable("INFLEXIBLE_NOT_SET"),
+    [
+      files.read("tests/fixtures/testCapabilities/missing.txt").toOption(),
+      env.variable("INFLEXIBLE_NOT_SET"),
+    ],
+    [sent, None],
   )
 }

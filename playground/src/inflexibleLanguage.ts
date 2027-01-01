@@ -126,10 +126,10 @@ const STDLIB: Record<string, StdlibModule> = {
   },
   zone: { functions: ["fromString"], methods: [], constants: ["utc"] },
   weekday: { functions: [], methods: ["toString"] },
-  // The capabilities (decisions 0027, 0029 and 0030): methods of `Console`, `Files`, `Env`,
-  // `Clock`, `Random` and `Process`, which are prelude types. `main` asks for the ones it uses as
-  // parameters, in that order: `pub fn main(console: Console, clock: Clock) -> Unit`; there is no
-  // free function.
+  // The capabilities (decisions 0027, 0029, 0030 and 0031): methods of `Console`, `Files`, `Env`,
+  // `Clock`, `Random`, `Process` and `Net`, which are prelude types. `main` asks for the ones it
+  // uses as parameters, in that order: `pub fn main(console: Console, clock: Clock) -> Unit`;
+  // there is no free function.
   console: { functions: [], methods: ["print", "printError", "readLine"] },
   files: { functions: [], methods: ["read", "write"] },
   env: { functions: [], methods: ["args", "variable"] },
@@ -139,6 +139,13 @@ const STDLIB: Record<string, StdlibModule> = {
   // `ProcessOutput` (what `process.run` returns) has a `pub` constructor:
   // `processOutput::ProcessOutput(exitCode: 0, standardOutput: "", standardError: "")`.
   processOutput: { functions: [], methods: [] },
+  net: { functions: [], methods: ["send"] },
+  // What `net.send` sends and returns (decision 0031), with `pub` constructors:
+  // `httpRequest::HttpRequest(method: httpMethod::Get, url: "https://...", headers: [], body: "")`
+  // and `httpResponse::HttpResponse(status: 200, headers: [], body: "")`.
+  httpMethod: { functions: [], methods: [] },
+  httpRequest: { functions: [], methods: [] },
+  httpResponse: { functions: [], methods: [] },
   json: {
     functions: ["parse", "serialize", "decode"],
     methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
@@ -176,6 +183,7 @@ const PRELUDE = [
   "Clock",
   "Random",
   "Process",
+  "Net",
 ];
 const PRELUDE_CONSTRUCTORS = ["True", "False", "Some", "None", "Ok", "Err", "Unit"];
 

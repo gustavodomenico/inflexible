@@ -69,9 +69,10 @@
             <li>Errors with <code>Result</code> and <code>?</code>; absence with <code>Option</code>.</li>
             <li>A function that takes a value first is called on it: <code>n.toString()</code>, <code>text.split(",")</code>.</li>
             <li>Other functions of other modules take a prefix: <code>list::range(1, 4)</code>, and so do <code>pub</code> constructors: <code>pair::Pair(first: 1, second: 2)</code>.</li>
-            <li><code>main</code> asks for the capabilities it uses, in the order <code>Console</code>, <code>Files</code>, <code>Env</code>, <code>Clock</code>, <code>Random</code>, <code>Process</code>: <code>pub fn main(console: Console)</code> and <code>console.print(text)</code>.</li>
+            <li><code>main</code> asks for the capabilities it uses, in the order <code>Console</code>, <code>Files</code>, <code>Env</code>, <code>Clock</code>, <code>Random</code>, <code>Process</code>, <code>Net</code>: <code>pub fn main(console: Console)</code> and <code>console.print(text)</code>.</li>
             <li>Errors for the user go to standard error: <code>console.printError(text)</code>; the exit code is <code>process.setExitCode(1)</code>.</li>
             <li>Random numbers: <code>random.int(1, 7)</code> (the end is excluded, like <code>list::range</code>) and <code>random.float()</code>.</li>
+            <li>HTTP: <code>net.send(httpRequest::HttpRequest(method: httpMethod::Get, url: url, headers: [], body: ""))</code> gives <code>Ok(response)</code> for any status and <code>Err</code> when no answer came; the playground has no network.</li>
             <li>Text with interpolation, which calls <code>toString</code>: <code>"{name} is {age} years old"</code>.</li>
           </ul>
         </details>

@@ -1,9 +1,10 @@
 //! The outside world, as seen by a running program.
 //!
 //! The interpreter never touches stdout, stderr, files, environment variables, the clock, random
-//! numbers, other programs or the exit code directly: it asks the host. The CLI uses
+//! numbers, other programs, the exit code or the network directly: it asks the host. The CLI uses
 //! [`SystemHost`]; tests use [`BufferedHost`], which collects the output in memory, has no file
-//! system, a clock that never moves and a generator with a fixed seed, and runs no programs.
+//! system, a clock that never moves and a generator with a fixed seed, runs no programs and sends
+//! no requests.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
@@ -11,6 +12,7 @@ use std::io::{BufRead, Write};
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
+use crate::http::{HttpRequest, HttpResponse, no_network_in_tests};
 use crate::random::{FIXED_SEED, Generator, os_seed};
 
 /// The instant that [`BufferedHost`] and `inflexible test` report: 2000-01-01T00:00:00Z, so no
@@ -58,9 +60,13 @@ pub trait Host {
     /// Runs `command` with `args`, without a shell, and waits for it (`process.run`). `Err` says
     /// why it could not run at all.
     fn run_process(&mut self, command: &str, args: &[String]) -> Result<ProcessOutput, String>;
+    /// Sends an HTTP request and waits for the whole response (`net.send`). The request has
+    /// passed [`HttpRequest::problem`]. `Err` is the message for the program, made with
+    /// [`HttpRequest::failure`]: no response came (decision 0031).
+    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String>;
 }
 
-/// The real terminal, file system, environment, clock and processes.
+/// The real terminal, file system, environment, clock, processes and network.
 #[derive(Debug, Default)]
 pub struct SystemHost {
     pub args: Vec<String>,
@@ -69,6 +75,10 @@ pub struct SystemHost {
     pub exit_code: u8,
     /// Seeded from the operating system the first time the program asks for a number.
     random: Option<Generator>,
+    /// Made the first time the program sends a request, and kept, so later requests to the same
+    /// server reuse its connection.
+    #[cfg(not(target_family = "wasm"))]
+    http: Option<crate::http::client::Client>,
 }
 
 impl SystemHost {
@@ -151,6 +161,21 @@ impl Host for SystemHost {
             standard_error: String::from_utf8_lossy(&output.stderr).into_owned(),
         })
     }
+
+    #[cfg(not(target_family = "wasm"))]
+    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String> {
+        // What the program printed so far shows before it waits for the server.
+        let _ = std::io::stdout().lock().flush();
+        self.http
+            .get_or_insert_with(|| crate::http::client::Client::new(crate::http::TIMEOUT))
+            .send(request)
+    }
+
+    /// WebAssembly builds carry no HTTP client (the playground has its own host).
+    #[cfg(target_family = "wasm")]
+    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String> {
+        Err(request.failure("this build of inflexible cannot use the network"))
+    }
 }
 
 /// The exit code of a finished process; one stopped by a signal gets 128 plus the signal's
@@ -187,7 +212,7 @@ fn read_line_from(input: &mut impl BufRead) -> Option<String> {
 
 /// An in-memory host: output is collected, input comes from a list of lines, files live in a
 /// map, the clock always reads [`FIXED_NOW`] in [`FIXED_ZONE`], random numbers come from
-/// [`FIXED_SEED`] and no other program can be run. Used by tests and, with the browser's clock
+/// [`FIXED_SEED`], no other program can be run and no request can be sent. Used by tests and, with the browser's clock
 /// and a seed from the browser, by the playground.
 #[derive(Debug)]
 pub struct BufferedHost {
@@ -283,6 +308,10 @@ impl Host for BufferedHost {
     fn run_process(&mut self, command: &str, _args: &[String]) -> Result<ProcessOutput, String> {
         Err(no_processes_in_tests(command))
     }
+
+    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String> {
+        Err(no_network_in_tests(request))
+    }
 }
 
 #[cfg(test)]
@@ -317,7 +346,7 @@ mod tests {
     }
 
     #[test]
-    fn the_buffered_host_captures_errors_and_runs_no_programs() {
+    fn the_buffered_host_captures_errors_and_runs_no_programs_or_requests() {
         let mut host = BufferedHost::default();
         host.print("out");
         host.print_error("err");
@@ -328,6 +357,16 @@ mod tests {
         assert_eq!(
             host.run_process("git", &["status".to_string()]),
             Err("cannot run git: tests cannot run other programs".to_string())
+        );
+        let request = HttpRequest {
+            method: crate::http::Method::Get,
+            url: "https://example.com".to_string(),
+            headers: Vec::new(),
+            body: String::new(),
+        };
+        assert_eq!(
+            host.send_http(&request),
+            Err("cannot send GET https://example.com: tests cannot use the network".to_string())
         );
         let first = host.random().next_u64();
         assert_eq!(first, Generator::from_seed(FIXED_SEED).next_u64());

@@ -170,13 +170,14 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Clock` | the current instant and time zone; `main` and tests ask for it (4.10, 13.2) |
 | `Random` | random numbers; `main` and tests ask for it (4.10, 13.2) |
 | `Process` | the exit code and other programs; `main` and tests ask for it (4.10, 13.2) |
+| `Net` | HTTP requests; `main` and tests ask for it (4.10, 13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
 prefix: a built-in type name in a type position (`Dict(String, Int)`, `Set(Int)`, `Console`)
 needs no import. The functions of their modules follow 4.2 like any other: a function written
 with its prefix needs the import (`import dict` for `dict::fromList(entries)`, `import list` for
 `list::range(1, 4)`), and a method call needs none (`d.get(key)`, `xs.length()`). `Dict` and
-`Set` have no constructors: their values come from `dict` and `set` functions. The last six
+`Set` have no constructors: their values come from `dict` and `set` functions. The last seven
 are *capabilities* (4.10): they have no constructors either, no program can build one, and their
 methods need no import.
 
@@ -372,9 +373,9 @@ pub type User {
 - Reading a field (`s.radius`) needs every constructor of the type to have it; otherwise the
   value is read in a `match` arm.
 - A type with no constructor at all can never be built by a program. The capabilities
-  `Console`, `Files`, `Env`, `Clock`, `Random` and `Process` (3.1) are such types: only the
-  host makes them, and having one is the permission to use it. Writing `Console()` is an error
-  that says so.
+  `Console`, `Files`, `Env`, `Clock`, `Random`, `Process` and `Net` (3.1) are such types: only
+  the host makes them, and having one is the permission to use it. Writing `Console()` is an
+  error that says so.
 
 Construction, always with every field named, in the order of the declaration:
 
@@ -456,8 +457,8 @@ interpolation calls (2.6) is the one call a constant makes, and it is not writte
 ### 4.10 Entry point
 
 A program starts at `pub fn main`, in the file passed to `inflexible run` (decisions 0027,
-0029 and 0030). `main` returns `Unit`, and its parameters are the capabilities it uses, and only
-those:
+0029, 0030 and 0031). `main` returns `Unit`, and its parameters are the capabilities it uses,
+and only those:
 
 | Capability | Gives |
 |---|---|
@@ -467,9 +468,10 @@ those:
 | `clock: Clock` | `now`, `zone` |
 | `random: Random` | `int`, `float` |
 | `process: Process` | `setExitCode`, `run` |
+| `net: Net` | `send` |
 
 - The capabilities are taken in this order, `Console`, `Files`, `Env`, `Clock`, `Random`,
-  `Process`, each at most once. A program that prints and reads the clock is
+  `Process`, `Net`, each at most once. A program that prints and reads the clock is
   `pub fn main(console: Console, clock: Clock) -> Unit`; one that only computes is
   `pub fn main() -> Unit`.
 - A parameter that is not a capability, a capability taken twice, capabilities out of order and
@@ -478,10 +480,11 @@ those:
   other.
 - The host gives `main` the capabilities it asks for: in the CLI the real terminal (stdout and
   stderr), file system, environment and clock, random numbers seeded by the operating system,
-  and other programs of the machine; in the playground a console that writes to the output
-  panel (stderr lines styled as errors) and has no input, files kept in memory for the run
-  (empty at the start), no arguments or environment variables, the browser's clock, random
-  numbers seeded by the browser, and no other programs (`process.run` returns an `Err`).
+  other programs of the machine and the network; in the playground a console that writes to the
+  output panel (stderr lines styled as errors) and has no input, files kept in memory for the
+  run (empty at the start), no arguments or environment variables, the browser's clock, random
+  numbers seeded by the browser, no other programs (`process.run` returns an `Err`) and no
+  network (`net.send` returns an `Err`).
 - **Exit code.** `main` returns `Unit` and the program always runs to its end: there is no
   function that stops it in the middle. It exits with the last code set with
   `process.setExitCode`, or 0 if none was set. A code outside 0 to 255 is a fatal error (7.3).
@@ -491,8 +494,8 @@ those:
   N" after the output when N is not 0.
 
 A capability is the only way to reach anything outside the program: the terminal, files,
-environment variables and arguments, the clock, random numbers, the exit code and other
-programs. It is an ordinary value of a type with no
+environment variables and arguments, the clock, random numbers, the exit code, other programs
+and the network. It is an ordinary value of a type with no
 constructor (4.6). It is passed down as an ordinary argument, and a lambda captures it like any
 other variable:
 
@@ -924,6 +927,8 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | a function that only passes its parameters on to a constructor (`point::new(x, y)`) | a `pub` constructor: `point::Point(x: x, y: y)` (4.6) |
 | `exit(code)`, `process.exit`, a `main` that returns an exit code | `process.setExitCode(code)`; the program runs to its end (4.10) |
 | a shell, `system("cmd args")` | `process.run(command, args)`, without a shell (13.2) |
+| `http.get(url)`, `http.post(url, body)`, a request builder, `getJson` | `net.send(request)` with an `httpRequest::HttpRequest` (13.2); JSON with `json::serialize` and `json::parse` |
+| an error for a 404 or a 500, redirects followed for you | `Ok(response)`: `match` on `response.status`, and read the `location` header of a 3xx (13.2) |
 | `random.choice`, `random.shuffle`, a random range that includes its end | `random.int(start, end)` (end left out) and a few lines of code |
 | `System`, `system.console()`, `test::system()` | `main` and tests ask for each capability as a parameter: `main(console: Console)` (4.10) |
 | `result::isOk`, `pair::new`, `entry::new` | `r.toOption() != None`, `pair::Pair(first: a, second: b)`, `entry::Entry(key: k, value: v)` |
@@ -1255,7 +1260,7 @@ default.
   `tests/geometry/shapeTest.ifx`.
 - Every `pub fn` in a test file is a test and returns `Result(Unit, String)`. Its parameters
   are the capabilities it uses, with the rules of `main` (4.10): `Console`, `Files`, `Env`,
-  `Clock`, `Random`, `Process`, in this order, each at most once, and nothing else. Functions
+  `Clock`, `Random`, `Process`, `Net`, in this order, each at most once, and nothing else. Functions
   without `pub` are helpers.
 - The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. Like every
   stdlib module, `test` needs no import, and only the files inside `tests/` can use it.
@@ -1264,14 +1269,17 @@ default.
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each
   other. Only the runner can display values of any type, to show "expected" and "actual".
 - The runner gives a test the capabilities it asks for, in their test versions (decisions
-  0017, 0027, 0029 and 0030). The `Clock` is the same in every test: `clock.now()` is
+  0017, 0027, 0029, 0030 and 0031). The `Clock` is the same in every test: `clock.now()` is
   2000-01-01T00:00:00Z and `clock.zone()` is UTC, so no test depends on when or where it runs.
   The `Console` has no input (`readLine` gives `None`); its output and its error output
   (`printError`) are captured separately and shown only when the test fails. The `Random` starts
   from the same fixed seed in every test, so a test sees the same numbers every run. In the
   `Process`, `setExitCode` does nothing (a test passes or fails by its result) and `run`
-  returns `Err("cannot run git: tests cannot run other programs")`. A test that stops with a
-  fatal error shows the error with its stack trace. The `Env` has no arguments. In the CLI,
+  returns `Err("cannot run git: tests cannot run other programs")`. The `Net` sends nothing:
+  `net.send` returns `Err("cannot send GET https://example.com/: tests cannot use the network")`
+  (after the checks every host makes, 13.2), so a test checks the code that reads a response
+  with an `httpResponse::HttpResponse` built by hand. A test that stops with a fatal error shows
+  the error with its stack trace. The `Env` has no arguments. In the CLI,
   `Files` and environment variables are the real ones; in the playground, files are kept in
   memory and there are no environment variables.
 
@@ -1505,12 +1513,13 @@ written in any module.
 |---|---|
 | `toString` | `(w: Weekday) -> String` (the name of the constructor: `Monday`) |
 
-**The capabilities** (decisions 0027, 0029 and 0030): `Console`, `Files`, `Env`, `Clock`,
-`Random` and `Process` are prelude types (3.1) with no constructors, which `main` and tests ask
-for as parameters (4.10, 12.2). Their methods need no import and are called on a value
-(`console.print(text)`); each table below is the module that holds them, and its name is reserved
-like any stdlib module. They go through the host, which is the real terminal and file system in
-the CLI, and, in the playground, an in-memory one with the browser's clock (below).
+**The capabilities** (decisions 0027, 0029, 0030 and 0031): `Console`, `Files`, `Env`, `Clock`,
+`Random`, `Process` and `Net` are prelude types (3.1) with no constructors, which `main` and
+tests ask for as parameters (4.10, 12.2). Their methods need no import and are called on a value
+(`console.print(text)`); each table below is the module that holds them, and its name is
+reserved like any stdlib module. They go through the host, which is the real terminal, file
+system and network in the CLI, and, in the playground, an in-memory one with the browser's
+clock (below).
 
 **`console`**: the methods of `Console`.
 
@@ -1583,11 +1592,71 @@ standardOutput: String, standardError: String) }`, what `process.run` returns. `
 program's exit code, or 128 plus the signal number when a signal stopped it (as shells report
 it). Both outputs are text (bytes that are not UTF-8 become U+FFFD). It has no functions.
 
+**`net`**: the methods of `Net` (decision 0031): HTTP requests, one function for every method.
+
+| Function | Signature |
+|---|---|
+| `send` | `(n: Net, request: HttpRequest) -> Result(HttpResponse, String)` |
+
+`net.send` sends the request and waits for the whole response. Any status, 404 and 500
+included, is `Ok(response)`: whether it is a failure is for the program to decide. Redirects are
+not followed: a 3xx is a response, with its `location` header. `Err` means no response came, and
+its text is `cannot send <METHOD> <url>: <reason>`: the request cannot be sent (below), the host
+is not found, the connection is refused or drops, the server's certificate is not valid, there
+is no response within 30 seconds (the fixed limit for the whole exchange), or the body is larger
+than 10 MB.
+
+- Checked before anything is sent, the same on every host: the URL starts with `http://` or
+  `https://` and has a host, and holds only ASCII characters other than spaces and control
+  characters (encode the rest as `%XX`); a `Get` or a `Head` has no body; header names are
+  letters, digits and ``!#$%&'*+-.^_`|~``, and values have no line break; `Host`,
+  `Content-Length`, `Transfer-Encoding` and `Connection` are written by inflexible, not by the
+  program.
+- Sent: the program's headers in its order, its body as UTF-8, and only what HTTP needs besides
+  (`Host`, `Content-Length` for the methods that take a body, and `User-Agent:
+  inflexible/<version>` unless the program wrote one). No compression and no cookies.
+- Received: header names in lowercase, sorted by name (a header received several times appears
+  once per value, in the order received); the body as text (bytes that are not UTF-8 become
+  U+FFFD; a `charset` is not read); the body of a `Head` is empty.
+- HTTPS certificates are always verified, against the certificates the operating system trusts.
+  Proxies come from the environment (`HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY`, `NO_PROXY`).
+- In tests it returns `Err("cannot send GET https://example.com/: tests cannot use the
+  network")` and in the playground `Err("cannot send GET https://example.com/: the playground
+  cannot use the network")`.
+
+```
+let request = httpRequest::HttpRequest(
+  method: httpMethod::Post,
+  url: "https://api.example.com/notes",
+  headers: [entry::Entry(key: "Content-Type", value: "application/json")],
+  body: json::serialize(note),
+)
+match net.send(request) {
+  Ok(response) -> console.print("{response.status}: {response.body}")
+  Err(problem) -> console.printError(problem)
+}
+```
+
+**`httpMethod`**: defines `type HttpMethod { pub Get pub Post pub Put pub Patch pub Delete pub
+Head }`, the method of an `HttpRequest`; the constructors are `pub`: `httpMethod::Get`. It has
+no functions.
+
+**`httpRequest`**: defines `type HttpRequest { pub HttpRequest(method: HttpMethod, url: String,
+headers: List(Entry(String, String)), body: String) }`, what `net.send` sends. Every value can
+be built (`httpRequest::HttpRequest(...)`); one that cannot be sent is an `Err` of `net.send`.
+An empty `body` is no body. It has no functions.
+
+**`httpResponse`**: defines `type HttpResponse { pub HttpResponse(status: Int, headers:
+List(Entry(String, String)), body: String) }`, what `net.send` returns when a server answered.
+The constructor is `pub`, so a test builds one to check the code that reads it. It has no
+functions.
+
 In the playground the console writes to the output panel (stderr lines styled as errors) and has
 no input, the clock and zone are the browser's, random numbers are seeded by the browser, there
-are no arguments, no environment variables and no other programs, and files exist only in memory
-for the length of one run. A program that sets an exit code other than 0 ends with "exited with
-code N".
+are no arguments, no environment variables, no other programs and no network (a browser would
+only reach the servers that allow it, and would follow redirects itself), and files exist only
+in memory for the length of one run. A program that sets an exit code other than 0 ends with
+"exited with code N".
 
 **`json`**: defines the type below (decision 0024). Values are built only by this module.
 
@@ -1642,9 +1711,10 @@ other scalar is a string, so `no`, `yes`, `0755`, `1e3` and `~` stay text.
 
 **Data types.** `serialize` and `decode` work on data types: `Bool`, `Int`, `Float`, `String`,
 `List`, `Option`, `Dict` with `String` keys, `Pair`, `Entry`, `Date`, `Time`, `Instant`, `Zone`
-(as text), `Json`, `Resource`, `Order`, `Weekday`, `ProcessOutput`, and project types made only
-of data types. Functions, capabilities (`Console`, `Files`, `Env`, `Clock`, `Random`,
-`Process`), `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
+(as text), `Json`, `Resource`, `Order`, `Weekday`, `ProcessOutput`, `HttpMethod`,
+`HttpRequest`, `HttpResponse`, and project types made only of data types. Functions,
+capabilities (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`), `Set`,
+`Duration`, `Unit`, `Result` and type variables are not data. Mapping to
 JSON: a record is an object; a sum case without fields is a string (`"Red"`); a case with fields
 is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` is `null`; dict
 keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and

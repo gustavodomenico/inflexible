@@ -6,7 +6,8 @@ use std::process::ExitCode;
 
 use inflexible_eval::{
     self as eval, FIXED_NOW, FIXED_SEED, FIXED_ZONE, Fatal, FileErrors, Generator, Host,
-    ProcessOutput, Program, RunOptions, SourceProvider, SystemHost, Timestamp, Value,
+    HttpRequest, HttpResponse, ProcessOutput, Program, RunOptions, SourceProvider, SystemHost,
+    Timestamp, Value,
 };
 use inflexible_syntax::{FILE_EXTENSION, SourceFile};
 
@@ -230,8 +231,8 @@ enum Outcome {
 /// A host for tests: output and error output are captured (and shown only when the test
 /// fails), there is no input, files and environment variables are the real ones, the clock is
 /// fixed at 2000-01-01T00:00:00Z in UTC and random numbers come from a fixed seed, so no test
-/// depends on when or where it runs (decisions 0017 and 0030). Other programs cannot be run,
-/// and the exit code a test sets is ignored.
+/// depends on when or where it runs (decisions 0017 and 0030). Other programs cannot be run, no
+/// request reaches the network (decision 0031), and the exit code a test sets is ignored.
 struct TestHost {
     output: String,
     errors: String,
@@ -297,6 +298,10 @@ impl Host for TestHost {
 
     fn run_process(&mut self, command: &str, _args: &[String]) -> Result<ProcessOutput, String> {
         Err(eval::no_processes_in_tests(command))
+    }
+
+    fn send_http(&mut self, request: &HttpRequest) -> Result<HttpResponse, String> {
+        Err(eval::no_network_in_tests(request))
     }
 }
 

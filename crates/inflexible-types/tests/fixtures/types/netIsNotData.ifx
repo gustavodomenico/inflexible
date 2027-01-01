@@ -1,0 +1,11 @@
+pub type Client {
+  Client(net: Net, base: String)
+}
+
+pub fn main(console: Console, net: Net) -> Unit {
+  let forged = Net()
+  console.print(json::serialize(net))
+  console.print("{net}")
+  console.print(forged.toString())
+  console.print(json::serialize(Client(net: net, base: "https://example.com")))
+}

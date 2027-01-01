@@ -113,12 +113,14 @@ inflexible fmt examples                                 # rewrites in canonical 
 
 - `run` compiles the project rooted at the file's folder and runs `main`. `console.print` writes
   to stdout and `console.printError` to stderr. A fatal error is reported on stderr with its
-  stack trace, innermost call first (decision 0030).
+  stack trace, innermost call first (decision 0030). `net.send` makes real HTTP requests, with
+  the system's certificates and the proxy of `HTTPS_PROXY`/`HTTP_PROXY` (decision 0031).
 - `test` runs every public function in `tests/`. A test asks for capabilities like `main` does
-  (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, in that order): its console has no
-  input and its output and error output are captured (a failing test shows both), its clock is
-  fixed at 2000-01-01T00:00:00Z UTC, its random numbers come from a fixed seed (the same every
-  run), `process.setExitCode` does nothing and `process.run` returns an `Err`.
+  (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`, in that order): its console
+  has no input and its output and error output are captured (a failing test shows both), its
+  clock is fixed at 2000-01-01T00:00:00Z UTC, its random numbers come from a fixed seed (the same
+  every run), `process.setExitCode` does nothing, and `process.run` and `net.send` return an
+  `Err`.
 - `check` reports every compile error without running anything: syntax, names, types, `match`
   coverage, the "one way" rules (decision 0021) and formatting (SPEC 8). `run` and `test` refuse
   a program that has any.
@@ -192,8 +194,9 @@ Every example is a small project of its own in `examples/<category>/<example>/`:
   fatal error and its stack trace as the playground shows them
   (`fatal error: division by zero at main.ifx:14:3`, then one line per call).
 
-The examples run on the host of the tests, so the clock and the random numbers are fixed and
-the expected output is always the same; in the playground they are real.
+The examples run on the host of the tests, so the clock and the random numbers are fixed, a
+request gets the tests' `Err`, and the expected output is always the same; in the playground the
+clock and the random numbers are real.
 
 `examples/index.json` lists the categories and their examples, in sidebar order, with their
 titles. To add an example, create its folder with those files and add it to `index.json`:

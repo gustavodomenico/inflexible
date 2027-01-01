@@ -781,7 +781,7 @@ fn run_reads_environment_variables() {
     assert_eq!(stdout(&output), "INFLEXIBLE_TEST_VARIABLE is not set\n");
 }
 
-// ----- the capabilities of a test (decisions 0027, 0029 and 0030) ----------------------------
+// ----- the capabilities of a test (decisions 0027, 0029, 0030 and 0031) ----------------------
 
 #[test]
 fn test_gives_each_test_the_capabilities_it_asks_for() {
@@ -794,10 +794,11 @@ fn test_gives_each_test_the_capabilities_it_asks_for() {
          PASS tests/capabilitiesTest.ifx errorsAreCapturedToo\n\
          PASS tests/capabilitiesTest.ifx filesAreTheRealOnes\n\
          PASS tests/capabilitiesTest.ifx fixedSeedGivesTheSameNumbers\n\
+         PASS tests/capabilitiesTest.ifx networkCannotBeUsed\n\
          PASS tests/capabilitiesTest.ifx printingDoesNotReachTheTerminal\n\
          PASS tests/capabilitiesTest.ifx programsCannotBeRun\n\
          PASS tests/capabilitiesTest.ifx severalInTheirOrder\n\
-         8 passed, 0 failed\n"
+         9 passed, 0 failed\n"
     );
 }
 
@@ -907,4 +908,212 @@ fn arguments_that_are_not_utf8_are_reported() {
             stderr(&output)
         );
     }
+}
+
+// ----- the network (decision 0031) ----------------------------------------------------------
+
+/// A server on an ephemeral port of 127.0.0.1 that answers `connections` requests, one per
+/// connection, and stops. What it answers depends on the path:
+///
+/// - `/echo`: 200 with the request's head as text (lines joined by `\n`) and a header of its own;
+/// - `/notes`: 201 with the request's body, and its `Content-Type`;
+/// - `/empty`: 200 with an empty body;
+/// - anything else: 404 with "no such page".
+///
+/// Returns the base URL, `http://127.0.0.1:<port>`.
+fn http_server(connections: usize) -> String {
+    use std::io::{BufRead, BufReader, Read, Write};
+
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a free port");
+    let port = listener.local_addr().expect("an address").port();
+    std::thread::spawn(move || {
+        for stream in listener.incoming().take(connections) {
+            let Ok(mut stream) = stream else { continue };
+            let mut reader = BufReader::new(stream.try_clone().expect("a second handle"));
+            let mut head = Vec::new();
+            let mut length = 0;
+            let mut content_type = String::new();
+            loop {
+                let mut line = String::new();
+                if reader.read_line(&mut line).unwrap_or(0) == 0 || line == "\r\n" {
+                    break;
+                }
+                let line = line.trim_end().to_string();
+                let lower = line.to_ascii_lowercase();
+                if let Some(value) = lower.strip_prefix("content-length:") {
+                    length = value.trim().parse().unwrap_or(0);
+                }
+                if lower.starts_with("content-type:") {
+                    content_type = line["content-type:".len()..].trim().to_string();
+                }
+                head.push(line);
+            }
+            let mut body = vec![0; length];
+            let _ = reader.read_exact(&mut body);
+            let path = head
+                .first()
+                .and_then(|line| line.split(' ').nth(1))
+                .unwrap_or("")
+                .to_string();
+            let (status, extra, answer) = match path.as_str() {
+                "/echo" => (
+                    "200 OK",
+                    "X-Served-By: the test\r\n".to_string(),
+                    head.join("\n"),
+                ),
+                "/notes" => (
+                    "201 Created",
+                    format!("Content-Type: {content_type}\r\n"),
+                    String::from_utf8_lossy(&body).into_owned(),
+                ),
+                "/empty" => ("200 OK", String::new(), String::new()),
+                _ => ("404 Not Found", String::new(), "no such page".to_string()),
+            };
+            let response = format!(
+                "HTTP/1.1 {status}\r\n{extra}Content-Length: {}\r\nConnection: close\r\n\r\n{answer}",
+                answer.len()
+            );
+            let _ = stream.write_all(response.as_bytes());
+        }
+    });
+    format!("http://127.0.0.1:{port}")
+}
+
+/// Runs `inflexible run <file> [args]` without the proxies of the environment, which would
+/// take the requests to 127.0.0.1 somewhere else.
+fn run_offline(file: &str, args: &[&str]) -> Output {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_inflexible"));
+    command
+        .arg("run")
+        .arg(file)
+        .args(args)
+        .current_dir(env!("CARGO_MANIFEST_DIR"));
+    for variable in [
+        "ALL_PROXY",
+        "all_proxy",
+        "HTTPS_PROXY",
+        "https_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+    ] {
+        command.env_remove(variable);
+    }
+    command.output().expect("inflexible binary runs")
+}
+
+/// A port of 127.0.0.1 where nothing listens.
+fn closed_port() -> u16 {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("a free port");
+    listener.local_addr().expect("an address").port()
+}
+
+#[test]
+fn run_sends_a_get_with_its_headers_and_prints_the_response() {
+    let base = http_server(1);
+    let output = run_offline("tests/fixtures/net/get.ifx", &[&format!("{base}/echo")]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
+    let text = stdout(&output);
+    let lines: Vec<&str> = text.lines().collect();
+    // The status, then the response headers sorted by name, with lowercase names.
+    assert_eq!(
+        lines[..5],
+        [
+            "status 200",
+            "connection: close",
+            &format!("content-length: {}", lines[4..].join("\n").len()),
+            "x-served-by: the test",
+            "GET /echo HTTP/1.1",
+        ],
+        "{text}"
+    );
+    // The request as the server received it: the program's headers, the ones HTTP needs and
+    // the default `User-Agent`, nothing else.
+    let mut request: Vec<String> = lines[5..]
+        .iter()
+        .map(|line| line.to_ascii_lowercase())
+        .collect();
+    request.sort();
+    assert_eq!(
+        request,
+        [
+            "accept: text/plain".to_string(),
+            format!("host: {}", base.trim_start_matches("http://")),
+            format!("user-agent: inflexible/{}", env!("CARGO_PKG_VERSION")),
+            "x-request-id: 42".to_string(),
+        ],
+        "{text}"
+    );
+}
+
+#[test]
+fn run_posts_json_and_decodes_the_answer() {
+    let base = http_server(1);
+    let output = run_offline("tests/fixtures/net/post.ifx", &[&format!("{base}/notes")]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stderr(&output), "");
+    // The server answers with the body it received, which the program decodes with `fromJson`.
+    assert_eq!(stdout(&output), "saved: buy milk\n");
+}
+
+#[test]
+fn run_gets_a_404_as_a_response() {
+    let base = http_server(1);
+    let output = run_offline("tests/fixtures/net/post.ifx", &[&format!("{base}/missing")]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "");
+    assert_eq!(stderr(&output), "the server answered 404: no such page\n");
+}
+
+#[test]
+fn run_reports_a_refused_connection_as_err() {
+    let url = format!("http://127.0.0.1:{}/notes", closed_port());
+    let output = run_offline("tests/fixtures/net/post.ifx", &[&url]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "");
+    assert_eq!(
+        stderr(&output),
+        format!("cannot send POST {url}: connection refused\n")
+    );
+}
+
+#[test]
+fn run_reports_a_request_that_cannot_be_sent_as_err() {
+    let output = run_offline("tests/fixtures/net/get.ifx", &["localhost:8080/echo"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(
+        stderr(&output),
+        "cannot send GET localhost:8080/echo: the URL must start with http:// or https://\n"
+    );
+    let output = run_offline(
+        "tests/fixtures/net/get.ifx",
+        &["http://inflexible-no-such-host.invalid/"],
+    );
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(
+        errors.starts_with("cannot send GET http://inflexible-no-such-host.invalid/: "),
+        "{errors}"
+    );
+    assert_eq!(errors.lines().count(), 1, "{errors}");
+}
+
+#[test]
+fn run_shows_the_stack_trace_of_a_fatal_error_after_a_request() {
+    let base = http_server(1);
+    let output = run_offline("tests/fixtures/net/fatal.ifx", &[&format!("{base}/empty")]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    let file = "tests/fixtures/net/fatal.ifx";
+    assert!(
+        errors.contains("error: fatal error: division by zero"),
+        "{errors}"
+    );
+    // `describe` calls `perCharacter` in tail position, so it left no line (SPEC 7.3).
+    assert!(
+        errors.contains(&format!(
+            "= in `perCharacter` at {file}:16:5\n     called from `main` at {file}:4:17\n"
+        )),
+        "{errors}"
+    );
 }

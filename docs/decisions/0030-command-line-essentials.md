@@ -1,6 +1,7 @@
 # 0030. Command line essentials and stack traces
 
-- Status: accepted
+- Status: accepted; extended by [0031](0031-network-and-http-client.md) (a seventh capability,
+  `Net`, after `Process` in the order)
 - Date: 2027-01-01
 - Extends: [0027](0027-effects-and-resources.md) and [0029](0029-leaner-syntax.md) (two more
   capabilities, `Random` and `Process`, and `console.printError`)

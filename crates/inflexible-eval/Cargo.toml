@@ -21,6 +21,15 @@ unicode-segmentation = "1.14.0"
 # 0017). Native builds read the system's time zone database (jiff bundles one on Windows).
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 jiff = "0.2.46"
+# The HTTP client behind `net.send` (decision 0031): blocking, like the interpreter, with TLS from
+# rustls, so it needs no OpenSSL, and the certificates the operating system trusts (through the
+# platform's own verifier on macOS and Windows, the system's certificate files on Linux). The
+# playground has no network, so the WebAssembly build does not compile it.
+ureq = { version = "3.6.1", default-features = false, features = ["rustls-no-provider", "platform-verifier"] }
+# The rustls that ureq uses, named here only to give it ring for its cryptography: ring builds with
+# a C compiler alone on every release target, while ureq's default, aws-lc-rs, needs NASM to build
+# for Windows.
+rustls = { version = "0.23.48", default-features = false, features = ["ring"] }
 
 # WebAssembly has no file system, so the IANA database is embedded in the module. The clock and
 # the browser's zone come from the host (`inflexible-wasm`), not from jiff.

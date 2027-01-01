@@ -1,0 +1,14 @@
+import todo
+
+// A test has no network, so it checks the code that reads an answer with one built by hand.
+pub fn readsTheToDoOfA200() -> Result(Unit, String) {
+  let body = "\{\"userId\": 1, \"id\": 7, \"title\": \"water the plants\", \"completed\": true}"
+  let response = httpResponse::HttpResponse(status: 200, headers: [], body: body)
+  let item = todo::fromHttpResponse(response)?
+  test::equal(item.title, "water the plants")
+}
+
+pub fn anyOtherStatusIsAnError() -> Result(Unit, String) {
+  let response = httpResponse::HttpResponse(status: 404, headers: [], body: "\{}")
+  test::equal(todo::fromHttpResponse(response), Err("the server answered 404"))
+}

@@ -1,5 +1,5 @@
-//! The values of the capabilities `Console`, `Files`, `Env`, `Clock`, `Random` and `Process`
-//! (decisions 0027, 0029 and 0030, SPEC 4.10).
+//! The values of the capabilities `Console`, `Files`, `Env`, `Clock`, `Random`, `Process` and
+//! `Net` (decisions 0027, 0029, 0030 and 0031, SPEC 4.10).
 //!
 //! A capability is a value of a type with no constructor in the language: the host makes it,
 //! and having it is the permission to use it. Here the values carry no data (the
@@ -9,8 +9,8 @@
 use crate::fatal::Fatal;
 use crate::value::Value;
 
-/// The capability of type `type_name` (`Console`, `Files`, `Env`, `Clock`, `Random` or
-/// `Process`).
+/// The capability of type `type_name` (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`
+/// or `Net`).
 pub(crate) fn capability(type_name: &str) -> Value {
     Value::data(type_name, type_name, &[], Vec::new())
 }

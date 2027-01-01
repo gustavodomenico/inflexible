@@ -1,0 +1,7 @@
+pub type Note {
+  pub Note(title: String, done: Bool)
+}
+
+pub fn fromJson(j: Json) -> Result(Note, String) {
+  json::decode(j)
+}

@@ -1,0 +1,136 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: network/httpRequests/tests/todoTest.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("todo")
+  1:12  Newline { blank_line_after: true }
+  3:1   Comment("A test has no network, so it checks the code that reads an answer with one built by hand.")
+  3:93  Newline { blank_line_after: false }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("readsTheToDoOfA200")
+  4:26  LeftParen
+  4:27  RightParen
+  4:29  Arrow
+  4:32  UpperIdent("Result")
+  4:38  LeftParen
+  4:39  UpperIdent("Unit")
+  4:43  Comma
+  4:45  UpperIdent("String")
+  4:51  RightParen
+  4:53  LeftBrace
+  4:54  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("body")
+  5:12  Equals
+  5:14  StringStart
+  5:15  StringText("{\"userId\": 1, \"id\": 7, \"title\": \"water the plants\", \"completed\": true}")
+  5:96  StringEnd
+  5:97  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("response")
+  6:16  Equals
+  6:18  LowerIdent("httpResponse")
+  6:30  ColonColon
+  6:32  UpperIdent("HttpResponse")
+  6:44  LeftParen
+  6:45  LowerIdent("status")
+  6:51  Colon
+  6:53  Int("200")
+  6:56  Comma
+  6:58  LowerIdent("headers")
+  6:65  Colon
+  6:67  LeftBracket
+  6:68  RightBracket
+  6:69  Comma
+  6:71  LowerIdent("body")
+  6:75  Colon
+  6:77  LowerIdent("body")
+  6:81  RightParen
+  6:82  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("item")
+  7:12  Equals
+  7:14  LowerIdent("todo")
+  7:18  ColonColon
+  7:20  LowerIdent("fromHttpResponse")
+  7:36  LeftParen
+  7:37  LowerIdent("response")
+  7:45  RightParen
+  7:46  Question
+  7:47  Newline { blank_line_after: false }
+  8:3   LowerIdent("test")
+  8:7   ColonColon
+  8:9   LowerIdent("equal")
+  8:14  LeftParen
+  8:15  LowerIdent("item")
+  8:19  Dot
+  8:20  LowerIdent("title")
+  8:25  Comma
+  8:27  StringStart
+  8:28  StringText("water the plants")
+  8:44  StringEnd
+  8:45  RightParen
+  8:46  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Pub
+ 11:5   Fn
+ 11:8   LowerIdent("anyOtherStatusIsAnError")
+ 11:31  LeftParen
+ 11:32  RightParen
+ 11:34  Arrow
+ 11:37  UpperIdent("Result")
+ 11:43  LeftParen
+ 11:44  UpperIdent("Unit")
+ 11:48  Comma
+ 11:50  UpperIdent("String")
+ 11:56  RightParen
+ 11:58  LeftBrace
+ 11:59  Newline { blank_line_after: false }
+ 12:3   Let
+ 12:7   LowerIdent("response")
+ 12:16  Equals
+ 12:18  LowerIdent("httpResponse")
+ 12:30  ColonColon
+ 12:32  UpperIdent("HttpResponse")
+ 12:44  LeftParen
+ 12:45  LowerIdent("status")
+ 12:51  Colon
+ 12:53  Int("404")
+ 12:56  Comma
+ 12:58  LowerIdent("headers")
+ 12:65  Colon
+ 12:67  LeftBracket
+ 12:68  RightBracket
+ 12:69  Comma
+ 12:71  LowerIdent("body")
+ 12:75  Colon
+ 12:77  StringStart
+ 12:78  StringText("{}")
+ 12:81  StringEnd
+ 12:82  RightParen
+ 12:83  Newline { blank_line_after: false }
+ 13:3   LowerIdent("test")
+ 13:7   ColonColon
+ 13:9   LowerIdent("equal")
+ 13:14  LeftParen
+ 13:15  LowerIdent("todo")
+ 13:19  ColonColon
+ 13:21  LowerIdent("fromHttpResponse")
+ 13:37  LeftParen
+ 13:38  LowerIdent("response")
+ 13:46  RightParen
+ 13:47  Comma
+ 13:49  UpperIdent("Err")
+ 13:52  LeftParen
+ 13:53  StringStart
+ 13:54  StringText("the server answered 404")
+ 13:77  StringEnd
+ 13:78  RightParen
+ 13:79  RightParen
+ 13:80  Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: false }
+ 15:1   Eof

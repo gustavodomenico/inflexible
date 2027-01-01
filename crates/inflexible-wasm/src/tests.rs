@@ -516,6 +516,28 @@ fn run_cannot_start_other_programs_in_the_playground() {
 }
 
 #[test]
+fn run_cannot_use_the_network_in_the_playground() {
+    // Decision 0031: a request is refused by the playground's host, after the checks every host
+    // makes, so a request that could never be sent says why even here.
+    let main = "pub fn main(console: Console, net: Net) -> Unit {\n  let good = httpRequest::HttpRequest(\n    method: httpMethod::Get,\n    url: \"https://example.com/\",\n    headers: [],\n    body: \"\",\n  )\n  let bad = httpRequest::HttpRequest(..good, url: \"example.com\")\n  [good, bad].each(fn(request) {\n    match net.send(request) {\n      Ok(_) -> console.print(\"sent\")\n      Err(reason) -> console.printError(reason)\n    }\n  })\n}\n";
+    let value = run_value(&[("main.ifx", main)], "main.ifx");
+    assert_eq!(
+        value["output"],
+        json!([
+            {
+                "text": "cannot send GET https://example.com/: the playground cannot use the network",
+                "error": true
+            },
+            {
+                "text": "cannot send GET example.com: the URL must start with http:// or https://",
+                "error": true
+            }
+        ]),
+        "{value}"
+    );
+}
+
+#[test]
 fn run_draws_random_numbers_from_the_seed_of_the_browser() {
     let main = "pub fn main(console: Console, random: Random) -> Unit {\n  let rolls = list::range(0, 10).map(fn(_) { random.int(1, 7) })\n  console.print(rolls.map(int::toString).join(\" \"))\n}\n";
     let files = json!([{ "name": "main.ifx", "source": main }]).to_string();

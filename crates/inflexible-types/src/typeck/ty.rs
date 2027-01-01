@@ -24,13 +24,14 @@ pub(crate) mod builtin {
     pub const CLOCK: TypeId = 9;
     pub const RANDOM: TypeId = 10;
     pub const PROCESS: TypeId = 11;
-    pub const BOOL: TypeId = 12;
-    pub const UNIT: TypeId = 13;
-    pub const OPTION: TypeId = 14;
-    pub const RESULT: TypeId = 15;
+    pub const NET: TypeId = 12;
+    pub const BOOL: TypeId = 13;
+    pub const UNIT: TypeId = 14;
+    pub const OPTION: TypeId = 15;
+    pub const RESULT: TypeId = 16;
 
     /// The capabilities, in the one order `main` and tests list them (SPEC 4.10).
-    pub const CAPABILITIES: [TypeId; 6] = [CONSOLE, FILES, ENV, CLOCK, RANDOM, PROCESS];
+    pub const CAPABILITIES: [TypeId; 7] = [CONSOLE, FILES, ENV, CLOCK, RANDOM, PROCESS, NET];
 
     /// Types without constructors, built into the checker, with their parameters and the stdlib
     /// module that holds their methods. Their ids are their positions.
@@ -47,6 +48,7 @@ pub(crate) mod builtin {
         ("Clock", &[], "clock"),
         ("Random", &[], "random"),
         ("Process", &[], "process"),
+        ("Net", &[], "net"),
     ];
 }
 

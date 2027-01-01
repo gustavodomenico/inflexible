@@ -122,10 +122,14 @@ pub static MODULES: &[&Module] = &[
     &ENV,
     &FILES,
     &FLOAT,
+    &HTTP_METHOD,
+    &HTTP_REQUEST,
+    &HTTP_RESPONSE,
     &INSTANT,
     &INT,
     &JSON,
     &LIST,
+    &NET,
     &OPTION,
     &ORDER,
     &PAIR,
@@ -200,14 +204,16 @@ pub const PRELUDE_TYPES: &[Type] = &[
     },
 ];
 
-/// The capabilities (decisions 0027, 0029 and 0030): prelude types without constructors, so no
-/// program can build one; only the host makes them, and hands them to `main` and to tests as
+/// The capabilities (decisions 0027, 0029, 0030 and 0031): prelude types without constructors, so
+/// no program can build one; only the host makes them, and hands them to `main` and to tests as
 /// parameters. Each has a stdlib module of the same name, in lowercase, that holds its methods.
 /// This is also the one order in which `main` and a test list the ones they take (SPEC 4.10).
-pub const CAPABILITIES: &[&str] = &["Console", "Files", "Env", "Clock", "Random", "Process"];
+pub const CAPABILITIES: &[&str] = &[
+    "Console", "Files", "Env", "Clock", "Random", "Process", "Net",
+];
 
 /// [`CAPABILITIES`] in their order, as the error messages and help texts list them.
-pub const CAPABILITY_ORDER: &str = "`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`";
+pub const CAPABILITY_ORDER: &str = "`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`";
 
 /// A function called as `module::name(...)`.
 const fn function(name: &'static str, arity: usize, signature: &'static str) -> Function {
@@ -386,6 +392,60 @@ pub static FLOAT: Module = Module {
     tests_only: false,
 };
 
+/// The method of an HTTP request (decision 0031). Every method is a valid value, so the
+/// constructors are `pub`: `httpMethod::Get`.
+pub static HTTP_METHOD: Module = Module {
+    name: "httpMethod",
+    functions: &[],
+    constants: &[],
+    types: &[Type {
+        name: "HttpMethod",
+        constructors: &[
+            ("Get", &[]),
+            ("Post", &[]),
+            ("Put", &[]),
+            ("Patch", &[]),
+            ("Delete", &[]),
+            ("Head", &[]),
+        ],
+        definition: "type HttpMethod {\n  pub Get\n  pub Post\n  pub Put\n  pub Patch\n  pub Delete\n  pub Head\n}\n",
+        public_constructors: true,
+    }],
+    tests_only: false,
+};
+
+/// What `net.send` sends (decision 0031). A request is checked when it is sent, not when it is
+/// built, so the constructor is `pub`: any URL, headers and body make a value, and `net.send`
+/// returns an `Err` for one that cannot be sent.
+pub static HTTP_REQUEST: Module = Module {
+    name: "httpRequest",
+    functions: &[],
+    constants: &[],
+    types: &[Type {
+        name: "HttpRequest",
+        constructors: &[("HttpRequest", &["method", "url", "headers", "body"])],
+        definition: "type HttpRequest {\n  pub HttpRequest(method: HttpMethod, url: String, headers: List(Entry(String, String)), body: String)\n}\n",
+        public_constructors: true,
+    }],
+    tests_only: false,
+};
+
+/// What `net.send` returns when a server answered (decision 0031). Any status, headers and body
+/// make a valid value, so the constructor is `pub`: a test builds one to check the code that
+/// reads it.
+pub static HTTP_RESPONSE: Module = Module {
+    name: "httpResponse",
+    functions: &[],
+    constants: &[],
+    types: &[Type {
+        name: "HttpResponse",
+        constructors: &[("HttpResponse", &["status", "headers", "body"])],
+        definition: "type HttpResponse {\n  pub HttpResponse(status: Int, headers: List(Entry(String, String)), body: String)\n}\n",
+        public_constructors: true,
+    }],
+    tests_only: false,
+};
+
 pub static INSTANT: Module = Module {
     name: "instant",
     functions: &[
@@ -481,6 +541,20 @@ pub static LIST: Module = Module {
         method("takeWhile", 2, "fn(List(T), fn(T) -> Bool) -> List(T)"),
         method("dropWhile", 2, "fn(List(T), fn(T) -> Bool) -> List(T)"),
     ],
+    constants: &[],
+    types: &[],
+    tests_only: false,
+};
+
+/// The methods of `Net`, a capability (decision 0031): HTTP requests, one function for every
+/// method.
+pub static NET: Module = Module {
+    name: "net",
+    functions: &[method(
+        "send",
+        2,
+        "fn(Net, HttpRequest) -> Result(HttpResponse, String)",
+    )],
     constants: &[],
     types: &[],
     tests_only: false,

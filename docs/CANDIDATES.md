@@ -142,14 +142,58 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 
 ### Mocks for capabilities
 
-- **Problem:** a test cannot ask for a fake file system, environment, console or clock. It
-  gets the real ones, except the clock, which is fixed, and the console, which has no input and
-  captures the output (decisions 0027 and 0029).
+- **Problem:** a test cannot ask for a fake file system, environment, console, clock or network.
+  It gets the real ones, except the clock, which is fixed, the console, which has no input and
+  captures the output (decisions 0027 and 0029), and `Process` and `Net`, which refuse to run
+  programs and send requests (decisions 0030 and 0031). A test of code that calls an API builds
+  an `HttpResponse` by hand and tests the function that reads it, but not the call itself.
 - **Proposal:** a test-only way to substitute capabilities, to be decided in its own ADR
-  together with fake databases.
+  together with fake databases; for `Net`, a table of requests and the responses to give.
 - **Costs:** capabilities have no public constructor (SPEC 4.6), so fakes need a rule for who may
   build one and how a program under test receives it.
 - **What would decide it:** the first test that needs a fake file system or a fake `Postgres`.
+
+### An HTTP server
+
+- **Problem:** decision 0031 gave programs an HTTP client; a program still cannot answer
+  requests, so the web service sketched in decision 0027 (`http::serve(net, 8080, handler)`)
+  cannot be written.
+- **Proposal:** a method of `Net` that listens on a port and calls a function of the program for
+  each request, `fn(HttpRequest) -> HttpResponse`, reusing the types of decision 0031 (the URL of
+  an incoming request being its path and query).
+- **Costs:** it needs a decision on concurrency first: whether requests are answered one at a
+  time (simple, and slow behind one slow request) or at once (the interpreter runs one thing at
+  a time, and values would have to be shared between threads); how a handler keeps state
+  between requests in a language without mutation (decision 0027, alternative E); how a `main`
+  that never returns is stopped, and what the exit code is then; and how tests reach it without
+  a port. The playground cannot listen at all.
+- **What would decide it:** a concurrency decision, and the first program that needs to serve
+  (the Rust code generation candidate names a web server as its likely first user).
+
+### Building and encoding URLs
+
+- **Problem:** `net.send` takes the URL as text that is already encoded (decision 0031): a space
+  or a character outside ASCII is an `Err`. A query with a value typed by a user
+  (`?q=São Paulo`) has to be percent-encoded by hand, and there is no function to do it.
+- **Proposal:** a `url` module with `encode(text: String) -> String` for one component, or a
+  `Url` type built from parts (scheme, host, path segments, query entries) with a `toString`.
+- **Costs:** a second way to write a URL next to the string literal; which characters a
+  component keeps depends on where it goes (a path segment, a query value), which is either
+  several functions or a type; a type is a larger API to keep.
+- **What would decide it:** the first programs that send queries with values they did not
+  write.
+
+### Binary data
+
+- **Problem:** a `String` is UTF-8 text, so an HTTP body, a file or the output of a program that
+  is not text (an image, a zip) cannot be read intact: bytes that are not UTF-8 become U+FFFD
+  (decisions 0030 and 0031).
+- **Proposal:** a `Bytes` type with its own module, and functions that read and write it next
+  to the text ones (`files.readBytes`, a `body` of either kind).
+- **Costs:** a second type for the contents of a file or a body, and a second function for each
+  effect that reads them, or a sum type in every result.
+- **What would decide it:** the first program that needs to download or copy a file that is not
+  text.
 
 ### A tutorial
 
@@ -159,7 +203,8 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 - **Proposal:** a Tutorial tab in the playground, in the same layout as Examples (chapters,
   text, editor), that builds **one program** across its chapters: an `expenses` command line
   tool that grows from printing a total to reading a CSV file, reporting by category, handling
-  bad lines with `Result`, testing, exporting JSON and, once `Net` exists, converting currencies.
+  bad lines with `Result`, testing, exporting JSON and converting currencies with `net.send`
+  (decision 0031).
   Each feature enters when the program needs it. Each chapter ends with "what does not exist
   here, and why" (the one-way rule behind it), links to two or three examples instead of
   copying them, and one or two exercises. The code of each chapter is a real project in

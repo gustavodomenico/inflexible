@@ -1,0 +1,20 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: netIsNotData
+---
+client.ifx:6:16: unknown constructor `Net`
+   |   let forged = Net()
+   |                ^^^ not defined
+   = help: `Net` is a capability, and no program can build one: `main` and tests ask for it as a parameter, and the host gives it (SPEC 4.10)
+client.ifx:7:17: `json::serialize` works on data, but `Net` is not data
+   |   console.print(json::serialize(net))
+   |                 ^^^^^^^^^^^^^^^ not a data type
+   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
+client.ifx:8:19: `Net` has no `toString`, so it cannot be interpolated
+   |   console.print("{net}")
+   |                   ^^^ `Net`
+   = help: a capability is a permission to reach the world, not data: it has no text
+client.ifx:10:17: `json::serialize` works on data, but `Client` is not data
+   |   console.print(json::serialize(Client(net: net, base: "https://example.com")))
+   |                 ^^^^^^^^^^^^^^^ not a data type
+   = help: field `net` of `Client`: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those

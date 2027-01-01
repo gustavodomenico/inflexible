@@ -1,0 +1,16 @@
+// A to-do as the test API at jsonplaceholder.typicode.com writes it in JSON.
+pub type Todo {
+  Todo(userId: Int, id: Int, title: String, completed: Bool)
+}
+
+pub fn fromJson(j: Json) -> Result(Todo, String) {
+  json::decode(j)
+}
+
+// Reads the to-do in the answer of the server: only a 200 has one.
+pub fn fromHttpResponse(response: HttpResponse) -> Result(Todo, String) {
+  match response.status {
+    200 -> fromJson(json::parse(response.body)?)
+    status -> Err("the server answered {status}")
+  }
+}

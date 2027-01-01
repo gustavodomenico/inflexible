@@ -1,0 +1,24 @@
+// Sends a GET with two headers to the URL given as the argument and prints the response.
+pub fn main(console: Console, env: Env, net: Net) -> Unit {
+  let url = env.args().at(0).withDefault("http://127.0.0.1:1/")
+  let headers = [
+    entry::Entry(key: "Accept", value: "text/plain"),
+    entry::Entry(key: "X-Request-Id", value: "42"),
+  ]
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: url,
+    headers: headers,
+    body: "",
+  )
+  match net.send(request) {
+    Ok(response) -> show(console, response)
+    Err(problem) -> console.printError(problem)
+  }
+}
+
+fn show(console: Console, response: HttpResponse) -> Unit {
+  console.print("status {response.status}")
+  response.headers.each(fn(header) { console.print("{header.key}: {header.value}") })
+  console.print(response.body)
+}

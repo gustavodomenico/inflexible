@@ -32,10 +32,14 @@ pub mod entry;
 pub mod env;
 pub mod files;
 pub mod float;
+pub mod http_method;
+pub mod http_request;
+pub mod http_response;
 pub mod instant;
 pub mod int;
 pub mod json;
 pub mod list;
+pub mod net;
 pub mod option;
 pub mod order;
 pub mod pair;
@@ -65,10 +69,14 @@ pub static MODULES: &[&NativeModule] = &[
     &env::MODULE,
     &files::MODULE,
     &float::MODULE,
+    &http_method::MODULE,
+    &http_request::MODULE,
+    &http_response::MODULE,
     &instant::MODULE,
     &int::MODULE,
     &json::MODULE,
     &list::MODULE,
+    &net::MODULE,
     &option::MODULE,
     &order::MODULE,
     &pair::MODULE,

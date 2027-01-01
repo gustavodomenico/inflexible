@@ -119,6 +119,33 @@ pub fn programsCannotBeRun(console: Console, process: Process) -> Result(Unit, S
 }
 
 #[test]
+fn tests_cannot_use_the_network() {
+    // Decision 0031: no request leaves a test, in the browser as in the CLI.
+    let tests = "\
+import doubling
+
+pub fn requestsAreRefused(net: Net) -> Result(Unit, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: \"https://example.com/{doubling::double(2)}\",
+    headers: [],
+    body: \"\",
+  )
+  match net.send(request) {
+    Ok(_) -> Err(\"the request was sent\")
+    Err(reason) -> test::equal(
+      reason,
+      \"cannot send GET https://example.com/4: tests cannot use the network\",
+    )
+  }
+}
+";
+    let value = report(MODULE, tests);
+    assert_eq!(value["status"], "ok", "{value}");
+    assert_eq!(value["cases"][0]["passed"], true, "{value}");
+}
+
+#[test]
 fn tests_get_the_capabilities_they_ask_for() {
     // A test asks for capabilities like `main` does (decision 0029): here the fixed clock, a
     // console with no input whose output is kept, and files in memory.

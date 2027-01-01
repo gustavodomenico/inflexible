@@ -1,0 +1,17 @@
+// A fatal error after a request still has its stack trace.
+pub fn main(console: Console, env: Env, net: Net) -> Unit {
+  let url = env.args().at(0).withDefault("http://127.0.0.1:1/")
+  console.print(describe(net, url))
+}
+
+fn describe(net: Net, url: String) -> String {
+  let request = httpRequest::HttpRequest(method: httpMethod::Get, url: url, headers: [], body: "")
+  match net.send(request) {
+    Ok(response) -> perCharacter(response.status, response.body)
+    Err(problem) -> problem
+  }
+}
+
+fn perCharacter(status: Int, body: String) -> String {
+  "{status / body.length()} per character"
+}

@@ -6,9 +6,9 @@ tests/mainTest.ifx:7:54: `Random` comes before `Process` in the parameters of th
    | pub fn processBeforeRandom(process: Process, random: Random) -> Result(Unit, String) {
    |                                                      ^^^^^^ out of order
    = at 7:37: `Process` is here
-   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`: write `pub fn processBeforeRandom(random: Random, process: Process) -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper
+   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`: write `pub fn processBeforeRandom(random: Random, process: Process) -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper
 tests/mainTest.ifx:12:49: `Clock` comes before `Random` in the parameters of the test `randomBeforeClock`
    | pub fn randomBeforeClock(random: Random, clock: Clock) -> Result(Unit, String) {
    |                                                 ^^^^^ out of order
    = at 12:34: `Random` is here
-   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`: write `pub fn randomBeforeClock(clock: Clock, random: Random) -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper
+   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, `Net`: write `pub fn randomBeforeClock(clock: Clock, random: Random) -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper

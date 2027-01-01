@@ -97,6 +97,13 @@
       ]
     },
     {
+      "id": "network",
+      "title": "The network",
+      "examples": [
+        { "id": "httpRequests", "title": "HTTP requests" }
+      ]
+    },
+    {
       "id": "testing",
       "title": "Tests",
       "examples": [

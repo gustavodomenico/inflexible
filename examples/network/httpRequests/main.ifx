@@ -1,0 +1,31 @@
+import todo
+
+pub fn main(console: Console, net: Net) -> Unit {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://jsonplaceholder.typicode.com/todos/1",
+    headers: [entry::Entry(key: "Accept", value: "application/json")],
+    body: "",
+  )
+  console.print("asking for to-do 1")
+  match net.send(request) {
+    Ok(response) -> report(console, response)
+    // No answer at all: no network, a host that does not exist, a timeout...
+    Err(problem) -> console.printError("no answer: {problem}")
+  }
+}
+
+// An answer came, with any status: a 404 or a 500 is an answer too.
+fn report(console: Console, response: HttpResponse) -> Unit {
+  match todo::fromHttpResponse(response) {
+    Ok(item) -> console.print("to-do {item.id}: {item.title} ({state(item)})")
+    Err(problem) -> console.printError(problem)
+  }
+}
+
+fn state(item: Todo) -> String {
+  match item.completed {
+    True -> "done"
+    False -> "not done"
+  }
+}

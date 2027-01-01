@@ -4,7 +4,8 @@
   capabilities they use as parameters, in the order `Console`, `Files`, `Env`, `Clock`; `System`,
   its methods and `test::system()` are gone); extended by [0030](0030-command-line-essentials.md)
   (`console.printError`, the `Random` and `Process` capabilities, the order `Console`, `Files`,
-  `Env`, `Clock`, `Random`, `Process`)
+  `Env`, `Clock`, `Random`, `Process`) and by [0031](0031-network-and-http-client.md) (the `Net`
+  capability, with an HTTP client, at the end of that order)
 - Date: 2026-12-31
 
 ## Context

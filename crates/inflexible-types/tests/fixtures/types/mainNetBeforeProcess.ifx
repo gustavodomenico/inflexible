@@ -1,0 +1,12 @@
+pub fn main(net: Net, process: Process) -> Unit {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://example.com",
+    headers: [],
+    body: "",
+  )
+  match net.send(request) {
+    Ok(_) -> process.setExitCode(0)
+    Err(_) -> process.setExitCode(1)
+  }
+}

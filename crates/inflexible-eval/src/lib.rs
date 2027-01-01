@@ -14,6 +14,7 @@
 
 pub mod fatal;
 pub mod host;
+pub mod http;
 mod interp;
 pub mod ir;
 pub mod native;
@@ -25,6 +26,7 @@ pub use fatal::Fatal;
 pub use host::{
     BufferedHost, FIXED_NOW, FIXED_ZONE, Host, ProcessOutput, SystemHost, no_processes_in_tests,
 };
+pub use http::{HttpRequest, HttpResponse, no_network_in_tests};
 pub use inflexible_types::{FileErrors, SourceProvider, load};
 pub use ir::Program;
 /// The type of [`Host::now`], re-exported so hosts do not need their own dependency on `jiff`.

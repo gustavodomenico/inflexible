@@ -1,0 +1,49 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: network/httpRequests/tests/todoTest.ifx
+---
+import todo @1:1-1:12
+pub fn readsTheToDoOfA200() -> Result(Unit, String) @4:1-9:2
+  doc "A test has no network, so it checks the code that reads an answer with one built by hand."
+  block @4:53-9:2
+    let body @5:3-5:97
+      string @5:14-5:97
+        text "{\"userId\": 1, \"id\": 7, \"title\": \"water the plants\", \"completed\": true}"
+    let response @6:3-6:82
+      constructor httpResponse::HttpResponse @6:18-6:82
+        field status @6:45-6:56
+          int 200 @6:53-6:56
+        field headers @6:58-6:69
+          list @6:67-6:69
+        field body @6:71-6:81
+          name body @6:77-6:81
+    let item @7:3-7:47
+      try ? @7:14-7:47
+        call @7:14-7:46
+          name todo::fromHttpResponse @7:14-7:36
+          name response @7:37-7:45
+    call @8:3-8:46
+      name test::equal @8:3-8:14
+      field .title @8:15-8:25
+        name item @8:15-8:19
+      string @8:27-8:45
+        text "water the plants"
+pub fn anyOtherStatusIsAnError() -> Result(Unit, String) @11:1-14:2
+  block @11:58-14:2
+    let response @12:3-12:83
+      constructor httpResponse::HttpResponse @12:18-12:83
+        field status @12:45-12:56
+          int 404 @12:53-12:56
+        field headers @12:58-12:69
+          list @12:67-12:69
+        field body @12:71-12:82
+          string @12:77-12:82
+            text "{}"
+    call @13:3-13:80
+      name test::equal @13:3-13:14
+      call @13:15-13:47
+        name todo::fromHttpResponse @13:15-13:37
+        name response @13:38-13:46
+      constructor Err @13:49-13:79
+        string @13:53-13:78
+          text "the server answered 404"
