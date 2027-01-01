@@ -6,4 +6,4 @@ main.ifx:1:36: `Console` comes before `Clock` in the parameters of `main`
    | pub fn main(clock: Clock, console: Console) -> Unit {
    |                                    ^^^^^^^ out of order
    = at 1:20: `Clock` is here
-   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`: write `pub fn main(console: Console, clock: Clock) -> Unit` (SPEC 4.10)
+   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`: write `pub fn main(console: Console, clock: Clock) -> Unit` (SPEC 4.10)

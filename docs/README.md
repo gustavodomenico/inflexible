@@ -87,7 +87,11 @@ cargo run -p inflexible-cli -- --version
 | `inflexible --version`, `--help` | version and usage |
 
 Exit codes: `0` success; `1` compile errors, failed tests, a file `fmt` cannot format (it has
-syntax errors) or, with `fmt --check`, a file that is not canonical; `2` a fatal runtime error.
+syntax errors) or, with `fmt --check`, a file that is not canonical; `2` a fatal runtime error;
+`101` a bug of `inflexible` itself. A program that runs to its end exits with the last code it
+set with `process.setExitCode` (`0` if it set none, decision 0030); those codes are the
+program's own, and `1`, `2` and `101` only mean the above when the program did not run to its
+end.
 
 To have `inflexible` on the `PATH` instead of `cargo run -p inflexible-cli --`:
 
@@ -107,10 +111,14 @@ inflexible fmt examples                                 # rewrites in canonical 
 
 (Without `cargo install`, use `cargo run -p inflexible-cli --` instead of `inflexible`.)
 
-- `run` compiles the project rooted at the file's folder and runs `main`.
-- `test` runs every public function in `tests/`. A test asks for capabilities like `main` does;
-  its console has no input and its output is captured, and its clock is fixed at
-  2000-01-01T00:00:00Z UTC.
+- `run` compiles the project rooted at the file's folder and runs `main`. `console.print` writes
+  to stdout and `console.printError` to stderr. A fatal error is reported on stderr with its
+  stack trace, innermost call first (decision 0030).
+- `test` runs every public function in `tests/`. A test asks for capabilities like `main` does
+  (`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`, in that order): its console has no
+  input and its output and error output are captured (a failing test shows both), its clock is
+  fixed at 2000-01-01T00:00:00Z UTC, its random numbers come from a fixed seed (the same every
+  run), `process.setExitCode` does nothing and `process.run` returns an `Err`.
 - `check` reports every compile error without running anything: syntax, names, types, `match`
   coverage, the "one way" rules (decision 0021) and formatting (SPEC 8). `run` and `test` refuse
   a program that has any.
@@ -178,14 +186,21 @@ Every example is a small project of its own in `examples/<category>/<example>/`:
   `tests/` (SPEC 12.2) if the example has any;
 - `description.html`, a trusted HTML fragment shown in the playground: a `<p>` saying what the
   program does, then `<h2>What to notice</h2>` and a `<ul>`;
-- `output.txt`, exactly what `main` prints.
+- `output.txt`, exactly what `main` prints to stdout;
+- `errors.txt`, only if `main` writes to stderr (`console.printError`): exactly what it writes;
+- `exit.txt`, only if the run does not end normally with code 0: `exited with code N`, or the
+  fatal error and its stack trace as the playground shows them
+  (`fatal error: division by zero at main.ifx:14:3`, then one line per call).
+
+The examples run on the host of the tests, so the clock and the random numbers are fixed and
+the expected output is always the same; in the playground they are real.
 
 `examples/index.json` lists the categories and their examples, in sidebar order, with their
-titles. To add an example, create its folder with those three files and add it to `index.json`:
+titles. To add an example, create its folder with those files and add it to `index.json`:
 the playground finds the files by glob, so no TypeScript changes. `cargo test` checks that
-`index.json` and the folders match, runs every example's `main.ifx` comparing stdout with
-`output.txt`, runs every example's tests, checks that every `.ifx` file is in canonical form
-(write examples, then run `inflexible fmt` on them), and snapshots the tokens and syntax tree of every
+`index.json` and the folders match, runs every example's `main.ifx` comparing stdout, stderr and
+how it ends with those files, runs every example's tests, checks that every `.ifx` file is in
+canonical form (write examples, then run `inflexible fmt` on them), and snapshots the tokens and syntax tree of every
 `.ifx` file (new snapshots are created with `INSTA_UPDATE=always cargo test`; review them). Each
 example folder is a separate project, so check them one at a time
 (`inflexible check examples/<category>/<example>`); type names only need to be unique within an

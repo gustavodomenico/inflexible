@@ -19,16 +19,40 @@ export interface Location {
   readonly endColumn: number;
 }
 
+/** A line the program printed; `error` when it was printed with `console.printError`. */
+export interface OutputLine {
+  readonly text: string;
+  readonly error: boolean;
+}
+
+/**
+ * A line of a stack trace (decision 0030): `text`, then " at " and the location when there is
+ * one, then `after` (", repeated 12 times", or empty).
+ */
+export interface TraceLine {
+  readonly text: string;
+  readonly location: Location | null;
+  readonly after: string;
+}
+
 export type RunResult =
-  | { readonly status: "ok"; readonly output: string }
+  | {
+      readonly status: "ok";
+      /** Standard output and standard error together, in the order printed. */
+      readonly output: readonly OutputLine[];
+      /** The last code given to `process.setExitCode`, 0 if none. */
+      readonly exitCode: number;
+    }
   | { readonly status: "compileError"; readonly diagnostics: readonly Diagnostic[] }
   | {
       readonly status: "fatalError";
-      readonly output: string;
+      readonly output: readonly OutputLine[];
       readonly message: string;
       /** An error the compiler is meant to prevent: if it happens, it is a bug in inflexible. */
       readonly internal: boolean;
       readonly location: Location | null;
+      /** The calls that led to the error, innermost first; empty when it happened in `main`. */
+      readonly trace: readonly TraceLine[];
     }
   | { readonly status: "timeout"; readonly message: string }
   | { readonly status: "unavailable"; readonly message: string };
@@ -81,6 +105,18 @@ export interface WorkerRequest {
   readonly operation: "run" | "tests";
   readonly files: readonly { readonly name: string; readonly source: string }[];
   readonly entry: string;
+  /**
+   * Starts the random numbers of a `run` (the `Random` capability, decision 0030): a whole
+   * number below 2^53, drawn with `crypto.getRandomValues` for each run. Tests ignore it: they
+   * always use the fixed seed.
+   */
+  readonly seed: number;
+}
+
+/** A new seed for a run: 53 random bits, so it is exact as a JavaScript number. */
+function newSeed(): number {
+  const [high = 0, low = 0] = crypto.getRandomValues(new Uint32Array(2));
+  return (high & 0x1fffff) * 2 ** 32 + low;
 }
 
 /** Message from the worker to the main thread. */
@@ -186,6 +222,7 @@ class WorkerRunner implements Runner {
         operation,
         entry: request.entry,
         files: request.files.map((file) => ({ name: file.name, source: file.content })),
+        seed: newSeed(),
       };
       worker.postMessage(message);
     });
@@ -217,12 +254,13 @@ function crashed(reason: string): RunResult {
   const outOfStack = /call stack|too much recursion/i.test(reason);
   return {
     status: "fatalError",
-    output: "",
+    output: [],
     message: outOfStack
       ? "stack overflow (the browser ran out of stack; the program's output was lost)"
       : `the interpreter crashed (${reason})`,
     internal: false,
     location: null,
+    trace: [],
   };
 }
 
@@ -232,8 +270,13 @@ function parseRunResult(json: string): RunResult {
     throw new Error("malformed run result: expected an object");
   }
   switch (value.status) {
-    case "ok":
-      return { status: "ok", output: stringField(value, "output") };
+    case "ok": {
+      const exitCode = value.exitCode;
+      if (typeof exitCode !== "number" || !Number.isInteger(exitCode) || exitCode < 0 || exitCode > 255) {
+        throw new Error("malformed run result: `exitCode` must be a whole number from 0 to 255");
+      }
+      return { status: "ok", output: parseOutput(value.output), exitCode };
+    }
     case "compileError": {
       if (!Array.isArray(value.diagnostics)) {
         throw new Error("malformed run result: missing `diagnostics` array");
@@ -251,14 +294,46 @@ function parseRunResult(json: string): RunResult {
     case "fatalError":
       return {
         status: "fatalError",
-        output: stringField(value, "output"),
+        output: parseOutput(value.output),
         message: stringField(value, "message"),
         internal: value.internal === true,
         location: parseLocation(value.location),
+        trace: parseTrace(value.trace),
       };
     default:
       throw new Error(`malformed run result: unknown status ${JSON.stringify(value.status)}`);
   }
+}
+
+function parseOutput(value: unknown): OutputLine[] {
+  if (!Array.isArray(value)) {
+    throw new Error("malformed run result: `output` must be an array");
+  }
+  return value.map((line: unknown) => {
+    if (!isRecord(line)) {
+      throw new Error("malformed run result: expected an output line object");
+    }
+    return { text: stringField(line, "text"), error: line.error === true };
+  });
+}
+
+function parseTrace(value: unknown): TraceLine[] {
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    throw new Error("malformed run result: `trace` must be an array");
+  }
+  return value.map((line: unknown) => {
+    if (!isRecord(line)) {
+      throw new Error("malformed run result: expected a trace line object");
+    }
+    return {
+      text: stringField(line, "text"),
+      location: parseLocation(line.location),
+      after: stringField(line, "after"),
+    };
+  });
 }
 
 function parseLocation(value: unknown): Location | null {

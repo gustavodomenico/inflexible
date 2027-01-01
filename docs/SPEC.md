@@ -164,17 +164,19 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Unit` | `type Unit { Unit }`: the "nothing useful" value |
 | `Dict(K, V)` | immutable dictionary; built with the `dict` module (13.2) |
 | `Set(T)` | immutable set; built with the `set` module (13.2) |
-| `Console` | standard output and input; `main` and tests ask for it (4.10, 13.2) |
+| `Console` | standard output, standard error and input; `main` and tests ask for it (4.10, 13.2) |
 | `Files` | reading and writing text files; `main` and tests ask for it (4.10, 13.2) |
 | `Env` | command line arguments and environment variables; `main` and tests ask for it (4.10, 13.2) |
 | `Clock` | the current instant and time zone; `main` and tests ask for it (4.10, 13.2) |
+| `Random` | random numbers; `main` and tests ask for it (4.10, 13.2) |
+| `Process` | the exit code and other programs; `main` and tests ask for it (4.10, 13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
 prefix: a built-in type name in a type position (`Dict(String, Int)`, `Set(Int)`, `Console`)
 needs no import. The functions of their modules follow 4.2 like any other: a function written
 with its prefix needs the import (`import dict` for `dict::fromList(entries)`, `import list` for
 `list::range(1, 4)`), and a method call needs none (`d.get(key)`, `xs.length()`). `Dict` and
-`Set` have no constructors: their values come from `dict` and `set` functions. The last four
+`Set` have no constructors: their values come from `dict` and `set` functions. The last six
 are *capabilities* (4.10): they have no constructors either, no program can build one, and their
 methods need no import.
 
@@ -370,8 +372,9 @@ pub type User {
 - Reading a field (`s.radius`) needs every constructor of the type to have it; otherwise the
   value is read in a `match` arm.
 - A type with no constructor at all can never be built by a program. The capabilities
-  `Console`, `Files`, `Env` and `Clock` (3.1) are such types: only the host makes them, and
-  having one is the permission to use it. Writing `Console()` is an error that says so.
+  `Console`, `Files`, `Env`, `Clock`, `Random` and `Process` (3.1) are such types: only the
+  host makes them, and having one is the permission to use it. Writing `Console()` is an error
+  that says so.
 
 Construction, always with every field named, in the order of the declaration:
 
@@ -452,30 +455,44 @@ interpolation calls (2.6) is the one call a constant makes, and it is not writte
 
 ### 4.10 Entry point
 
-A program starts at `pub fn main`, in the file passed to `inflexible run` (decisions 0027 and
-0029). `main` returns `Unit`, and its parameters are the capabilities it uses, and only those:
+A program starts at `pub fn main`, in the file passed to `inflexible run` (decisions 0027,
+0029 and 0030). `main` returns `Unit`, and its parameters are the capabilities it uses, and only
+those:
 
 | Capability | Gives |
 |---|---|
-| `console: Console` | `print`, `readLine` |
+| `console: Console` | `print`, `printError`, `readLine` |
 | `files: Files` | `read`, `write` |
 | `env: Env` | `args`, `variable` |
 | `clock: Clock` | `now`, `zone` |
+| `random: Random` | `int`, `float` |
+| `process: Process` | `setExitCode`, `run` |
 
-- The capabilities are taken in this order, `Console`, `Files`, `Env`, `Clock`, each at most
-  once. A program that prints and reads the clock is `pub fn main(console: Console, clock:
-  Clock) -> Unit`; one that only computes is `pub fn main() -> Unit`.
+- The capabilities are taken in this order, `Console`, `Files`, `Env`, `Clock`, `Random`,
+  `Process`, each at most once. A program that prints and reads the clock is
+  `pub fn main(console: Console, clock: Clock) -> Unit`; one that only computes is
+  `pub fn main() -> Unit`.
 - A parameter that is not a capability, a capability taken twice, capabilities out of order and
   a return type other than `Unit` are errors, and the help writes the signature with the right
   parameters. A capability that `main` never uses is an unused parameter (section 1), like any
   other.
-- The host gives `main` the capabilities it asks for: in the CLI the real terminal, file system,
-  environment and clock; in the playground a console that writes to the output panel and has no
-  input, files kept in memory for the run (empty at the start), no arguments or environment
-  variables, and the browser's clock.
+- The host gives `main` the capabilities it asks for: in the CLI the real terminal (stdout and
+  stderr), file system, environment and clock, random numbers seeded by the operating system,
+  and other programs of the machine; in the playground a console that writes to the output
+  panel (stderr lines styled as errors) and has no input, files kept in memory for the run
+  (empty at the start), no arguments or environment variables, the browser's clock, random
+  numbers seeded by the browser, and no other programs (`process.run` returns an `Err`).
+- **Exit code.** `main` returns `Unit` and the program always runs to its end: there is no
+  function that stops it in the middle. It exits with the last code set with
+  `process.setExitCode`, or 0 if none was set. A code outside 0 to 255 is a fatal error (7.3).
+  The codes are the program's own: the CLI's codes (1 for compile errors, 2 for a fatal error,
+  101 for a bug of inflexible, 12.1) only happen when the program does not run to its end, and
+  a fatal error after `setExitCode` still exits with 2. The playground shows "exited with code
+  N" after the output when N is not 0.
 
 A capability is the only way to reach anything outside the program: the terminal, files,
-environment variables and arguments, the clock. It is an ordinary value of a type with no
+environment variables and arguments, the clock, random numbers, the exit code and other
+programs. It is an ordinary value of a type with no
 constructor (4.6). It is passed down as an ordinary argument, and a lambda captures it like any
 other variable:
 
@@ -675,7 +692,8 @@ let ys = [0, ..xs]
 There is no `for`, `while`, `loop`, `break` or `continue`.
 
 - **Recursion**, with guaranteed tail calls: a call in the last position of a function does not
-  consume stack, including between different functions (mutual recursion).
+  consume stack, including between different functions (mutual recursion). For the same reason
+  it does not appear in the stack trace of a fatal error (7.3).
 - **Stdlib functions** for lists:
 
 | To... | Use |
@@ -722,6 +740,10 @@ no way to abort the program. The runtime aborts, reporting file, line and messag
 - a `Zone` whose name the time zone database no longer has, which only happens when the
   database changes while the program runs: `time zone America/Sao_Paulo is no longer available`;
 - stack overflow caused by recursion outside tail position: `stack overflow`;
+- `random.int` with an end that is not greater than the start: `empty range: random.int(3, 3)
+  has no numbers; the end must be greater than the start`;
+- `process.setExitCode` with a code outside 0 to 255: `exit code must be between 0 and 255,
+  found 256`;
 - running out of memory: `out of memory`. Besides the memory of the machine running out, this is
   what `list::range`, `string::padStart` and `string::padEnd` report, before trying, when the
   result cannot fit in memory;
@@ -731,6 +753,31 @@ no way to abort the program. The runtime aborts, reporting file, line and messag
 Fatal errors cannot be caught. A `match` with no arm for a value is not one of them: it does
 not compile (5.3). The interpreter still checks for it as a safety net; if a program ever stops
 there, the error is marked internal, because it is a bug in inflexible.
+
+**Stack traces** (decision 0030). A fatal error comes with the calls that led to it, innermost
+first, in the CLI (as notes of the error, on stderr), in a failing test and in the playground
+(each location a link to its line). As the playground shows it (the CLI writes the same lines
+as notes under the error):
+
+```
+fatal error: division by zero at main.ifx:14:3
+in `perPerson` at main.ifx:14:3
+called from `describe` at main.ifx:9:20
+called from a lambda in `main` at main.ifx:4:39
+called from `main` at main.ifx:4:3
+```
+
+- A function is named as it was declared, without its module; a lambda is "a lambda in `f`",
+  `f` being the function where it was written; a constant is "the constant `name`".
+- A call in tail position (6) does not return to its caller, so it leaves no line: the trace
+  shows the calls that are still waiting for a result, not every call that was made.
+- Direct recursion shows as one line: "called from `sum` at main.ifx:12:14, repeated 1,999,998
+  times". A longer trace keeps its first 20 and last 10 lines, with "... N more calls ..." in
+  between.
+- An error in `main` itself (or in the test function itself) has no caller and shows no trace.
+- The trace is built only when the error happens, from the frames the interpreter already
+  keeps; a program that does not fail pays nothing for it.
+- `Err` values are not errors of the program (7.2) and carry no trace.
 
 ---
 
@@ -875,6 +922,9 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | a `match` arm that only propagates a failure (`Err(e) -> Err(e)`, `None -> None`) | `?` |
 | constructing or copying a type outside its module with a private constructor | the module's functions |
 | a function that only passes its parameters on to a constructor (`point::new(x, y)`) | a `pub` constructor: `point::Point(x: x, y: y)` (4.6) |
+| `exit(code)`, `process.exit`, a `main` that returns an exit code | `process.setExitCode(code)`; the program runs to its end (4.10) |
+| a shell, `system("cmd args")` | `process.run(command, args)`, without a shell (13.2) |
+| `random.choice`, `random.shuffle`, a random range that includes its end | `random.int(start, end)` (end left out) and a few lines of code |
 | `System`, `system.console()`, `test::system()` | `main` and tests ask for each capability as a parameter: `main(console: Console)` (4.10) |
 | `result::isOk`, `pair::new`, `entry::new` | `r.toOption() != None`, `pair::Pair(first: a, second: b)`, `entry::Entry(key: k, value: v)` |
 | macros, custom operators, FFI | functions, stdlib modules |
@@ -1194,14 +1244,19 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 | `inflexible fmt` | rewrites files in canonical form; `--check` only lists those that are not |
 | `inflexible test` | runs the tests in `tests/` |
 
+Exit codes: 0 success; 1 compile errors, failed tests or files that are not canonical; 2 a
+fatal runtime error, reported on stderr with its stack trace (7.3); 101 a bug of inflexible. A
+program that runs to its end exits with the code it set with `process.setExitCode` (4.10), 0 by
+default.
+
 ### 12.2 Tests
 
 - They live in `tests/`, mirroring the project: the test for `geometry/shape.ifx` is
   `tests/geometry/shapeTest.ifx`.
 - Every `pub fn` in a test file is a test and returns `Result(Unit, String)`. Its parameters
   are the capabilities it uses, with the rules of `main` (4.10): `Console`, `Files`, `Env`,
-  `Clock`, in this order, each at most once, and nothing else. Functions without `pub` are
-  helpers.
+  `Clock`, `Random`, `Process`, in this order, each at most once, and nothing else. Functions
+  without `pub` are helpers.
 - The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. Like every
   stdlib module, `test` needs no import, and only the files inside `tests/` can use it.
 - Tests only see the public API of modules, and rule 4.6 applies: they construct values of
@@ -1209,12 +1264,16 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each
   other. Only the runner can display values of any type, to show "expected" and "actual".
 - The runner gives a test the capabilities it asks for, in their test versions (decisions
-  0017, 0027 and 0029). The `Clock` is the same in every test: `clock.now()` is
+  0017, 0027, 0029 and 0030). The `Clock` is the same in every test: `clock.now()` is
   2000-01-01T00:00:00Z and `clock.zone()` is UTC, so no test depends on when or where it runs.
-  The `Console` has no input (`readLine` gives `None`) and its output is captured and shown only
-  when the test fails. The `Env` has no arguments. In the CLI, `Files` and environment variables
-  are the real ones; in the playground, files are kept in memory and there are no environment
-  variables.
+  The `Console` has no input (`readLine` gives `None`); its output and its error output
+  (`printError`) are captured separately and shown only when the test fails. The `Random` starts
+  from the same fixed seed in every test, so a test sees the same numbers every run. In the
+  `Process`, `setExitCode` does nothing (a test passes or fails by its result) and `run`
+  returns `Err("cannot run git: tests cannot run other programs")`. A test that stops with a
+  fatal error shows the error with its stack trace. The `Env` has no arguments. In the CLI,
+  `Files` and environment variables are the real ones; in the playground, files are kept in
+  memory and there are no environment variables.
 
 ```
 // tests/reportTest.ifx
@@ -1446,8 +1505,9 @@ written in any module.
 |---|---|
 | `toString` | `(w: Weekday) -> String` (the name of the constructor: `Monday`) |
 
-**The capabilities** (decisions 0027 and 0029): `Console`, `Files`, `Env` and `Clock` are prelude
-types (3.1) with no constructors, which `main` and tests ask for as parameters (4.10, 12.2). Their methods need no import and are called on a value
+**The capabilities** (decisions 0027, 0029 and 0030): `Console`, `Files`, `Env`, `Clock`,
+`Random` and `Process` are prelude types (3.1) with no constructors, which `main` and tests ask
+for as parameters (4.10, 12.2). Their methods need no import and are called on a value
 (`console.print(text)`); each table below is the module that holds them, and its name is reserved
 like any stdlib module. They go through the host, which is the real terminal and file system in
 the CLI, and, in the playground, an in-memory one with the browser's clock (below).
@@ -1456,7 +1516,8 @@ the CLI, and, in the playground, an in-memory one with the browser's clock (belo
 
 | Function | Signature |
 |---|---|
-| `print` | `(c: Console, text: String) -> Unit` (always ends with a newline) |
+| `print` | `(c: Console, text: String) -> Unit` (writes to stdout; always ends with a newline) |
+| `printError` | `(c: Console, text: String) -> Unit` (writes to stderr; always ends with a newline) |
 | `readLine` | `(c: Console) -> Option(String)` (`None` at end of input) |
 
 **`files`**: the methods of `Files`.
@@ -1483,9 +1544,50 @@ every test that asks for a `Clock` the same one: 2000-01-01T00:00:00Z in UTC.
 
 There is no `today()`: it is `clock.now().toDate(zone)` (13.1, rule 7).
 
-In the playground the console writes to the output panel and has no input, the clock and zone
-are the browser's, there are no arguments and no environment variables, and files exist only in
-memory for the length of one run.
+**`random`**: the methods of `Random` (decision 0030). In the CLI the numbers come from a
+generator in the interpreter (xoshiro256**) seeded by the operating system at the first use; in
+the playground it is seeded by the browser; in tests the seed is fixed, so a test sees the same
+numbers every run. The numbers are not fit for passwords or keys.
+
+| Function | Signature |
+|---|---|
+| `int` | `(r: Random, start: Int, end: Int) -> Int` (from `start` up to but not including `end`, like `list::range`; every number equally likely; fatal error when `end <= start`, 7.3) |
+| `float` | `(r: Random) -> Float` (at least `0.0` and less than `1.0`) |
+
+There is no `choice` or `shuffle`: they are a few lines on top of `random.int`.
+
+**`process`**: the methods of `Process` (decision 0030).
+
+| Function | Signature |
+|---|---|
+| `setExitCode` | `(p: Process, code: Int) -> Unit` (the code the program exits with when it runs to its end, 4.10; the last one set wins; fatal error outside 0 to 255, 7.3) |
+| `run` | `(p: Process, command: String, args: List(String)) -> Result(ProcessOutput, String)` |
+
+`process.run` starts `command` with `args`, waits for it to end and returns what it wrote. There
+is no shell: the command is looked up on the `PATH`, the arguments reach it exactly as given
+(no quoting, globbing, pipes or redirection), and its standard input is empty. `Err` means the
+program could not be started (`cannot run gti: No such file or directory (os error 2)`); a
+program that ran and failed is an `Ok` with its exit code. In tests it returns
+`Err("cannot run git: tests cannot run other programs")` and in the playground
+`Err("cannot run git: the playground cannot run other programs")`.
+
+```
+match process.run("git", ["status", "--short"]) {
+  Ok(result) -> console.print(result.standardOutput)
+  Err(problem) -> console.printError(problem)
+}
+```
+
+**`processOutput`**: defines `type ProcessOutput { pub ProcessOutput(exitCode: Int,
+standardOutput: String, standardError: String) }`, what `process.run` returns. `exitCode` is the
+program's exit code, or 128 plus the signal number when a signal stopped it (as shells report
+it). Both outputs are text (bytes that are not UTF-8 become U+FFFD). It has no functions.
+
+In the playground the console writes to the output panel (stderr lines styled as errors) and has
+no input, the clock and zone are the browser's, random numbers are seeded by the browser, there
+are no arguments, no environment variables and no other programs, and files exist only in memory
+for the length of one run. A program that sets an exit code other than 0 ends with "exited with
+code N".
 
 **`json`**: defines the type below (decision 0024). Values are built only by this module.
 
@@ -1540,8 +1642,9 @@ other scalar is a string, so `no`, `yes`, `0755`, `1e3` and `~` stay text.
 
 **Data types.** `serialize` and `decode` work on data types: `Bool`, `Int`, `Float`, `String`,
 `List`, `Option`, `Dict` with `String` keys, `Pair`, `Entry`, `Date`, `Time`, `Instant`, `Zone`
-(as text), `Json`, `Resource`, `Order`, `Weekday`, and project types made only of data types.
-Functions, capabilities (`Console`, `Files`, `Env`, `Clock`), `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
+(as text), `Json`, `Resource`, `Order`, `Weekday`, `ProcessOutput`, and project types made only
+of data types. Functions, capabilities (`Console`, `Files`, `Env`, `Clock`, `Random`,
+`Process`), `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
 JSON: a record is an object; a sum case without fields is a string (`"Red"`); a case with fields
 is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` is `null`; dict
 keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and

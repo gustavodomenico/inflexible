@@ -48,6 +48,13 @@
 //!
 //! An early return travels up as [`Ctrl::Return`]: the continuations of the current function
 //! are dropped up to its boundary, which returns the value (lambdas are functions too).
+//!
+//! # Stack traces
+//!
+//! Each function boundary remembers the function that made the call and where (decision 0030).
+//! Nothing else is recorded while the program runs: when a fatal error aborts a run,
+//! [`Interp::abort`] reads the boundaries it drops into the error's [`Trace`], and a native
+//! function that called back adds its own call site as the error passes through it.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -57,7 +64,7 @@ use num_bigint::BigInt;
 use num_traits::Zero;
 
 use crate::RunOptions;
-use crate::fatal::Fatal;
+use crate::fatal::{Code, Fatal};
 use crate::host::Host;
 use crate::ir::{
     self, Binary, BinaryOp, Call, Callee, Expr, FunctionId, Literal, Match, ModuleId, Part,
@@ -90,16 +97,20 @@ enum Step<'p> {
 /// earlier for the same expression wait on the value stack. Kept at 24 bytes.
 enum Kont<'p> {
     // ----- Function boundaries ---------------------------------------------------------------
-    /// A non-tail call in progress: the caller's frame, restored when the callee returns.
+    /// A non-tail call in progress: the caller's frame, restored when the callee returns, and
+    /// the call's span (for stack traces).
     Call {
         base: u32,
         module: ModuleId,
+        code: Code,
+        span: Span,
     },
     /// The start of a run (the entry call or a native callback): when the function returns,
     /// [`Interp::run`] returns too.
     Exit {
         base: u32,
         module: ModuleId,
+        code: Code,
     },
     /// A constant evaluated for the first time (`expr` is its use, an [`Expr::Constant`]):
     /// the caller's frame, and where to store the value.
@@ -107,6 +118,7 @@ enum Kont<'p> {
         expr: &'p Expr,
         base: u32,
         module: ModuleId,
+        code: Code,
     },
     // ----- Expressions -----------------------------------------------------------------------
     /// The line `index` of a block, then the following lines and the result.
@@ -281,6 +293,8 @@ pub(crate) struct Interp<'p, 'h> {
     base: usize,
     /// Module of the running function, for error locations.
     module: ModuleId,
+    /// The running function (or constant), for stack traces.
+    code: Code,
     literals: Vec<Value>,
     handles: Vec<Rc<ir::Function>>,
     function_values: Vec<Option<Value>>,
@@ -359,6 +373,7 @@ impl<'p, 'h> Interp<'p, 'h> {
             konts: Vec::with_capacity(256),
             base: 0,
             module: program.entry,
+            code: Code::HOST,
             literals,
             handles,
             function_values: vec![None; program.functions.len()],
@@ -404,7 +419,7 @@ impl<'p, 'h> Interp<'p, 'h> {
         }
         let base = self.stack.len();
         self.stack.extend(args);
-        self.start(base, def, None).map_err(|fatal| *fatal)
+        self.start(base, function, None).map_err(|fatal| *fatal)
     }
 
     // ----- Errors ---------------------------------------------------------------------------
@@ -425,28 +440,31 @@ impl<'p, 'h> Interp<'p, 'h> {
 
     // ----- The machine ----------------------------------------------------------------------
 
-    /// Runs `def`, whose arguments are at `stack[base..]`, in a nested run of the machine: the
-    /// entry call and native callbacks. The caller has checked the depth.
+    /// Runs the function `id`, whose arguments are at `stack[base..]`, in a nested run of the
+    /// machine: the entry call and native callbacks. The caller has checked the depth.
     fn start(
         &mut self,
         base: usize,
-        def: &'p ir::FunctionDef,
+        id: FunctionId,
         captured: Option<Rc<[Value]>>,
     ) -> Result<Value, Box<Fatal>> {
+        let program = self.program;
+        let def = &program.functions[id as usize];
         // A body such as `x * 2` needs no machine.
         if is_quick_body(&def.body) {
             return self
-                .quick_call(def, captured, base)
+                .quick_call(id, captured, base, None)
                 .map_err(|ctrl| match ctrl {
                     Ctrl::Fatal(fatal) => fatal,
                     Ctrl::Return(_) => unreachable!("quick_call returns early returns"),
                 });
         }
-        let (caller_base, caller_module) = (self.base as u32, self.module);
-        self.enter(def, captured, base);
+        let (caller_base, caller_module, caller_code) = (self.base as u32, self.module, self.code);
+        self.enter(id, captured, base);
         self.konts.push(Kont::Exit {
             base: caller_base,
             module: caller_module,
+            code: caller_code,
         });
         self.depth += 1;
         self.run(Step::Eval(&def.body))
@@ -487,12 +505,13 @@ impl<'p, 'h> Interp<'p, 'h> {
         )))
     }
 
-    /// Leaves the current frame for the caller's: `base` and `module` come from the boundary
-    /// just popped.
-    fn leave(&mut self, base: u32, module: ModuleId) {
+    /// Leaves the current frame for the caller's: `base`, `module` and `code` come from the
+    /// boundary just popped.
+    fn leave(&mut self, base: u32, module: ModuleId, code: Code) {
         self.stack.truncate(self.base);
         self.base = base as usize;
         self.module = module;
+        self.code = code;
         self.depth -= 1;
     }
 
@@ -504,9 +523,14 @@ impl<'p, 'h> Interp<'p, 'h> {
         loop {
             match self.konts.last() {
                 Some(Kont::Call { .. } | Kont::Exit { .. }) => return Ok(Step::Value(value)),
-                Some(&Kont::Constant { expr, base, module }) => {
+                Some(&Kont::Constant {
+                    expr,
+                    base,
+                    module,
+                    code,
+                }) => {
                     self.konts.pop();
-                    self.leave(base, module);
+                    self.leave(base, module, code);
                     let span = match expr {
                         Expr::Constant(_, span) => *span,
                         _ => Span::empty(0),
@@ -522,17 +546,37 @@ impl<'p, 'h> Interp<'p, 'h> {
         }
     }
 
-    /// Drops the continuations of the current run after a fatal error, up to its exit.
+    /// Drops the continuations of the current run after a fatal error, up to its exit. The
+    /// function boundaries dropped are the calls that led to the error: they go into its stack
+    /// trace, which costs nothing until an error happens (decision 0030).
     #[cold]
     #[inline(never)]
-    fn abort(&mut self, fatal: Box<Fatal>) -> Box<Fatal> {
+    fn abort(&mut self, mut fatal: Box<Fatal>) -> Box<Fatal> {
+        fatal.trace.start(self.code);
         while let Some(kont) = self.konts.pop() {
             match kont {
-                Kont::Call { base, module } | Kont::Constant { base, module, .. } => {
-                    self.leave(base, module);
+                Kont::Call {
+                    base,
+                    module,
+                    code,
+                    span,
+                } => {
+                    fatal.trace.push(code, module, span);
+                    self.leave(base, module, code);
                 }
-                Kont::Exit { base, module } => {
-                    self.leave(base, module);
+                Kont::Constant {
+                    expr,
+                    base,
+                    module,
+                    code,
+                } => {
+                    if let Expr::Constant(_, span) = expr {
+                        fatal.trace.push(code, module, *span);
+                    }
+                    self.leave(base, module, code);
+                }
+                Kont::Exit { base, module, code } => {
+                    self.leave(base, module, code);
                     break;
                 }
                 _ => {}
@@ -544,8 +588,11 @@ impl<'p, 'h> Interp<'p, 'h> {
     /// Hands `value` to the innermost continuation.
     fn resume(&mut self, value: Value) -> R<Step<'p>> {
         let mut kont = self.konts.pop();
-        while let Some(Kont::Call { base, module }) = kont {
-            self.leave(base, module);
+        while let Some(Kont::Call {
+            base, module, code, ..
+        }) = kont
+        {
+            self.leave(base, module, code);
             kont = self.konts.pop();
         }
         let Some(kont) = kont else {
@@ -553,12 +600,17 @@ impl<'p, 'h> Interp<'p, 'h> {
         };
         match kont {
             Kont::Call { .. } => unreachable!("calls were left above"),
-            Kont::Exit { base, module } => {
-                self.leave(base, module);
+            Kont::Exit { base, module, code } => {
+                self.leave(base, module, code);
                 Ok(Step::Done(value))
             }
-            Kont::Constant { expr, base, module } => {
-                self.leave(base, module);
+            Kont::Constant {
+                expr,
+                base,
+                module,
+                code,
+            } => {
+                self.leave(base, module, code);
                 if let Expr::Constant(id, _) = expr {
                     self.constants[*id as usize] = ConstState::Done(value.clone());
                 }
@@ -811,12 +863,14 @@ impl<'p, 'h> Interp<'p, 'h> {
             expr,
             base: self.base as u32,
             module: self.module,
+            code: self.code,
         });
         self.depth += 1;
         let base = self.stack.len();
         self.stack.resize(base + def.frame_size as usize, EMPTY);
         self.base = base;
         self.module = def.module;
+        self.code = Code::constant(id);
         Ok(Step::Eval(&def.body))
     }
 
@@ -1264,7 +1318,7 @@ impl<'p, 'h> Interp<'p, 'h> {
                     };
                     return self.fail(fatal, call.span);
                 }
-                self.call_function(def, captured, at, call.span)
+                self.call_function(function, captured, at, call.span)
             }
         }
     }
@@ -1295,8 +1349,20 @@ impl<'p, 'h> Interp<'p, 'h> {
         }
         match (native.function)(self, args) {
             Ok(value) => Ok(Step::Value(value)),
-            Err(fatal) => self.fail(fatal, call.span),
+            Err(fatal) => Err(self.native_failed(fatal, call.span)),
         }
+    }
+
+    /// A native function called at `span` failed. When the error comes from a function of the
+    /// program it called back, the interpreter has started its trace, and this call is the
+    /// next caller outwards; otherwise the native function itself failed here.
+    #[cold]
+    #[inline(never)]
+    fn native_failed(&self, mut fatal: Fatal, span: Span) -> Ctrl {
+        if fatal.trace.started() {
+            fatal.trace.push(self.code, self.module, span);
+        }
+        self.located(fatal, span)
     }
 
     /// `json::decode(j)` and `resource::decode(r)`: reads the document as the type the checker
@@ -1312,15 +1378,16 @@ impl<'p, 'h> Interp<'p, 'h> {
         let [doc] = <[Value; 1]>::try_from(args).unwrap_or_else(|_| [Value::unit()]);
         match stdlib::decode::decode(self, decoder, &doc) {
             Ok(value) => Ok(Step::Value(value)),
-            Err(fatal) => self.fail(fatal, call.span),
+            Err(fatal) => Err(self.native_failed(fatal, call.span)),
         }
     }
 
-    /// Calls `def`, whose arguments are at `stack[at..]`. In tail position the callee takes
-    /// over the current frame; otherwise the caller's frame is pushed as a [`Kont::Call`].
+    /// Calls the function `id`, whose arguments are at `stack[at..]`. In tail position the
+    /// callee takes over the current frame; otherwise the caller's frame is pushed as a
+    /// [`Kont::Call`].
     fn call_function(
         &mut self,
-        def: &'p ir::FunctionDef,
+        id: FunctionId,
         captured: Option<Rc<[Value]>>,
         at: usize,
         span: Span,
@@ -1337,17 +1404,22 @@ impl<'p, 'h> Interp<'p, 'h> {
                 self.konts.push(Kont::Call {
                     base: self.base as u32,
                     module: self.module,
+                    code: self.code,
+                    span,
                 });
                 self.depth += 1;
                 at
             }
         };
-        self.enter(def, captured, base);
-        Ok(Step::Eval(&def.body))
+        let body = self.enter(id, captured, base);
+        Ok(Step::Eval(body))
     }
 
-    /// Sets up the frame of `def` at `base`, where its arguments already are.
-    fn enter(&mut self, def: &ir::FunctionDef, captured: Option<Rc<[Value]>>, base: usize) {
+    /// Sets up the frame of the function `id` at `base`, where its arguments already are, and
+    /// returns its body.
+    fn enter(&mut self, id: FunctionId, captured: Option<Rc<[Value]>>, base: usize) -> &'p Expr {
+        let program = self.program;
+        let def = &program.functions[id as usize];
         self.stack.resize(base + def.frame_size as usize, EMPTY);
         if let Some(values) = captured {
             for (slot, value) in def.capture_slots.iter().zip(values.iter()) {
@@ -1356,6 +1428,8 @@ impl<'p, 'h> Interp<'p, 'h> {
         }
         self.base = base;
         self.module = def.module;
+        self.code = Code::function(id);
+        &def.body
     }
 
     /// What `receiver.name(...)` calls (decision 0015): a function stored in the receiver's
@@ -1746,7 +1820,7 @@ impl<'p, 'h> Interp<'p, 'h> {
                 let args = self.stack.split_off(at);
                 match (native.function)(self, args) {
                     Ok(value) => Ok(Callback::Done(value)),
-                    Err(fatal) => self.fail(fatal, call.span),
+                    Err(fatal) => Err(self.native_failed(fatal, call.span)),
                 }
             }
             Some(Target::Function(id, captured)) => {
@@ -1757,31 +1831,42 @@ impl<'p, 'h> Interp<'p, 'h> {
                     return self.fail(fatal, call.span);
                 }
                 if is_quick_body(&def.body) {
-                    return self.quick_call(def, captured, at).map(Callback::Done);
+                    return self
+                        .quick_call(id, captured, at, Some(call.span))
+                        .map(Callback::Done);
                 }
-                self.call_function(def, captured, at, call.span)
+                self.call_function(id, captured, at, call.span)
                     .map(Callback::Called)
             }
         }
     }
 
-    /// Runs `def`, whose arguments are at `stack[at..]` and whose body is
-    /// [quick](is_quick_body), on the spot: it calls nothing.
+    /// Runs the function `id`, whose arguments are at `stack[at..]` and whose body is
+    /// [quick](is_quick_body), on the spot: it calls nothing. `site` is where it was called,
+    /// when a call of the program called it (not a native function), for the stack trace.
     fn quick_call(
         &mut self,
-        def: &'p ir::FunctionDef,
+        id: FunctionId,
         captured: Option<Rc<[Value]>>,
         at: usize,
+        site: Option<Span>,
     ) -> R<Value> {
-        let (caller_base, caller_module) = (self.base, self.module);
-        self.enter(def, captured, at);
-        let result = self.quick(&def.body);
+        let (caller_base, caller_module, caller_code) = (self.base, self.module, self.code);
+        let body = self.enter(id, captured, at);
+        let result = self.quick(body);
         self.stack.truncate(at);
         self.base = caller_base;
         self.module = caller_module;
+        self.code = caller_code;
         match result {
             Ok(Some(value)) | Err(Ctrl::Return(value)) => Ok(value),
-            Err(fatal) => Err(fatal),
+            Err(Ctrl::Fatal(mut fatal)) => {
+                fatal.trace.start(Code::function(id));
+                if let Some(span) = site {
+                    fatal.trace.push(caller_code, caller_module, span);
+                }
+                Err(Ctrl::Fatal(fatal))
+            }
             Ok(None) => unreachable!("the body is quick"),
         }
     }
@@ -1811,7 +1896,7 @@ impl<'p, 'h> Interp<'p, 'h> {
                 let base = self.stack.len();
                 self.stack.extend(args);
                 self.callbacks += 1;
-                let result = self.start(base, def, captured);
+                let result = self.start(base, id, captured);
                 self.callbacks -= 1;
                 result.map_err(|fatal| *fatal)
             }

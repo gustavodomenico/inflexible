@@ -126,13 +126,19 @@ const STDLIB: Record<string, StdlibModule> = {
   },
   zone: { functions: ["fromString"], methods: [], constants: ["utc"] },
   weekday: { functions: [], methods: ["toString"] },
-  // The capabilities (decisions 0027 and 0029): methods of `Console`, `Files`, `Env` and
-  // `Clock`, which are prelude types. `main` asks for the ones it uses as parameters, in that
-  // order: `pub fn main(console: Console, clock: Clock) -> Unit`; there is no free function.
-  console: { functions: [], methods: ["print", "readLine"] },
+  // The capabilities (decisions 0027, 0029 and 0030): methods of `Console`, `Files`, `Env`,
+  // `Clock`, `Random` and `Process`, which are prelude types. `main` asks for the ones it uses as
+  // parameters, in that order: `pub fn main(console: Console, clock: Clock) -> Unit`; there is no
+  // free function.
+  console: { functions: [], methods: ["print", "printError", "readLine"] },
   files: { functions: [], methods: ["read", "write"] },
   env: { functions: [], methods: ["args", "variable"] },
   clock: { functions: [], methods: ["now", "zone"] },
+  random: { functions: [], methods: ["int", "float"] },
+  process: { functions: [], methods: ["setExitCode", "run"] },
+  // `ProcessOutput` (what `process.run` returns) has a `pub` constructor:
+  // `processOutput::ProcessOutput(exitCode: 0, standardOutput: "", standardError: "")`.
+  processOutput: { functions: [], methods: [] },
   json: {
     functions: ["parse", "serialize", "decode"],
     methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
@@ -168,6 +174,8 @@ const PRELUDE = [
   "Files",
   "Env",
   "Clock",
+  "Random",
+  "Process",
 ];
 const PRELUDE_CONSTRUCTORS = ["True", "False", "Some", "None", "Ok", "Err", "Unit"];
 

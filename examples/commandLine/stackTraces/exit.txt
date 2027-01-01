@@ -1,0 +1,5 @@
+fatal error: division by zero at main.ifx:14:3
+in `perPerson` at main.ifx:14:3
+called from `describe` at main.ifx:9:20
+called from a lambda in `main` at main.ifx:4:39
+called from `main` at main.ifx:4:3

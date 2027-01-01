@@ -39,17 +39,21 @@
 //!
 //! [`test_run::run_tests_json`] runs the tests of a project and reports each case (decision 0025).
 //!
-//! [`run_json`] loads and runs a project and returns:
+//! [`run_json`] loads and runs a project, with a seed for its random numbers, and returns:
 //!
 //! ```ts
 //! type RunResult =
-//!   | { status: "ok"; output: string }
+//!   | { status: "ok"; output: OutputLine[]; exitCode: number }
 //!   | { status: "compileError"; diagnostics: (WasmDiagnostic & { file: string })[] }
-//!   | { status: "fatalError"; output: string; message: string; internal: boolean;
-//!       location: WasmLocation | null };
+//!   | { status: "fatalError"; output: OutputLine[]; message: string; internal: boolean;
+//!       location: WasmLocation | null; trace: TraceLine[] };
+//! interface OutputLine { text: string; error: boolean }  // error: printed with printError
 //! interface WasmLocation {
 //!   file: string; startLine: number; startColumn: number; endLine: number; endColumn: number;
 //! }
+//! // A line of a stack trace: `text`, then " at " and the location when there is one, then
+//! // `after` (", repeated 12 times", or empty).
+//! interface TraceLine { text: string; location: WasmLocation | null; after: string }
 //! ```
 //!
 //! Lines and columns are 1-based. Columns count UTF-16 code units, which is what Monaco expects,
@@ -60,7 +64,8 @@ pub mod test_run;
 use std::collections::BTreeMap;
 
 use inflexible_eval::{
-    BufferedHost, Fatal, FileErrors, Host, Program, RunOptions, SourceProvider, Timestamp,
+    BufferedHost, Fatal, FileErrors, Generator, Host, ProcessOutput, Program, RunOptions,
+    SourceProvider, Timestamp,
 };
 use inflexible_syntax::{Diagnostic, FILE_EXTENSION, Label, SourceFile, Span, ast, parse_file};
 use serde::{Deserialize, Serialize};
@@ -137,21 +142,50 @@ pub struct FileCheck {
 
 /// The result of running a project.
 #[derive(Debug, Serialize)]
-#[serde(tag = "status", rename_all = "camelCase")]
+#[serde(
+    tag = "status",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
 pub enum RunResult {
-    /// `main` finished; `output` is everything it printed.
-    Ok { output: String },
+    /// `main` finished; `output` is everything it printed, and `exit_code` the last code it
+    /// set with `process.setExitCode` (0 if none).
+    Ok {
+        output: Vec<OutputLine>,
+        exit_code: u8,
+    },
     /// The project does not compile.
     CompileError { diagnostics: Vec<FileDiagnostic> },
     /// The program aborted. `output` is what it printed before that.
     FatalError {
-        output: String,
+        output: Vec<OutputLine>,
         message: String,
         /// Whether the compiler is meant to prevent this error (a bug in inflexible if it
         /// happens).
         internal: bool,
         location: Option<WasmLocation>,
+        /// The calls that led to the error, innermost first (decision 0030); empty when it
+        /// happened in `main` itself.
+        trace: Vec<WasmTraceLine>,
     },
+}
+
+/// A line the program printed, in the order printed: `error` when it went to standard error
+/// (`console.printError`), which the playground shows in another style.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct OutputLine {
+    pub text: String,
+    pub error: bool,
+}
+
+/// A line of a stack trace: `text`, then " at " and the location when there is one, then
+/// `after` (", repeated 12 times", or empty).
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WasmTraceLine {
+    pub text: String,
+    pub location: Option<WasmLocation>,
+    pub after: String,
 }
 
 /// A compile error and the file it belongs to.
@@ -262,16 +296,46 @@ impl SourceProvider for MemorySources {
     }
 }
 
-/// The host of a playground run: a [`BufferedHost`] (output in memory; no input, files,
-/// arguments or environment variables) whose clock and zone are the browser's (decision 0017).
-#[derive(Default)]
+/// The host of a playground run: a [`BufferedHost`] (no input, arguments or environment
+/// variables, files in memory) whose clock and zone are the browser's (decision 0017), whose
+/// random numbers come from a seed the browser sends with the run, and which cannot run other
+/// programs (decision 0030). What the program prints goes to `lines`, standard output and
+/// standard error together, in order.
 struct PlaygroundHost {
     buffer: BufferedHost,
+    lines: Vec<OutputLine>,
+}
+
+impl PlaygroundHost {
+    fn new(seed: u64) -> Self {
+        Self {
+            buffer: BufferedHost {
+                random: Generator::from_seed(seed),
+                ..BufferedHost::default()
+            },
+            lines: Vec::new(),
+        }
+    }
+}
+
+/// Why the playground cannot run another program.
+fn no_processes_in_the_playground(command: &str) -> String {
+    format!("cannot run {command}: the playground cannot run other programs")
 }
 
 impl Host for PlaygroundHost {
     fn print(&mut self, text: &str) {
-        self.buffer.print(text);
+        self.lines.push(OutputLine {
+            text: text.to_string(),
+            error: false,
+        });
+    }
+
+    fn print_error(&mut self, text: &str) {
+        self.lines.push(OutputLine {
+            text: text.to_string(),
+            error: true,
+        });
     }
 
     fn read_line(&mut self) -> Option<String> {
@@ -300,6 +364,18 @@ impl Host for PlaygroundHost {
 
     fn zone(&self) -> String {
         browser::zone()
+    }
+
+    fn random(&mut self) -> &mut Generator {
+        self.buffer.random()
+    }
+
+    fn set_exit_code(&mut self, code: u8) {
+        self.buffer.set_exit_code(code);
+    }
+
+    fn run_process(&mut self, command: &str, _args: &[String]) -> Result<ProcessOutput, String> {
+        Err(no_processes_in_the_playground(command))
     }
 }
 
@@ -363,10 +439,11 @@ mod browser {
 
 /// Loads the project made of `files` and runs `main` of `entry` (a root-relative path such as
 /// `main.ifx`). The program has no input, no files, no arguments and no environment variables;
-/// the clock is the browser's. The limits are the defaults, the same as in the CLI: the
-/// interpreter keeps its frames on the heap, so deep recursion does not depend on the
-/// browser's small stack (decision 0019).
-pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
+/// the clock is the browser's, and `seed` starts its random numbers (the browser draws one for
+/// each run). The limits are the defaults, the same as in the CLI: the interpreter keeps its
+/// frames on the heap, so deep recursion does not depend on the browser's small stack
+/// (decision 0019).
+pub fn run(files: Vec<ProjectFile>, entry: &str, seed: u64) -> RunResult {
     let sources = MemorySources(
         files
             .into_iter()
@@ -377,26 +454,28 @@ pub fn run(files: Vec<ProjectFile>, entry: &str) -> RunResult {
         Ok(program) => program,
         Err(errors) => return compile_error(entry, &errors),
     };
-    let mut host = PlaygroundHost::default();
+    let mut host = PlaygroundHost::new(seed);
     let options = RunOptions::default();
     match inflexible_eval::run_main(&program, &mut host, &options) {
         Ok(()) => RunResult::Ok {
-            output: host.buffer.output,
+            output: host.lines,
+            exit_code: host.buffer.exit_code,
         },
-        Err(fatal) => fatal_error(&program, host.buffer.output, fatal),
+        Err(fatal) => fatal_error(&program, host.lines, fatal),
     }
 }
 
 /// [`run`] with the files given as JSON (`[{"name": "main.ifx", "source": "..."}]`), and the
 /// result serialized as JSON.
-pub fn run_json(files_json: &str, entry: &str) -> String {
+pub fn run_json(files_json: &str, entry: &str, seed: u64) -> String {
     let result = match serde_json::from_str::<Vec<ProjectFile>>(files_json) {
-        Ok(files) => run(files, entry),
+        Ok(files) => run(files, entry, seed),
         Err(error) => RunResult::FatalError {
-            output: String::new(),
+            output: Vec::new(),
             message: invalid_request(&error),
             internal: false,
             location: None,
+            trace: Vec::new(),
         },
     };
     serde_json::to_string(&result).expect("run results always serialize")
@@ -458,25 +537,47 @@ fn compile_diagnostics(entry: &str, errors: &[FileErrors]) -> Vec<FileDiagnostic
     diagnostics
 }
 
-fn fatal_error(program: &Program, output: String, fatal: Fatal) -> RunResult {
-    let location = fatal.location.as_ref().and_then(|(module, span)| {
-        let source = program.source(module)?;
-        let start = position(source.text(), span.start);
-        let end = position(source.text(), span.end);
-        Some(WasmLocation {
-            file: source.name().to_string(),
-            start_line: start.line,
-            start_column: start.column,
-            end_line: end.line,
-            end_column: end.column,
+fn fatal_error(program: &Program, output: Vec<OutputLine>, fatal: Fatal) -> RunResult {
+    let location = fatal
+        .location
+        .as_ref()
+        .and_then(|(module, span)| wasm_location(program, module, *span));
+    let trace = fatal
+        .trace_lines(program)
+        .into_iter()
+        .map(|line| {
+            let after = line.describe(None)[line.text.len()..].to_string();
+            WasmTraceLine {
+                location: line
+                    .location
+                    .as_ref()
+                    .and_then(|(module, span)| wasm_location(program, module, *span)),
+                text: line.text,
+                after,
+            }
         })
-    });
+        .collect();
     RunResult::FatalError {
         output,
         message: fatal.message,
         internal: fatal.internal,
         location,
+        trace,
     }
+}
+
+/// `span` of the module `module` in editor coordinates.
+fn wasm_location(program: &Program, module: &str, span: Span) -> Option<WasmLocation> {
+    let source = program.source(module)?;
+    let start = position(source.text(), span.start);
+    let end = position(source.text(), span.end);
+    Some(WasmLocation {
+        file: source.name().to_string(),
+        start_line: start.line,
+        start_column: start.column,
+        end_line: end.line,
+        end_column: end.column,
+    })
 }
 
 /// The canonical text of `source` (SPEC 8), or the errors that prevent formatting it.
@@ -593,19 +694,26 @@ pub fn check_project_export(files_json: &str) -> String {
 }
 
 /// Loads the project made of `filesJson` (`[{"name": "main.ifx", "source": "..."}]`, names
-/// relative to the project root) and runs `main` of `entry`. Returns a JSON-encoded `RunResult`:
+/// relative to the project root) and runs `main` of `entry`; `seed` (a whole number from 0 to
+/// 2^53 - 1, drawn by the browser) starts the program's random numbers. Returns a JSON-encoded
+/// `RunResult`:
 ///
 /// ```ts
 /// type RunResult =
-///   | { status: "ok"; output: string }
+///   | { status: "ok"; output: OutputLine[]; exitCode: number }
 ///   | { status: "compileError"; diagnostics: (WasmDiagnostic & { file: string })[] }
-///   | { status: "fatalError"; output: string; message: string; internal: boolean;
-///       location: { file: string; startLine: number; startColumn: number;
-///                   endLine: number; endColumn: number } | null };
+///   | { status: "fatalError"; output: OutputLine[]; message: string; internal: boolean;
+///       location: WasmLocation | null; trace: TraceLine[] };
+/// interface OutputLine { text: string; error: boolean }
+/// interface WasmLocation { file: string; startLine: number; startColumn: number;
+///                          endLine: number; endColumn: number }
+/// interface TraceLine { text: string; location: WasmLocation | null; after: string }
 /// ```
 #[wasm_bindgen(js_name = run)]
-pub fn run_export(files_json: &str, entry: &str) -> String {
-    run_json(files_json, entry)
+pub fn run_export(files_json: &str, entry: &str, seed: f64) -> String {
+    // A float that is not a whole number in range cannot come from the playground; `as`
+    // saturates it (and reads NaN as 0), so any value still gives a seed.
+    run_json(files_json, entry, seed as u64)
 }
 
 /// Loads the project made of `filesJson` and runs every test of the test file `entry` (SPEC

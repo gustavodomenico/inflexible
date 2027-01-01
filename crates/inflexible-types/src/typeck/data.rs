@@ -72,7 +72,7 @@ fn has_no_data_form(name: &str) -> Option<&'static str> {
         }
         "Unit" => Some("`Unit` holds no data"),
         "Result" => Some("a `Result` is a way to report failure, not data"),
-        "Console" | "Files" | "Env" | "Clock" => Some(
+        _ if crate::stdlib::CAPABILITIES.contains(&name) => Some(
             "a capability is a permission to reach the world, not data: it cannot be written or read",
         ),
         _ => None,

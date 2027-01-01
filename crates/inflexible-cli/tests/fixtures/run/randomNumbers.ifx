@@ -1,0 +1,9 @@
+// Twenty rolls of a die, seeded by the operating system.
+pub fn main(console: Console, random: Random) -> Unit {
+  list::range(0, 20).each(fn(_) { console.print(random.int(1, 7).toString()) })
+  let x = random.float()
+  match x >= 0.0 and x < 1.0 {
+    True -> console.print("float in range")
+    False -> console.print("float out of range: {x}")
+  }
+}

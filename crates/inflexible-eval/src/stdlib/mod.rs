@@ -39,6 +39,9 @@ pub mod list;
 pub mod option;
 pub mod order;
 pub mod pair;
+pub mod process;
+pub mod process_output;
+pub mod random;
 pub mod resource;
 pub mod result;
 pub mod set;
@@ -69,6 +72,9 @@ pub static MODULES: &[&NativeModule] = &[
     &option::MODULE,
     &order::MODULE,
     &pair::MODULE,
+    &process::MODULE,
+    &process_output::MODULE,
+    &random::MODULE,
     &resource::MODULE,
     &result::MODULE,
     &set::MODULE,

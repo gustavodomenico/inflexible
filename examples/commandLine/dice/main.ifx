@@ -1,0 +1,29 @@
+pub fn main(console: Console, random: Random) -> Unit {
+  // The end of the range is left out, as in list::range: a die gives 1 to 6.
+  let rolls = list::range(0, 10).map(fn(_) { random.int(1, 7) })
+  let total = rolls.fold(0, fn(sum, roll) { sum + roll })
+  console.print("ten rolls: {rolls.map(int::toString).join(", ")} (total {total})")
+  let deck = ["ace", "two", "three", "four", "five", "six"]
+  console.print("shuffled: {shuffle(random, deck, []).join(", ")}")
+  // random.float() is at least 0.0 and less than 1.0.
+  console.print(coin(random.float()))
+}
+
+fn coin(chance: Float) -> String {
+  match chance < 0.5 {
+    True -> "heads"
+    False -> "tails"
+  }
+}
+
+// Takes a random card out of the deck and puts it on the pile, until the deck is empty.
+fn shuffle(random: Random, deck: List(String), pile: List(String)) -> List(String) {
+  match deck.isEmpty() {
+    True -> pile
+    False -> {
+      let index = random.int(0, deck.length())
+      let rest = deck.slice(0, index).append(deck.slice(index + 1, deck.length()))
+      shuffle(random, rest, deck.slice(index, index + 1).append(pile))
+    }
+  }
+}

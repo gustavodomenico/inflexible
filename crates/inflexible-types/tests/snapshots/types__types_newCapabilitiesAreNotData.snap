@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: newCapabilitiesAreNotData
+---
+main.ifx:2:16: unknown constructor `Process`
+   |   let forged = Process()
+   |                ^^^^^^^ not defined
+   = help: `Process` is a capability, and no program can build one: `main` and tests ask for it as a parameter, and the host gives it (SPEC 4.10)
+main.ifx:3:17: `json::serialize` works on data, but `Random` is not data
+   |   console.print(json::serialize(random))
+   |                 ^^^^^^^^^^^^^^^ not a data type
+   = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
+main.ifx:4:19: `Process` has no `toString`, so it cannot be interpolated
+   |   console.print("{process}")
+   |                   ^^^^^^^ `Process`
+   = help: a capability is a permission to reach the world, not data: it has no text

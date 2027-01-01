@@ -1,0 +1,149 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: commandLine/errorsAndExitCodes/main.ifx
+---
+pub fn main(console: Console, env: Env, process: Process) -> Unit @2:1-15:2
+  doc "Checks ages given on the command line: inflexible run main.ifx 42 seven 120"
+  block @2:67-15:2
+    let inputs @3:3-3:36
+      call @3:16-3:36
+        name inputsOf @3:16-3:24
+        call @3:25-3:35
+          field .args @3:25-3:33
+            name env @3:25-3:28
+    call @4:3-4:50
+      field .each @4:3-4:14
+        name inputs @4:3-4:9
+      lambda(text) @4:15-4:49
+        block @4:24-4:49
+          call @4:26-4:47
+            name report @4:26-4:32
+            name console @4:33-4:40
+            name text @4:42-4:46
+    let wrong @5:3-5:69
+      call @5:15-5:69
+        field .length @5:15-5:67
+          call @5:15-5:60
+            field .filter @5:15-5:28
+              name inputs @5:15-5:21
+            lambda(text) @5:29-5:59
+              block @5:38-5:59
+                not @5:40-5:57
+                  call @5:44-5:57
+                    name isValid @5:44-5:51
+                    name text @5:52-5:56
+    match @6:3-14:4
+      binary == @6:9-6:19
+        name wrong @6:9-6:14
+        int 0 @6:18-6:19
+      arm True -> @7:5-7:66
+        call @7:13-7:66
+          field .print @7:13-7:26
+            name console @7:13-7:20
+          string @7:27-7:65
+            text "all "
+            call @7:33-7:48
+              field .length @7:33-7:46
+                name inputs @7:33-7:39
+            text " ages are valid"
+      arm False -> @8:5-13:6
+        block @8:14-13:6
+          let summary @9:7-9:70
+            string @9:21-9:70
+              name wrong @9:23-9:28
+              text " of "
+              call @9:34-9:49
+                field .length @9:34-9:47
+                  name inputs @9:34-9:40
+              text " ages are not valid"
+          call @10:7-10:34
+            field .printError @10:7-10:25
+              name console @10:7-10:14
+            name summary @10:26-10:33
+          call @12:7-12:29
+            field .setExitCode @12:7-12:26
+              name process @12:7-12:14
+            int 1 @12:27-12:28
+fn inputsOf(args: List(String)) -> List(String) @18:1-23:2
+  doc "With no arguments, as in the playground, it checks a sample."
+  block @18:49-23:2
+    match @19:3-22:4
+      call @19:9-19:23
+        field .isEmpty @19:9-19:21
+          name args @19:9-19:13
+      arm True -> @20:5-20:46
+        list @20:13-20:46
+          string @20:14-20:18
+            text "42"
+          string @20:20-20:27
+            text "seven"
+          string @20:29-20:32
+            text "7"
+          string @20:34-20:38
+            text "-3"
+          string @20:40-20:45
+            text "120"
+      arm False -> @21:5-21:18
+        name args @21:14-21:18
+fn report(console: Console, text: String) -> Unit @26:1-31:2
+  doc "A valid age goes to stdout, a problem to stderr."
+  block @26:51-31:2
+    match @27:3-30:4
+      call @27:9-27:18
+        name age @27:9-27:12
+        name text @27:13-27:17
+      arm Ok(years) -> @28:5-28:56
+        call @28:18-28:56
+          field .print @28:18-28:31
+            name console @28:18-28:25
+          string @28:32-28:55
+            name text @28:34-28:38
+            text ": "
+            name years @28:42-28:47
+            text " years"
+      arm Err(problem) -> @29:5-29:60
+        call @29:21-29:60
+          field .printError @29:21-29:39
+            name console @29:21-29:28
+          string @29:40-29:59
+            name text @29:42-29:46
+            text ": "
+            name problem @29:50-29:57
+fn isValid(text: String) -> Bool @33:1-38:2
+  block @33:34-38:2
+    match @34:3-37:4
+      call @34:9-34:18
+        name age @34:9-34:12
+        name text @34:13-34:17
+      arm Ok(_) -> @35:5-35:18
+        constructor True @35:14-35:18
+      arm Err(_) -> @36:5-36:20
+        constructor False @36:15-36:20
+fn age(text: String) -> Result(Int, String) @40:1-46:2
+  block @40:45-46:2
+    let years @41:3-41:69
+      try ? @41:15-41:69
+        call @41:15-41:68
+          field .mapError @41:15-41:36
+            call @41:15-41:27
+              field .toInt @41:15-41:25
+                name text @41:15-41:19
+          lambda(_) @41:37-41:67
+            block @41:43-41:67
+              string @41:45-41:65
+                text "not a whole number"
+    match @42:3-45:4
+      binary or @42:9-42:33
+        binary < @42:9-42:18
+          name years @42:9-42:14
+          int 0 @42:17-42:18
+        binary > @42:22-42:33
+          name years @42:22-42:27
+          int 150 @42:30-42:33
+      arm True -> @43:5-43:45
+        constructor Err @43:13-43:45
+          string @43:17-43:44
+            text "must be between 0 and 150"
+      arm False -> @44:5-44:23
+        constructor Ok @44:14-44:23
+          name years @44:17-44:22

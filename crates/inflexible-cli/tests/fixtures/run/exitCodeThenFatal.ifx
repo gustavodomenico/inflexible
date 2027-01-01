@@ -1,0 +1,6 @@
+// The program sets a code but does not run to its end: a fatal error exits with 2.
+pub fn main(console: Console, process: Process) -> Unit {
+  process.setExitCode(3)
+  let zero = 0
+  console.print((1 / zero).toString())
+}

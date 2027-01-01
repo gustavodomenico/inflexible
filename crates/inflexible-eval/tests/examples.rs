@@ -3,12 +3,19 @@
 //! The examples are data: `examples/index.json` lists them, each one is a project folder
 //! `examples/<category>/<example>/` with `main.ifx`, its expected stdout in `output.txt` and
 //! optionally a `tests/` folder. Adding an example needs no change here.
+//!
+//! Two more files describe a run that does more than print (decision 0030): `errors.txt` is
+//! what the program writes to stderr with `console.printError`, and `exit.txt` says how it
+//! ends when that is not "ran to its end with code 0": `exited with code N`, or the fatal
+//! error and its stack trace as the playground shows them. A missing file means nothing on
+//! stderr and a normal end. The host is the in-memory one of the tests, so the clock and the
+//! random numbers are fixed and the output is always the same.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use inflexible_eval::{
-    BufferedHost, Program, RunOptions, SourceProvider, Value, call_function, capabilities,
+    BufferedHost, Fatal, Program, RunOptions, SourceProvider, Value, call_function, capabilities,
     entry_module, load, public_functions, run_main,
 };
 
@@ -90,6 +97,35 @@ fn ifx_files(root: &Path, folder: &Path, found: &mut Vec<String>) {
     }
 }
 
+/// A fatal error as the playground shows it: the message and where, then the stack trace with
+/// each location as `file:line:column`.
+fn fatal_text(program: &Program, fatal: &Fatal) -> String {
+    let at = |module: &str, span: &inflexible_syntax::Span| {
+        let source = program.source(module).expect("a source");
+        let at = source.location(span.start);
+        format!("{}:{}:{}", source.name(), at.line, at.column)
+    };
+    let mut text = format!("fatal error: {}", fatal.message);
+    if let Some((module, span)) = &fatal.location {
+        text.push_str(&format!(" at {}", at(module, span)));
+    }
+    text.push('\n');
+    for line in fatal.trace_lines(program) {
+        let location = line
+            .location
+            .as_ref()
+            .map(|(module, span)| at(module, span));
+        text.push_str(&line.describe(location.as_deref()));
+        text.push('\n');
+    }
+    text
+}
+
+/// The text of an optional file of the example; empty when it is not there.
+fn optional(folder: &Path, name: &str) -> String {
+    std::fs::read_to_string(folder.join(name)).unwrap_or_default()
+}
+
 #[test]
 fn index_lists_exactly_the_example_folders() {
     let listed = listed_examples();
@@ -143,10 +179,18 @@ fn every_example_prints_its_expected_output() {
             .unwrap_or_else(|_| panic!("{id} has no output.txt"));
         let program = load_file(id, "main.ifx");
         let mut host = BufferedHost::default();
-        if let Err(fatal) = run_main(&program, &mut host, &RunOptions::default()) {
-            panic!("{id} failed: {fatal:?}");
-        }
+        let exit = match run_main(&program, &mut host, &RunOptions::default()) {
+            Ok(()) if host.exit_code == 0 => String::new(),
+            Ok(()) => format!("exited with code {}\n", host.exit_code),
+            Err(fatal) => fatal_text(&program, &fatal),
+        };
         assert_eq!(host.output, expected, "stdout of {id}");
+        assert_eq!(
+            host.errors,
+            optional(&folder, "errors.txt"),
+            "stderr of {id}"
+        );
+        assert_eq!(exit, optional(&folder, "exit.txt"), "how {id} ends");
     }
 }
 

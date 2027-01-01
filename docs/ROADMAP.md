@@ -19,17 +19,9 @@
 | M6e | Landing page at `inflexible.dev/` (the playground moves to `/playground/`), `inflexible --version`, a release workflow that builds the binary for macOS, Linux and Windows on a version tag, and `install.sh` (decision 0026). The first release, v0.1.0, was published: the workflow run succeeded, produced six assets, and `install.sh` was verified against it | done |
 | M6f | Effects as capability values: `main(system: System)` is the only entry point, and `Console`, `Files`, `Env` and `Clock` come from the `System` (`system.console().print(...)`), replacing the free functions `io`, `file`, `env` and `clock`; capabilities are not data; `test::system()` gives tests a `System` with the fixed clock; every example, the SPEC and the landing page migrated (decision 0027) | done |
 | M6g | Leaner syntax: interpolation calls the `toString` of the value's module; `main` and tests ask for the capabilities they use as parameters (`main(console: Console, clock: Clock)`), and `System` is gone; `pub` constructors, with functions that only forward to a constructor made an error; `result::isOk`, `pair::new` and `entry::new` removed (decision 0029) | done |
+| M6h | Command line essentials: `console.printError` writes to stderr; a `Process` capability with `process.setExitCode` (the program runs to its end and exits with the last code set) and `process.run` (no shell; an `Err` in tests and the playground); a `Random` capability (`random.int`, `random.float`) on an xoshiro256** generator seeded by the OS, the browser, or a fixed seed in tests; capability order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`; stack traces for fatal errors, innermost first, in the CLI, tests and the playground, collected only when the error happens, with direct recursion collapsed, tail calls absent and the size bounded (decision 0030) | done |
 
 ## Planned, not scheduled
-
-- **Stack traces for fatal errors.** A fatal error (SPEC 7.3) shows only where it happened.
-  It should also show the calls that led there, innermost first ("called from `report` at
-  main.ifx:7:10"), in the CLI and in the playground (with links to the lines). Since decision
-  0019 the pending calls live in the interpreter's own stack, so the trace is collected only
-  when the error happens and costs nothing otherwise. Recursion is collapsed ("`sum` at
-  main.ifx:12:14, repeated 1,999,990 times"); tail calls reuse their frame and do not appear,
-  which the error text should not hide. Errors returned as values (`Err` and `?`) get no trace:
-  their context is added with `mapError`. Part of the debugging and instrumentation work.
 
 - **Translations.** Resources are YAML files read at compile time; one file per language
   (`resources/messages/pt.yaml`, `resources/messages/en.yaml`) with the same keys, and the

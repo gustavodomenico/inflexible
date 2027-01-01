@@ -1,0 +1,3 @@
+pub fn main(process: Process) -> Unit {
+  process.setExitCode(256)
+}

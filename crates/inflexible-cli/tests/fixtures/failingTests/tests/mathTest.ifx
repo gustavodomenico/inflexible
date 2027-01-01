@@ -9,3 +9,12 @@ pub fn dividesByZero() -> Result(Unit, String) {
 pub fn wrongSum() -> Result(Unit, String) {
   test::equal(1 + 1, 3)
 }
+
+pub fn dividesByZeroInsideHelper() -> Result(Unit, String) {
+  test::equal(half(0), 0)
+}
+
+fn half(n: Int) -> Int {
+  let zero = n * 0
+  n / zero
+}

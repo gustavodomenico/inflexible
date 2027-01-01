@@ -18,7 +18,11 @@ export interface Example {
   readonly title: string;
   /** HTML shown in the description panel: static, trusted content from description.html. */
   readonly description: string;
-  /** Exact stdout of `main`, from output.txt; plain text, not HTML. */
+  /**
+   * What a run of `main` shows, as plain text (not HTML): its stdout (output.txt), then its
+   * stderr (errors.txt, if any), then how it ends when that is not a normal end with code 0
+   * (exit.txt: `exited with code N`, or the fatal error with its stack trace).
+   */
   readonly expectedOutput: string;
   /** Always `main.ifx`, which is also the first of `files`. */
   readonly entry: string;
@@ -61,11 +65,19 @@ const descriptions = import.meta.glob<string>("../../examples/*/*/description.ht
   import: "default",
   eager: true,
 });
-const outputs = import.meta.glob<string>("../../examples/*/*/output.txt", {
+// output.txt is stdout, errors.txt stderr and exit.txt how the run ends (decision 0030).
+const outputs = import.meta.glob<string>("../../examples/*/*/{output,errors,exit}.txt", {
   query: "?raw",
   import: "default",
   eager: true,
 });
+
+/** The expected output of an example: its stdout, stderr and end, in that order. */
+function expectedOutputOf(id: string): string {
+  return ["output", "errors", "exit"]
+    .map((name) => outputs[`${EXAMPLES_DIR}${id}/${name}.txt`] ?? "")
+    .join("");
+}
 
 /** Whether `name` is a resource (`resources/config.yaml`) rather than an inflexible module. */
 export function isResource(name: string): boolean {
@@ -106,7 +118,7 @@ export const CATEGORIES: readonly Category[] = index.categories.map((category) =
       id,
       title: example.title,
       description: descriptions[`${EXAMPLES_DIR}${id}/description.html`] ?? "",
-      expectedOutput: outputs[`${EXAMPLES_DIR}${id}/output.txt`] ?? "",
+      expectedOutput: expectedOutputOf(id),
       entry: ENTRY,
       files: filesOf(id),
     };

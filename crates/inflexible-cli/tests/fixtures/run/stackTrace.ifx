@@ -1,0 +1,15 @@
+// A fatal error deep inside a helper: the trace shows the calls that led there.
+pub fn main(console: Console) -> Unit {
+  let groups = [[10, 20], []]
+  groups.each(fn(group) { console.print(report(group)) })
+}
+
+fn report(group: List(Int)) -> String {
+  let mean = average(group)
+  "average: {mean}"
+}
+
+fn average(xs: List(Int)) -> Int {
+  let total = xs.fold(0, fn(sum, x) { sum + x })
+  total / xs.length()
+}

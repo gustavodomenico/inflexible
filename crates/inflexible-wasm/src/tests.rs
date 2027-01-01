@@ -294,8 +294,32 @@ fn run_value(files: &[(&str, &str)], entry: &str) -> Value {
         .iter()
         .map(|(name, source)| json!({ "name": name, "source": source }))
         .collect();
-    let json = run_json(&Value::Array(files).to_string(), entry);
+    let json = run_json(&Value::Array(files).to_string(), entry, 0);
     serde_json::from_str(&json).expect("run_json returns valid JSON")
+}
+
+/// The `output` of a run that only printed to standard output: one entry per line of `text`.
+fn lines(text: &str) -> Value {
+    Value::Array(
+        text.lines()
+            .map(|line| json!({ "text": line, "error": false }))
+            .collect(),
+    )
+}
+
+/// The result of a run that printed `text` to standard output and set no exit code.
+fn ok(text: &str) -> Value {
+    json!({ "status": "ok", "output": lines(text), "exitCode": 0 })
+}
+
+/// What a run printed, standard output and standard error together, as text.
+fn printed(value: &Value) -> String {
+    value["output"]
+        .as_array()
+        .expect("output lines")
+        .iter()
+        .map(|line| format!("{}\n", line["text"].as_str().expect("text")))
+        .collect()
 }
 
 #[test]
@@ -303,7 +327,7 @@ fn run_collects_the_output() {
     let main = "pub fn main(console: Console) -> Unit {\n  console.print(\"hello\")\n  console.print(\"world\")\n}\n";
     assert_eq!(
         run_value(&[("main.ifx", main)], "main.ifx"),
-        json!({ "status": "ok", "output": "hello\nworld\n" })
+        ok("hello\nworld\n")
     );
 }
 
@@ -316,7 +340,7 @@ fn run_resolves_imports_between_files() {
             &[("main.ifx", main), ("greeting.ifx", greeting)],
             "main.ifx"
         ),
-        json!({ "status": "ok", "output": "hello, Ana\n" })
+        ok("hello, Ana\n")
     );
 }
 
@@ -364,7 +388,7 @@ fn run_reports_fatal_errors_with_output_and_location() {
     let main = "pub fn main(console: Console) -> Unit {\n  console.print(\"before\")\n  console.print(divide(1, 0).toString())\n}\n\nfn divide(a: Int, b: Int) -> Int {\n  a / b\n}\n";
     let value = run_value(&[("main.ifx", main)], "main.ifx");
     assert_eq!(value["status"], "fatalError", "{value}");
-    assert_eq!(value["output"], "before\n");
+    assert_eq!(value["output"], lines("before\n"));
     assert_eq!(value["message"], "division by zero");
     assert_eq!(value["internal"], false);
     let location = &value["location"];
@@ -387,10 +411,7 @@ fn run_on_small_stack(main: &'static str) -> Value {
 #[test]
 fn run_handles_deep_non_tail_recursion_without_native_stack() {
     let main = "pub fn main(console: Console) -> Unit {\n  console.print(sum(1_000_000).toString())\n  console.print(viaMap(100_000, [1]).toString())\n}\n\nfn sum(n: Int) -> Int {\n  match n {\n    0 -> 0\n    _ -> n + sum(n - 1)\n  }\n}\n\nfn viaMap(n: Int, one: List(Int)) -> Int {\n  match n {\n    0 -> 0\n    _ -> one.map(fn(x) { x + viaMap(n - 1, one) }).fold(0, fn(a, b) { a + b })\n  }\n}\n";
-    assert_eq!(
-        run_on_small_stack(main),
-        json!({ "status": "ok", "output": "500000500000\n100000\n" })
-    );
+    assert_eq!(run_on_small_stack(main), ok("500000500000\n100000\n"));
 }
 
 #[test]
@@ -399,7 +420,7 @@ fn run_stops_recursion_past_the_limit_with_a_stack_overflow() {
     let value = run_on_small_stack(main);
     assert_eq!(value["status"], "fatalError", "{value}");
     assert_eq!(value["message"], "stack overflow", "{value}");
-    assert_eq!(value["output"], "before\n", "{value}");
+    assert_eq!(value["output"], lines("before\n"), "{value}");
     let location = &value["location"];
     assert_eq!(location["file"], "main.ifx", "{value}");
     assert_eq!(location["startLine"], 9, "{value}");
@@ -409,7 +430,8 @@ fn run_stops_recursion_past_the_limit_with_a_stack_overflow() {
 
 #[test]
 fn run_rejects_malformed_requests() {
-    let value: Value = serde_json::from_str(&run_json("not json", "main.ifx")).expect("valid JSON");
+    let value: Value =
+        serde_json::from_str(&run_json("not json", "main.ifx", 0)).expect("valid JSON");
     assert_eq!(value["status"], "fatalError");
     assert_eq!(value["location"], Value::Null);
 }
@@ -419,7 +441,7 @@ fn run_reads_the_clock_with_millisecond_precision() {
     let main = "pub fn main(console: Console, clock: Clock) -> Unit {\n  let now = clock.now()\n  console.print(now.toString())\n  console.print(now.nanoseconds.toString())\n  console.print(clock.zone().name)\n}\n";
     let value = run_value(&[("main.ifx", main)], "main.ifx");
     assert_eq!(value["status"], "ok", "{value}");
-    let output = value["output"].as_str().expect("output");
+    let output = printed(&value);
     let lines: Vec<&str> = output.lines().collect();
     let [text, nanoseconds, zone] = lines[..] else {
         panic!("three lines expected: {output}")
@@ -449,11 +471,106 @@ fn run_gives_the_playground_a_console_a_clock_and_nothing_else_of_the_world() {
 ";
     assert_eq!(
         run_value(&[("main.ifx", main)], "main.ifx"),
+        ok("no input\n0\nno variable\nno file\nwritten\nkept\n")
+    );
+}
+
+// ----- command line essentials and stack traces (decision 0030) -----------------------------
+
+#[test]
+fn run_keeps_standard_error_apart_and_in_order() {
+    let main = "pub fn main(console: Console) -> Unit {\n  console.print(\"one\")\n  console.printError(\"careful\")\n  console.print(\"two\")\n}\n";
+    assert_eq!(
+        run_value(&[("main.ifx", main)], "main.ifx"),
         json!({
             "status": "ok",
-            "output": "no input\n0\nno variable\nno file\nwritten\nkept\n"
+            "output": [
+                { "text": "one", "error": false },
+                { "text": "careful", "error": true },
+                { "text": "two", "error": false },
+            ],
+            "exitCode": 0
         })
     );
+}
+
+#[test]
+fn run_reports_the_exit_code_the_program_set() {
+    let main = "pub fn main(process: Process) -> Unit {\n  process.setExitCode(4)\n  process.setExitCode(3)\n}\n";
+    assert_eq!(
+        run_value(&[("main.ifx", main)], "main.ifx"),
+        json!({ "status": "ok", "output": [], "exitCode": 3 })
+    );
+}
+
+#[test]
+fn run_cannot_start_other_programs_in_the_playground() {
+    let main = "pub fn main(console: Console, process: Process) -> Unit {\n  match process.run(\"ls\", [\"-l\"]) {\n    Ok(_) -> console.print(\"ran\")\n    Err(reason) -> console.printError(reason)\n  }\n}\n";
+    assert_eq!(
+        run_value(&[("main.ifx", main)], "main.ifx")["output"],
+        json!([{
+            "text": "cannot run ls: the playground cannot run other programs",
+            "error": true
+        }])
+    );
+}
+
+#[test]
+fn run_draws_random_numbers_from_the_seed_of_the_browser() {
+    let main = "pub fn main(console: Console, random: Random) -> Unit {\n  let rolls = list::range(0, 10).map(fn(_) { random.int(1, 7) })\n  console.print(rolls.map(int::toString).join(\" \"))\n}\n";
+    let files = json!([{ "name": "main.ifx", "source": main }]).to_string();
+    let rolls = |seed: u64| -> String {
+        let value: Value = serde_json::from_str(&run_json(&files, "main.ifx", seed)).expect("JSON");
+        value["output"][0]["text"]
+            .as_str()
+            .expect("a line")
+            .to_string()
+    };
+    assert_eq!(rolls(7), rolls(7));
+    assert_ne!(rolls(7), rolls(8));
+    assert!(
+        rolls(7)
+            .split(' ')
+            .all(|roll| ["1", "2", "3", "4", "5", "6"].contains(&roll))
+    );
+}
+
+#[test]
+fn run_reports_the_stack_trace_of_a_fatal_error() {
+    let main = "pub fn main(console: Console) -> Unit {\n  console.print(report([]))\n}\n\nfn report(xs: List(Int)) -> String {\n  let mean = average(xs)\n  \"mean: {mean}\"\n}\n\nfn average(xs: List(Int)) -> Int {\n  let total = xs.fold(0, fn(acc, x) { acc + x })\n  total / xs.length()\n}\n";
+    let value = run_value(&[("main.ifx", main)], "main.ifx");
+    assert_eq!(value["status"], "fatalError", "{value}");
+    let location = |line: u32, column: u32, end: u32| {
+        json!({
+            "file": "main.ifx",
+            "startLine": line, "startColumn": column, "endLine": line, "endColumn": end
+        })
+    };
+    assert_eq!(
+        value["trace"],
+        json!([
+            { "text": "in `average`", "location": location(12, 3, 22), "after": "" },
+            { "text": "called from `report`", "location": location(6, 14, 25), "after": "" },
+            { "text": "called from `main`", "location": location(2, 17, 27), "after": "" },
+        ])
+    );
+}
+
+#[test]
+fn run_collapses_recursion_in_the_stack_trace() {
+    let main = "pub fn main(console: Console) -> Unit {\n  console.print(down(3).toString())\n}\n\nfn down(n: Int) -> Int {\n  match n {\n    0 -> 1 / n\n    _ -> 1 + down(n - 1)\n  }\n}\n";
+    let value = run_value(&[("main.ifx", main)], "main.ifx");
+    let trace = value["trace"].as_array().expect("a trace");
+    assert_eq!(trace.len(), 3, "{value}");
+    assert_eq!(trace[1]["text"], "called from `down`");
+    assert_eq!(trace[1]["after"], ", repeated 3 times");
+}
+
+#[test]
+fn an_error_in_main_itself_has_an_empty_trace() {
+    let main = "pub fn main(console: Console) -> Unit {\n  let zero = 0\n  console.print((1 / zero).toString())\n}\n";
+    let value = run_value(&[("main.ifx", main)], "main.ifx");
+    assert_eq!(value["trace"], json!([]), "{value}");
 }
 
 #[test]
@@ -508,7 +625,7 @@ fn run_reads_the_resources_of_the_project() {
             ],
             "main.ifx"
         ),
-        json!({ "status": "ok", "output": "demo\n" })
+        ok("demo\n")
     );
 }
 

@@ -1289,7 +1289,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                     "Order" => format!(
                         "say what each value means with a `match`: `match {text} {{ Less -> ... Equal -> ... Greater -> ... }}`"
                     ),
-                    "Console" | "Files" | "Env" | "Clock" => {
+                    name if crate::stdlib::CAPABILITIES.contains(&name) => {
                         "a capability is a permission to reach the world, not data: it has no text".to_string()
                     }
                     name => {

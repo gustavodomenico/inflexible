@@ -556,8 +556,8 @@ enum Entry {
 }
 
 /// `main` and tests take the capabilities they use, each at most once, in the order `Console`,
-/// `Files`, `Env`, `Clock`, and nothing else; `main` returns `Unit` and a test `Result(Unit,
-/// String)` (SPEC 4.10, 12.2; decision 0029). The first problem is reported, with the signature
+/// `Files`, `Env`, `Clock`, `Random`, `Process`, and nothing else; `main` returns `Unit` and a test `Result(Unit,
+/// String)` (SPEC 4.10, 12.2; decisions 0029 and 0030). The first problem is reported, with the signature
 /// that fixes every problem of the declaration.
 fn entry_signature(
     env: &Env,
@@ -576,7 +576,7 @@ fn entry_signature(
             .position(|&id| matches!(ty, Type::Con(found, args) if *found == id && args.is_empty()))
     };
     let names = stdlib::CAPABILITIES;
-    let order_text = "`Console`, `Files`, `Env`, `Clock`";
+    let order_text = stdlib::CAPABILITY_ORDER;
     let subject = match entry {
         Entry::Main => "`main`".to_string(),
         Entry::Test => format!("the test `{}`", decl.name.name),

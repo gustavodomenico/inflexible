@@ -271,11 +271,10 @@ mod tests {
                     "set" => Some(builtin::SET),
                     "option" => Some(builtin::OPTION),
                     "result" => Some(builtin::RESULT),
-                    "console" => Some(natives.by_name["Console"]),
-                    "files" => Some(natives.by_name["Files"]),
-                    "env" => Some(natives.by_name["Env"]),
-                    "clock" => Some(natives.by_name["Clock"]),
-                    _ => None,
+                    name => crate::stdlib::CAPABILITIES
+                        .iter()
+                        .find(|capability| capability.to_ascii_lowercase() == name)
+                        .map(|capability| natives.by_name[*capability]),
                 });
             for (f, function) in module.functions.iter().enumerate() {
                 let Type::Fn(params, _) = &natives.functions[m][f].scheme.ty else {

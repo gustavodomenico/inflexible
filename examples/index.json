@@ -88,6 +88,15 @@
       ]
     },
     {
+      "id": "commandLine",
+      "title": "The command line",
+      "examples": [
+        { "id": "dice", "title": "Dice and shuffling" },
+        { "id": "errorsAndExitCodes", "title": "Errors and exit codes" },
+        { "id": "stackTraces", "title": "Stack traces" }
+      ]
+    },
+    {
       "id": "testing",
       "title": "Tests",
       "examples": [

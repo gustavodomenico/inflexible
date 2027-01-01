@@ -113,8 +113,32 @@ impl Module {
 
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&Module] = &[
-    &CLOCK, &CONSOLE, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILES, &FLOAT, &INSTANT, &INT, &JSON,
-    &LIST, &OPTION, &ORDER, &PAIR, &RESOURCE, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY,
+    &CLOCK,
+    &CONSOLE,
+    &DATE,
+    &DICT,
+    &DURATION,
+    &ENTRY,
+    &ENV,
+    &FILES,
+    &FLOAT,
+    &INSTANT,
+    &INT,
+    &JSON,
+    &LIST,
+    &OPTION,
+    &ORDER,
+    &PAIR,
+    &PROCESS,
+    &PROCESS_OUTPUT,
+    &RANDOM,
+    &RESOURCE,
+    &RESULT,
+    &SET,
+    &STRING,
+    &TEST,
+    &TIME,
+    &WEEKDAY,
     &ZONE,
 ];
 
@@ -176,11 +200,14 @@ pub const PRELUDE_TYPES: &[Type] = &[
     },
 ];
 
-/// The capabilities (decisions 0027 and 0029): prelude types without constructors, so no program
-/// can build one; only the host makes them, and hands them to `main` and to tests as parameters.
-/// Each has a stdlib module of the same name, in lowercase, that holds its methods. This is also
-/// the one order in which `main` and a test list the ones they take (SPEC 4.10).
-pub const CAPABILITIES: &[&str] = &["Console", "Files", "Env", "Clock"];
+/// The capabilities (decisions 0027, 0029 and 0030): prelude types without constructors, so no
+/// program can build one; only the host makes them, and hands them to `main` and to tests as
+/// parameters. Each has a stdlib module of the same name, in lowercase, that holds its methods.
+/// This is also the one order in which `main` and a test list the ones they take (SPEC 4.10).
+pub const CAPABILITIES: &[&str] = &["Console", "Files", "Env", "Clock", "Random", "Process"];
+
+/// [`CAPABILITIES`] in their order, as the error messages and help texts list them.
+pub const CAPABILITY_ORDER: &str = "`Console`, `Files`, `Env`, `Clock`, `Random`, `Process`";
 
 /// A function called as `module::name(...)`.
 const fn function(name: &'static str, arity: usize, signature: &'static str) -> Function {
@@ -219,11 +246,12 @@ pub static CLOCK: Module = Module {
     tests_only: false,
 };
 
-/// The methods of `Console`, a capability (decision 0027).
+/// The methods of `Console`, a capability (decisions 0027 and 0030).
 pub static CONSOLE: Module = Module {
     name: "console",
     functions: &[
         method("print", 2, "fn(Console, String) -> Unit"),
+        method("printError", 2, "fn(Console, String) -> Unit"),
         method("readLine", 1, "fn(Console) -> Option(String)"),
     ],
     constants: &[],
@@ -493,6 +521,52 @@ pub static PAIR: Module = Module {
         definition: "type Pair(A, B) {\n  pub Pair(first: A, second: B)\n}\n",
         public_constructors: true,
     }],
+    tests_only: false,
+};
+
+/// The methods of `Process`, a capability (decision 0030): the exit code and other programs.
+pub static PROCESS: Module = Module {
+    name: "process",
+    functions: &[
+        method("setExitCode", 2, "fn(Process, Int) -> Unit"),
+        method(
+            "run",
+            3,
+            "fn(Process, String, List(String)) -> Result(ProcessOutput, String)",
+        ),
+    ],
+    constants: &[],
+    types: &[],
+    tests_only: false,
+};
+
+/// What `process.run` returns (decision 0030). Any exit code and any text make a valid value, so
+/// the constructor is `pub`: a test builds one to check the code that reads it.
+pub static PROCESS_OUTPUT: Module = Module {
+    name: "processOutput",
+    functions: &[],
+    constants: &[],
+    types: &[Type {
+        name: "ProcessOutput",
+        constructors: &[(
+            "ProcessOutput",
+            &["exitCode", "standardOutput", "standardError"],
+        )],
+        definition: "type ProcessOutput {\n  pub ProcessOutput(exitCode: Int, standardOutput: String, standardError: String)\n}\n",
+        public_constructors: true,
+    }],
+    tests_only: false,
+};
+
+/// The methods of `Random`, a capability (decision 0030).
+pub static RANDOM: Module = Module {
+    name: "random",
+    functions: &[
+        method("int", 3, "fn(Random, Int, Int) -> Int"),
+        method("float", 1, "fn(Random) -> Float"),
+    ],
+    constants: &[],
+    types: &[],
     tests_only: false,
 };
 

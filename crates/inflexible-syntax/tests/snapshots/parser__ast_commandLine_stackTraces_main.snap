@@ -1,0 +1,52 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: commandLine/stackTraces/main.ifx
+---
+pub fn main(console: Console) -> Unit @2:1-5:2
+  doc "A fatal error stops the program; the trace lists the calls that led to it."
+  block @2:39-5:2
+    let teams @3:3-3:63
+      list @3:15-3:63
+        list @3:16-3:32
+          string @3:17-3:22
+            text "Ana"
+          string @3:24-3:31
+            text "Bruno"
+        list @3:34-3:58
+          string @3:35-3:42
+            text "Carla"
+          string @3:44-3:50
+            text "Davi"
+          string @3:52-3:57
+            text "Eva"
+        list @3:60-3:62
+    call @4:3-4:57
+      field .each @4:3-4:13
+        name teams @4:3-4:8
+      lambda(team) @4:14-4:56
+        block @4:23-4:56
+          call @4:25-4:54
+            field .print @4:25-4:38
+              name console @4:25-4:32
+            call @4:39-4:53
+              name describe @4:39-4:47
+              name team @4:48-4:52
+fn describe(team: List(String)) -> String @7:1-10:2
+  block @7:43-10:2
+    let size @8:3-8:27
+      call @8:14-8:27
+        field .length @8:14-8:25
+          name team @8:14-8:18
+    string @9:3-9:55
+      name size @9:5-9:9
+      text " people, "
+      call @9:20-9:40
+        name perPerson @9:20-9:29
+        int 120 @9:30-9:33
+        name size @9:35-9:39
+      text " cookies each"
+fn perPerson(cookies: Int, people: Int) -> Int @12:1-15:2
+  block @12:48-15:2
+    binary / @14:3-14:19
+      name cookies @14:3-14:10
+      name people @14:13-14:19

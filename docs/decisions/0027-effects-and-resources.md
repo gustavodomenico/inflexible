@@ -2,7 +2,9 @@
 
 - Status: accepted; replaced in part by [0029](0029-leaner-syntax.md) (`main` and tests take the
   capabilities they use as parameters, in the order `Console`, `Files`, `Env`, `Clock`; `System`,
-  its methods and `test::system()` are gone)
+  its methods and `test::system()` are gone); extended by [0030](0030-command-line-essentials.md)
+  (`console.printError`, the `Random` and `Process` capabilities, the order `Console`, `Files`,
+  `Env`, `Clock`, `Random`, `Process`)
 - Date: 2026-12-31
 
 ## Context

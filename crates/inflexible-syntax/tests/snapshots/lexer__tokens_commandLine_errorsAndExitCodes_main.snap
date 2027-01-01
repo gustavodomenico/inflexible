@@ -1,0 +1,383 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: commandLine/errorsAndExitCodes/main.ifx
+---
+  1:1   Comment("Checks ages given on the command line: inflexible run main.ifx 42 seven 120")
+  1:79  Newline { blank_line_after: false }
+  2:1   Pub
+  2:5   Fn
+  2:8   LowerIdent("main")
+  2:12  LeftParen
+  2:13  LowerIdent("console")
+  2:20  Colon
+  2:22  UpperIdent("Console")
+  2:29  Comma
+  2:31  LowerIdent("env")
+  2:34  Colon
+  2:36  UpperIdent("Env")
+  2:39  Comma
+  2:41  LowerIdent("process")
+  2:48  Colon
+  2:50  UpperIdent("Process")
+  2:57  RightParen
+  2:59  Arrow
+  2:62  UpperIdent("Unit")
+  2:67  LeftBrace
+  2:68  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("inputs")
+  3:14  Equals
+  3:16  LowerIdent("inputsOf")
+  3:24  LeftParen
+  3:25  LowerIdent("env")
+  3:28  Dot
+  3:29  LowerIdent("args")
+  3:33  LeftParen
+  3:34  RightParen
+  3:35  RightParen
+  3:36  Newline { blank_line_after: false }
+  4:3   LowerIdent("inputs")
+  4:9   Dot
+  4:10  LowerIdent("each")
+  4:14  LeftParen
+  4:15  Fn
+  4:17  LeftParen
+  4:18  LowerIdent("text")
+  4:22  RightParen
+  4:24  LeftBrace
+  4:26  LowerIdent("report")
+  4:32  LeftParen
+  4:33  LowerIdent("console")
+  4:40  Comma
+  4:42  LowerIdent("text")
+  4:46  RightParen
+  4:48  RightBrace
+  4:49  RightParen
+  4:50  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("wrong")
+  5:13  Equals
+  5:15  LowerIdent("inputs")
+  5:21  Dot
+  5:22  LowerIdent("filter")
+  5:28  LeftParen
+  5:29  Fn
+  5:31  LeftParen
+  5:32  LowerIdent("text")
+  5:36  RightParen
+  5:38  LeftBrace
+  5:40  Not
+  5:44  LowerIdent("isValid")
+  5:51  LeftParen
+  5:52  LowerIdent("text")
+  5:56  RightParen
+  5:58  RightBrace
+  5:59  RightParen
+  5:60  Dot
+  5:61  LowerIdent("length")
+  5:67  LeftParen
+  5:68  RightParen
+  5:69  Newline { blank_line_after: false }
+  6:3   Match
+  6:9   LowerIdent("wrong")
+  6:15  EqualEqual
+  6:18  Int("0")
+  6:20  LeftBrace
+  6:21  Newline { blank_line_after: false }
+  7:5   UpperIdent("True")
+  7:10  Arrow
+  7:13  LowerIdent("console")
+  7:20  Dot
+  7:21  LowerIdent("print")
+  7:26  LeftParen
+  7:27  StringStart
+  7:28  StringText("all ")
+  7:32  InterpolationStart
+  7:33  LowerIdent("inputs")
+  7:39  Dot
+  7:40  LowerIdent("length")
+  7:46  LeftParen
+  7:47  RightParen
+  7:48  InterpolationEnd
+  7:49  StringText(" ages are valid")
+  7:64  StringEnd
+  7:65  RightParen
+  7:66  Newline { blank_line_after: false }
+  8:5   UpperIdent("False")
+  8:11  Arrow
+  8:14  LeftBrace
+  8:15  Newline { blank_line_after: false }
+  9:7   Let
+  9:11  LowerIdent("summary")
+  9:19  Equals
+  9:21  StringStart
+  9:22  InterpolationStart
+  9:23  LowerIdent("wrong")
+  9:28  InterpolationEnd
+  9:29  StringText(" of ")
+  9:33  InterpolationStart
+  9:34  LowerIdent("inputs")
+  9:40  Dot
+  9:41  LowerIdent("length")
+  9:47  LeftParen
+  9:48  RightParen
+  9:49  InterpolationEnd
+  9:50  StringText(" ages are not valid")
+  9:69  StringEnd
+  9:70  Newline { blank_line_after: false }
+ 10:7   LowerIdent("console")
+ 10:14  Dot
+ 10:15  LowerIdent("printError")
+ 10:25  LeftParen
+ 10:26  LowerIdent("summary")
+ 10:33  RightParen
+ 10:34  Newline { blank_line_after: false }
+ 11:7   Comment("The program still runs to its end; this is the code it exits with.")
+ 11:76  Newline { blank_line_after: false }
+ 12:7   LowerIdent("process")
+ 12:14  Dot
+ 12:15  LowerIdent("setExitCode")
+ 12:26  LeftParen
+ 12:27  Int("1")
+ 12:28  RightParen
+ 12:29  Newline { blank_line_after: false }
+ 13:5   RightBrace
+ 13:6   Newline { blank_line_after: false }
+ 14:3   RightBrace
+ 14:4   Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Comment("With no arguments, as in the playground, it checks a sample.")
+ 17:64  Newline { blank_line_after: false }
+ 18:1   Fn
+ 18:4   LowerIdent("inputsOf")
+ 18:12  LeftParen
+ 18:13  LowerIdent("args")
+ 18:17  Colon
+ 18:19  UpperIdent("List")
+ 18:23  LeftParen
+ 18:24  UpperIdent("String")
+ 18:30  RightParen
+ 18:31  RightParen
+ 18:33  Arrow
+ 18:36  UpperIdent("List")
+ 18:40  LeftParen
+ 18:41  UpperIdent("String")
+ 18:47  RightParen
+ 18:49  LeftBrace
+ 18:50  Newline { blank_line_after: false }
+ 19:3   Match
+ 19:9   LowerIdent("args")
+ 19:13  Dot
+ 19:14  LowerIdent("isEmpty")
+ 19:21  LeftParen
+ 19:22  RightParen
+ 19:24  LeftBrace
+ 19:25  Newline { blank_line_after: false }
+ 20:5   UpperIdent("True")
+ 20:10  Arrow
+ 20:13  LeftBracket
+ 20:14  StringStart
+ 20:15  StringText("42")
+ 20:17  StringEnd
+ 20:18  Comma
+ 20:20  StringStart
+ 20:21  StringText("seven")
+ 20:26  StringEnd
+ 20:27  Comma
+ 20:29  StringStart
+ 20:30  StringText("7")
+ 20:31  StringEnd
+ 20:32  Comma
+ 20:34  StringStart
+ 20:35  StringText("-3")
+ 20:37  StringEnd
+ 20:38  Comma
+ 20:40  StringStart
+ 20:41  StringText("120")
+ 20:44  StringEnd
+ 20:45  RightBracket
+ 20:46  Newline { blank_line_after: false }
+ 21:5   UpperIdent("False")
+ 21:11  Arrow
+ 21:14  LowerIdent("args")
+ 21:18  Newline { blank_line_after: false }
+ 22:3   RightBrace
+ 22:4   Newline { blank_line_after: false }
+ 23:1   RightBrace
+ 23:2   Newline { blank_line_after: true }
+ 25:1   Comment("A valid age goes to stdout, a problem to stderr.")
+ 25:52  Newline { blank_line_after: false }
+ 26:1   Fn
+ 26:4   LowerIdent("report")
+ 26:10  LeftParen
+ 26:11  LowerIdent("console")
+ 26:18  Colon
+ 26:20  UpperIdent("Console")
+ 26:27  Comma
+ 26:29  LowerIdent("text")
+ 26:33  Colon
+ 26:35  UpperIdent("String")
+ 26:41  RightParen
+ 26:43  Arrow
+ 26:46  UpperIdent("Unit")
+ 26:51  LeftBrace
+ 26:52  Newline { blank_line_after: false }
+ 27:3   Match
+ 27:9   LowerIdent("age")
+ 27:12  LeftParen
+ 27:13  LowerIdent("text")
+ 27:17  RightParen
+ 27:19  LeftBrace
+ 27:20  Newline { blank_line_after: false }
+ 28:5   UpperIdent("Ok")
+ 28:7   LeftParen
+ 28:8   LowerIdent("years")
+ 28:13  RightParen
+ 28:15  Arrow
+ 28:18  LowerIdent("console")
+ 28:25  Dot
+ 28:26  LowerIdent("print")
+ 28:31  LeftParen
+ 28:32  StringStart
+ 28:33  InterpolationStart
+ 28:34  LowerIdent("text")
+ 28:38  InterpolationEnd
+ 28:39  StringText(": ")
+ 28:41  InterpolationStart
+ 28:42  LowerIdent("years")
+ 28:47  InterpolationEnd
+ 28:48  StringText(" years")
+ 28:54  StringEnd
+ 28:55  RightParen
+ 28:56  Newline { blank_line_after: false }
+ 29:5   UpperIdent("Err")
+ 29:8   LeftParen
+ 29:9   LowerIdent("problem")
+ 29:16  RightParen
+ 29:18  Arrow
+ 29:21  LowerIdent("console")
+ 29:28  Dot
+ 29:29  LowerIdent("printError")
+ 29:39  LeftParen
+ 29:40  StringStart
+ 29:41  InterpolationStart
+ 29:42  LowerIdent("text")
+ 29:46  InterpolationEnd
+ 29:47  StringText(": ")
+ 29:49  InterpolationStart
+ 29:50  LowerIdent("problem")
+ 29:57  InterpolationEnd
+ 29:58  StringEnd
+ 29:59  RightParen
+ 29:60  Newline { blank_line_after: false }
+ 30:3   RightBrace
+ 30:4   Newline { blank_line_after: false }
+ 31:1   RightBrace
+ 31:2   Newline { blank_line_after: true }
+ 33:1   Fn
+ 33:4   LowerIdent("isValid")
+ 33:11  LeftParen
+ 33:12  LowerIdent("text")
+ 33:16  Colon
+ 33:18  UpperIdent("String")
+ 33:24  RightParen
+ 33:26  Arrow
+ 33:29  UpperIdent("Bool")
+ 33:34  LeftBrace
+ 33:35  Newline { blank_line_after: false }
+ 34:3   Match
+ 34:9   LowerIdent("age")
+ 34:12  LeftParen
+ 34:13  LowerIdent("text")
+ 34:17  RightParen
+ 34:19  LeftBrace
+ 34:20  Newline { blank_line_after: false }
+ 35:5   UpperIdent("Ok")
+ 35:7   LeftParen
+ 35:8   Underscore
+ 35:9   RightParen
+ 35:11  Arrow
+ 35:14  UpperIdent("True")
+ 35:18  Newline { blank_line_after: false }
+ 36:5   UpperIdent("Err")
+ 36:8   LeftParen
+ 36:9   Underscore
+ 36:10  RightParen
+ 36:12  Arrow
+ 36:15  UpperIdent("False")
+ 36:20  Newline { blank_line_after: false }
+ 37:3   RightBrace
+ 37:4   Newline { blank_line_after: false }
+ 38:1   RightBrace
+ 38:2   Newline { blank_line_after: true }
+ 40:1   Fn
+ 40:4   LowerIdent("age")
+ 40:7   LeftParen
+ 40:8   LowerIdent("text")
+ 40:12  Colon
+ 40:14  UpperIdent("String")
+ 40:20  RightParen
+ 40:22  Arrow
+ 40:25  UpperIdent("Result")
+ 40:31  LeftParen
+ 40:32  UpperIdent("Int")
+ 40:35  Comma
+ 40:37  UpperIdent("String")
+ 40:43  RightParen
+ 40:45  LeftBrace
+ 40:46  Newline { blank_line_after: false }
+ 41:3   Let
+ 41:7   LowerIdent("years")
+ 41:13  Equals
+ 41:15  LowerIdent("text")
+ 41:19  Dot
+ 41:20  LowerIdent("toInt")
+ 41:25  LeftParen
+ 41:26  RightParen
+ 41:27  Dot
+ 41:28  LowerIdent("mapError")
+ 41:36  LeftParen
+ 41:37  Fn
+ 41:39  LeftParen
+ 41:40  Underscore
+ 41:41  RightParen
+ 41:43  LeftBrace
+ 41:45  StringStart
+ 41:46  StringText("not a whole number")
+ 41:64  StringEnd
+ 41:66  RightBrace
+ 41:67  RightParen
+ 41:68  Question
+ 41:69  Newline { blank_line_after: false }
+ 42:3   Match
+ 42:9   LowerIdent("years")
+ 42:15  Less
+ 42:17  Int("0")
+ 42:19  Or
+ 42:22  LowerIdent("years")
+ 42:28  Greater
+ 42:30  Int("150")
+ 42:34  LeftBrace
+ 42:35  Newline { blank_line_after: false }
+ 43:5   UpperIdent("True")
+ 43:10  Arrow
+ 43:13  UpperIdent("Err")
+ 43:16  LeftParen
+ 43:17  StringStart
+ 43:18  StringText("must be between 0 and 150")
+ 43:43  StringEnd
+ 43:44  RightParen
+ 43:45  Newline { blank_line_after: false }
+ 44:5   UpperIdent("False")
+ 44:11  Arrow
+ 44:14  UpperIdent("Ok")
+ 44:16  LeftParen
+ 44:17  LowerIdent("years")
+ 44:22  RightParen
+ 44:23  Newline { blank_line_after: false }
+ 45:3   RightBrace
+ 45:4   Newline { blank_line_after: false }
+ 46:1   RightBrace
+ 46:2   Newline { blank_line_after: false }
+ 47:1   Eof

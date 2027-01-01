@@ -1,0 +1,138 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: commandLine/stackTraces/main.ifx
+---
+  1:1   Comment("A fatal error stops the program; the trace lists the calls that led to it.")
+  1:78  Newline { blank_line_after: false }
+  2:1   Pub
+  2:5   Fn
+  2:8   LowerIdent("main")
+  2:12  LeftParen
+  2:13  LowerIdent("console")
+  2:20  Colon
+  2:22  UpperIdent("Console")
+  2:29  RightParen
+  2:31  Arrow
+  2:34  UpperIdent("Unit")
+  2:39  LeftBrace
+  2:40  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("teams")
+  3:13  Equals
+  3:15  LeftBracket
+  3:16  LeftBracket
+  3:17  StringStart
+  3:18  StringText("Ana")
+  3:21  StringEnd
+  3:22  Comma
+  3:24  StringStart
+  3:25  StringText("Bruno")
+  3:30  StringEnd
+  3:31  RightBracket
+  3:32  Comma
+  3:34  LeftBracket
+  3:35  StringStart
+  3:36  StringText("Carla")
+  3:41  StringEnd
+  3:42  Comma
+  3:44  StringStart
+  3:45  StringText("Davi")
+  3:49  StringEnd
+  3:50  Comma
+  3:52  StringStart
+  3:53  StringText("Eva")
+  3:56  StringEnd
+  3:57  RightBracket
+  3:58  Comma
+  3:60  LeftBracket
+  3:61  RightBracket
+  3:62  RightBracket
+  3:63  Newline { blank_line_after: false }
+  4:3   LowerIdent("teams")
+  4:8   Dot
+  4:9   LowerIdent("each")
+  4:13  LeftParen
+  4:14  Fn
+  4:16  LeftParen
+  4:17  LowerIdent("team")
+  4:21  RightParen
+  4:23  LeftBrace
+  4:25  LowerIdent("console")
+  4:32  Dot
+  4:33  LowerIdent("print")
+  4:38  LeftParen
+  4:39  LowerIdent("describe")
+  4:47  LeftParen
+  4:48  LowerIdent("team")
+  4:52  RightParen
+  4:53  RightParen
+  4:55  RightBrace
+  4:56  RightParen
+  4:57  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Fn
+  7:4   LowerIdent("describe")
+  7:12  LeftParen
+  7:13  LowerIdent("team")
+  7:17  Colon
+  7:19  UpperIdent("List")
+  7:23  LeftParen
+  7:24  UpperIdent("String")
+  7:30  RightParen
+  7:31  RightParen
+  7:33  Arrow
+  7:36  UpperIdent("String")
+  7:43  LeftBrace
+  7:44  Newline { blank_line_after: false }
+  8:3   Let
+  8:7   LowerIdent("size")
+  8:12  Equals
+  8:14  LowerIdent("team")
+  8:18  Dot
+  8:19  LowerIdent("length")
+  8:25  LeftParen
+  8:26  RightParen
+  8:27  Newline { blank_line_after: false }
+  9:3   StringStart
+  9:4   InterpolationStart
+  9:5   LowerIdent("size")
+  9:9   InterpolationEnd
+  9:10  StringText(" people, ")
+  9:19  InterpolationStart
+  9:20  LowerIdent("perPerson")
+  9:29  LeftParen
+  9:30  Int("120")
+  9:33  Comma
+  9:35  LowerIdent("size")
+  9:39  RightParen
+  9:40  InterpolationEnd
+  9:41  StringText(" cookies each")
+  9:54  StringEnd
+  9:55  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Fn
+ 12:4   LowerIdent("perPerson")
+ 12:13  LeftParen
+ 12:14  LowerIdent("cookies")
+ 12:21  Colon
+ 12:23  UpperIdent("Int")
+ 12:26  Comma
+ 12:28  LowerIdent("people")
+ 12:34  Colon
+ 12:36  UpperIdent("Int")
+ 12:39  RightParen
+ 12:41  Arrow
+ 12:44  UpperIdent("Int")
+ 12:48  LeftBrace
+ 12:49  Newline { blank_line_after: false }
+ 13:3   Comment("An empty team divides by zero: a fatal error, not a value the caller can handle.")
+ 13:86  Newline { blank_line_after: false }
+ 14:3   LowerIdent("cookies")
+ 14:11  Slash
+ 14:13  LowerIdent("people")
+ 14:19  Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: false }
+ 16:1   Eof

@@ -1,6 +1,7 @@
 # 0029. Leaner syntax: interpolation calls `toString`, `main` asks for its capabilities, `pub` constructors
 
-- Status: accepted
+- Status: accepted; extended by [0030](0030-command-line-essentials.md) (two more capabilities,
+  `Random` and `Process`, at the end of the order `main` and tests take them in)
 - Date: 2027-01-01
 - Replaces in part: [0002](0002-functional-static-immutable.md) and
   [0007](0007-modules-are-files.md) (values built and copied only inside their module),

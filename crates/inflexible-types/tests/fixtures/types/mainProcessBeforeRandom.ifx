@@ -1,0 +1,4 @@
+pub fn main(console: Console, process: Process, random: Random) -> Unit {
+  console.print("rolled {random.int(1, 7)}")
+  process.setExitCode(0)
+}

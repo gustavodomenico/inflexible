@@ -93,6 +93,32 @@ pub fn refuses() -> Result(Unit, String) {
 }
 
 #[test]
+fn tests_get_a_fixed_seed_and_cannot_run_programs() {
+    // Decision 0030: the same numbers in every run, and no other program, so a test never
+    // depends on the machine it runs on.
+    let tests = "\
+import doubling
+
+pub fn theSeedIsFixed(random: Random) -> Result(Unit, String) {
+  test::equal([random.int(1, 7), random.int(1, 7), random.int(1, 7)], [5, 3, 1])
+}
+
+pub fn programsCannotBeRun(console: Console, process: Process) -> Result(Unit, String) {
+  console.printError(\"about to run\")
+  process.setExitCode(doubling::double(2))
+  match process.run(\"ls\", []) {
+    Ok(_) -> Err(\"ls ran\")
+    Err(reason) -> test::equal(reason, \"cannot run ls: tests cannot run other programs\")
+  }
+}
+";
+    let value = report(MODULE, tests);
+    assert_eq!(value["status"], "ok", "{value}");
+    assert_eq!(value["cases"][0]["passed"], true, "{value}");
+    assert_eq!(value["cases"][1]["passed"], true, "{value}");
+}
+
+#[test]
 fn tests_get_the_capabilities_they_ask_for() {
     // A test asks for capabilities like `main` does (decision 0029): here the fixed clock, a
     // console with no input whose output is kept, and files in memory.

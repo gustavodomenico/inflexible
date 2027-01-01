@@ -17,15 +17,19 @@ pub mod host;
 mod interp;
 pub mod ir;
 pub mod native;
+pub mod random;
 pub mod stdlib;
 pub mod value;
 
 pub use fatal::Fatal;
-pub use host::{BufferedHost, FIXED_NOW, FIXED_ZONE, Host, SystemHost};
+pub use host::{
+    BufferedHost, FIXED_NOW, FIXED_ZONE, Host, ProcessOutput, SystemHost, no_processes_in_tests,
+};
 pub use inflexible_types::{FileErrors, SourceProvider, load};
 pub use ir::Program;
 /// The type of [`Host::now`], re-exported so hosts do not need their own dependency on `jiff`.
 pub use jiff::Timestamp;
+pub use random::{FIXED_SEED, Generator};
 pub use value::Value;
 
 /// Contract shared by every execution backend.

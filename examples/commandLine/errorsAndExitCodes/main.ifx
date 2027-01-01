@@ -1,0 +1,46 @@
+// Checks ages given on the command line: inflexible run main.ifx 42 seven 120
+pub fn main(console: Console, env: Env, process: Process) -> Unit {
+  let inputs = inputsOf(env.args())
+  inputs.each(fn(text) { report(console, text) })
+  let wrong = inputs.filter(fn(text) { not isValid(text) }).length()
+  match wrong == 0 {
+    True -> console.print("all {inputs.length()} ages are valid")
+    False -> {
+      let summary = "{wrong} of {inputs.length()} ages are not valid"
+      console.printError(summary)
+      // The program still runs to its end; this is the code it exits with.
+      process.setExitCode(1)
+    }
+  }
+}
+
+// With no arguments, as in the playground, it checks a sample.
+fn inputsOf(args: List(String)) -> List(String) {
+  match args.isEmpty() {
+    True -> ["42", "seven", "7", "-3", "120"]
+    False -> args
+  }
+}
+
+// A valid age goes to stdout, a problem to stderr.
+fn report(console: Console, text: String) -> Unit {
+  match age(text) {
+    Ok(years) -> console.print("{text}: {years} years")
+    Err(problem) -> console.printError("{text}: {problem}")
+  }
+}
+
+fn isValid(text: String) -> Bool {
+  match age(text) {
+    Ok(_) -> True
+    Err(_) -> False
+  }
+}
+
+fn age(text: String) -> Result(Int, String) {
+  let years = text.toInt().mapError(fn(_) { "not a whole number" })?
+  match years < 0 or years > 150 {
+    True -> Err("must be between 0 and 150")
+    False -> Ok(years)
+  }
+}

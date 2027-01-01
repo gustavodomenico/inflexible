@@ -368,8 +368,14 @@ pre {
 
 .output-text + .output-diagnostic,
 .output-diagnostic + .output-diagnostic,
-.output-diagnostic + .output-note {
+.output-diagnostic + .output-note,
+.output-text + .output-exit {
   margin-top: 10px;
+}
+
+/* Lines the program printed to standard error (`console.printError`). */
+.output-stderr {
+  color: var(--error);
 }
 
 .output-note {

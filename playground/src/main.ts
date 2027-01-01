@@ -29,8 +29,10 @@ import {
   createRunner,
   type Diagnostic,
   type Location,
+  type OutputLine,
   type RunResult,
   type TestRunResult,
+  type TraceLine,
 } from "./runner";
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
@@ -563,9 +565,28 @@ function locationLink(file: string, range: Range): HTMLButtonElement {
   return button;
 }
 
-/** What the program printed; a muted note when it printed nothing. */
-function programOutput(output: string, emptyNote: string): Node[] {
-  return output === "" ? [span("output-note", emptyNote)] : [block("output-text", output)];
+/**
+ * What the program printed, in order; a muted note when it printed nothing. Lines printed with
+ * `console.printError` (standard error) are styled as errors.
+ */
+function programOutput(output: readonly OutputLine[], emptyNote: string): Node[] {
+  if (output.length === 0) {
+    return emptyNote === "" ? [] : [span("output-note", emptyNote)];
+  }
+  const text = block("output-text");
+  for (const line of output) {
+    if (line.error) {
+      text.append(span("output-stderr", line.text), "\n");
+    } else {
+      text.append(`${line.text}\n`);
+    }
+  }
+  return [text];
+}
+
+/** The note under the output of a program that set an exit code other than 0 (decision 0030). */
+function exitCodeNote(code: number): HTMLElement {
+  return block("output-note output-exit", `exited with code ${code}`);
 }
 
 function compileErrorView(diagnostic: Diagnostic): HTMLDivElement {
@@ -594,10 +615,24 @@ function compileErrorView(diagnostic: Diagnostic): HTMLDivElement {
   return view;
 }
 
-function fatalErrorView(message: string, internal: boolean, location: Location | null): HTMLDivElement {
+function fatalErrorView(
+  message: string,
+  internal: boolean,
+  location: Location | null,
+  trace: readonly TraceLine[],
+): HTMLDivElement {
   const view = block("output-diagnostic output-fatal", span("output-error", "fatal error: "), message);
   if (location) {
     view.append(" at ", locationLink(location.file, location));
+  }
+  // The calls that led to the error, innermost first (decision 0030), each linked to its line.
+  for (const line of trace) {
+    const detail = block("output-detail output-trace", line.text);
+    if (line.location) {
+      detail.append(" at ", locationLink(line.location.file, line.location));
+    }
+    detail.append(line.after);
+    view.append(detail);
   }
   if (internal) {
     view.append(block("output-detail output-help", INTERNAL_NOTE));
@@ -607,9 +642,12 @@ function fatalErrorView(message: string, internal: boolean, location: Location |
 
 function showResult(result: RunResult): void {
   switch (result.status) {
-    case "ok":
-      showConsole("ok", ...programOutput(result.output, "The program finished without printing anything."));
+    case "ok": {
+      const exited = result.exitCode === 0 ? [] : [exitCodeNote(result.exitCode)];
+      const empty = result.exitCode === 0 ? "The program finished without printing anything." : "";
+      showConsole(result.exitCode === 0 ? "ok" : "error", ...programOutput(result.output, empty), ...exited);
       return;
+    }
     case "compileError":
       showConsole(
         "error",
@@ -623,8 +661,8 @@ function showResult(result: RunResult): void {
     case "fatalError":
       showConsole(
         "error",
-        ...(result.output === "" ? [] : programOutput(result.output, "")),
-        fatalErrorView(result.message, result.internal, result.location),
+        ...programOutput(result.output, ""),
+        fatalErrorView(result.message, result.internal, result.location, result.trace),
       );
       return;
     case "timeout":

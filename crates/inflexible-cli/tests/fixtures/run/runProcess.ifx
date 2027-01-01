@@ -1,0 +1,10 @@
+pub fn main(console: Console, env: Env, process: Process) -> Unit {
+  let command = env.args().at(0).withDefault("echo")
+  match process.run(command, ["a  b", "$HOME"]) {
+    Ok(result) -> {
+      let code = result.exitCode
+      console.print("code {code}: {result.standardOutput.trim()}")
+    }
+    Err(reason) -> console.printError(reason)
+  }
+}

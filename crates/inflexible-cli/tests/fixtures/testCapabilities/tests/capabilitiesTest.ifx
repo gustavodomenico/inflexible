@@ -16,12 +16,32 @@ pub fn filesAreTheRealOnes(files: Files) -> Result(Unit, String) {
   test::equal(read.toOption() != None, False)
 }
 
+pub fn fixedSeedGivesTheSameNumbers(random: Random) -> Result(Unit, String) {
+  test::equal([random.int(1, 7), random.int(1, 7), random.int(1, 7)], [5, 3, 1])
+}
+
+pub fn programsCannotBeRun(process: Process) -> Result(Unit, String) {
+  process.setExitCode(3)
+  match process.run("echo", ["hello"]) {
+    Ok(_) -> Err("echo ran")
+    Err(reason) -> test::equal(reason, "cannot run echo: tests cannot run other programs")
+  }
+}
+
+pub fn errorsAreCapturedToo(console: Console) -> Result(Unit, String) {
+  console.printError("only captured")
+  Ok(Unit)
+}
+
 pub fn severalInTheirOrder(
   console: Console,
   files: Files,
   env: Env,
   clock: Clock,
+  random: Random,
+  process: Process,
 ) -> Result(Unit, String) {
+  process.setExitCode(random.int(0, 256))
   console.print("the time is {clock.now()}")
   test::equal(
     files.read("tests/fixtures/testCapabilities/missing.txt").toOption(),

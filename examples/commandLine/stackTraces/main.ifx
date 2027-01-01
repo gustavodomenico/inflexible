@@ -1,0 +1,15 @@
+// A fatal error stops the program; the trace lists the calls that led to it.
+pub fn main(console: Console) -> Unit {
+  let teams = [["Ana", "Bruno"], ["Carla", "Davi", "Eva"], []]
+  teams.each(fn(team) { console.print(describe(team)) })
+}
+
+fn describe(team: List(String)) -> String {
+  let size = team.length()
+  "{size} people, {perPerson(120, size)} cookies each"
+}
+
+fn perPerson(cookies: Int, people: Int) -> Int {
+  // An empty team divides by zero: a fatal error, not a value the caller can handle.
+  cookies / people
+}

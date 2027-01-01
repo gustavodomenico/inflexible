@@ -1,0 +1,334 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: commandLine/dice/main.ifx
+---
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  Comma
+  1:31  LowerIdent("random")
+  1:37  Colon
+  1:39  UpperIdent("Random")
+  1:45  RightParen
+  1:47  Arrow
+  1:50  UpperIdent("Unit")
+  1:55  LeftBrace
+  1:56  Newline { blank_line_after: false }
+  2:3   Comment("The end of the range is left out, as in list::range: a die gives 1 to 6.")
+  2:78  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("rolls")
+  3:13  Equals
+  3:15  LowerIdent("list")
+  3:19  ColonColon
+  3:21  LowerIdent("range")
+  3:26  LeftParen
+  3:27  Int("0")
+  3:28  Comma
+  3:30  Int("10")
+  3:32  RightParen
+  3:33  Dot
+  3:34  LowerIdent("map")
+  3:37  LeftParen
+  3:38  Fn
+  3:40  LeftParen
+  3:41  Underscore
+  3:42  RightParen
+  3:44  LeftBrace
+  3:46  LowerIdent("random")
+  3:52  Dot
+  3:53  LowerIdent("int")
+  3:56  LeftParen
+  3:57  Int("1")
+  3:58  Comma
+  3:60  Int("7")
+  3:61  RightParen
+  3:63  RightBrace
+  3:64  RightParen
+  3:65  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("total")
+  4:13  Equals
+  4:15  LowerIdent("rolls")
+  4:20  Dot
+  4:21  LowerIdent("fold")
+  4:25  LeftParen
+  4:26  Int("0")
+  4:27  Comma
+  4:29  Fn
+  4:31  LeftParen
+  4:32  LowerIdent("sum")
+  4:35  Comma
+  4:37  LowerIdent("roll")
+  4:41  RightParen
+  4:43  LeftBrace
+  4:45  LowerIdent("sum")
+  4:49  Plus
+  4:51  LowerIdent("roll")
+  4:56  RightBrace
+  4:57  RightParen
+  4:58  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  StringText("ten rolls: ")
+  5:29  InterpolationStart
+  5:30  LowerIdent("rolls")
+  5:35  Dot
+  5:36  LowerIdent("map")
+  5:39  LeftParen
+  5:40  LowerIdent("int")
+  5:43  ColonColon
+  5:45  LowerIdent("toString")
+  5:53  RightParen
+  5:54  Dot
+  5:55  LowerIdent("join")
+  5:59  LeftParen
+  5:60  StringStart
+  5:61  StringText(", ")
+  5:63  StringEnd
+  5:64  RightParen
+  5:65  InterpolationEnd
+  5:66  StringText(" (total ")
+  5:74  InterpolationStart
+  5:75  LowerIdent("total")
+  5:80  InterpolationEnd
+  5:81  StringText(")")
+  5:82  StringEnd
+  5:83  RightParen
+  5:84  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("deck")
+  6:12  Equals
+  6:14  LeftBracket
+  6:15  StringStart
+  6:16  StringText("ace")
+  6:19  StringEnd
+  6:20  Comma
+  6:22  StringStart
+  6:23  StringText("two")
+  6:26  StringEnd
+  6:27  Comma
+  6:29  StringStart
+  6:30  StringText("three")
+  6:35  StringEnd
+  6:36  Comma
+  6:38  StringStart
+  6:39  StringText("four")
+  6:43  StringEnd
+  6:44  Comma
+  6:46  StringStart
+  6:47  StringText("five")
+  6:51  StringEnd
+  6:52  Comma
+  6:54  StringStart
+  6:55  StringText("six")
+  6:58  StringEnd
+  6:59  RightBracket
+  6:60  Newline { blank_line_after: false }
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  StringStart
+  7:18  StringText("shuffled: ")
+  7:28  InterpolationStart
+  7:29  LowerIdent("shuffle")
+  7:36  LeftParen
+  7:37  LowerIdent("random")
+  7:43  Comma
+  7:45  LowerIdent("deck")
+  7:49  Comma
+  7:51  LeftBracket
+  7:52  RightBracket
+  7:53  RightParen
+  7:54  Dot
+  7:55  LowerIdent("join")
+  7:59  LeftParen
+  7:60  StringStart
+  7:61  StringText(", ")
+  7:63  StringEnd
+  7:64  RightParen
+  7:65  InterpolationEnd
+  7:66  StringEnd
+  7:67  RightParen
+  7:68  Newline { blank_line_after: false }
+  8:3   Comment("random.float() is at least 0.0 and less than 1.0.")
+  8:55  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  LowerIdent("coin")
+  9:21  LeftParen
+  9:22  LowerIdent("random")
+  9:28  Dot
+  9:29  LowerIdent("float")
+  9:34  LeftParen
+  9:35  RightParen
+  9:36  RightParen
+  9:37  RightParen
+  9:38  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Fn
+ 12:4   LowerIdent("coin")
+ 12:8   LeftParen
+ 12:9   LowerIdent("chance")
+ 12:15  Colon
+ 12:17  UpperIdent("Float")
+ 12:22  RightParen
+ 12:24  Arrow
+ 12:27  UpperIdent("String")
+ 12:34  LeftBrace
+ 12:35  Newline { blank_line_after: false }
+ 13:3   Match
+ 13:9   LowerIdent("chance")
+ 13:16  Less
+ 13:18  Float("0.5")
+ 13:22  LeftBrace
+ 13:23  Newline { blank_line_after: false }
+ 14:5   UpperIdent("True")
+ 14:10  Arrow
+ 14:13  StringStart
+ 14:14  StringText("heads")
+ 14:19  StringEnd
+ 14:20  Newline { blank_line_after: false }
+ 15:5   UpperIdent("False")
+ 15:11  Arrow
+ 15:14  StringStart
+ 15:15  StringText("tails")
+ 15:20  StringEnd
+ 15:21  Newline { blank_line_after: false }
+ 16:3   RightBrace
+ 16:4   Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: true }
+ 19:1   Comment("Takes a random card out of the deck and puts it on the pile, until the deck is empty.")
+ 19:89  Newline { blank_line_after: false }
+ 20:1   Fn
+ 20:4   LowerIdent("shuffle")
+ 20:11  LeftParen
+ 20:12  LowerIdent("random")
+ 20:18  Colon
+ 20:20  UpperIdent("Random")
+ 20:26  Comma
+ 20:28  LowerIdent("deck")
+ 20:32  Colon
+ 20:34  UpperIdent("List")
+ 20:38  LeftParen
+ 20:39  UpperIdent("String")
+ 20:45  RightParen
+ 20:46  Comma
+ 20:48  LowerIdent("pile")
+ 20:52  Colon
+ 20:54  UpperIdent("List")
+ 20:58  LeftParen
+ 20:59  UpperIdent("String")
+ 20:65  RightParen
+ 20:66  RightParen
+ 20:68  Arrow
+ 20:71  UpperIdent("List")
+ 20:75  LeftParen
+ 20:76  UpperIdent("String")
+ 20:82  RightParen
+ 20:84  LeftBrace
+ 20:85  Newline { blank_line_after: false }
+ 21:3   Match
+ 21:9   LowerIdent("deck")
+ 21:13  Dot
+ 21:14  LowerIdent("isEmpty")
+ 21:21  LeftParen
+ 21:22  RightParen
+ 21:24  LeftBrace
+ 21:25  Newline { blank_line_after: false }
+ 22:5   UpperIdent("True")
+ 22:10  Arrow
+ 22:13  LowerIdent("pile")
+ 22:17  Newline { blank_line_after: false }
+ 23:5   UpperIdent("False")
+ 23:11  Arrow
+ 23:14  LeftBrace
+ 23:15  Newline { blank_line_after: false }
+ 24:7   Let
+ 24:11  LowerIdent("index")
+ 24:17  Equals
+ 24:19  LowerIdent("random")
+ 24:25  Dot
+ 24:26  LowerIdent("int")
+ 24:29  LeftParen
+ 24:30  Int("0")
+ 24:31  Comma
+ 24:33  LowerIdent("deck")
+ 24:37  Dot
+ 24:38  LowerIdent("length")
+ 24:44  LeftParen
+ 24:45  RightParen
+ 24:46  RightParen
+ 24:47  Newline { blank_line_after: false }
+ 25:7   Let
+ 25:11  LowerIdent("rest")
+ 25:16  Equals
+ 25:18  LowerIdent("deck")
+ 25:22  Dot
+ 25:23  LowerIdent("slice")
+ 25:28  LeftParen
+ 25:29  Int("0")
+ 25:30  Comma
+ 25:32  LowerIdent("index")
+ 25:37  RightParen
+ 25:38  Dot
+ 25:39  LowerIdent("append")
+ 25:45  LeftParen
+ 25:46  LowerIdent("deck")
+ 25:50  Dot
+ 25:51  LowerIdent("slice")
+ 25:56  LeftParen
+ 25:57  LowerIdent("index")
+ 25:63  Plus
+ 25:65  Int("1")
+ 25:66  Comma
+ 25:68  LowerIdent("deck")
+ 25:72  Dot
+ 25:73  LowerIdent("length")
+ 25:79  LeftParen
+ 25:80  RightParen
+ 25:81  RightParen
+ 25:82  RightParen
+ 25:83  Newline { blank_line_after: false }
+ 26:7   LowerIdent("shuffle")
+ 26:14  LeftParen
+ 26:15  LowerIdent("random")
+ 26:21  Comma
+ 26:23  LowerIdent("rest")
+ 26:27  Comma
+ 26:29  LowerIdent("deck")
+ 26:33  Dot
+ 26:34  LowerIdent("slice")
+ 26:39  LeftParen
+ 26:40  LowerIdent("index")
+ 26:45  Comma
+ 26:47  LowerIdent("index")
+ 26:53  Plus
+ 26:55  Int("1")
+ 26:56  RightParen
+ 26:57  Dot
+ 26:58  LowerIdent("append")
+ 26:64  LeftParen
+ 26:65  LowerIdent("pile")
+ 26:69  RightParen
+ 26:70  RightParen
+ 26:71  Newline { blank_line_after: false }
+ 27:5   RightBrace
+ 27:6   Newline { blank_line_after: false }
+ 28:3   RightBrace
+ 28:4   Newline { blank_line_after: false }
+ 29:1   RightBrace
+ 29:2   Newline { blank_line_after: false }
+ 30:1   Eof

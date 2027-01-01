@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use inflexible_eval::{
-    self as eval, FIXED_NOW, FIXED_ZONE, Fatal, FileErrors, Host, Program, RunOptions,
-    SourceProvider, SystemHost, Timestamp, Value,
+    self as eval, FIXED_NOW, FIXED_SEED, FIXED_ZONE, Fatal, FileErrors, Generator, Host,
+    ProcessOutput, Program, RunOptions, SourceProvider, SystemHost, Timestamp, Value,
 };
 use inflexible_syntax::{FILE_EXTENSION, SourceFile};
 
@@ -32,6 +32,8 @@ const EXIT_COMPILE_ERROR: u8 = 1;
 const EXIT_FATAL_ERROR: u8 = 2;
 /// Exit code when inflexible itself panics (a bug in inflexible).
 const EXIT_INTERNAL_ERROR: u8 = 101;
+// A program that runs to its end exits with the code it set with `process.setExitCode`, 0 by
+// default (decision 0030). The three codes above only happen when it does not run to its end.
 
 fn run_options() -> RunOptions {
     RunOptions::default()
@@ -130,9 +132,9 @@ fn run_entry(project: &Project, entry: &str, args: Vec<String>) -> u8 {
             return EXIT_COMPILE_ERROR;
         }
     };
-    let mut host = SystemHost { args };
+    let mut host = SystemHost::new(args);
     match eval::run_main(&program, &mut host, &run_options()) {
-        Ok(()) => 0,
+        Ok(()) => host.exit_code,
         Err(fatal) => {
             report_fatal(&reporter, project, &program, &fatal);
             EXIT_FATAL_ERROR
@@ -172,17 +174,43 @@ fn report_fatal(reporter: &Reporter, project: &Project, program: &Program, fatal
             .source(module)
             .map(|source| (project.displayed(source), *span))
     });
-    let notes = if fatal.internal {
-        vec![format!("note: {INTERNAL_NOTE}")]
-    } else {
-        Vec::new()
-    };
+    let mut notes = Vec::new();
+    let trace = trace_text(project, program, fatal, "\n");
+    if !trace.is_empty() {
+        notes.push(trace);
+    }
+    if fatal.internal {
+        notes.push(format!("note: {INTERNAL_NOTE}"));
+    }
     let title = format!("fatal error: {}", fatal.message);
     let location = source.as_ref().map(|(source, span)| (source, *span));
     if let Err(error) = reporter.emit_error(&title, location, notes) {
         eprintln!("inflexible: {title}");
         eprintln!("inflexible: could not print the error location: {error}");
     }
+}
+
+/// The stack trace of `fatal`, one line per call joined by `separator`, with locations as
+/// `file:line:column` paths relative to the current folder; empty when it has none.
+fn trace_text(project: &Project, program: &Program, fatal: &Fatal, separator: &str) -> String {
+    let lines: Vec<String> = fatal
+        .trace_lines(program)
+        .iter()
+        .map(|line| {
+            let at = line.location.as_ref().and_then(|(module, span)| {
+                let source = program.source(module)?;
+                let at = source.location(span.start);
+                Some(format!(
+                    "{}:{}:{}",
+                    project.display(source.name()),
+                    at.line,
+                    at.column
+                ))
+            });
+            line.describe(at.as_deref())
+        })
+        .collect();
+    lines.join(separator)
 }
 
 /// Shown with fatal errors that the compiler is meant to prevent (a value of the wrong type, a
@@ -199,19 +227,38 @@ enum Outcome {
     Fail(String),
 }
 
-/// A host for tests: output is captured (and shown only when the test fails), there is no
-/// input, files and environment variables are the real ones, and the clock is fixed at
-/// 2000-01-01T00:00:00Z in UTC, so no test depends on when or where it runs (decision 0017).
-#[derive(Default)]
+/// A host for tests: output and error output are captured (and shown only when the test
+/// fails), there is no input, files and environment variables are the real ones, the clock is
+/// fixed at 2000-01-01T00:00:00Z in UTC and random numbers come from a fixed seed, so no test
+/// depends on when or where it runs (decisions 0017 and 0030). Other programs cannot be run,
+/// and the exit code a test sets is ignored.
 struct TestHost {
     output: String,
+    errors: String,
     system: SystemHost,
+    random: Generator,
+}
+
+impl Default for TestHost {
+    fn default() -> Self {
+        Self {
+            output: String::new(),
+            errors: String::new(),
+            system: SystemHost::default(),
+            random: Generator::from_seed(FIXED_SEED),
+        }
+    }
 }
 
 impl Host for TestHost {
     fn print(&mut self, text: &str) {
         self.output.push_str(text);
         self.output.push('\n');
+    }
+
+    fn print_error(&mut self, text: &str) {
+        self.errors.push_str(text);
+        self.errors.push('\n');
     }
 
     fn read_line(&mut self) -> Option<String> {
@@ -240,6 +287,16 @@ impl Host for TestHost {
 
     fn zone(&self) -> String {
         FIXED_ZONE.to_string()
+    }
+
+    fn random(&mut self) -> &mut Generator {
+        &mut self.random
+    }
+
+    fn set_exit_code(&mut self, _code: u8) {}
+
+    fn run_process(&mut self, command: &str, _args: &[String]) -> Result<ProcessOutput, String> {
+        Err(eval::no_processes_in_tests(command))
     }
 }
 
@@ -298,10 +355,13 @@ fn run_tests(project: &Project, entries: &[String]) -> u8 {
                     for line in reason.lines() {
                         println!("  {line}");
                     }
-                    if !host.output.is_empty() {
-                        println!("  output:");
-                        for line in host.output.lines() {
-                            println!("    {line}");
+                    for (title, text) in [("output", &host.output), ("error output", &host.errors)]
+                    {
+                        if !text.is_empty() {
+                            println!("  {title}:");
+                            for line in text.lines() {
+                                println!("    {line}");
+                            }
                         }
                     }
                 }
@@ -350,6 +410,11 @@ fn describe_fatal(project: &Project, program: &Program, fatal: &Fatal) -> String
             at.line,
             at.column
         ));
+    }
+    let trace = trace_text(project, program, fatal, "\n");
+    if !trace.is_empty() {
+        text.push('\n');
+        text.push_str(&trace);
     }
     if fatal.internal {
         text.push_str(&format!("\nnote: {INTERNAL_NOTE}"));

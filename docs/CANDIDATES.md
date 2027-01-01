@@ -89,8 +89,9 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 
 - **Problem:** tests list cases by hand, so the cases the author did not think of stay untested.
 - **Proposal:** generate inputs from types and check a property.
-- **Costs:** needs random data, shrinking and a way to write generators; a second style of test
-  next to the first.
+- **Costs:** needs shrinking and a way to write generators; a second style of test next to the
+  first. Random data is there since decision 0030: a test that takes a `Random` gets numbers from
+  a fixed seed.
 - **What would decide it:** how the stdlib and the exercises are tested once they are large.
 
 ### Rust code generation

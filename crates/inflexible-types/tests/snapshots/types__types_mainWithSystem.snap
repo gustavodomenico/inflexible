@@ -5,4 +5,4 @@ description: mainWithSystem
 main.ifx:2:21: there is no `System` any more
    | pub fn main(system: System) -> Unit {
    |                     ^^^^^^ not a type
-   = help: `main` asks for the capabilities it uses as parameters, in the order `Console`, `Files`, `Env`, `Clock` (decision 0029): write `pub fn main(console: Console, clock: Clock) -> Unit` (SPEC 4.10), and use them directly (`console.print(...)`, not `system.console().print(...)`)
+   = help: `main` asks for the capabilities it uses as parameters, in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process` (decision 0029): write `pub fn main(console: Console, clock: Clock) -> Unit` (SPEC 4.10), and use them directly (`console.print(...)`, not `system.console().print(...)`)

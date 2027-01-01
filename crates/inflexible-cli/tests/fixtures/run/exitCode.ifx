@@ -1,0 +1,6 @@
+// Prints to both streams and ends with exit code 3 (decision 0030).
+pub fn main(console: Console, process: Process) -> Unit {
+  console.print("to standard output")
+  console.printError("to standard error")
+  process.setExitCode(3)
+}

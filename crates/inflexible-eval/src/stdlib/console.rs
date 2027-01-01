@@ -1,5 +1,5 @@
-//! `console`: the methods of `Console`, standard output and input, through the
-//! [`Host`](crate::host::Host) (decision 0027, SPEC 13.2).
+//! `console`: the methods of `Console`, standard output, standard error and input, through the
+//! [`Host`](crate::host::Host) (decisions 0027 and 0030, SPEC 13.2).
 
 use super::capability::expect;
 use super::{method, take};
@@ -11,6 +11,7 @@ pub static MODULE: NativeModule = NativeModule {
     name: "console",
     functions: &[
         method("console", "print", 2, print),
+        method("console", "printError", 2, print_error),
         method("console", "readLine", 1, read_line),
     ],
     constants: &[],
@@ -23,6 +24,14 @@ fn print(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [console, text] = take(args)?;
     expect(&console, "Console")?;
     ctx.host().print(text.as_str()?);
+    Ok(Value::unit())
+}
+
+/// Writes `text` followed by a newline to standard error.
+fn print_error(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+    let [console, text] = take(args)?;
+    expect(&console, "Console")?;
+    ctx.host().print_error(text.as_str()?);
     Ok(Value::unit())
 }
 
@@ -53,6 +62,25 @@ mod tests {
         );
         assert_eq!(ctx.host.output, "hi\n\n");
         assert!(call_in(&mut ctx, &MODULE, "print", vec![console(), int(1)]).is_err());
+    }
+
+    #[test]
+    fn print_error_writes_to_standard_error_only() {
+        let mut ctx = TestContext::default();
+        let console = || capability("Console");
+        assert_eq!(
+            call_in(
+                &mut ctx,
+                &MODULE,
+                "printError",
+                vec![console(), string("oops")]
+            ),
+            Ok(Value::unit())
+        );
+        call_in(&mut ctx, &MODULE, "print", vec![console(), string("fine")]).expect("prints");
+        assert_eq!(ctx.host.errors, "oops\n");
+        assert_eq!(ctx.host.output, "fine\n");
+        assert!(call_in(&mut ctx, &MODULE, "printError", vec![console(), int(1)]).is_err());
     }
 
     #[test]

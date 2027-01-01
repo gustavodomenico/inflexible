@@ -261,6 +261,118 @@ fn run_reports_fatal_errors_with_exit_code_2() {
     assert!(errors.contains("a / b"), "{errors}");
 }
 
+// ----- command line essentials (decision 0030) ---------------------------------------------
+
+#[test]
+fn run_exits_with_the_code_the_program_set() {
+    let output = inflexible(&["run", "tests/fixtures/run/exitCode.ifx"]);
+    assert_eq!(exit_code(&output), Some(3), "stderr:\n{}", stderr(&output));
+    // Each stream gets only its own lines.
+    assert_eq!(stdout(&output), "to standard output\n");
+    assert_eq!(stderr(&output), "to standard error\n");
+}
+
+#[test]
+fn run_refuses_an_exit_code_outside_a_byte() {
+    let output = inflexible(&["run", "tests/fixtures/run/exitCodeOutOfRange.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: fatal error: exit code must be between 0 and 255, found 256"),
+        "{errors}"
+    );
+}
+
+#[test]
+fn a_fatal_error_exits_with_2_whatever_code_was_set() {
+    let output = inflexible(&["run", "tests/fixtures/run/exitCodeThenFatal.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    assert!(stderr(&output).contains("division by zero"));
+}
+
+#[test]
+fn run_shows_the_stack_trace_of_a_fatal_error() {
+    let output = inflexible(&["run", "tests/fixtures/run/stackTrace.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "average: 15\n");
+    let errors = stderr(&output);
+    let file = "tests/fixtures/run/stackTrace.ifx";
+    let expected = format!(
+        "   = in `average` at {file}:14:3\n\
+         \x20    called from `report` at {file}:8:14\n\
+         \x20    called from a lambda in `main` at {file}:4:41\n\
+         \x20    called from `main` at {file}:4:3\n"
+    );
+    assert!(errors.contains(&expected), "{errors}");
+}
+
+#[test]
+fn run_collapses_recursion_in_the_stack_trace() {
+    let output = inflexible(&["run", "tests/fixtures/run/deepRecursion.ifx"]);
+    assert_eq!(exit_code(&output), Some(2), "stderr:\n{}", stderr(&output));
+    let errors = stderr(&output);
+    let file = "tests/fixtures/run/deepRecursion.ifx";
+    assert!(
+        errors.contains(&format!(
+            "called from `sum` at {file}:10:14, repeated 1,999,998 times\n"
+        )),
+        "{errors}"
+    );
+    assert!(
+        errors.contains(&format!("called from `main` at {file}:4:17\n")),
+        "{errors}"
+    );
+    // The trace stays short, however deep the recursion was.
+    assert!(errors.lines().count() < 20, "{errors}");
+}
+
+#[test]
+fn run_draws_random_numbers_from_the_operating_system() {
+    let rolls = |output: &Output| -> Vec<u32> {
+        stdout(output)
+            .lines()
+            .take(20)
+            .map(|line| line.parse().expect("a number"))
+            .collect()
+    };
+    let first = inflexible(&["run", "tests/fixtures/run/randomNumbers.ifx"]);
+    assert!(first.status.success(), "stderr:\n{}", stderr(&first));
+    assert!(
+        stdout(&first).ends_with("float in range\n"),
+        "{}",
+        stdout(&first)
+    );
+    let first = rolls(&first);
+    assert_eq!(first.len(), 20);
+    assert!(first.iter().all(|roll| (1..=6).contains(roll)), "{first:?}");
+    // Another run has another seed (twenty equal rolls would happen once in 6^20 runs).
+    let second = rolls(&inflexible(&[
+        "run",
+        "tests/fixtures/run/randomNumbers.ifx",
+    ]));
+    assert_ne!(first, second);
+}
+
+#[cfg(unix)]
+#[test]
+fn run_runs_other_programs_without_a_shell() {
+    let output = inflexible(&["run", "tests/fixtures/run/runProcess.ifx"]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "code 0: a  b $HOME\n");
+    let output = inflexible(&[
+        "run",
+        "tests/fixtures/run/runProcess.ifx",
+        "inflexible-no-such-program",
+    ]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    assert_eq!(stdout(&output), "");
+    assert!(
+        stderr(&output).starts_with("cannot run inflexible-no-such-program: "),
+        "{}",
+        stderr(&output)
+    );
+}
+
 #[test]
 fn run_reports_compile_errors_with_exit_code_1() {
     let output = inflexible(&["run", "tests/fixtures/run/unknownName.ifx"]);
@@ -344,11 +456,16 @@ fn test_reports_failures_and_fatal_errors() {
         text.contains("FAIL tests/mathTest.ifx dividesByZero\n  fatal error: division by zero at tests/fixtures/failingTests/tests/mathTest.ifx:6:15\n"),
         "{text}"
     );
+    // A fatal error inside a helper shows the calls that led to it (decision 0030).
+    assert!(
+        text.contains("FAIL tests/mathTest.ifx dividesByZeroInsideHelper\n  fatal error: division by zero at tests/fixtures/failingTests/tests/mathTest.ifx:19:3\n  in `half` at tests/fixtures/failingTests/tests/mathTest.ifx:19:3\n  called from `dividesByZeroInsideHelper` at tests/fixtures/failingTests/tests/mathTest.ifx:14:15\n"),
+        "{text}"
+    );
     assert!(
         text.contains("FAIL tests/mathTest.ifx wrongSum\n  "),
         "{text}"
     );
-    assert!(text.ends_with("1 passed, 2 failed\n"), "{text}");
+    assert!(text.ends_with("1 passed, 3 failed\n"), "{text}");
 }
 
 #[test]
@@ -664,7 +781,7 @@ fn run_reads_environment_variables() {
     assert_eq!(stdout(&output), "INFLEXIBLE_TEST_VARIABLE is not set\n");
 }
 
-// ----- the capabilities of a test (decisions 0027 and 0029) ----------------------------------
+// ----- the capabilities of a test (decisions 0027, 0029 and 0030) ----------------------------
 
 #[test]
 fn test_gives_each_test_the_capabilities_it_asks_for() {
@@ -674,10 +791,13 @@ fn test_gives_each_test_the_capabilities_it_asks_for() {
         stdout(&output),
         "PASS tests/capabilitiesTest.ifx argumentsAreEmpty\n\
          PASS tests/capabilitiesTest.ifx consoleHasNoInput\n\
+         PASS tests/capabilitiesTest.ifx errorsAreCapturedToo\n\
          PASS tests/capabilitiesTest.ifx filesAreTheRealOnes\n\
+         PASS tests/capabilitiesTest.ifx fixedSeedGivesTheSameNumbers\n\
          PASS tests/capabilitiesTest.ifx printingDoesNotReachTheTerminal\n\
+         PASS tests/capabilitiesTest.ifx programsCannotBeRun\n\
          PASS tests/capabilitiesTest.ifx severalInTheirOrder\n\
-         5 passed, 0 failed\n"
+         8 passed, 0 failed\n"
     );
 }
 
@@ -692,6 +812,8 @@ fn test_shows_the_output_of_a_failing_test() {
          \x20 output:\n\
          \x20   first line\n\
          \x20   second line\n\
+         \x20 error output:\n\
+         \x20   a warning\n\
          0 passed, 1 failed\n"
     );
 }

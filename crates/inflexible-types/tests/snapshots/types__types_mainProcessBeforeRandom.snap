@@ -1,0 +1,9 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: mainProcessBeforeRandom
+---
+main.ifx:1:57: `Random` comes before `Process` in the parameters of `main`
+   | pub fn main(console: Console, process: Process, random: Random) -> Unit {
+   |                                                         ^^^^^^ out of order
+   = at 1:40: `Process` is here
+   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`, `Random`, `Process`: write `pub fn main(console: Console, random: Random, process: Process) -> Unit` (SPEC 4.10)

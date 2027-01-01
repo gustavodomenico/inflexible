@@ -33,7 +33,9 @@ fn usage() -> String {
          inflexible debug tokens <file>       print the tokens of a file\n  \
          inflexible debug ast <file>          print the syntax tree of a file\n\n\
          exit codes: 0 success, 1 compile errors, failed tests, files that cannot be\n\
-         formatted or (with --check) files that are not canonical, 2 fatal runtime error"
+         formatted or (with --check) files that are not canonical, 2 fatal runtime error;\n\
+         a program that runs to its end exits with the code it set with\n\
+         process.setExitCode (0 by default)"
     )
 }
 
