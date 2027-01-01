@@ -142,6 +142,28 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   build one and how a program under test receives it.
 - **What would decide it:** the first test that needs a fake file system or a fake `Postgres`.
 
+### A tutorial
+
+- **Problem:** the SPEC is a reference and the examples are separate topic cards read in any
+  order. Nothing teaches the language from start to finish, or explains why each rule exists
+  where a newcomer first meets it.
+- **Proposal:** a Tutorial tab in the playground, in the same layout as Examples (chapters,
+  text, editor), that builds **one program** across its chapters: an `expenses` command line
+  tool that grows from printing a total to reading a CSV file, reporting by category, handling
+  bad lines with `Result`, testing, exporting JSON and, once `Net` exists, converting currencies.
+  Each feature enters when the program needs it. Each chapter ends with "what does not exist
+  here, and why" (the one-way rule behind it), links to two or three examples instead of
+  copying them, and one or two exercises. The code of each chapter is a real project in
+  `tutorial/<chapter>/` with its `output.txt`, checked by CI like the examples, and the text
+  includes those files instead of repeating the code.
+- **Roles, to avoid overlap:** the tutorial teaches in order; examples answer "how do I do X"
+  (the `basics` category would shrink, since the tutorial covers it); exercises practise; the
+  SPEC states the rules.
+- **Costs:** a second body of prose that must follow every language change; a new tab and its
+  loader in the playground.
+- **What would decide it:** after the syntax settles (decisions 0028 and 0029 change imports,
+  interpolation and `main`, which the first chapters teach), and before a push for adoption.
+
 ## Rejected
 
 ### Constraints on generics (traits, interfaces)
