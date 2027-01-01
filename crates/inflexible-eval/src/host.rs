@@ -48,14 +48,7 @@ impl Host for SystemHost {
     }
 
     fn read_line(&mut self) -> Option<String> {
-        let mut line = String::new();
-        match std::io::stdin().lock().read_line(&mut line) {
-            Ok(0) | Err(_) => None,
-            Ok(_) => {
-                let trimmed = line.strip_suffix('\n').unwrap_or(&line);
-                Some(trimmed.strip_suffix('\r').unwrap_or(trimmed).to_string())
-            }
-        }
+        read_line_from(&mut std::io::stdin().lock())
     }
 
     fn read_file(&mut self, path: &str) -> Result<String, String> {
@@ -85,6 +78,22 @@ impl Host for SystemHost {
             .ok()
             .and_then(|zone| zone.iana_name().map(str::to_string))
             .unwrap_or_else(|| FIXED_ZONE.to_string())
+    }
+}
+
+/// The next line of `input`, without its line break, or `None` at the end of the input (or when
+/// it cannot be read). Bytes that are not UTF-8 become U+FFFD: `read_line` would refuse the
+/// whole line, which the program would take for the end of the input although more lines
+/// follow.
+fn read_line_from(input: &mut impl BufRead) -> Option<String> {
+    let mut bytes = Vec::new();
+    match input.read_until(b'\n', &mut bytes) {
+        Ok(0) | Err(_) => None,
+        Ok(_) => {
+            let line = String::from_utf8_lossy(&bytes);
+            let trimmed = line.strip_suffix('\n').unwrap_or(&line);
+            Some(trimmed.strip_suffix('\r').unwrap_or(trimmed).to_string())
+        }
     }
 }
 
@@ -141,5 +150,22 @@ impl Host for BufferedHost {
 
     fn zone(&self) -> String {
         FIXED_ZONE.to_string()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lines_that_are_not_utf8_are_read_not_taken_for_the_end() {
+        let mut input: &[u8] = b"one\r\n\xff\xfe\nthree";
+        assert_eq!(read_line_from(&mut input).as_deref(), Some("one"));
+        assert_eq!(
+            read_line_from(&mut input).as_deref(),
+            Some("\u{fffd}\u{fffd}")
+        );
+        assert_eq!(read_line_from(&mut input).as_deref(), Some("three"));
+        assert_eq!(read_line_from(&mut input), None);
     }
 }

@@ -13,8 +13,8 @@ use inflexible_syntax::{FILE_EXTENSION, SourceFile};
 use crate::report::Reporter;
 use crate::{collect_from_folder, is_source_file, plural, relative_path};
 
-/// Stack of the thread that runs the interpreter. It only reserves address space: memory is
-/// committed as the stack grows.
+/// Stack of the thread that runs every command (the compiler, the formatter and the
+/// interpreter). It only reserves address space: memory is committed as the stack grows.
 ///
 /// The interpreter keeps the program's calls on the heap (decision 0019), so recursion depth no
 /// longer depends on it (it used to be 1 GiB for 50,000 nested calls). Three things still recurse
@@ -30,7 +30,7 @@ pub const STACK_SIZE: usize = 256 * 1024 * 1024;
 const EXIT_COMPILE_ERROR: u8 = 1;
 /// Exit code when the program aborts with a fatal runtime error.
 const EXIT_FATAL_ERROR: u8 = 2;
-/// Exit code when the interpreter itself panics (a bug in inflexible).
+/// Exit code when inflexible itself panics (a bug in inflexible).
 const EXIT_INTERNAL_ERROR: u8 = 101;
 
 fn run_options() -> RunOptions {
@@ -72,14 +72,18 @@ impl SourceProvider for Project {
 }
 
 /// Runs `task` on a thread with a [`STACK_SIZE`] stack and returns its exit code.
-fn on_big_stack(task: impl FnOnce() -> u8 + Send + 'static) -> ExitCode {
+///
+/// Every command runs this way, not only `run` and `test`: the parser, the type checker and the
+/// formatter recurse on deeply nested source, and `check` or `fmt` must not overflow on a file
+/// that `run` accepts.
+pub(crate) fn on_big_stack(task: impl FnOnce() -> ExitCode + Send + 'static) -> ExitCode {
     let spawned = std::thread::Builder::new()
-        .name("interpreter".to_string())
+        .name("inflexible".to_string())
         .stack_size(STACK_SIZE)
         .spawn(task);
     match spawned {
         // A panic has already been printed by the panic hook.
-        Ok(handle) => ExitCode::from(handle.join().unwrap_or(EXIT_INTERNAL_ERROR)),
+        Ok(handle) => handle.join().unwrap_or(ExitCode::from(EXIT_INTERNAL_ERROR)),
         Err(error) => {
             eprintln!("inflexible: cannot start the interpreter: {error}");
             ExitCode::FAILURE
@@ -93,6 +97,12 @@ fn on_big_stack(task: impl FnOnce() -> u8 + Send + 'static) -> ExitCode {
 /// `file` and runs its `main`.
 pub fn run(file: &str, args: &[&str]) -> ExitCode {
     let path = Path::new(file);
+    if path.is_dir() {
+        eprintln!(
+            "inflexible: {file} is a folder: `run` takes the .{FILE_EXTENSION} file of `main`"
+        );
+        return ExitCode::FAILURE;
+    }
     if !path.is_file() {
         eprintln!("inflexible: {file} does not exist");
         return ExitCode::FAILURE;
@@ -108,7 +118,7 @@ pub fn run(file: &str, args: &[&str]) -> ExitCode {
         .unwrap_or_default();
     let project = Project::new(root);
     let args: Vec<String> = args.iter().map(|arg| arg.to_string()).collect();
-    on_big_stack(move || run_entry(&project, &entry, args))
+    ExitCode::from(run_entry(&project, &entry, args))
 }
 
 fn run_entry(project: &Project, entry: &str, args: Vec<String>) -> u8 {
@@ -253,7 +263,7 @@ pub fn test(project_folder: &str) -> ExitCode {
         .collect();
     entries.sort();
     let project = Project::new(root);
-    on_big_stack(move || run_tests(&project, &entries))
+    ExitCode::from(run_tests(&project, &entries))
 }
 
 fn run_tests(project: &Project, entries: &[String]) -> u8 {

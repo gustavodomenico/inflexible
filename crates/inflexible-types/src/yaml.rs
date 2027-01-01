@@ -17,6 +17,8 @@
 //! of SPEC 2.5 is also read). Anything else is a string, so `no`, `yes`, `0755` and `1e3` stay
 //! strings; quote a value to keep a number or a keyword as text. Keys are strings and unique.
 
+use std::collections::HashMap;
+
 use inflexible_syntax::{Diagnostic, Span};
 use num_bigint::BigInt;
 
@@ -53,6 +55,10 @@ struct Line {
     cont: usize,
     /// Offset of the end of the line, without the line break.
     end: usize,
+    /// Offset of the end of the code: the line without its comment and trailing spaces. Moving
+    /// `cont` past a `- ` does not change where the comment starts, so it is found once: finding
+    /// it again at every nested `- - - x` would make such a line quadratic.
+    code_end: usize,
 }
 
 struct Parser<'t> {
@@ -77,11 +83,13 @@ impl<'t> Parser<'t> {
                 .bytes()
                 .take_while(|byte| *byte == b' ')
                 .count();
+            let cont = start + indent;
             lines.push(Line {
                 start,
                 indent,
-                cont: start + indent,
+                cont,
                 end,
+                code_end: cont + strip_comment(&text[cont..end]).len(),
             });
             start += raw.len();
         }
@@ -98,8 +106,7 @@ impl<'t> Parser<'t> {
 
     /// The text of the line from its content on, with the comment and trailing spaces removed.
     fn code(&self, line: Line) -> &'t str {
-        let text = &self.text[line.cont..line.end];
-        strip_comment(text)
+        &self.text[line.cont..line.code_end.max(line.cont)]
     }
 
     /// Whether the line has nothing but spaces (or a comment).
@@ -265,7 +272,8 @@ impl<'t> Parser<'t> {
 
     fn mapping(&mut self, indent: usize) -> Parsed<Doc> {
         let mut entries: Vec<(String, Doc)> = Vec::new();
-        let mut spans: Vec<Span> = Vec::new();
+        // Where each key was first used, to find duplicates without comparing every pair.
+        let mut spans: HashMap<String, Span> = HashMap::new();
         while let Some(index) = self.peek()? {
             let line = self.lines[index];
             if line.indent < indent {
@@ -284,11 +292,11 @@ impl<'t> Parser<'t> {
                     .with_label("not a key")
                     .with_help("every line of a mapping is `key: value`, or `key:` with the value indented below"));
             };
-            if let Some(first) = entries.iter().position(|(name, _)| *name == key.name) {
+            if let Some(first) = spans.get(&key.name) {
                 return Err(self
                     .error(format!("duplicate key `{}`", key.name), key.span)
                     .with_label("second use")
-                    .with_secondary(spans[first], "first used here")
+                    .with_secondary(*first, "first used here")
                     .with_help("keys are unique within a mapping"));
             }
             self.pos = index + 1;
@@ -312,7 +320,7 @@ impl<'t> Parser<'t> {
                 self.no_continuation(indent as isize)?;
                 value
             };
-            spans.push(key.span);
+            spans.insert(key.name.clone(), key.span);
             entries.push((key.name, value));
         }
         Ok(Doc::Object(entries))
@@ -908,6 +916,50 @@ mod tests {
                 ("last", string("x")),
             ])
         );
+    }
+
+    #[test]
+    fn nested_dashes_on_one_line_keep_their_comment_out() {
+        assert_eq!(
+            ok("- - - \"a # b\" # comment\n"),
+            Doc::List(vec![Doc::List(vec![Doc::List(vec![string("a # b")])])])
+        );
+        assert_eq!(
+            ok("- - # comment\n"),
+            Doc::List(vec![Doc::List(vec![Doc::Null])])
+        );
+    }
+
+    #[test]
+    fn large_documents_parse_in_linear_time() {
+        // Finding the comment again at every nested dash, and comparing every key with every
+        // other key, made these take seconds (`- - - ...` 20,000 deep took a minute).
+        let deep = 5_000;
+        let text = format!("{}x\n", "- ".repeat(deep));
+        let parsed = std::thread::Builder::new()
+            .stack_size(64 * 1024 * 1024)
+            .spawn(move || {
+                let mut doc = ok(&text);
+                let mut depth = 0;
+                while let Doc::List(mut items) = doc {
+                    depth += 1;
+                    doc = items.pop().expect("one item");
+                }
+                (depth, doc)
+            })
+            .expect("thread")
+            .join()
+            .expect("parses");
+        assert_eq!(parsed, (deep, string("x")));
+
+        let keys = 50_000;
+        let mut text: String = (0..keys).map(|i| format!("key{i}: {i}\n")).collect();
+        match ok(&text) {
+            Doc::Object(entries) => assert_eq!(entries.len(), keys),
+            other => panic!("{other:?}"),
+        }
+        text.push_str("key7: again\n");
+        assert_eq!(fails(&text), "duplicate key `key7`");
     }
 
     #[test]

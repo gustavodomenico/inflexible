@@ -793,6 +793,36 @@ fn hidden() -> Unit {
 }
 
 #[test]
+fn running_a_file_without_main_is_not_an_internal_error() {
+    // A library module compiles on its own; running it is the user's mistake, not a bug in
+    // inflexible, so the error must not carry the internal note.
+    let program = load_one("pub fn helper() -> Int {\n  1\n}\n");
+    let mut host = BufferedHost::default();
+    let fatal = run_main(&program, &mut host, &RunOptions::default()).expect_err("no main");
+    assert!(
+        fatal.message.contains("has no `pub fn main"),
+        "{}",
+        fatal.message
+    );
+    assert!(!fatal.internal);
+
+    // A private `main` used by a public function compiles too.
+    let source = "\
+pub fn start(system: System) -> Unit {
+  main(system)
+}
+
+fn main(system: System) -> Unit {
+  system.console().print(\"hi\")
+}
+";
+    let program = load_one(source);
+    let fatal = run_main(&program, &mut host, &RunOptions::default()).expect_err("private");
+    assert_eq!(fatal.message, "`main` must be `pub`");
+    assert!(!fatal.internal);
+}
+
+#[test]
 fn entry_paths_become_module_paths() {
     let files = project(&[(
         "tests/userTest.ifx",

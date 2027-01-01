@@ -1,6 +1,8 @@
 //! `int`: arbitrary precision integers (SPEC 13.2).
 
-use num_traits::{Signed, ToPrimitive};
+use num_bigint::{BigInt, BigUint, Sign};
+use num_integer::Integer;
+use num_traits::{Signed, ToPrimitive, Zero};
 
 use super::{method, take};
 use crate::fatal::Fatal;
@@ -62,6 +64,16 @@ fn power(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let exponent = exponent.as_int()?;
     if exponent.is_negative() {
         return Ok(Value::err(Value::string("negative exponent")));
+    }
+    // 0, 1 and -1 stay small whatever the exponent, so they never run out of memory.
+    if base.magnitude() <= &BigUint::from(1u32) {
+        let value = match (base.sign(), exponent.is_zero(), exponent.is_even()) {
+            (_, true, _) => BigInt::from(1),
+            (Sign::Minus, false, false) => BigInt::from(-1),
+            (Sign::Minus, false, true) => BigInt::from(1),
+            _ => base.clone(),
+        };
+        return Ok(Value::ok(Value::int(value)));
     }
     let Some(exponent) = exponent.to_u32() else {
         return Err(Fatal::new("exponent is too large"));
@@ -132,7 +144,23 @@ mod tests {
             Ok(Value::err(string("negative exponent")))
         );
         let huge = Value::int(BigInt::from(u64::MAX));
-        assert!(call(&MODULE, "power", vec![int(2), huge]).is_err());
+        assert!(call(&MODULE, "power", vec![int(2), huge.clone()]).is_err());
+        // 0, 1 and -1 stay small whatever the exponent: not "exponent is too large".
+        let even = Value::int(BigInt::from(u64::MAX) - 1);
+        for (base, exponent, expected) in [
+            (1, huge.clone(), 1),
+            (0, huge.clone(), 0),
+            (-1, huge.clone(), -1),
+            (-1, even.clone(), 1),
+            (0, int(0), 1),
+            (-1, int(0), 1),
+        ] {
+            assert_eq!(
+                call(&MODULE, "power", vec![int(base), exponent]),
+                Ok(Value::ok(int(expected))),
+                "{base}"
+            );
+        }
     }
 
     #[test]

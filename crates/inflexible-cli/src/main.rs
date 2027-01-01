@@ -4,6 +4,8 @@ mod exec;
 mod fmt;
 mod report;
 
+use std::collections::HashSet;
+use std::ffi::OsString;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -36,7 +38,27 @@ fn usage() -> String {
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args = match utf8_args(std::env::args_os().skip(1)) {
+        Ok(args) => args,
+        Err(message) => {
+            eprintln!("inflexible: {message}");
+            return ExitCode::FAILURE;
+        }
+    };
+    exec::on_big_stack(move || dispatch(&args))
+}
+
+/// The command line arguments as text. `std::env::args` panics on an argument that is not valid
+/// UTF-8 (a file name in another encoding, say); this reports it instead.
+fn utf8_args(args: impl Iterator<Item = OsString>) -> Result<Vec<String>, String> {
+    args.map(|arg| {
+        arg.into_string()
+            .map_err(|arg| format!("the argument {} is not valid UTF-8", arg.to_string_lossy()))
+    })
+    .collect()
+}
+
+fn dispatch(args: &[String]) -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     match args.as_slice() {
         [] | ["--version" | "-V"] => {
@@ -184,8 +206,22 @@ fn load(file: &Path) -> Result<SourceFile, String> {
 }
 
 /// Adds the `.ifx` files of `folder` to `files`, recursively, skipping hidden folders,
-/// `target` and `node_modules`.
+/// `target` and `node_modules`. A folder reached twice (through a symbolic link that points back
+/// up the tree, say) is read only once, so a link loop cannot make the walk endless.
 pub(crate) fn collect_from_folder(folder: &Path, files: &mut Vec<PathBuf>) -> Result<(), String> {
+    collect_unvisited(folder, files, &mut HashSet::new())
+}
+
+fn collect_unvisited(
+    folder: &Path,
+    files: &mut Vec<PathBuf>,
+    visited: &mut HashSet<PathBuf>,
+) -> Result<(), String> {
+    let canonical = fs::canonicalize(folder)
+        .map_err(|error| format!("cannot read {}: {error}", folder.display()))?;
+    if !visited.insert(canonical) {
+        return Ok(());
+    }
     let entries = fs::read_dir(folder)
         .map_err(|error| format!("cannot read {}: {error}", folder.display()))?;
     for entry in entries {
@@ -198,7 +234,7 @@ pub(crate) fn collect_from_folder(folder: &Path, files: &mut Vec<PathBuf>) -> Re
                 .map(|n| n.to_string_lossy())
                 .unwrap_or_default();
             if !(name.starts_with('.') || name == "target" || name == "node_modules") {
-                collect_from_folder(&path, files)?;
+                collect_unvisited(&path, files, visited)?;
             }
         } else if is_source_file(&path) {
             files.push(path);
@@ -251,6 +287,22 @@ mod tests {
     }
 
     #[test]
+    fn arguments_that_are_not_utf8_are_an_error_not_a_panic() {
+        let text = |s: &str| OsString::from(s);
+        assert_eq!(
+            utf8_args([text("run"), text("main.ifx")].into_iter()),
+            Ok(vec!["run".to_string(), "main.ifx".to_string()])
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::ffi::OsStringExt;
+            let invalid = OsString::from_vec(vec![b'a', 0xff, b'.', b'i', b'f', b'x']);
+            let error = utf8_args([text("run"), invalid].into_iter()).unwrap_err();
+            assert!(error.contains("is not valid UTF-8"), "{error}");
+        }
+    }
+
+    #[test]
     fn plural_forms() {
         assert_eq!(plural(1, "error"), "1 error");
         assert_eq!(plural(0, "file"), "0 files");
@@ -270,6 +322,21 @@ mod tests {
         assert!(files.iter().any(|f| f.ends_with("tests/userTest.ifx")));
         assert!(files.iter().all(|f| is_source_file(f)));
         assert!(collect_from_folder(Path::new("does/not/exist"), &mut files).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symbolic_link_loop_is_walked_once() {
+        let root =
+            std::env::temp_dir().join(format!("inflexible-link-loop-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("sub")).expect("folders");
+        fs::write(root.join("main.ifx"), "").expect("main.ifx");
+        std::os::unix::fs::symlink("..", root.join("sub").join("loop")).expect("link");
+        let mut files = Vec::new();
+        collect_from_folder(&root, &mut files).expect("walks");
+        assert_eq!(files, [root.join("main.ifx")]);
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

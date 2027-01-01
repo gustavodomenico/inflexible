@@ -88,8 +88,10 @@ impl Default for RunOptions {
 pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) -> Result<(), Fatal> {
     let entry = &program.modules[program.entry as usize];
     let path = entry.path.as_str();
+    // Running a file that is not a program (a library module, say) is the user's mistake, not a
+    // bug in inflexible: these errors are not `internal`.
     let Some(&main) = entry.functions.get("main") else {
-        return Err(Fatal::type_error(format!(
+        return Err(Fatal::new(format!(
             "`{}` has no `pub fn main(system: System) -> Unit`",
             program.source(path).map_or(path, |source| source.name())
         ))
@@ -97,7 +99,7 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
     };
     if !entry.public.contains("main") {
         let span = program.functions[main as usize].span;
-        return Err(Fatal::type_error("`main` must be `pub`").at(path, span));
+        return Err(Fatal::new("`main` must be `pub`").at(path, span));
     }
     let mut interp = interp::Interp::new(program, host, options);
     interp

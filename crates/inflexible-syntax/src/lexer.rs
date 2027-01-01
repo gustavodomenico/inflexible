@@ -570,8 +570,13 @@ impl<'a> Lexer<'a> {
             other => {
                 let span = Span::new(start, self.pos);
                 let mut diagnostic =
-                    Diagnostic::new(format!("unexpected character `{other}`"), span);
-                if other.is_alphabetic() {
+                    Diagnostic::new(format!("unexpected character {}", show_char(other)), span);
+                if other == '\u{feff}' {
+                    diagnostic = diagnostic
+                        .with_help("this is a byte order mark: save the file as UTF-8 without it");
+                } else if other.is_whitespace() {
+                    diagnostic = diagnostic.with_help("separate tokens with plain spaces");
+                } else if other.is_alphabetic() {
                     diagnostic = diagnostic.with_help("identifiers use ASCII letters only");
                 }
                 return self.error(diagnostic);
@@ -752,6 +757,19 @@ fn words_from_acronyms(name: &str) -> String {
         out.extend(next_word);
     }
     out
+}
+
+/// A character as an error message shows it: in backticks, or by its code point when it would
+/// not be seen (a control character, a space other than U+0020, a byte order mark).
+fn show_char(c: char) -> String {
+    let invisible = c.is_control()
+        || c.is_whitespace()
+        || matches!(c, '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2060}'..='\u{2064}' | '\u{feff}');
+    if invisible {
+        format!("U+{:04X}", u32::from(c))
+    } else {
+        format!("`{c}`")
+    }
 }
 
 #[cfg(test)]
@@ -1159,6 +1177,13 @@ mod tests {
     #[test]
     fn unexpected_characters() {
         assert_eq!(error("@").0, "unexpected character `@`");
+        // Characters that cannot be seen are shown by their code point.
+        let (message, help) = error("\u{feff}x");
+        assert_eq!(message, "unexpected character U+FEFF");
+        assert!(help.is_some_and(|help| help.contains("byte order mark")));
+        assert_eq!(error("\u{0}").0, "unexpected character U+0000");
+        assert_eq!(error("x\u{a0}y").0, "unexpected character U+00A0");
+        assert_eq!(error("x\u{200b}").0, "unexpected character U+200B");
         assert_eq!(
             error("é").1.as_deref(),
             Some("identifiers use ASCII letters only")

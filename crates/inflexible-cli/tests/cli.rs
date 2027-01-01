@@ -159,6 +159,14 @@ fn check_rejects_missing_paths() {
     let output = inflexible(&["check", "nope.ifx"]);
     assert!(!output.status.success());
     assert!(stderr(&output).contains("nope.ifx does not exist"));
+    // A folder exists: saying it does not would be wrong.
+    let output = inflexible(&["run", "tests/fixtures/run"]);
+    assert_eq!(exit_code(&output), Some(1));
+    assert!(
+        stderr(&output).contains("tests/fixtures/run is a folder"),
+        "{}",
+        stderr(&output)
+    );
 }
 
 #[test]
@@ -709,4 +717,71 @@ fn run_explains_the_old_entry_point_and_the_removed_modules() {
     assert!(errors.contains("error: unknown module `io`"), "{errors}");
     assert!(errors.contains("`system.console()` prints"), "{errors}");
     let _ = std::fs::remove_dir_all(&folder);
+}
+
+// ----- robustness ---------------------------------------------------------------------------
+
+/// A fresh temporary folder holding a single `main.ifx` with `source`.
+fn scratch_file(name: &str, source: &str) -> std::path::PathBuf {
+    let folder = std::env::temp_dir().join(format!("inflexible-cli-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(&folder).expect("temporary folder");
+    let file = folder.join("main.ifx");
+    std::fs::write(&file, source).expect("write main.ifx");
+    file
+}
+
+#[test]
+fn check_and_fmt_survive_deeply_nested_source() {
+    // 5,000 nested parentheses overflowed the 8 MiB main thread in `check` and `fmt`, while
+    // `run` (on a bigger stack) reported the long line as it should.
+    let depth = 5_000;
+    let source = format!(
+        "pub fn main(system: System) -> Unit {{\n  let x = {}1{}\n  system.console().print(x.toString())\n}}\n",
+        "(".repeat(depth),
+        ")".repeat(depth)
+    );
+    let file = scratch_file("deep", &source);
+    let path = file.to_string_lossy().into_owned();
+    for command in ["check", "run"] {
+        let output = inflexible(&[command, &path]);
+        assert_eq!(
+            exit_code(&output),
+            Some(1),
+            "{command}:\n{}",
+            stderr(&output)
+        );
+        assert!(
+            stderr(&output).contains("columns long"),
+            "{}",
+            stderr(&output)
+        );
+    }
+    for _ in 0..2 {
+        let output = inflexible(&["fmt", &path]);
+        assert!(output.status.success(), "fmt:\n{}", stderr(&output));
+    }
+    let output = inflexible(&["fmt", "--check", &path]);
+    assert!(output.status.success(), "fmt --check:\n{}", stdout(&output));
+    let _ = std::fs::remove_dir_all(file.parent().expect("folder"));
+}
+
+#[test]
+fn arguments_that_are_not_utf8_are_reported() {
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        let name = std::ffi::OsStr::from_bytes(b"\xff.ifx");
+        let output = Command::new(env!("CARGO_BIN_EXE_inflexible"))
+            .arg("run")
+            .arg(name)
+            .output()
+            .expect("inflexible binary runs");
+        assert_eq!(exit_code(&output), Some(1), "{}", stderr(&output));
+        assert!(
+            stderr(&output).contains("is not valid UTF-8"),
+            "{}",
+            stderr(&output)
+        );
+    }
 }

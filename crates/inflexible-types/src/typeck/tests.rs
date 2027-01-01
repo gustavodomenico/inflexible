@@ -753,6 +753,53 @@ pub fn show(xs: List(Option(Int)), names: Dict(String, Float)) -> String {
 }
 
 #[test]
+fn a_type_that_holds_itself_with_larger_arguments_is_not_data() {
+    // The check followed `Loop(Int)`, `Loop(List(Int))`, `Loop(List(List(Int)))`... forever,
+    // so `inflexible check` never finished.
+    let source = "\
+import json
+
+pub type Loop(T) {
+  Loop(next: Loop(List(T)), value: T)
+  End
+}
+
+pub fn show() -> String {
+  json::serialize(make(1))
+}
+
+pub fn fromJson(j: Json) -> Result(Loop(Int), String) {
+  json::decode(j)
+}
+
+fn make(x: T) -> Loop(T) {
+  Loop(next: End, value: x)
+}
+";
+    let errors = check_project(&[("loop.ifx", source)]);
+    assert_eq!(errors.len(), 2, "{errors:#?}");
+    for error in &errors {
+        assert!(error.contains("`Loop(Int)` is not data"), "{error}");
+    }
+    // A regular recursive type, even one that swaps its arguments, is still data.
+    project_accepts(&[(
+        "swap.ifx",
+        "\
+import json
+
+pub type Swap(A, B) {
+  Swap(next: Swap(B, A), first: A)
+  Stop
+}
+
+pub fn show(s: Swap(Int, String)) -> String {
+  json::serialize(s)
+}
+",
+    )]);
+}
+
+#[test]
 fn serialize_and_decode_reject_type_variables() {
     project_rejects(
         &[(

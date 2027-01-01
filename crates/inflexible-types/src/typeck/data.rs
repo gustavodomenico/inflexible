@@ -47,6 +47,9 @@ pub(super) enum Problem {
     Unknown,
     /// A sentence that completes "cannot be data because ...".
     Reason(String),
+    /// Like `Reason`, for a type that holds itself with ever larger type arguments: it is not
+    /// prefixed with the fields that lead to it, which would only repeat the same field.
+    Endless(String),
 }
 
 /// The stdlib types that are data and are written or read as text.
@@ -76,10 +79,17 @@ fn has_no_data_form(name: &str) -> Option<&'static str> {
     }
 }
 
+/// How many instances of one type, with different type arguments, the check of a data type
+/// follows inside each other before it decides that the type grows without end.
+const MAX_INSTANCES: usize = 16;
+
 /// Whether `ty` is a data type, or why not.
 pub(super) fn data_problem(env: &Env, ty: &Type) -> Option<Problem> {
     let mut visiting = Vec::new();
-    check(env, ty, &mut visiting)
+    match check(env, ty, &mut visiting) {
+        Some(Problem::Endless(reason)) => Some(Problem::Reason(reason)),
+        problem => problem,
+    }
 }
 
 fn check(env: &Env, ty: &Type, visiting: &mut Vec<(TypeId, Vec<Type>)>) -> Option<Problem> {
@@ -112,6 +122,16 @@ fn check(env: &Env, ty: &Type, visiting: &mut Vec<(TypeId, Vec<Type>)>) -> Optio
             if visiting.contains(&key) {
                 return None;
             }
+            // A type that holds itself with other type arguments, such as a field
+            // `next: Loop(List(T))` in `Loop(T)`, would be checked with ever larger arguments
+            // and never end; the decoder could not describe it either. A regular recursive type
+            // repeats its arguments after a few steps.
+            if visiting.iter().filter(|(seen, _)| seen == id).count() >= MAX_INSTANCES {
+                return Some(Problem::Endless(format!(
+                    "`{}` holds itself with ever larger type arguments, so it has no finite data form",
+                    info.name
+                )));
+            }
             visiting.push(key);
             let mut found = None;
             'fields: for ctor in &info.constructors {
@@ -121,6 +141,7 @@ fn check(env: &Env, ty: &Type, visiting: &mut Vec<(TypeId, Vec<Type>)>) -> Optio
                     if let Some(problem) = check(env, &field_ty, visiting) {
                         found = Some(match problem {
                             Problem::Unknown => Problem::Unknown,
+                            Problem::Endless(reason) => Problem::Endless(reason),
                             Problem::Reason(reason) => Problem::Reason(format!(
                                 "field `{}` of `{}`: {reason}",
                                 field.name, info.name

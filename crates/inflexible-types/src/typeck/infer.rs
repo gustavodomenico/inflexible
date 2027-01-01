@@ -754,7 +754,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                     "use the value somewhere its type is known"
                 }),
             ),
-            Some(Problem::Reason(reason)) => Some(
+            Some(Problem::Reason(reason) | Problem::Endless(reason)) => Some(
                 Diagnostic::new(
                     format!("`{name}` works on data, but `{shown}` is not data"),
                     instance.span,
