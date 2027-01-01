@@ -1,0 +1,8 @@
+<p>Add up the numbers in a sentence, double each of them in place, hide e-mail domains and find where each number is.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>findAll</code> returns every match, left to right. Each one has its <code>text</code> and its place in the text.</li>
+  <li><code>replace</code> takes a function: it receives each match and returns the text that takes its place.</li>
+  <li>The function reads the <code>groups</code> of the match in a <code>match</code>, like any other code.</li>
+  <li><code>start</code> and <code>end</code> count graphemes, so they work with <code>slice</code> even for accented letters.</li>
+</ul>

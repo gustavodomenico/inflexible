@@ -1,0 +1,41 @@
+import numbers
+
+// extract("3 apples and 12 pears")
+pub fn twoNumbers() -> Result(Unit, String) {
+  test::equal(numbers::extract("3 apples and 12 pears"), [3, 12])
+}
+
+// extract("no numbers here")
+pub fn noNumbers() -> Result(Unit, String) {
+  test::equal(numbers::extract("no numbers here"), [])
+}
+
+// extract("")
+pub fn hiddenEmpty() -> Result(Unit, String) {
+  test::equal(numbers::extract(""), [])
+}
+
+// extract("7")
+pub fn hiddenOneNumber() -> Result(Unit, String) {
+  test::equal(numbers::extract("7"), [7])
+}
+
+// extract("a1b22c333")
+pub fn hiddenBetweenLetters() -> Result(Unit, String) {
+  test::equal(numbers::extract("a1b22c333"), [1, 22, 333])
+}
+
+// extract("-5 and 3.14")
+pub fn hiddenSignsAndDecimals() -> Result(Unit, String) {
+  test::equal(numbers::extract("-5 and 3.14"), [5, 3, 14])
+}
+
+// extract("007 and 0")
+pub fn hiddenLeadingZeros() -> Result(Unit, String) {
+  test::equal(numbers::extract("007 and 0"), [7, 0])
+}
+
+// extract("12345678901234567890")
+pub fn hiddenBigNumber() -> Result(Unit, String) {
+  test::equal(numbers::extract("12345678901234567890"), [12_345_678_901_234_567_890])
+}

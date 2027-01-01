@@ -1,0 +1,4 @@
+pub fn extract(text: String) -> List(Int) {
+  let digits = regex::pattern("[0-9]+")
+  digits.findAll(text).map(fn(found) { found.text.toInt().toOption().withDefault(0) })
+}

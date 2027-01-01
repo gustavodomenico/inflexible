@@ -46,6 +46,8 @@ pub mod pair;
 pub mod process;
 pub mod process_output;
 pub mod random;
+pub mod regex;
+pub mod regex_match;
 pub mod resource;
 pub mod result;
 pub mod set;
@@ -83,6 +85,8 @@ pub static MODULES: &[&NativeModule] = &[
     &process::MODULE,
     &process_output::MODULE,
     &random::MODULE,
+    &regex::MODULE,
+    &regex_match::MODULE,
     &resource::MODULE,
     &result::MODULE,
     &set::MODULE,

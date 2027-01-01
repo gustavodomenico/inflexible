@@ -30,6 +30,7 @@ use crate::ir::{
     List, Literal, Match, NativeId, Part, Pattern, Program, Rest, Slot, TypeModule, Unary, Update,
 };
 use crate::loader::{ImportTarget, Loaded, ParsedModule};
+use crate::pattern;
 use crate::stdlib::{
     self, Module as NativeModule, PRELUDE_TYPES, Type as NativeType, module_id as native_module_id,
 };
@@ -639,6 +640,12 @@ fn is_resource_load(id: NativeId) -> bool {
     module.name == "resource" && module.functions[id.index as usize].name == "load"
 }
 
+/// Whether `id` is `regex::pattern`.
+fn is_regex_pattern(id: NativeId) -> bool {
+    let module = &stdlib::MODULES[id.module as usize];
+    module.name == "regex" && module.functions[id.index as usize].name == "pattern"
+}
+
 /// What a `module::` prefix refers to.
 enum ModuleRef {
     Native(&'static NativeModule),
@@ -1193,6 +1200,9 @@ impl Lowerer<'_> {
                 if is_resource_load(id) {
                     return self.lower_resource_load(args, span);
                 }
+                if is_regex_pattern(id) {
+                    return self.lower_regex_pattern(args);
+                }
                 Callee::Native(id)
             }
             other => Callee::Value(other),
@@ -1237,6 +1247,75 @@ impl Lowerer<'_> {
             return self.placeholder();
         };
         self.resource_expr(&doc, span)
+    }
+
+    /// `regex::pattern("^\\d+$")`: the compiler checks the pattern, and the call becomes the
+    /// `Regex` value that holds its text, so building a pattern cannot fail at run time
+    /// (decision 0036).
+    fn lower_regex_pattern(&mut self, args: &[ast::Expr]) -> Expr {
+        let [arg] = args else {
+            // The type checker reports the wrong number of arguments.
+            self.lower_exprs(args);
+            return self.placeholder();
+        };
+        let ExprKind::String(parts) = &arg.kind else {
+            self.lower_expr(arg);
+            self.error(not_a_literal_pattern(arg.span));
+            return self.placeholder();
+        };
+        let mut text = String::new();
+        for part in parts {
+            match part {
+                ast::StringPart::Text(part) => text.push_str(part),
+                ast::StringPart::Interpolation(value) => {
+                    self.lower_expr(value);
+                    self.error(not_a_literal_pattern(arg.span));
+                    return self.placeholder();
+                }
+            }
+        }
+        if let Err(problem) = pattern::check(&text) {
+            let at = self.pattern_span(arg.span, problem.start, problem.end);
+            self.error(
+                Diagnostic::new(problem.message, at)
+                    .with_label(problem.label)
+                    .with_help(problem.help),
+            );
+            return self.placeholder();
+        }
+        let ctor = self.natives["regex"].constructors["Regex"];
+        let source = Expr::Literal(self.builder.literal(Literal::String(text)));
+        Expr::Construct(Box::new(Construct {
+            ctor,
+            fields: vec![source],
+        }))
+    }
+
+    /// The part of the source, inside the string literal at `literal`, that the characters
+    /// `start..end` of its decoded text came from. The escapes are the only difference between
+    /// the two (`\\` is one character of the text), and a literal with no interpolation has
+    /// nothing else.
+    fn pattern_span(&self, literal: Span, start: usize, end: usize) -> Span {
+        let source = self.current().source.text();
+        let inner = literal.start as usize + 1..(literal.end as usize).saturating_sub(1);
+        let Some(written) = source.get(inner.clone()) else {
+            return literal;
+        };
+        let mut places: Vec<(usize, usize)> = Vec::new();
+        let mut chars = written.char_indices().peekable();
+        while let Some((at, c)) = chars.next() {
+            let mut stop = at + c.len_utf8();
+            if c == '\\'
+                && let Some((next, escaped)) = chars.next()
+            {
+                stop = next + escaped.len_utf8();
+            }
+            places.push((inner.start + at, inner.start + stop));
+        }
+        match (places.get(start), places.get(end.wrapping_sub(1))) {
+            (Some(first), Some(last)) if start < end => Span::new(first.0, last.1),
+            _ => literal,
+        }
     }
 
     /// The parsed document of `resources/<path>`, or `None` after reporting why not.
@@ -2776,6 +2855,14 @@ fn not_a_literal(span: Span) -> Diagnostic {
         .with_label("not a literal path")
         .with_help(
             "the compiler reads the file, so the path is written in the source: `resource::load(\"config.yaml\")`",
+        )
+}
+
+fn not_a_literal_pattern(span: Span) -> Diagnostic {
+    Diagnostic::new("`regex::pattern` takes a string literal", span)
+        .with_label("not a literal pattern")
+        .with_help(
+            "the compiler checks the pattern, so it is written in the source: `regex::pattern(\"^\\\\d+$\")`",
         )
 }
 

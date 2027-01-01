@@ -1,0 +1,11 @@
+// The separator is a comma or a semicolon with any spaces around it.
+pub fn read(line: String) -> List(String) {
+  let separator = regex::pattern("\\s*[,;]\\s*")
+  separator.split(line)
+}
+
+// Words are separated by one or more spaces; trim removes the ones at the ends.
+pub fn words(text: String) -> List(String) {
+  let spaces = regex::pattern(" +")
+  spaces.split(text.trim())
+}

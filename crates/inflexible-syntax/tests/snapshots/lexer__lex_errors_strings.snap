@@ -3,7 +3,7 @@ source: crates/inflexible-syntax/tests/lexer.rs
 description: strings.ifx
 ---
 2:27: invalid escape sequence `\r`
-  help: the valid escapes are \n, \t, \", \\ and \{
+  help: the valid escapes are \n, \t, \", \\ and \{; to write a backslash, write `\\`, so a regular expression such as `\d` is written `\\d`
 3:22: strings use double quotes
   help: write "single"
 4:22: unterminated string

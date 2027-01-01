@@ -1,0 +1,58 @@
+pub fn main(console: Console) -> Unit {
+  ["2026-12-30", "2026-02-30", "30/12/2026"].each(fn(text) { console.print(readDate(text)) })
+  ["07:45", "19:30:15", "7:45"].each(fn(text) { console.print(readTime(text)) })
+}
+
+// A pattern is checked when the program is compiled, so a mistake in it is an error before
+// anything runs. It is written once, in a function with no parameters. Each pair of
+// parentheses is a group.
+fn datePattern() -> Regex {
+  regex::pattern("^(\\d\{4})-(\\d\{2})-(\\d\{2})$")
+}
+
+// find returns the first match, or None. Its groups are a list of Options, read by position.
+fn readDate(text: String) -> String {
+  match datePattern().find(text) {
+    Some(found) -> describeDate(text, found.groups)
+    None -> "{text} is not written as year-month-day"
+  }
+}
+
+fn describeDate(text: String, groups: List(Option(String))) -> String {
+  match groups {
+    [Some(year), Some(month), Some(day)] -> calendar(text, year, month, day)
+    _ -> "{text} has no year, month and day"
+  }
+}
+
+// The groups are still text: toInt and date::new check the numbers.
+fn calendar(text: String, year: String, month: String, day: String) -> String {
+  match makeDate(year, month, day) {
+    Ok(date) -> "{text} is a {date.weekday()}"
+    Err(reason) -> "{text}: {reason}"
+  }
+}
+
+fn makeDate(year: String, month: String, day: String) -> Result(Date, String) {
+  date::new(year.toInt()?, month.toInt()?, day.toInt()?)
+}
+
+fn timePattern() -> Regex {
+  regex::pattern("^(\\d\{2}):(\\d\{2})(?::(\\d\{2}))?$")
+}
+
+// A group that did not take part in the match is None: here the seconds may be missing.
+fn readTime(text: String) -> String {
+  match timePattern().find(text) {
+    Some(found) -> describeTime(found.groups)
+    None -> "{text} is not hours:minutes or hours:minutes:seconds"
+  }
+}
+
+fn describeTime(groups: List(Option(String))) -> String {
+  match groups {
+    [Some(hour), Some(minute), Some(second)] -> "{hour} hours, {minute} minutes, {second} seconds"
+    [Some(hour), Some(minute), None] -> "{hour} hours, {minute} minutes, no seconds"
+    _ -> "no hours and minutes"
+  }
+}

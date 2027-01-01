@@ -1,0 +1,80 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: textPatterns/splittingText/main.ifx
+---
+import columns @1:1-1:15
+pub fn main(console: Console) -> Unit @3:1-14:2
+  block @3:39-14:2
+    let line @4:3-4:39
+      string @4:14-4:39
+        text "ana , bruno;carla ,duda"
+    call @5:3-5:47
+      field .print @5:3-5:16
+        name console @5:3-5:10
+      call @5:17-5:46
+        field .join @5:17-5:41
+          call @5:17-5:36
+            name columns::read @5:17-5:30
+            name line @5:31-5:35
+        string @5:42-5:45
+          text "|"
+    call @6:3-6:58
+      field .print @6:3-6:16
+        name console @6:3-6:10
+      string @6:17-6:57
+        call @6:19-6:47
+          field .length @6:19-6:45
+            call @6:19-6:38
+              name columns::read @6:19-6:32
+              name line @6:33-6:37
+        text " columns"
+    let sentence @7:3-7:45
+      string @7:18-7:45
+        text "  the   quick brown  fox "
+    call @9:3-9:47
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      call @9:17-9:46
+        field .join @9:17-9:41
+          call @9:17-9:36
+            field .split @9:17-9:31
+              name sentence @9:17-9:25
+            string @9:32-9:35
+              text " "
+        string @9:42-9:45
+          text "|"
+    call @10:3-10:52
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      call @10:17-10:51
+        field .join @10:17-10:46
+          call @10:17-10:41
+            name columns::words @10:17-10:31
+            name sentence @10:32-10:40
+        string @10:47-10:50
+          text "|"
+    call @11:3-11:61
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:60
+        call @11:19-11:52
+          field .length @11:19-11:50
+            call @11:19-11:43
+              name columns::words @11:19-11:33
+              name sentence @11:34-11:42
+        text " words"
+    call @13:3-13:66
+      field .print @13:3-13:16
+        name console @13:3-13:10
+      call @13:17-13:65
+        field .join @13:17-13:60
+          call @13:17-13:55
+            field .split @13:17-13:46
+              call @13:17-13:40
+                name regex::pattern @13:17-13:31
+                string @13:32-13:39
+                  text "[0-9]"
+            string @13:47-13:54
+              text "1a2b3"
+        string @13:61-13:64
+          text "|"

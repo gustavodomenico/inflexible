@@ -9,8 +9,17 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-inflexible-syntax = { version = "0.4.5", path = "../inflexible-syntax" }
+inflexible-syntax = { version = "0.4.6", path = "../inflexible-syntax" }
 num-bigint = "0.5.1"
+# The notation of regular expressions and its engine (decision 0036). The Unicode features are
+# the same in every build, so a class matches the same text in the CLI and in the playground.
+regex = { version = "1.13", default-features = false, features = ["std", "unicode-perl", "unicode-case", "unicode-gencat"] }
+regex-syntax = { version = "0.8", default-features = false, features = ["unicode-perl", "unicode-case", "unicode-gencat"] }
+
+# `perf` (lazy DFA, literal optimizations) changes speed, never a result, and costs about 300 KB
+# of WebAssembly, so the playground builds without it.
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+regex = { version = "1.13", default-features = false, features = ["perf"] }
 
 [dev-dependencies]
 insta = "1.49"

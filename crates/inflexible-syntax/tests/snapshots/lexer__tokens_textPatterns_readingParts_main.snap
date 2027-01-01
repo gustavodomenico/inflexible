@@ -1,0 +1,509 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: textPatterns/readingParts/main.ifx
+---
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   LeftBracket
+  2:4   StringStart
+  2:5   StringText("2026-12-30")
+  2:15  StringEnd
+  2:16  Comma
+  2:18  StringStart
+  2:19  StringText("2026-02-30")
+  2:29  StringEnd
+  2:30  Comma
+  2:32  StringStart
+  2:33  StringText("30/12/2026")
+  2:43  StringEnd
+  2:44  RightBracket
+  2:45  Dot
+  2:46  LowerIdent("each")
+  2:50  LeftParen
+  2:51  Fn
+  2:53  LeftParen
+  2:54  LowerIdent("text")
+  2:58  RightParen
+  2:60  LeftBrace
+  2:62  LowerIdent("console")
+  2:69  Dot
+  2:70  LowerIdent("print")
+  2:75  LeftParen
+  2:76  LowerIdent("readDate")
+  2:84  LeftParen
+  2:85  LowerIdent("text")
+  2:89  RightParen
+  2:90  RightParen
+  2:92  RightBrace
+  2:93  RightParen
+  2:94  Newline { blank_line_after: false }
+  3:3   LeftBracket
+  3:4   StringStart
+  3:5   StringText("07:45")
+  3:10  StringEnd
+  3:11  Comma
+  3:13  StringStart
+  3:14  StringText("19:30:15")
+  3:22  StringEnd
+  3:23  Comma
+  3:25  StringStart
+  3:26  StringText("7:45")
+  3:30  StringEnd
+  3:31  RightBracket
+  3:32  Dot
+  3:33  LowerIdent("each")
+  3:37  LeftParen
+  3:38  Fn
+  3:40  LeftParen
+  3:41  LowerIdent("text")
+  3:45  RightParen
+  3:47  LeftBrace
+  3:49  LowerIdent("console")
+  3:56  Dot
+  3:57  LowerIdent("print")
+  3:62  LeftParen
+  3:63  LowerIdent("readTime")
+  3:71  LeftParen
+  3:72  LowerIdent("text")
+  3:76  RightParen
+  3:77  RightParen
+  3:79  RightBrace
+  3:80  RightParen
+  3:81  Newline { blank_line_after: false }
+  4:1   RightBrace
+  4:2   Newline { blank_line_after: true }
+  6:1   Comment("A pattern is checked when the program is compiled, so a mistake in it is an error before")
+  6:92  Newline { blank_line_after: false }
+  7:1   Comment("anything runs. It is written once, in a function with no parameters. Each pair of")
+  7:85  Newline { blank_line_after: false }
+  8:1   Comment("parentheses is a group.")
+  8:27  Newline { blank_line_after: false }
+  9:1   Fn
+  9:4   LowerIdent("datePattern")
+  9:15  LeftParen
+  9:16  RightParen
+  9:18  Arrow
+  9:21  UpperIdent("Regex")
+  9:27  LeftBrace
+  9:28  Newline { blank_line_after: false }
+ 10:3   LowerIdent("regex")
+ 10:8   ColonColon
+ 10:10  LowerIdent("pattern")
+ 10:17  LeftParen
+ 10:18  StringStart
+ 10:19  StringText("^(\\d{4})-(\\d{2})-(\\d{2})$")
+ 10:50  StringEnd
+ 10:51  RightParen
+ 10:52  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Comment("find returns the first match, or None. Its groups are a list of Options, read by position.")
+ 13:94  Newline { blank_line_after: false }
+ 14:1   Fn
+ 14:4   LowerIdent("readDate")
+ 14:12  LeftParen
+ 14:13  LowerIdent("text")
+ 14:17  Colon
+ 14:19  UpperIdent("String")
+ 14:25  RightParen
+ 14:27  Arrow
+ 14:30  UpperIdent("String")
+ 14:37  LeftBrace
+ 14:38  Newline { blank_line_after: false }
+ 15:3   Match
+ 15:9   LowerIdent("datePattern")
+ 15:20  LeftParen
+ 15:21  RightParen
+ 15:22  Dot
+ 15:23  LowerIdent("find")
+ 15:27  LeftParen
+ 15:28  LowerIdent("text")
+ 15:32  RightParen
+ 15:34  LeftBrace
+ 15:35  Newline { blank_line_after: false }
+ 16:5   UpperIdent("Some")
+ 16:9   LeftParen
+ 16:10  LowerIdent("found")
+ 16:15  RightParen
+ 16:17  Arrow
+ 16:20  LowerIdent("describeDate")
+ 16:32  LeftParen
+ 16:33  LowerIdent("text")
+ 16:37  Comma
+ 16:39  LowerIdent("found")
+ 16:44  Dot
+ 16:45  LowerIdent("groups")
+ 16:51  RightParen
+ 16:52  Newline { blank_line_after: false }
+ 17:5   UpperIdent("None")
+ 17:10  Arrow
+ 17:13  StringStart
+ 17:14  InterpolationStart
+ 17:15  LowerIdent("text")
+ 17:19  InterpolationEnd
+ 17:20  StringText(" is not written as year-month-day")
+ 17:53  StringEnd
+ 17:54  Newline { blank_line_after: false }
+ 18:3   RightBrace
+ 18:4   Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: true }
+ 21:1   Fn
+ 21:4   LowerIdent("describeDate")
+ 21:16  LeftParen
+ 21:17  LowerIdent("text")
+ 21:21  Colon
+ 21:23  UpperIdent("String")
+ 21:29  Comma
+ 21:31  LowerIdent("groups")
+ 21:37  Colon
+ 21:39  UpperIdent("List")
+ 21:43  LeftParen
+ 21:44  UpperIdent("Option")
+ 21:50  LeftParen
+ 21:51  UpperIdent("String")
+ 21:57  RightParen
+ 21:58  RightParen
+ 21:59  RightParen
+ 21:61  Arrow
+ 21:64  UpperIdent("String")
+ 21:71  LeftBrace
+ 21:72  Newline { blank_line_after: false }
+ 22:3   Match
+ 22:9   LowerIdent("groups")
+ 22:16  LeftBrace
+ 22:17  Newline { blank_line_after: false }
+ 23:5   LeftBracket
+ 23:6   UpperIdent("Some")
+ 23:10  LeftParen
+ 23:11  LowerIdent("year")
+ 23:15  RightParen
+ 23:16  Comma
+ 23:18  UpperIdent("Some")
+ 23:22  LeftParen
+ 23:23  LowerIdent("month")
+ 23:28  RightParen
+ 23:29  Comma
+ 23:31  UpperIdent("Some")
+ 23:35  LeftParen
+ 23:36  LowerIdent("day")
+ 23:39  RightParen
+ 23:40  RightBracket
+ 23:42  Arrow
+ 23:45  LowerIdent("calendar")
+ 23:53  LeftParen
+ 23:54  LowerIdent("text")
+ 23:58  Comma
+ 23:60  LowerIdent("year")
+ 23:64  Comma
+ 23:66  LowerIdent("month")
+ 23:71  Comma
+ 23:73  LowerIdent("day")
+ 23:76  RightParen
+ 23:77  Newline { blank_line_after: false }
+ 24:5   Underscore
+ 24:7   Arrow
+ 24:10  StringStart
+ 24:11  InterpolationStart
+ 24:12  LowerIdent("text")
+ 24:16  InterpolationEnd
+ 24:17  StringText(" has no year, month and day")
+ 24:44  StringEnd
+ 24:45  Newline { blank_line_after: false }
+ 25:3   RightBrace
+ 25:4   Newline { blank_line_after: false }
+ 26:1   RightBrace
+ 26:2   Newline { blank_line_after: true }
+ 28:1   Comment("The groups are still text: toInt and date::new check the numbers.")
+ 28:69  Newline { blank_line_after: false }
+ 29:1   Fn
+ 29:4   LowerIdent("calendar")
+ 29:12  LeftParen
+ 29:13  LowerIdent("text")
+ 29:17  Colon
+ 29:19  UpperIdent("String")
+ 29:25  Comma
+ 29:27  LowerIdent("year")
+ 29:31  Colon
+ 29:33  UpperIdent("String")
+ 29:39  Comma
+ 29:41  LowerIdent("month")
+ 29:46  Colon
+ 29:48  UpperIdent("String")
+ 29:54  Comma
+ 29:56  LowerIdent("day")
+ 29:59  Colon
+ 29:61  UpperIdent("String")
+ 29:67  RightParen
+ 29:69  Arrow
+ 29:72  UpperIdent("String")
+ 29:79  LeftBrace
+ 29:80  Newline { blank_line_after: false }
+ 30:3   Match
+ 30:9   LowerIdent("makeDate")
+ 30:17  LeftParen
+ 30:18  LowerIdent("year")
+ 30:22  Comma
+ 30:24  LowerIdent("month")
+ 30:29  Comma
+ 30:31  LowerIdent("day")
+ 30:34  RightParen
+ 30:36  LeftBrace
+ 30:37  Newline { blank_line_after: false }
+ 31:5   UpperIdent("Ok")
+ 31:7   LeftParen
+ 31:8   LowerIdent("date")
+ 31:12  RightParen
+ 31:14  Arrow
+ 31:17  StringStart
+ 31:18  InterpolationStart
+ 31:19  LowerIdent("text")
+ 31:23  InterpolationEnd
+ 31:24  StringText(" is a ")
+ 31:30  InterpolationStart
+ 31:31  LowerIdent("date")
+ 31:35  Dot
+ 31:36  LowerIdent("weekday")
+ 31:43  LeftParen
+ 31:44  RightParen
+ 31:45  InterpolationEnd
+ 31:46  StringEnd
+ 31:47  Newline { blank_line_after: false }
+ 32:5   UpperIdent("Err")
+ 32:8   LeftParen
+ 32:9   LowerIdent("reason")
+ 32:15  RightParen
+ 32:17  Arrow
+ 32:20  StringStart
+ 32:21  InterpolationStart
+ 32:22  LowerIdent("text")
+ 32:26  InterpolationEnd
+ 32:27  StringText(": ")
+ 32:29  InterpolationStart
+ 32:30  LowerIdent("reason")
+ 32:36  InterpolationEnd
+ 32:37  StringEnd
+ 32:38  Newline { blank_line_after: false }
+ 33:3   RightBrace
+ 33:4   Newline { blank_line_after: false }
+ 34:1   RightBrace
+ 34:2   Newline { blank_line_after: true }
+ 36:1   Fn
+ 36:4   LowerIdent("makeDate")
+ 36:12  LeftParen
+ 36:13  LowerIdent("year")
+ 36:17  Colon
+ 36:19  UpperIdent("String")
+ 36:25  Comma
+ 36:27  LowerIdent("month")
+ 36:32  Colon
+ 36:34  UpperIdent("String")
+ 36:40  Comma
+ 36:42  LowerIdent("day")
+ 36:45  Colon
+ 36:47  UpperIdent("String")
+ 36:53  RightParen
+ 36:55  Arrow
+ 36:58  UpperIdent("Result")
+ 36:64  LeftParen
+ 36:65  UpperIdent("Date")
+ 36:69  Comma
+ 36:71  UpperIdent("String")
+ 36:77  RightParen
+ 36:79  LeftBrace
+ 36:80  Newline { blank_line_after: false }
+ 37:3   LowerIdent("date")
+ 37:7   ColonColon
+ 37:9   LowerIdent("new")
+ 37:12  LeftParen
+ 37:13  LowerIdent("year")
+ 37:17  Dot
+ 37:18  LowerIdent("toInt")
+ 37:23  LeftParen
+ 37:24  RightParen
+ 37:25  Question
+ 37:26  Comma
+ 37:28  LowerIdent("month")
+ 37:33  Dot
+ 37:34  LowerIdent("toInt")
+ 37:39  LeftParen
+ 37:40  RightParen
+ 37:41  Question
+ 37:42  Comma
+ 37:44  LowerIdent("day")
+ 37:47  Dot
+ 37:48  LowerIdent("toInt")
+ 37:53  LeftParen
+ 37:54  RightParen
+ 37:55  Question
+ 37:56  RightParen
+ 37:57  Newline { blank_line_after: false }
+ 38:1   RightBrace
+ 38:2   Newline { blank_line_after: true }
+ 40:1   Fn
+ 40:4   LowerIdent("timePattern")
+ 40:15  LeftParen
+ 40:16  RightParen
+ 40:18  Arrow
+ 40:21  UpperIdent("Regex")
+ 40:27  LeftBrace
+ 40:28  Newline { blank_line_after: false }
+ 41:3   LowerIdent("regex")
+ 41:8   ColonColon
+ 41:10  LowerIdent("pattern")
+ 41:17  LeftParen
+ 41:18  StringStart
+ 41:19  StringText("^(\\d{2}):(\\d{2})(?::(\\d{2}))?$")
+ 41:55  StringEnd
+ 41:56  RightParen
+ 41:57  Newline { blank_line_after: false }
+ 42:1   RightBrace
+ 42:2   Newline { blank_line_after: true }
+ 44:1   Comment("A group that did not take part in the match is None: here the seconds may be missing.")
+ 44:89  Newline { blank_line_after: false }
+ 45:1   Fn
+ 45:4   LowerIdent("readTime")
+ 45:12  LeftParen
+ 45:13  LowerIdent("text")
+ 45:17  Colon
+ 45:19  UpperIdent("String")
+ 45:25  RightParen
+ 45:27  Arrow
+ 45:30  UpperIdent("String")
+ 45:37  LeftBrace
+ 45:38  Newline { blank_line_after: false }
+ 46:3   Match
+ 46:9   LowerIdent("timePattern")
+ 46:20  LeftParen
+ 46:21  RightParen
+ 46:22  Dot
+ 46:23  LowerIdent("find")
+ 46:27  LeftParen
+ 46:28  LowerIdent("text")
+ 46:32  RightParen
+ 46:34  LeftBrace
+ 46:35  Newline { blank_line_after: false }
+ 47:5   UpperIdent("Some")
+ 47:9   LeftParen
+ 47:10  LowerIdent("found")
+ 47:15  RightParen
+ 47:17  Arrow
+ 47:20  LowerIdent("describeTime")
+ 47:32  LeftParen
+ 47:33  LowerIdent("found")
+ 47:38  Dot
+ 47:39  LowerIdent("groups")
+ 47:45  RightParen
+ 47:46  Newline { blank_line_after: false }
+ 48:5   UpperIdent("None")
+ 48:10  Arrow
+ 48:13  StringStart
+ 48:14  InterpolationStart
+ 48:15  LowerIdent("text")
+ 48:19  InterpolationEnd
+ 48:20  StringText(" is not hours:minutes or hours:minutes:seconds")
+ 48:66  StringEnd
+ 48:67  Newline { blank_line_after: false }
+ 49:3   RightBrace
+ 49:4   Newline { blank_line_after: false }
+ 50:1   RightBrace
+ 50:2   Newline { blank_line_after: true }
+ 52:1   Fn
+ 52:4   LowerIdent("describeTime")
+ 52:16  LeftParen
+ 52:17  LowerIdent("groups")
+ 52:23  Colon
+ 52:25  UpperIdent("List")
+ 52:29  LeftParen
+ 52:30  UpperIdent("Option")
+ 52:36  LeftParen
+ 52:37  UpperIdent("String")
+ 52:43  RightParen
+ 52:44  RightParen
+ 52:45  RightParen
+ 52:47  Arrow
+ 52:50  UpperIdent("String")
+ 52:57  LeftBrace
+ 52:58  Newline { blank_line_after: false }
+ 53:3   Match
+ 53:9   LowerIdent("groups")
+ 53:16  LeftBrace
+ 53:17  Newline { blank_line_after: false }
+ 54:5   LeftBracket
+ 54:6   UpperIdent("Some")
+ 54:10  LeftParen
+ 54:11  LowerIdent("hour")
+ 54:15  RightParen
+ 54:16  Comma
+ 54:18  UpperIdent("Some")
+ 54:22  LeftParen
+ 54:23  LowerIdent("minute")
+ 54:29  RightParen
+ 54:30  Comma
+ 54:32  UpperIdent("Some")
+ 54:36  LeftParen
+ 54:37  LowerIdent("second")
+ 54:43  RightParen
+ 54:44  RightBracket
+ 54:46  Arrow
+ 54:49  StringStart
+ 54:50  InterpolationStart
+ 54:51  LowerIdent("hour")
+ 54:55  InterpolationEnd
+ 54:56  StringText(" hours, ")
+ 54:64  InterpolationStart
+ 54:65  LowerIdent("minute")
+ 54:71  InterpolationEnd
+ 54:72  StringText(" minutes, ")
+ 54:82  InterpolationStart
+ 54:83  LowerIdent("second")
+ 54:89  InterpolationEnd
+ 54:90  StringText(" seconds")
+ 54:98  StringEnd
+ 54:99  Newline { blank_line_after: false }
+ 55:5   LeftBracket
+ 55:6   UpperIdent("Some")
+ 55:10  LeftParen
+ 55:11  LowerIdent("hour")
+ 55:15  RightParen
+ 55:16  Comma
+ 55:18  UpperIdent("Some")
+ 55:22  LeftParen
+ 55:23  LowerIdent("minute")
+ 55:29  RightParen
+ 55:30  Comma
+ 55:32  UpperIdent("None")
+ 55:36  RightBracket
+ 55:38  Arrow
+ 55:41  StringStart
+ 55:42  InterpolationStart
+ 55:43  LowerIdent("hour")
+ 55:47  InterpolationEnd
+ 55:48  StringText(" hours, ")
+ 55:56  InterpolationStart
+ 55:57  LowerIdent("minute")
+ 55:63  InterpolationEnd
+ 55:64  StringText(" minutes, no seconds")
+ 55:84  StringEnd
+ 55:85  Newline { blank_line_after: false }
+ 56:5   Underscore
+ 56:7   Arrow
+ 56:10  StringStart
+ 56:11  StringText("no hours and minutes")
+ 56:31  StringEnd
+ 56:32  Newline { blank_line_after: false }
+ 57:3   RightBrace
+ 57:4   Newline { blank_line_after: false }
+ 58:1   RightBrace
+ 58:2   Newline { blank_line_after: false }
+ 59:1   Eof

@@ -1,0 +1,102 @@
+pub fn main(console: Console) -> Unit {
+  dates(console)
+  positions(console)
+  empties(console)
+  replacing(console)
+  equality(console)
+}
+
+fn isoDate() -> Regex {
+  regex::pattern("^(\\d\{4})-(\\d\{2})-(\\d\{2})$")
+}
+
+fn describe(found: RegexMatch) -> String {
+  let groups = found.groups.map(fn(group) { group.map(fn(text) { "'{text}'" }).withDefault("-") })
+  "{found.text} {found.start}..{found.end} [{groups.join(",")}]"
+}
+
+fn show(found: Option(RegexMatch)) -> String {
+  match found {
+    Some(value) -> describe(value)
+    None -> "no match"
+  }
+}
+
+fn dates(console: Console) -> Unit {
+  let date = isoDate()
+  console.print(show(date.find("2026-12-30")))
+  console.print(show(date.find("2026-12-30\n")))
+  console.print(show(date.find("on 2026-12-30")))
+  let either = regex::pattern("(a)|(b)")
+  console.print(show(either.find("xb")))
+  let optional = regex::pattern("(\\d+)?x")
+  console.print(show(optional.find("x")))
+  let repeated = regex::pattern("(a|b)+")
+  console.print(show(repeated.find("abab")))
+  let emptyGroup = regex::pattern("(a*)b")
+  console.print(show(emptyGroup.find("b")))
+  let numbers = regex::pattern("\\d+")
+  console.print(numbers.findAll("a1 b22 c333").map(describe).join("; "))
+  console.print(numbers.findAll("none").length().toString())
+}
+
+fn positions(console: Console) -> Unit {
+  let digits = regex::pattern("\\d+")
+  let accent = "é"
+  console.print(show(digits.find("{accent}{accent} 12")))
+  console.print(show(regex::pattern("(?i)e").find(accent)))
+  console.print(show(regex::pattern("(?i)e").find("{accent}e")))
+  console.print(show(regex::pattern("^.$").find(accent)))
+  console.print(show(regex::pattern("^..$").find(accent)))
+  let family = "👨‍👩‍👧"
+  console.print(show(regex::pattern("(b)").find("a{family}b")))
+  console.print(show(regex::pattern("\\d+").find("٣٤ 12")))
+  console.print(show(regex::pattern("[0-9]+").find("٣٤ 12")))
+  let slice = "x{accent}yz".slice(2, 3)
+  console.print(slice)
+}
+
+fn empties(console: Console) -> Unit {
+  let optionalA = regex::pattern("a*")
+  console.print(optionalA.findAll("baaac").map(describe).join("; "))
+  console.print(optionalA.split("baaac").join("|"))
+  console.print(regex::pattern("\\b").split("ab cd").join("|"))
+  console.print(regex::pattern("\\s*,\\s*").split("a , b,c").join("|"))
+  console.print(regex::pattern(",\\s*").split("a,,b, ").join("|"))
+  console.print(regex::pattern(",\\s*").split("").join("|"))
+}
+
+fn replacing(console: Console) -> Unit {
+  console.print(regex::pattern("a*").replace("baaac", fn(_) { "-" }))
+  let mail = regex::pattern("(\\w+)@(\\w+)")
+  console.print(
+    mail.replace("ana@home, bob@work", fn(found) {
+      match found.groups {
+        [Some(user), Some(_)] -> "{user}@***"
+        _ -> found.text
+      }
+    }),
+  )
+  let nested = regex::pattern("\\d")
+  console.print(
+    nested.replace("1-2", fn(found) { regex::pattern("\\d").replace(found.text, fn(_) { "#" }) }),
+  )
+  console.print(regex::pattern("\\d").replace("none", fn(_) { "#" }))
+}
+
+fn equality(console: Console) -> Unit {
+  let first = regex::pattern("\\d+")
+  let second = regex::pattern("\\d+")
+  let third = regex::pattern("[0-9]+")
+  console.print("{yes(first == second)} {yes(first == third)} {yes(first != third)}")
+  let found = first.find("a12")
+  let built = regexMatch::RegexMatch(text: "12", start: 1, end: 3, groups: [])
+  console.print(yes(found == Some(built)))
+}
+
+fn yes(value: Bool) -> String {
+  match value {
+    True -> "yes"
+    False -> "no"
+  }
+}

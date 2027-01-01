@@ -71,6 +71,13 @@
       "topic": "Result"
     },
     {
+      "id": "extractTheNumbers",
+      "module": "numbers",
+      "title": "Extract the numbers",
+      "difficulty": "easy",
+      "topic": "text patterns, findAll"
+    },
+    {
       "id": "factorial",
       "module": "factorial",
       "title": "Factorial",
@@ -111,6 +118,13 @@
       "title": "Days until",
       "difficulty": "medium",
       "topic": "dates"
+    },
+    {
+      "id": "readALogLine",
+      "module": "logLine",
+      "title": "Read a log line",
+      "difficulty": "medium",
+      "topic": "text patterns, groups, Result"
     },
     {
       "id": "binarySearchTree",

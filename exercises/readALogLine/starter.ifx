@@ -1,0 +1,7 @@
+pub type LogLine {
+  pub LogLine(level: String, hour: Int, minute: Int, message: String)
+}
+
+pub fn read(line: String) -> Result(LogLine, String) {
+  Err("not a log line: {line}")
+}

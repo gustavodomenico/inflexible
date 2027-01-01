@@ -1,0 +1,30 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: textPatterns/splittingText/columns.ifx
+---
+pub fn read(line: String) -> List(String) @2:1-5:2
+  doc "The separator is a comma or a semicolon with any spaces around it."
+  block @2:43-5:2
+    let separator @3:3-3:49
+      call @3:19-3:49
+        name regex::pattern @3:19-3:33
+        string @3:34-3:48
+          text "\\s*[,;]\\s*"
+    call @4:3-4:24
+      field .split @4:3-4:18
+        name separator @4:3-4:12
+      name line @4:19-4:23
+pub fn words(text: String) -> List(String) @8:1-11:2
+  doc "Words are separated by one or more spaces; trim removes the ones at the ends."
+  block @8:44-11:2
+    let spaces @9:3-9:36
+      call @9:16-9:36
+        name regex::pattern @9:16-9:30
+        string @9:31-9:35
+          text " +"
+    call @10:3-10:28
+      field .split @10:3-10:15
+        name spaces @10:3-10:9
+      call @10:16-10:27
+        field .trim @10:16-10:25
+          name text @10:16-10:20

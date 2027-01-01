@@ -112,6 +112,9 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 
 - Double quotes only. There are no single quotes and no multi-line strings.
 - Valid escapes, and only these: `\n`, `\t`, `\"`, `\\`, `\{`.
+- A regular expression (`regex::pattern`, 13.2) is written in a string literal like any text, so
+  each backslash of the pattern is doubled and a `{` that opens a repetition is written `\{`:
+  `\d{2,3}` is `"\\d\{2,3}"`. The help of an invalid escape says so (decision 0036).
 - **Interpolation:** `{expression}` inside a string inserts the text of the value of the
   expression (decision 0029). A `String` is inserted as it is. A value of any other type is
   inserted through the `toString` of its type's module, which the interpolation calls: `{age}`
@@ -359,12 +362,12 @@ pub type User {
 - A type has one or more constructors, one per line. Records are types with a single
   constructor, and that constructor must have the type's name.
 - Fields always have names.
-- **A constructor is private to its module unless it is marked `pub`** (decision 0029). Outside
-  the module, fields can be read (`u.age`) and patterns matched, but only a `pub` constructor
-  builds or copies a value, with the module prefix: `shape::Circle(radius: 1.0)`,
 - A type that holds values of any type declares its type variables in parentheses after its
   name, as `Option(T)` does: `pub type Box(T) { pub Box(value: T) }`. Unlike a function
   signature (3.2), a type declaration must list the type variables its fields use.
+- **A constructor is private to its module unless it is marked `pub`** (decision 0029). Outside
+  the module, fields can be read (`u.age`) and patterns matched, but only a `pub` constructor
+  builds or copies a value, with the module prefix: `shape::Circle(radius: 1.0)`,
   `point::Point(..p, x: 3)`. A private constructor is used only inside its module, and the
   other modules get values from the module's functions, such as `user::new`, which validates.
   This guarantees the type's invariants hold forever. `pub` goes on each constructor: a type
@@ -496,14 +499,14 @@ and only those:
   run (empty at the start), no arguments or environment variables, the browser's clock, random
   numbers seeded by the browser, no other programs (`process.run` returns an `Err`) and no
   network (`net.send` returns an `Err`).
-- **Exit code.** `main` returns `Unit` and the program always runs to its end: there is no
-  function that stops it in the middle. It exits with the last code set with
-  `process.setExitCode`, or 0 if none was set. A code outside 0 to 255 is a fatal error (7.3).
 - A test does not ask the host for capabilities: the test host makes fake ones when the test
   calls `test::console`, `test::files`, `test::env`, `test::clock`, `test::random`,
   `test::process` or `test::net`, with the behavior the test wrote in the arguments (12.2,
   decision 0032). They are the same in the CLI and in the playground, and touch neither the
   terminal, the disk, the environment, the clock nor the network.
+- **Exit code.** `main` returns `Unit` and the program always runs to its end: there is no
+  function that stops it in the middle. It exits with the last code set with
+  `process.setExitCode`, or 0 if none was set. A code outside 0 to 255 is a fatal error (7.3).
   The codes are the program's own: the CLI's codes (1 for compile errors, 2 for a fatal error,
   101 for a bug of inflexible, 12.1) only happen when the program does not run to its end, and
   a fatal error after `setExitCode` still exits with 2. The playground shows "exited with code
@@ -964,6 +967,8 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | `&&`, `||`, `!` | `and`, `or`, `not` |
 | `not a == b` without parentheses | `a != b`, `not (a == b)` or `(not a) == b` (5.5) |
 | `json::decode(j)`, `resource::decode(r)` | `j.decode()`, `r.decode()` (4.6, 13.2) |
+| a regex literal (`/\d+/`), named groups, `$1` in a replacement, flags as arguments (`ignoreCase: True`), `text.split(re)`, `regex::hasMatch`, a pattern built at run time | `regex::pattern("\\d+")` with inline flags `(?i)`, groups read by position, `re.replace(text, f)` with a function, `re.split(text)`, `re.find(text) != None` (13.2) |
+| a pattern that is only fixed text (`regex::pattern("abc")`, `^abc`, `abc$`) | `text.has("abc")`, `hasPrefix`, `hasSuffix`, `==`, `split`, `replace` (13.2) |
 | concatenation operator, `string::concat` | interpolation, `parts.join(separator)` |
 | block comments, end-of-line comments, `///` | `//` on its own line |
 | single quotes, multi-line strings | double quotes, `\n`, `resource::load` |
@@ -1419,6 +1424,55 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 | `toFloat` | `(s: String) -> Result(Float, String)` |
 | `compare` | `(a: String, b: String) -> Order` |
 
+**`regex`**: regular expressions (decision 0036). Defines `type Regex { Regex(source: String) }`
+with a private constructor, so a `Regex` only exists if its text was checked. Positions count
+graphemes, like `string`.
+
+| Function | Signature |
+|---|---|
+| `pattern` | `(text: String) -> Regex` (a string literal, checked at compile time) |
+| `find` | `(re: Regex, text: String) -> Option(RegexMatch)` (the first match) |
+| `findAll` | `(re: Regex, text: String) -> List(RegexMatch)` (every match, left to right, not overlapping) |
+| `replace` | `(re: Regex, text: String, f: fn(RegexMatch) -> String) -> String` (every match replaced by what `f` returns) |
+| `split` | `(re: Regex, text: String) -> List(String)` (the pieces between matches, one before the first and one after the last) |
+
+`regex::pattern` is the one way to build a `Regex`. Its argument must be a string literal with no
+interpolation: the compiler checks the pattern and embeds the value, as `resource::load` does, so
+the call cannot fail at run time and returns a `Regex`, not a `Result`. A wrong pattern is a
+compile error whose caret points inside the pattern. A pattern that is only fixed text, with at
+most `^` before it and `$` after it, is an error too: the `string` functions do that
+(`has`, `hasPrefix`, `hasSuffix`, `==`, `split`, `replace`), as a lambda that only forwards its
+arguments is an error and the function is the way. A pattern that is not in the source (read from
+a file, typed by a person, put together with an interpolation) is not part of the language yet. A
+pattern used in several places is written once in a function with no parameters (a constant
+cannot call a function, 4.9).
+
+The notation is the one of the Rust `regex` crate: classes (`[a-z]`, `\d`, `\w`, `\s`, `\p{L}`),
+groups, alternation, greedy and lazy repetition, anchors (`^`, `$`, `\b`, `\A`, `\z`) and inline
+flags (`(?i)`, `(?m)`, `(?s)`, `(?x)`), matched in time proportional to the text. There are no
+backreferences, no look-around and no named groups (a group is read by its number), and Unicode
+properties are limited to the general categories (`\p{Lu}`, not `\p{Greek}`): a pattern that
+uses them is a compile error. Unicode is on, so `\d` matches `٣` too (`[0-9]` does not), and
+`$` does not match before a final `\n`. A pattern is searched anywhere in the text: the whole
+text is `^...$`. The compiled pattern is limited to 1 MiB and groups to 250 levels of nesting
+(`\w{100}` is too large). Inside a string literal the backslashes are doubled (2.6).
+
+A match is only accepted when it starts and ends on a grapheme boundary, so `e` is not found in
+an `é` written as `e` and an accent. After an empty match the search goes on one grapheme; an
+empty match right after a non-empty one is not reported (`a*` on `baaac` matches at 0, at 1 to 4
+and at 5). A `Regex` compares by its text (`\d` and `[0-9]` are different values), has no
+`toString` (write `re.source`) and is not a data type. It is pure and asks for no capability.
+
+**`regexMatch`**: defines `type RegexMatch { pub RegexMatch(text: String, start: Int, end: Int,
+groups: List(Option(String))) }`, what `find` and `findAll` return. `text` is the matched text,
+`start` and `end` are positions in graphemes with an exclusive end (`text.slice(m.start, m.end)`
+is `m.text`), and `groups` has one entry for each `(...)` of the pattern in the order of the
+opening parentheses, group 0 left out: `None` when the group did not take part
+(`(a)|(b)` on `b` is `[None, Some("b")]`). Groups are read by position in a `match`:
+`[Some(year), Some(month), Some(day)] -> ...`. It has no functions. The module is not called
+`match` because its type has the module's name (4.1) and `match` is a keyword, so the type is
+`RegexMatch`.
+
 **`list`**
 
 | Function | Signature |
@@ -1775,14 +1829,6 @@ capabilities (decision 0032, 12.2).
 | Function | Signature |
 |---|---|
 | `equal` | `(actual: T, expected: T) -> Result(Unit, String)` |
-
-### 13.3 Implementation
-
-Primitives that cannot be written in the language itself (the capabilities, the persistent
-vector, internal `String` operations, arbitrary precision `Int`) are native to the interpreter.
-The rest of the stdlib is written in inflexible. There is no FFI for programmers: when something
-is missing, the answer is a new stdlib module.
-
 | `console` | `(input: List(String)) -> Console`: `readLine` returns the lines of `input`, then `None` |
 | `files` | `(files: List(Entry(String, String))) -> Files`: files with those paths and contents, and no others |
 | `env` | `(args: List(String), variables: List(Entry(String, String))) -> Env`: exactly those arguments and variables |
@@ -1824,3 +1870,11 @@ only take a fake made by `test::console` and `test::process`.
   outside the range `random.int` was asked for (`random.int(1, 7)` given `9`) fails the test.
 - A call the test did not configure is a fatal error of the test, and an entry of `net` or
   `process`, or a number of `random`, never used fails a test that returned `Ok` (12.2).
+
+### 13.3 Implementation
+
+Primitives that cannot be written in the language itself (the capabilities, the persistent
+vector, internal `String` operations, arbitrary precision `Int`) are native to the interpreter.
+The rest of the stdlib is written in inflexible. There is no FFI for programmers: when something
+is missing, the answer is a new stdlib module.
+

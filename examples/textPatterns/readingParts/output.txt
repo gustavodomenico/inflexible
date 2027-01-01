@@ -1,0 +1,6 @@
+2026-12-30 is a Wednesday
+2026-02-30: day must be between 1 and 28 in 2026-02, found 30
+30/12/2026 is not written as year-month-day
+07 hours, 45 minutes, no seconds
+19 hours, 30 minutes, 15 seconds
+7:45 is not hours:minutes or hours:minutes:seconds

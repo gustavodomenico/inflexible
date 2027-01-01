@@ -136,6 +136,8 @@ pub static MODULES: &[&Module] = &[
     &PROCESS,
     &PROCESS_OUTPUT,
     &RANDOM,
+    &REGEX,
+    &REGEX_MATCH,
     &RESOURCE,
     &RESULT,
     &SET,
@@ -641,6 +643,47 @@ pub static RANDOM: Module = Module {
     ],
     constants: &[],
     types: &[],
+    tests_only: false,
+};
+
+/// A regular expression (decision 0036). `pattern` is the one way to build a `Regex`: the
+/// compiler checks its string literal and embeds the value, so the function is never run. The
+/// constructor is private, so a `Regex` only exists if its text was checked.
+pub static REGEX: Module = Module {
+    name: "regex",
+    functions: &[
+        function("pattern", 1, "fn(String) -> Regex"),
+        method("find", 2, "fn(Regex, String) -> Option(RegexMatch)"),
+        method("findAll", 2, "fn(Regex, String) -> List(RegexMatch)"),
+        method(
+            "replace",
+            3,
+            "fn(Regex, String, fn(RegexMatch) -> String) -> String",
+        ),
+        method("split", 2, "fn(Regex, String) -> List(String)"),
+    ],
+    constants: &[],
+    types: &[Type {
+        name: "Regex",
+        constructors: &[("Regex", &["source"])],
+        definition: "type Regex {\n  Regex(source: String)\n}\n",
+        public_constructors: false,
+    }],
+    tests_only: false,
+};
+
+/// What `find` and `findAll` return (decision 0036). Every combination of the fields is a valid
+/// value, so the constructor is `pub`: a test builds one to check the code that reads it.
+pub static REGEX_MATCH: Module = Module {
+    name: "regexMatch",
+    functions: &[],
+    constants: &[],
+    types: &[Type {
+        name: "RegexMatch",
+        constructors: &[("RegexMatch", &["text", "start", "end", "groups"])],
+        definition: "type RegexMatch {\n  pub RegexMatch(text: String, start: Int, end: Int, groups: List(Option(String)))\n}\n",
+        public_constructors: true,
+    }],
     tests_only: false,
 };
 

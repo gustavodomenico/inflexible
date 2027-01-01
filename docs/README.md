@@ -156,7 +156,7 @@ static site: the compiler and the interpreter run in the browser as WebAssembly.
 - **Run** (`Ctrl/Cmd + Enter`), **Format** (`Shift+Alt+F`), and the **Problems** and
   **Syntax tree** tabs. Programs run in a Web Worker and stop after 5 seconds.
 - `?example=types/records` in the URL opens an example.
-- **Exercises** (decision 0025): the second tab of the sidebar, twenty problems in one list
+- **Exercises** (decision 0025): the second tab of the sidebar, twenty-two problems in one list
   ordered by difficulty. The editor has the starter code; the statement, hints and a test report
   are on the side. Progress is kept in `localStorage`. `?exercise=doubleIt` opens one.
 

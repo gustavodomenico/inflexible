@@ -1,0 +1,163 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: textPatterns/readingParts/main.ifx
+---
+pub fn main(console: Console) -> Unit @1:1-4:2
+  block @1:39-4:2
+    call @2:3-2:94
+      field .each @2:3-2:50
+        list @2:3-2:45
+          string @2:4-2:16
+            text "2026-12-30"
+          string @2:18-2:30
+            text "2026-02-30"
+          string @2:32-2:44
+            text "30/12/2026"
+      lambda(text) @2:51-2:93
+        block @2:60-2:93
+          call @2:62-2:91
+            field .print @2:62-2:75
+              name console @2:62-2:69
+            call @2:76-2:90
+              name readDate @2:76-2:84
+              name text @2:85-2:89
+    call @3:3-3:81
+      field .each @3:3-3:37
+        list @3:3-3:32
+          string @3:4-3:11
+            text "07:45"
+          string @3:13-3:23
+            text "19:30:15"
+          string @3:25-3:31
+            text "7:45"
+      lambda(text) @3:38-3:80
+        block @3:47-3:80
+          call @3:49-3:78
+            field .print @3:49-3:62
+              name console @3:49-3:56
+            call @3:63-3:77
+              name readTime @3:63-3:71
+              name text @3:72-3:76
+fn datePattern() -> Regex @9:1-11:2
+  doc "A pattern is checked when the program is compiled, so a mistake in it is an error before\nanything runs. It is written once, in a function with no parameters. Each pair of\nparentheses is a group."
+  block @9:27-11:2
+    call @10:3-10:52
+      name regex::pattern @10:3-10:17
+      string @10:18-10:51
+        text "^(\\d{4})-(\\d{2})-(\\d{2})$"
+fn readDate(text: String) -> String @14:1-19:2
+  doc "find returns the first match, or None. Its groups are a list of Options, read by position."
+  block @14:37-19:2
+    match @15:3-18:4
+      call @15:9-15:33
+        field .find @15:9-15:27
+          call @15:9-15:22
+            name datePattern @15:9-15:20
+        name text @15:28-15:32
+      arm Some(found) -> @16:5-16:52
+        call @16:20-16:52
+          name describeDate @16:20-16:32
+          name text @16:33-16:37
+          field .groups @16:39-16:51
+            name found @16:39-16:44
+      arm None -> @17:5-17:54
+        string @17:13-17:54
+          name text @17:15-17:19
+          text " is not written as year-month-day"
+fn describeDate(text: String, groups: List(Option(String))) -> String @21:1-26:2
+  block @21:71-26:2
+    match @22:3-25:4
+      name groups @22:9-22:15
+      arm [Some(year), Some(month), Some(day)] -> @23:5-23:77
+        call @23:45-23:77
+          name calendar @23:45-23:53
+          name text @23:54-23:58
+          name year @23:60-23:64
+          name month @23:66-23:71
+          name day @23:73-23:76
+      arm _ -> @24:5-24:45
+        string @24:10-24:45
+          name text @24:12-24:16
+          text " has no year, month and day"
+fn calendar(text: String, year: String, month: String, day: String) -> String @29:1-34:2
+  doc "The groups are still text: toInt and date::new check the numbers."
+  block @29:79-34:2
+    match @30:3-33:4
+      call @30:9-30:35
+        name makeDate @30:9-30:17
+        name year @30:18-30:22
+        name month @30:24-30:29
+        name day @30:31-30:34
+      arm Ok(date) -> @31:5-31:47
+        string @31:17-31:47
+          name text @31:19-31:23
+          text " is a "
+          call @31:31-31:45
+            field .weekday @31:31-31:43
+              name date @31:31-31:35
+      arm Err(reason) -> @32:5-32:38
+        string @32:20-32:38
+          name text @32:22-32:26
+          text ": "
+          name reason @32:30-32:36
+fn makeDate(year: String, month: String, day: String) -> Result(Date, String) @36:1-38:2
+  block @36:79-38:2
+    call @37:3-37:57
+      name date::new @37:3-37:12
+      try ? @37:13-37:26
+        call @37:13-37:25
+          field .toInt @37:13-37:23
+            name year @37:13-37:17
+      try ? @37:28-37:42
+        call @37:28-37:41
+          field .toInt @37:28-37:39
+            name month @37:28-37:33
+      try ? @37:44-37:56
+        call @37:44-37:55
+          field .toInt @37:44-37:53
+            name day @37:44-37:47
+fn timePattern() -> Regex @40:1-42:2
+  block @40:27-42:2
+    call @41:3-41:57
+      name regex::pattern @41:3-41:17
+      string @41:18-41:56
+        text "^(\\d{2}):(\\d{2})(?::(\\d{2}))?$"
+fn readTime(text: String) -> String @45:1-50:2
+  doc "A group that did not take part in the match is None: here the seconds may be missing."
+  block @45:37-50:2
+    match @46:3-49:4
+      call @46:9-46:33
+        field .find @46:9-46:27
+          call @46:9-46:22
+            name timePattern @46:9-46:20
+        name text @46:28-46:32
+      arm Some(found) -> @47:5-47:46
+        call @47:20-47:46
+          name describeTime @47:20-47:32
+          field .groups @47:33-47:45
+            name found @47:33-47:38
+      arm None -> @48:5-48:67
+        string @48:13-48:67
+          name text @48:15-48:19
+          text " is not hours:minutes or hours:minutes:seconds"
+fn describeTime(groups: List(Option(String))) -> String @52:1-58:2
+  block @52:57-58:2
+    match @53:3-57:4
+      name groups @53:9-53:15
+      arm [Some(hour), Some(minute), Some(second)] -> @54:5-54:99
+        string @54:49-54:99
+          name hour @54:51-54:55
+          text " hours, "
+          name minute @54:65-54:71
+          text " minutes, "
+          name second @54:83-54:89
+          text " seconds"
+      arm [Some(hour), Some(minute), None] -> @55:5-55:85
+        string @55:41-55:85
+          name hour @55:43-55:47
+          text " hours, "
+          name minute @55:57-55:63
+          text " minutes, no seconds"
+      arm _ -> @56:5-56:32
+        string @56:10-56:32
+          text "no hours and minutes"

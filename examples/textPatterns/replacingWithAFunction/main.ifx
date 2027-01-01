@@ -1,0 +1,47 @@
+pub fn main(console: Console) -> Unit {
+  let order = "3 apples, 12 pears and 40 plums"
+  console.print(total(order).toString())
+  console.print(double(order))
+  console.print(hideAddresses("write to ana@example.com or bruno@example.org"))
+  positions("café 12, acaí 40").each(fn(line) { console.print(line) })
+}
+
+fn numberPattern() -> Regex {
+  regex::pattern("[0-9]+")
+}
+
+// findAll returns every match, left to right, and each match has its text.
+fn total(text: String) -> Int {
+  numberPattern().findAll(text).fold(0, fn(sum, found) {
+    sum + found.text.toInt().toOption().withDefault(0)
+  })
+}
+
+// replace calls the function for each match and puts what it returns in the match's place.
+fn double(text: String) -> String {
+  numberPattern().replace(text, fn(found) {
+    match found.text.toInt() {
+      Ok(n) -> (n * 2).toString()
+      Err(_) -> found.text
+    }
+  })
+}
+
+// The function can read the groups of the match, too.
+fn hideAddresses(text: String) -> String {
+  let address = regex::pattern("(\\w+)@([\\w.]+)")
+  address.replace(text, fn(found) {
+    match found.groups {
+      [Some(user), Some(_)] -> "{user}@..."
+      _ -> found.text
+    }
+  })
+}
+
+// start and end count graphemes, like length and slice: the é of "café" here is an e and an accent,
+// and it is one position.
+fn positions(text: String) -> List(String) {
+  numberPattern().findAll(text).map(fn(found) {
+    "{found.text} is at {found.start} to {found.end}: {text.slice(found.start, found.end)}"
+  })
+}

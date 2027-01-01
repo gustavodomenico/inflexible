@@ -1,0 +1,12 @@
+let pattern: Regex = regex::pattern("a+")
+
+pub fn main(console: Console) -> Unit {
+  let re = regex::pattern("(?i)a+")
+  let built = regex::Regex(source: "a+")
+  console.print("{re}")
+  console.print(json::serialize(re))
+  console.print("abc".split(re).join(","))
+  console.print("{re.hasMatch("a")}")
+  console.print("{re.find("a") != None}")
+  console.print("{built.source}")
+}

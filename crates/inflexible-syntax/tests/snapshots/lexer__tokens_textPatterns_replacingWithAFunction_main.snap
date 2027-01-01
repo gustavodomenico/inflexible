@@ -1,0 +1,380 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: textPatterns/replacingWithAFunction/main.ifx
+---
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("order")
+  2:13  Equals
+  2:15  StringStart
+  2:16  StringText("3 apples, 12 pears and 40 plums")
+  2:47  StringEnd
+  2:48  Newline { blank_line_after: false }
+  3:3   LowerIdent("console")
+  3:10  Dot
+  3:11  LowerIdent("print")
+  3:16  LeftParen
+  3:17  LowerIdent("total")
+  3:22  LeftParen
+  3:23  LowerIdent("order")
+  3:28  RightParen
+  3:29  Dot
+  3:30  LowerIdent("toString")
+  3:38  LeftParen
+  3:39  RightParen
+  3:40  RightParen
+  3:41  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  LowerIdent("double")
+  4:23  LeftParen
+  4:24  LowerIdent("order")
+  4:29  RightParen
+  4:30  RightParen
+  4:31  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  LowerIdent("hideAddresses")
+  5:30  LeftParen
+  5:31  StringStart
+  5:32  StringText("write to ana@example.com or bruno@example.org")
+  5:77  StringEnd
+  5:78  RightParen
+  5:79  RightParen
+  5:80  Newline { blank_line_after: false }
+  6:3   LowerIdent("positions")
+  6:12  LeftParen
+  6:13  StringStart
+  6:14  StringText("cafe\u{301} 12, acai\u{301} 40")
+  6:32  StringEnd
+  6:33  RightParen
+  6:34  Dot
+  6:35  LowerIdent("each")
+  6:39  LeftParen
+  6:40  Fn
+  6:42  LeftParen
+  6:43  LowerIdent("line")
+  6:47  RightParen
+  6:49  LeftBrace
+  6:51  LowerIdent("console")
+  6:58  Dot
+  6:59  LowerIdent("print")
+  6:64  LeftParen
+  6:65  LowerIdent("line")
+  6:69  RightParen
+  6:71  RightBrace
+  6:72  RightParen
+  6:73  Newline { blank_line_after: false }
+  7:1   RightBrace
+  7:2   Newline { blank_line_after: true }
+  9:1   Fn
+  9:4   LowerIdent("numberPattern")
+  9:17  LeftParen
+  9:18  RightParen
+  9:20  Arrow
+  9:23  UpperIdent("Regex")
+  9:29  LeftBrace
+  9:30  Newline { blank_line_after: false }
+ 10:3   LowerIdent("regex")
+ 10:8   ColonColon
+ 10:10  LowerIdent("pattern")
+ 10:17  LeftParen
+ 10:18  StringStart
+ 10:19  StringText("[0-9]+")
+ 10:25  StringEnd
+ 10:26  RightParen
+ 10:27  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Comment("findAll returns every match, left to right, and each match has its text.")
+ 13:76  Newline { blank_line_after: false }
+ 14:1   Fn
+ 14:4   LowerIdent("total")
+ 14:9   LeftParen
+ 14:10  LowerIdent("text")
+ 14:14  Colon
+ 14:16  UpperIdent("String")
+ 14:22  RightParen
+ 14:24  Arrow
+ 14:27  UpperIdent("Int")
+ 14:31  LeftBrace
+ 14:32  Newline { blank_line_after: false }
+ 15:3   LowerIdent("numberPattern")
+ 15:16  LeftParen
+ 15:17  RightParen
+ 15:18  Dot
+ 15:19  LowerIdent("findAll")
+ 15:26  LeftParen
+ 15:27  LowerIdent("text")
+ 15:31  RightParen
+ 15:32  Dot
+ 15:33  LowerIdent("fold")
+ 15:37  LeftParen
+ 15:38  Int("0")
+ 15:39  Comma
+ 15:41  Fn
+ 15:43  LeftParen
+ 15:44  LowerIdent("sum")
+ 15:47  Comma
+ 15:49  LowerIdent("found")
+ 15:54  RightParen
+ 15:56  LeftBrace
+ 15:57  Newline { blank_line_after: false }
+ 16:5   LowerIdent("sum")
+ 16:9   Plus
+ 16:11  LowerIdent("found")
+ 16:16  Dot
+ 16:17  LowerIdent("text")
+ 16:21  Dot
+ 16:22  LowerIdent("toInt")
+ 16:27  LeftParen
+ 16:28  RightParen
+ 16:29  Dot
+ 16:30  LowerIdent("toOption")
+ 16:38  LeftParen
+ 16:39  RightParen
+ 16:40  Dot
+ 16:41  LowerIdent("withDefault")
+ 16:52  LeftParen
+ 16:53  Int("0")
+ 16:54  RightParen
+ 16:55  Newline { blank_line_after: false }
+ 17:3   RightBrace
+ 17:4   RightParen
+ 17:5   Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: true }
+ 20:1   Comment("replace calls the function for each match and puts what it returns in the match's place.")
+ 20:92  Newline { blank_line_after: false }
+ 21:1   Fn
+ 21:4   LowerIdent("double")
+ 21:10  LeftParen
+ 21:11  LowerIdent("text")
+ 21:15  Colon
+ 21:17  UpperIdent("String")
+ 21:23  RightParen
+ 21:25  Arrow
+ 21:28  UpperIdent("String")
+ 21:35  LeftBrace
+ 21:36  Newline { blank_line_after: false }
+ 22:3   LowerIdent("numberPattern")
+ 22:16  LeftParen
+ 22:17  RightParen
+ 22:18  Dot
+ 22:19  LowerIdent("replace")
+ 22:26  LeftParen
+ 22:27  LowerIdent("text")
+ 22:31  Comma
+ 22:33  Fn
+ 22:35  LeftParen
+ 22:36  LowerIdent("found")
+ 22:41  RightParen
+ 22:43  LeftBrace
+ 22:44  Newline { blank_line_after: false }
+ 23:5   Match
+ 23:11  LowerIdent("found")
+ 23:16  Dot
+ 23:17  LowerIdent("text")
+ 23:21  Dot
+ 23:22  LowerIdent("toInt")
+ 23:27  LeftParen
+ 23:28  RightParen
+ 23:30  LeftBrace
+ 23:31  Newline { blank_line_after: false }
+ 24:7   UpperIdent("Ok")
+ 24:9   LeftParen
+ 24:10  LowerIdent("n")
+ 24:11  RightParen
+ 24:13  Arrow
+ 24:16  LeftParen
+ 24:17  LowerIdent("n")
+ 24:19  Star
+ 24:21  Int("2")
+ 24:22  RightParen
+ 24:23  Dot
+ 24:24  LowerIdent("toString")
+ 24:32  LeftParen
+ 24:33  RightParen
+ 24:34  Newline { blank_line_after: false }
+ 25:7   UpperIdent("Err")
+ 25:10  LeftParen
+ 25:11  Underscore
+ 25:12  RightParen
+ 25:14  Arrow
+ 25:17  LowerIdent("found")
+ 25:22  Dot
+ 25:23  LowerIdent("text")
+ 25:27  Newline { blank_line_after: false }
+ 26:5   RightBrace
+ 26:6   Newline { blank_line_after: false }
+ 27:3   RightBrace
+ 27:4   RightParen
+ 27:5   Newline { blank_line_after: false }
+ 28:1   RightBrace
+ 28:2   Newline { blank_line_after: true }
+ 30:1   Comment("The function can read the groups of the match, too.")
+ 30:55  Newline { blank_line_after: false }
+ 31:1   Fn
+ 31:4   LowerIdent("hideAddresses")
+ 31:17  LeftParen
+ 31:18  LowerIdent("text")
+ 31:22  Colon
+ 31:24  UpperIdent("String")
+ 31:30  RightParen
+ 31:32  Arrow
+ 31:35  UpperIdent("String")
+ 31:42  LeftBrace
+ 31:43  Newline { blank_line_after: false }
+ 32:3   Let
+ 32:7   LowerIdent("address")
+ 32:15  Equals
+ 32:17  LowerIdent("regex")
+ 32:22  ColonColon
+ 32:24  LowerIdent("pattern")
+ 32:31  LeftParen
+ 32:32  StringStart
+ 32:33  StringText("(\\w+)@([\\w.]+)")
+ 32:49  StringEnd
+ 32:50  RightParen
+ 32:51  Newline { blank_line_after: false }
+ 33:3   LowerIdent("address")
+ 33:10  Dot
+ 33:11  LowerIdent("replace")
+ 33:18  LeftParen
+ 33:19  LowerIdent("text")
+ 33:23  Comma
+ 33:25  Fn
+ 33:27  LeftParen
+ 33:28  LowerIdent("found")
+ 33:33  RightParen
+ 33:35  LeftBrace
+ 33:36  Newline { blank_line_after: false }
+ 34:5   Match
+ 34:11  LowerIdent("found")
+ 34:16  Dot
+ 34:17  LowerIdent("groups")
+ 34:24  LeftBrace
+ 34:25  Newline { blank_line_after: false }
+ 35:7   LeftBracket
+ 35:8   UpperIdent("Some")
+ 35:12  LeftParen
+ 35:13  LowerIdent("user")
+ 35:17  RightParen
+ 35:18  Comma
+ 35:20  UpperIdent("Some")
+ 35:24  LeftParen
+ 35:25  Underscore
+ 35:26  RightParen
+ 35:27  RightBracket
+ 35:29  Arrow
+ 35:32  StringStart
+ 35:33  InterpolationStart
+ 35:34  LowerIdent("user")
+ 35:38  InterpolationEnd
+ 35:39  StringText("@...")
+ 35:43  StringEnd
+ 35:44  Newline { blank_line_after: false }
+ 36:7   Underscore
+ 36:9   Arrow
+ 36:12  LowerIdent("found")
+ 36:17  Dot
+ 36:18  LowerIdent("text")
+ 36:22  Newline { blank_line_after: false }
+ 37:5   RightBrace
+ 37:6   Newline { blank_line_after: false }
+ 38:3   RightBrace
+ 38:4   RightParen
+ 38:5   Newline { blank_line_after: false }
+ 39:1   RightBrace
+ 39:2   Newline { blank_line_after: true }
+ 41:1   Comment("start and end count graphemes, like length and slice: the é of \"café\" here is an e and an accent,")
+ 41:101 Newline { blank_line_after: false }
+ 42:1   Comment("and it is one position.")
+ 42:27  Newline { blank_line_after: false }
+ 43:1   Fn
+ 43:4   LowerIdent("positions")
+ 43:13  LeftParen
+ 43:14  LowerIdent("text")
+ 43:18  Colon
+ 43:20  UpperIdent("String")
+ 43:26  RightParen
+ 43:28  Arrow
+ 43:31  UpperIdent("List")
+ 43:35  LeftParen
+ 43:36  UpperIdent("String")
+ 43:42  RightParen
+ 43:44  LeftBrace
+ 43:45  Newline { blank_line_after: false }
+ 44:3   LowerIdent("numberPattern")
+ 44:16  LeftParen
+ 44:17  RightParen
+ 44:18  Dot
+ 44:19  LowerIdent("findAll")
+ 44:26  LeftParen
+ 44:27  LowerIdent("text")
+ 44:31  RightParen
+ 44:32  Dot
+ 44:33  LowerIdent("map")
+ 44:36  LeftParen
+ 44:37  Fn
+ 44:39  LeftParen
+ 44:40  LowerIdent("found")
+ 44:45  RightParen
+ 44:47  LeftBrace
+ 44:48  Newline { blank_line_after: false }
+ 45:5   StringStart
+ 45:6   InterpolationStart
+ 45:7   LowerIdent("found")
+ 45:12  Dot
+ 45:13  LowerIdent("text")
+ 45:17  InterpolationEnd
+ 45:18  StringText(" is at ")
+ 45:25  InterpolationStart
+ 45:26  LowerIdent("found")
+ 45:31  Dot
+ 45:32  LowerIdent("start")
+ 45:37  InterpolationEnd
+ 45:38  StringText(" to ")
+ 45:42  InterpolationStart
+ 45:43  LowerIdent("found")
+ 45:48  Dot
+ 45:49  LowerIdent("end")
+ 45:52  InterpolationEnd
+ 45:53  StringText(": ")
+ 45:55  InterpolationStart
+ 45:56  LowerIdent("text")
+ 45:60  Dot
+ 45:61  LowerIdent("slice")
+ 45:66  LeftParen
+ 45:67  LowerIdent("found")
+ 45:72  Dot
+ 45:73  LowerIdent("start")
+ 45:78  Comma
+ 45:80  LowerIdent("found")
+ 45:85  Dot
+ 45:86  LowerIdent("end")
+ 45:89  RightParen
+ 45:90  InterpolationEnd
+ 45:91  StringEnd
+ 45:92  Newline { blank_line_after: false }
+ 46:3   RightBrace
+ 46:4   RightParen
+ 46:5   Newline { blank_line_after: false }
+ 47:1   RightBrace
+ 47:2   Newline { blank_line_after: false }
+ 48:1   Eof

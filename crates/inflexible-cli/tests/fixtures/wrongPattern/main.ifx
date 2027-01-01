@@ -1,0 +1,5 @@
+pub fn main(console: Console) -> Unit {
+  let re = regex::pattern("^(\\d\{4})-(\\d\{2}$")
+  let word = regex::pattern("hello")
+  console.print("{re.source}{word.source}")
+}

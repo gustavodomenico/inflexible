@@ -150,6 +150,12 @@ const STDLIB: Record<string, StdlibModule> = {
     functions: ["parse", "serialize"],
     methods: ["decode", "field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
   },
+  // Regular expressions (decision 0036): `regex::pattern("...")` takes a string literal that the
+  // compiler checks and returns a `Regex`; the methods are called on it, `re.find(text)`.
+  // `RegexMatch` has a `pub` constructor:
+  // `regexMatch::RegexMatch(text: "a", start: 0, end: 1, groups: [])`.
+  regex: { functions: ["pattern"], methods: ["find", "findAll", "replace", "split"] },
+  regexMatch: { functions: [], methods: [] },
   resource: {
     functions: ["load"],
     methods: ["decode", "field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],

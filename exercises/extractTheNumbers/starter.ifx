@@ -1,0 +1,3 @@
+pub fn extract(text: String) -> List(Int) {
+  [text.length()]
+}

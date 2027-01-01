@@ -1,0 +1,132 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: textPatterns/splittingText/tests/columnsTest.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("columns")
+  1:15  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("separatorsWithSpaces")
+  3:28  LeftParen
+  3:29  RightParen
+  3:31  Arrow
+  3:34  UpperIdent("Result")
+  3:40  LeftParen
+  3:41  UpperIdent("Unit")
+  3:45  Comma
+  3:47  UpperIdent("String")
+  3:53  RightParen
+  3:55  LeftBrace
+  3:56  Newline { blank_line_after: false }
+  4:3   LowerIdent("test")
+  4:7   ColonColon
+  4:9   LowerIdent("equal")
+  4:14  LeftParen
+  4:15  LowerIdent("columns")
+  4:22  ColonColon
+  4:24  LowerIdent("read")
+  4:28  LeftParen
+  4:29  StringStart
+  4:30  StringText("a , b;c ,d")
+  4:40  StringEnd
+  4:41  RightParen
+  4:42  Comma
+  4:44  LeftBracket
+  4:45  StringStart
+  4:46  StringText("a")
+  4:47  StringEnd
+  4:48  Comma
+  4:50  StringStart
+  4:51  StringText("b")
+  4:52  StringEnd
+  4:53  Comma
+  4:55  StringStart
+  4:56  StringText("c")
+  4:57  StringEnd
+  4:58  Comma
+  4:60  StringStart
+  4:61  StringText("d")
+  4:62  StringEnd
+  4:63  RightBracket
+  4:64  RightParen
+  4:65  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Pub
+  7:5   Fn
+  7:8   LowerIdent("aLineWithoutSeparators")
+  7:30  LeftParen
+  7:31  RightParen
+  7:33  Arrow
+  7:36  UpperIdent("Result")
+  7:42  LeftParen
+  7:43  UpperIdent("Unit")
+  7:47  Comma
+  7:49  UpperIdent("String")
+  7:55  RightParen
+  7:57  LeftBrace
+  7:58  Newline { blank_line_after: false }
+  8:3   LowerIdent("test")
+  8:7   ColonColon
+  8:9   LowerIdent("equal")
+  8:14  LeftParen
+  8:15  LowerIdent("columns")
+  8:22  ColonColon
+  8:24  LowerIdent("read")
+  8:28  LeftParen
+  8:29  StringStart
+  8:30  StringText("alone")
+  8:35  StringEnd
+  8:36  RightParen
+  8:37  Comma
+  8:39  LeftBracket
+  8:40  StringStart
+  8:41  StringText("alone")
+  8:46  StringEnd
+  8:47  RightBracket
+  8:48  RightParen
+  8:49  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Pub
+ 11:5   Fn
+ 11:8   LowerIdent("extraSpacesAreOneSeparator")
+ 11:34  LeftParen
+ 11:35  RightParen
+ 11:37  Arrow
+ 11:40  UpperIdent("Result")
+ 11:46  LeftParen
+ 11:47  UpperIdent("Unit")
+ 11:51  Comma
+ 11:53  UpperIdent("String")
+ 11:59  RightParen
+ 11:61  LeftBrace
+ 11:62  Newline { blank_line_after: false }
+ 12:3   LowerIdent("test")
+ 12:7   ColonColon
+ 12:9   LowerIdent("equal")
+ 12:14  LeftParen
+ 12:15  LowerIdent("columns")
+ 12:22  ColonColon
+ 12:24  LowerIdent("words")
+ 12:29  LeftParen
+ 12:30  StringStart
+ 12:31  StringText("  one   two ")
+ 12:43  StringEnd
+ 12:44  RightParen
+ 12:45  Comma
+ 12:47  LeftBracket
+ 12:48  StringStart
+ 12:49  StringText("one")
+ 12:52  StringEnd
+ 12:53  Comma
+ 12:55  StringStart
+ 12:56  StringText("two")
+ 12:59  StringEnd
+ 12:60  RightBracket
+ 12:61  RightParen
+ 12:62  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

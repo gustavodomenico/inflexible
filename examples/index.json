@@ -88,6 +88,15 @@
       ]
     },
     {
+      "id": "textPatterns",
+      "title": "Text patterns",
+      "examples": [
+        { "id": "readingParts", "title": "Reading parts with groups" },
+        { "id": "replacingWithAFunction", "title": "Replacing with a function" },
+        { "id": "splittingText", "title": "Splitting text" }
+      ]
+    },
+    {
       "id": "commandLine",
       "title": "The command line",
       "examples": [

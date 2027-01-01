@@ -1,0 +1,14 @@
+import columns
+
+pub fn main(console: Console) -> Unit {
+  let line = "ana , bruno;carla ,duda"
+  console.print(columns::read(line).join("|"))
+  console.print("{columns::read(line).length()} columns")
+  let sentence = "  the   quick brown  fox "
+  // A literal separator gives an empty piece for every extra space.
+  console.print(sentence.split(" ").join("|"))
+  console.print(columns::words(sentence).join("|"))
+  console.print("{columns::words(sentence).length()} words")
+  // With a pattern, the text before the first match and after the last one are pieces too.
+  console.print(regex::pattern("[0-9]").split("1a2b3").join("|"))
+}

@@ -1,0 +1,87 @@
+import logLine
+
+// read("[14:07] ERROR disk is full")
+pub fn error() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("[14:07] ERROR disk is full"),
+    Ok(logLine::LogLine(level: "ERROR", hour: 14, minute: 7, message: "disk is full")),
+  )
+}
+
+// read("14:07 ERROR disk is full")
+pub fn noBrackets() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("14:07 ERROR disk is full"),
+    Err("not a log line: 14:07 ERROR disk is full"),
+  )
+}
+
+// read("[00:00] INFO started")
+pub fn hiddenMidnight() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("[00:00] INFO started"),
+    Ok(logLine::LogLine(level: "INFO", hour: 0, minute: 0, message: "started")),
+  )
+}
+
+// read("[23:59] WARN almost tomorrow")
+pub fn hiddenLastMinute() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("[23:59] WARN almost tomorrow"),
+    Ok(logLine::LogLine(level: "WARN", hour: 23, minute: 59, message: "almost tomorrow")),
+  )
+}
+
+// read("[24:00] INFO late")
+pub fn hiddenHourTooBig() -> Result(Unit, String) {
+  test::equal(logLine::read("[24:00] INFO late"), Err("not a log line: [24:00] INFO late"))
+}
+
+// read("[12:60] INFO late")
+pub fn hiddenMinuteTooBig() -> Result(Unit, String) {
+  test::equal(logLine::read("[12:60] INFO late"), Err("not a log line: [12:60] INFO late"))
+}
+
+// read("[9:05] INFO one digit")
+pub fn hiddenOneDigitHour() -> Result(Unit, String) {
+  test::equal(logLine::read("[9:05] INFO one digit"), Err("not a log line: [9:05] INFO one digit"))
+}
+
+// read("[10:00] info lowercase")
+pub fn hiddenLowercaseLevel() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("[10:00] info lowercase"),
+    Err("not a log line: [10:00] info lowercase"),
+  )
+}
+
+// read("[10:00] INFO")
+pub fn hiddenNoMessage() -> Result(Unit, String) {
+  test::equal(logLine::read("[10:00] INFO"), Err("not a log line: [10:00] INFO"))
+}
+
+// read("[10:00] INFO ")
+pub fn hiddenEmptyMessage() -> Result(Unit, String) {
+  test::equal(logLine::read("[10:00] INFO "), Err("not a log line: [10:00] INFO "))
+}
+
+// read("[10:00] INFO a [11:11] message")
+pub fn hiddenBracketsInTheMessage() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("[10:00] INFO a [11:11] message"),
+    Ok(logLine::LogLine(level: "INFO", hour: 10, minute: 0, message: "a [11:11] message")),
+  )
+}
+
+// read("prefix [10:00] INFO text")
+pub fn hiddenTextBefore() -> Result(Unit, String) {
+  test::equal(
+    logLine::read("prefix [10:00] INFO text"),
+    Err("not a log line: prefix [10:00] INFO text"),
+  )
+}
+
+// read("")
+pub fn hiddenEmptyLine() -> Result(Unit, String) {
+  test::equal(logLine::read(""), Err("not a log line: "))
+}

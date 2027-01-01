@@ -70,6 +70,9 @@ fn has_no_data_form(name: &str) -> Option<&'static str> {
         "Duration" => {
             Some("a `Duration` has no data form: use its number of seconds or a `String`")
         }
+        "Regex" => Some(
+            "a `Regex` has no data form: a pattern is only built from the source, so keep its text in a `String`",
+        ),
         "Unit" => Some("`Unit` holds no data"),
         "Result" => Some("a `Result` is a way to report failure, not data"),
         _ if crate::stdlib::CAPABILITIES.contains(&name) => Some(

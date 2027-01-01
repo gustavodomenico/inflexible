@@ -1,0 +1,68 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: regexPatterns
+---
+main.ifx:2:45: `^(\d{4})-(\d{2}$` is not a valid pattern
+   |   let unclosed = regex::pattern("^(\\d\{4})-(\\d\{2}$")
+   |                                             ^ this group is never closed
+   = help: add the missing `)`
+main.ifx:3:31: `abc` is not a pattern
+   |   let fixed = regex::pattern("abc")
+   |                               ^^^ this is only fixed text
+   = help: a pattern that is only fixed text is `text.has("abc")`, or `text.split("abc")` and `text.replace("abc", ...)`; the `string` functions do that, and a pattern is for what they cannot say
+main.ifx:4:32: `^abc` is not a pattern
+   |   let prefix = regex::pattern("^abc")
+   |                                ^^^^ this is only fixed text
+   = help: a pattern that is only fixed text is `text.hasPrefix("abc")`; the `string` functions do that, and a pattern is for what they cannot say
+main.ifx:5:32: `abc$` is not a pattern
+   |   let suffix = regex::pattern("abc$")
+   |                                ^^^^ this is only fixed text
+   = help: a pattern that is only fixed text is `text.hasSuffix("abc")`; the `string` functions do that, and a pattern is for what they cannot say
+main.ifx:6:31: `^a\.b$` is not a pattern
+   |   let whole = regex::pattern("^a\\.b$")
+   |                               ^^^^^^^ this is only fixed text
+   = help: a pattern that is only fixed text is `text == "a.b"`; the `string` functions do that, and a pattern is for what they cannot say
+main.ifx:7:30: `` is not a pattern
+   |   let empty = regex::pattern("")
+   |                              ^^ this is only fixed text
+   = help: a pattern that is only fixed text is `text.isEmpty()`; the `string` functions do that, and a pattern is for what they cannot say
+main.ifx:8:31: `(?P<year>\d+)` has a named group `(?P<year>`
+   |   let named = regex::pattern("(?P<year>\\d+)")
+   |                               ^^^^^^^^^ groups are read by position
+   = help: write `(...)` and name the parts in the `match`, as in `[Some(year), Some(month)] -> ...`
+main.ifx:9:42: `(a)\1` is not a valid pattern
+   |   let backreference = regex::pattern("(a)\\1")
+   |                                          ^^^ a backreference
+   = help: this engine has no backreferences or look-around, so that matching takes time proportional to the text; to compare two parts of a text, find them with groups and compare the strings
+main.ifx:10:36: `a(?=b)` is not a valid pattern
+   |   let lookAhead = regex::pattern("a(?=b)")
+   |                                    ^^^ look-around
+   = help: this engine has no backreferences or look-around, so that matching takes time proportional to the text; to look at what comes before or after, use a group and read it from the match
+main.ifx:11:31: `\w{100}` is not a valid pattern
+   |   let large = regex::pattern("\\w\{100}")
+   |                               ^^^^^^^^^ too large: the compiled pattern is over 1 MiB
+   = help: use a smaller repetition count or an ASCII class such as `[A-Za-z0-9_]` in place of `\w`
+main.ifx:12:34: `\p{Greek}` is not a valid pattern
+   |   let property = regex::pattern("\\p\{Greek}")
+   |                                  ^^^^^^^^^^^ unknown Unicode property
+   = help: only general categories such as `\p{L}`, `\p{Lu}` and `\p{Nd}` are available, not scripts such as `\p{Greek}`
+main.ifx:13:38: `["]\t(` is not a valid pattern
+   |   let quote = regex::pattern("[\"]\\t(")
+   |                                      ^ this group is never closed
+   = help: add the missing `)`
+main.ifx:14:37: `a{2` is not a valid pattern
+   |   let repetition = regex::pattern("a\{2")
+   |                                     ^^^ unclosed counted repetition
+   = help: the notation is the one of the Rust `regex` crate (SPEC 13.2); a pattern in the source is checked when the program is compiled
+main.ifx:16:35: `regex::pattern` takes a string literal
+   |   let notLiteral = regex::pattern(text)
+   |                                   ^^^^ not a literal pattern
+   = help: the compiler checks the pattern, so it is written in the source: `regex::pattern("^\\d+$")`
+main.ifx:17:37: `regex::pattern` takes a string literal
+   |   let interpolated = regex::pattern("{text}b")
+   |                                     ^^^^^^^^^ not a literal pattern
+   = help: the compiler checks the pattern, so it is written in the source: `regex::pattern("^\\d+$")`
+main.ifx:18:33: `é\(é` is not a pattern
+   |   let accents = regex::pattern("é\\(é")
+   |                                 ^^^^^ this is only fixed text
+   = help: a pattern that is only fixed text is `text.has("é(é")`, or `text.split("é(é")` and `text.replace("é(é", ...)`; the `string` functions do that, and a pattern is for what they cannot say

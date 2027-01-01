@@ -1155,3 +1155,36 @@ fn run_shows_the_stack_trace_of_a_fatal_error_after_a_request() {
         "{errors}"
     );
 }
+
+#[test]
+fn run_uses_regular_expressions_and_graphemes() {
+    let folder = "../inflexible-eval/tests/fixtures/regex";
+    let output = inflexible(&["run", &format!("{folder}/main.ifx")]);
+    assert!(output.status.success(), "stderr:\n{}", stderr(&output));
+    let expected = std::fs::read_to_string(format!("{folder}/output.txt")).expect("output.txt");
+    assert_eq!(stdout(&output), expected);
+}
+
+#[test]
+fn a_wrong_pattern_is_a_compile_error_inside_the_pattern() {
+    let output = inflexible(&["check", "tests/fixtures/wrongPattern"]);
+    assert_eq!(exit_code(&output), Some(1));
+    let errors = stderr(&output);
+    assert!(
+        errors.contains("error: `^(\\d{4})-(\\d{2}$` is not a valid pattern"),
+        "{errors}"
+    );
+    assert!(
+        errors.contains("wrongPattern/main.ifx:2:39"),
+        "the error is at the second group: {errors}"
+    );
+    assert!(
+        errors.contains("let re = regex::pattern(\"^(\\\\d\\{4})-(\\\\d\\{2}$\")"),
+        "{errors}"
+    );
+    assert!(errors.contains("^ this group is never closed"), "{errors}");
+    assert!(errors.contains("= help: add the missing `)`"), "{errors}");
+    assert!(errors.contains("is not a pattern"), "{errors}");
+    assert!(errors.contains("this is only fixed text"), "{errors}");
+    assert!(errors.contains("found 2 errors in 1 file"), "{errors}");
+}

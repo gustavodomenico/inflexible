@@ -74,6 +74,7 @@
             <li>Errors for the user go to standard error: <code>console.printError(text)</code>; the exit code is <code>process.setExitCode(1)</code>.</li>
             <li>Random numbers: <code>random.int(1, 7)</code> (the end is excluded, like <code>list::range</code>) and <code>random.float()</code>.</li>
             <li>HTTP: <code>net.send(httpRequest::HttpRequest(method: httpMethod::Get, url: url, headers: [], body: ""))</code> gives <code>Ok(response)</code> for any status and <code>Err</code> when no answer came; the playground has no network.</li>
+            <li>Patterns: <code>regex::pattern("^(\\d+)$")</code> takes a string literal that the compiler checks, and <code>re.find(text)</code>, <code>re.findAll(text)</code>, <code>re.replace(text, f)</code> and <code>re.split(text)</code> use it; write each backslash twice and a repetition <code>{2}</code> as <code>\{2}</code>.</li>
             <li>Text with interpolation, which calls <code>toString</code>: <code>"{name} is {age} years old"</code>.</li>
           </ul>
         </details>

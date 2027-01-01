@@ -1,0 +1,22 @@
+pub type LogLine {
+  pub LogLine(level: String, hour: Int, minute: Int, message: String)
+}
+
+pub fn read(line: String) -> Result(LogLine, String) {
+  let shape = regex::pattern("^\\[([01][0-9]|2[0-3]):([0-5][0-9])\\] ([A-Z]+) (.+)$")
+  match shape.find(line) {
+    Some(found) -> assemble(found.groups).mapError(fn(_) { "not a log line: {line}" })
+    None -> Err("not a log line: {line}")
+  }
+}
+
+fn assemble(groups: List(Option(String))) -> Result(LogLine, String) {
+  match groups {
+    [Some(hour), Some(minute), Some(level), Some(message)] -> build(hour, minute, level, message)
+    _ -> Err("a log line has four parts")
+  }
+}
+
+fn build(hour: String, minute: String, level: String, message: String) -> Result(LogLine, String) {
+  Ok(LogLine(level: level, hour: hour.toInt()?, minute: minute.toInt()?, message: message))
+}

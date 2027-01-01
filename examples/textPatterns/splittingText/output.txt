@@ -1,0 +1,6 @@
+ana|bruno|carla|duda
+4 columns
+||the|||quick|brown||fox|
+the|quick|brown|fox
+4 words
+|a|b|

@@ -17,6 +17,7 @@
 pub mod ir;
 mod loader;
 mod oneway;
+pub mod pattern;
 mod resolve;
 pub mod stdlib;
 mod typeck;

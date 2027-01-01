@@ -1,0 +1,23 @@
+pub fn main(console: Console) -> Unit {
+  let unclosed = regex::pattern("^(\\d\{4})-(\\d\{2}$")
+  let fixed = regex::pattern("abc")
+  let prefix = regex::pattern("^abc")
+  let suffix = regex::pattern("abc$")
+  let whole = regex::pattern("^a\\.b$")
+  let empty = regex::pattern("")
+  let named = regex::pattern("(?P<year>\\d+)")
+  let backreference = regex::pattern("(a)\\1")
+  let lookAhead = regex::pattern("a(?=b)")
+  let large = regex::pattern("\\w\{100}")
+  let property = regex::pattern("\\p\{Greek}")
+  let quote = regex::pattern("[\"]\\t(")
+  let repetition = regex::pattern("a\{2")
+  let text = "a+"
+  let notLiteral = regex::pattern(text)
+  let interpolated = regex::pattern("{text}b")
+  let accents = regex::pattern("é\\(é")
+  console.print("{unclosed.source}{fixed.source}{prefix.source}{suffix.source}{whole.source}")
+  console.print("{empty.source}{named.source}{backreference.source}{lookAhead.source}")
+  console.print("{large.source}{property.source}{quote.source}{repetition.source}")
+  console.print("{notLiteral.source}{interpolated.source}{accents.source}")
+}

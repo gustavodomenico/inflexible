@@ -456,7 +456,9 @@ impl<'a> Lexer<'a> {
                                     format!("invalid escape sequence `\\{c}`"),
                                     Span::new(escape_start, self.pos),
                                 )
-                                .with_help(r#"the valid escapes are \n, \t, \", \\ and \{"#),
+                                .with_help(
+                                    r#"the valid escapes are \n, \t, \", \\ and \{; to write a backslash, write `\\`, so a regular expression such as `\d` is written `\\d`"#,
+                                ),
                             );
                         }
                         // A backslash at the end of the line: the string is unterminated,

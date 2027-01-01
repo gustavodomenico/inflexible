@@ -1,0 +1,6 @@
+<p>The module defines <code>LogLine</code>. Complete the function <code>read</code>: it receives one line of a log and returns a <code>LogLine</code>. A line is the time in square brackets, a space, the level, a space, and the message. The time is two digits for the hour (<code>00</code> to <code>23</code>), a colon and two digits for the minute (<code>00</code> to <code>59</code>). The level is one or more capital letters <code>A</code> to <code>Z</code>. The message is the rest of the line, at least one character. Any other line is <code>Err("not a log line: TEXT")</code>, where <code>TEXT</code> is the line exactly as it was received.</p>
+<h2>Examples</h2>
+<ul>
+  <li><code>read("[14:07] ERROR disk is full")</code> returns <code>Ok</code> of a <code>LogLine</code> with level <code>ERROR</code>, hour 14, minute 7 and message <code>disk is full</code></li>
+  <li><code>read("14:07 ERROR disk is full")</code> returns <code>Err("not a log line: 14:07 ERROR disk is full")</code></li>
+</ul>

@@ -1,0 +1,169 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: textPatterns/splittingText/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("columns")
+  1:15  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("console")
+  3:20  Colon
+  3:22  UpperIdent("Console")
+  3:29  RightParen
+  3:31  Arrow
+  3:34  UpperIdent("Unit")
+  3:39  LeftBrace
+  3:40  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("line")
+  4:12  Equals
+  4:14  StringStart
+  4:15  StringText("ana , bruno;carla ,duda")
+  4:38  StringEnd
+  4:39  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  LowerIdent("columns")
+  5:24  ColonColon
+  5:26  LowerIdent("read")
+  5:30  LeftParen
+  5:31  LowerIdent("line")
+  5:35  RightParen
+  5:36  Dot
+  5:37  LowerIdent("join")
+  5:41  LeftParen
+  5:42  StringStart
+  5:43  StringText("|")
+  5:44  StringEnd
+  5:45  RightParen
+  5:46  RightParen
+  5:47  Newline { blank_line_after: false }
+  6:3   LowerIdent("console")
+  6:10  Dot
+  6:11  LowerIdent("print")
+  6:16  LeftParen
+  6:17  StringStart
+  6:18  InterpolationStart
+  6:19  LowerIdent("columns")
+  6:26  ColonColon
+  6:28  LowerIdent("read")
+  6:32  LeftParen
+  6:33  LowerIdent("line")
+  6:37  RightParen
+  6:38  Dot
+  6:39  LowerIdent("length")
+  6:45  LeftParen
+  6:46  RightParen
+  6:47  InterpolationEnd
+  6:48  StringText(" columns")
+  6:56  StringEnd
+  6:57  RightParen
+  6:58  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("sentence")
+  7:16  Equals
+  7:18  StringStart
+  7:19  StringText("  the   quick brown  fox ")
+  7:44  StringEnd
+  7:45  Newline { blank_line_after: false }
+  8:3   Comment("A literal separator gives an empty piece for every extra space.")
+  8:69  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  LowerIdent("sentence")
+  9:25  Dot
+  9:26  LowerIdent("split")
+  9:31  LeftParen
+  9:32  StringStart
+  9:33  StringText(" ")
+  9:34  StringEnd
+  9:35  RightParen
+  9:36  Dot
+  9:37  LowerIdent("join")
+  9:41  LeftParen
+  9:42  StringStart
+  9:43  StringText("|")
+  9:44  StringEnd
+  9:45  RightParen
+  9:46  RightParen
+  9:47  Newline { blank_line_after: false }
+ 10:3   LowerIdent("console")
+ 10:10  Dot
+ 10:11  LowerIdent("print")
+ 10:16  LeftParen
+ 10:17  LowerIdent("columns")
+ 10:24  ColonColon
+ 10:26  LowerIdent("words")
+ 10:31  LeftParen
+ 10:32  LowerIdent("sentence")
+ 10:40  RightParen
+ 10:41  Dot
+ 10:42  LowerIdent("join")
+ 10:46  LeftParen
+ 10:47  StringStart
+ 10:48  StringText("|")
+ 10:49  StringEnd
+ 10:50  RightParen
+ 10:51  RightParen
+ 10:52  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  InterpolationStart
+ 11:19  LowerIdent("columns")
+ 11:26  ColonColon
+ 11:28  LowerIdent("words")
+ 11:33  LeftParen
+ 11:34  LowerIdent("sentence")
+ 11:42  RightParen
+ 11:43  Dot
+ 11:44  LowerIdent("length")
+ 11:50  LeftParen
+ 11:51  RightParen
+ 11:52  InterpolationEnd
+ 11:53  StringText(" words")
+ 11:59  StringEnd
+ 11:60  RightParen
+ 11:61  Newline { blank_line_after: false }
+ 12:3   Comment("With a pattern, the text before the first match and after the last one are pieces too.")
+ 12:92  Newline { blank_line_after: false }
+ 13:3   LowerIdent("console")
+ 13:10  Dot
+ 13:11  LowerIdent("print")
+ 13:16  LeftParen
+ 13:17  LowerIdent("regex")
+ 13:22  ColonColon
+ 13:24  LowerIdent("pattern")
+ 13:31  LeftParen
+ 13:32  StringStart
+ 13:33  StringText("[0-9]")
+ 13:38  StringEnd
+ 13:39  RightParen
+ 13:40  Dot
+ 13:41  LowerIdent("split")
+ 13:46  LeftParen
+ 13:47  StringStart
+ 13:48  StringText("1a2b3")
+ 13:53  StringEnd
+ 13:54  RightParen
+ 13:55  Dot
+ 13:56  LowerIdent("join")
+ 13:60  LeftParen
+ 13:61  StringStart
+ 13:62  StringText("|")
+ 13:63  StringEnd
+ 13:64  RightParen
+ 13:65  RightParen
+ 13:66  Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: false }
+ 15:1   Eof

@@ -1,0 +1,7 @@
+<p>Split a line into columns and a sentence into words, where the separators are not always the same text.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>split</code> on a pattern cuts the text at every match. A separator can be a class of characters, with spaces around it that may or may not be there.</li>
+  <li>A literal separator, <code>" "</code>, gives an empty piece for each extra space. A pattern with <code>+</code> takes the whole run as one separator.</li>
+  <li>The text before the first match and after the last one are pieces, even when they are empty.</li>
+</ul>

@@ -1,0 +1,85 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: textPatterns/splittingText/columns.ifx
+---
+  1:1   Comment("The separator is a comma or a semicolon with any spaces around it.")
+  1:70  Newline { blank_line_after: false }
+  2:1   Pub
+  2:5   Fn
+  2:8   LowerIdent("read")
+  2:12  LeftParen
+  2:13  LowerIdent("line")
+  2:17  Colon
+  2:19  UpperIdent("String")
+  2:25  RightParen
+  2:27  Arrow
+  2:30  UpperIdent("List")
+  2:34  LeftParen
+  2:35  UpperIdent("String")
+  2:41  RightParen
+  2:43  LeftBrace
+  2:44  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("separator")
+  3:17  Equals
+  3:19  LowerIdent("regex")
+  3:24  ColonColon
+  3:26  LowerIdent("pattern")
+  3:33  LeftParen
+  3:34  StringStart
+  3:35  StringText("\\s*[,;]\\s*")
+  3:47  StringEnd
+  3:48  RightParen
+  3:49  Newline { blank_line_after: false }
+  4:3   LowerIdent("separator")
+  4:12  Dot
+  4:13  LowerIdent("split")
+  4:18  LeftParen
+  4:19  LowerIdent("line")
+  4:23  RightParen
+  4:24  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Comment("Words are separated by one or more spaces; trim removes the ones at the ends.")
+  7:81  Newline { blank_line_after: false }
+  8:1   Pub
+  8:5   Fn
+  8:8   LowerIdent("words")
+  8:13  LeftParen
+  8:14  LowerIdent("text")
+  8:18  Colon
+  8:20  UpperIdent("String")
+  8:26  RightParen
+  8:28  Arrow
+  8:31  UpperIdent("List")
+  8:35  LeftParen
+  8:36  UpperIdent("String")
+  8:42  RightParen
+  8:44  LeftBrace
+  8:45  Newline { blank_line_after: false }
+  9:3   Let
+  9:7   LowerIdent("spaces")
+  9:14  Equals
+  9:16  LowerIdent("regex")
+  9:21  ColonColon
+  9:23  LowerIdent("pattern")
+  9:30  LeftParen
+  9:31  StringStart
+  9:32  StringText(" +")
+  9:34  StringEnd
+  9:35  RightParen
+  9:36  Newline { blank_line_after: false }
+ 10:3   LowerIdent("spaces")
+ 10:9   Dot
+ 10:10  LowerIdent("split")
+ 10:15  LeftParen
+ 10:16  LowerIdent("text")
+ 10:20  Dot
+ 10:21  LowerIdent("trim")
+ 10:25  LeftParen
+ 10:26  RightParen
+ 10:27  RightParen
+ 10:28  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: false }
+ 12:1   Eof

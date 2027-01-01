@@ -1,0 +1,8 @@
+<p>Read a date and a time from text, with the parts of each one in groups.</p>
+<h2>What to notice</h2>
+<ul>
+  <li><code>regex::pattern</code> takes a string literal, and the compiler checks it. A mistake in the pattern is an error before the program runs.</li>
+  <li><code>find</code> returns an <code>Option</code>: the first match, or <code>None</code>. Its <code>groups</code> are read by position in a <code>match</code>.</li>
+  <li>A group that did not take part in the match is <code>None</code>, like the seconds of <code>07:45</code>.</li>
+  <li>In a string, a backslash is written twice and a <code>{</code> that starts a repetition is written <code>\{</code>.</li>
+</ul>

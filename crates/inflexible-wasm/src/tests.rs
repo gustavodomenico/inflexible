@@ -689,3 +689,37 @@ fn check_project_lists_the_resources_and_reports_errors_inside_them() {
         "{missing}"
     );
 }
+
+// ----- regular expressions (decision 0036) --------------------------------------------------
+
+/// The program of the decision that the interpreter, the CLI and this build all run.
+fn regex_fixture(name: &str) -> String {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../inflexible-eval/tests/fixtures/regex")
+        .join(name);
+    std::fs::read_to_string(path).expect("readable fixture")
+}
+
+#[test]
+fn run_gives_the_same_regex_results_as_the_interpreter() {
+    let main = regex_fixture("main.ifx");
+    let value = run_value(&[("main.ifx", &main)], "main.ifx");
+    assert_eq!(value["status"], "ok", "{value}");
+    assert_eq!(printed(&value), regex_fixture("output.txt"));
+}
+
+#[test]
+fn a_wrong_pattern_is_a_live_error_at_its_position() {
+    let main = "pub fn main(console: Console) -> Unit {\n  let re = regex::pattern(\"^(\\\\d\\{4})-(\\\\d\\{2}$\")\n  console.print(re.source)\n}\n";
+    let value = check_project_value(&[("main.ifx", main)]);
+    let error = &value["files"][0]["diagnostics"][0];
+    assert_eq!(
+        error["message"], "`^(\\d{4})-(\\d{2}$` is not a valid pattern",
+        "{value}"
+    );
+    assert_eq!(error["primary"]["message"], "this group is never closed");
+    assert_eq!(error["primary"]["startLine"], 2, "{value}");
+    assert_eq!(error["primary"]["startColumn"], 39, "{value}");
+    assert_eq!(error["primary"]["endColumn"], 40, "{value}");
+    assert_eq!(error["help"], "add the missing `)`");
+}

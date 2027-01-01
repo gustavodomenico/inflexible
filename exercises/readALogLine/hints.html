@@ -1,0 +1,5 @@
+<ol>
+  <li>The examples on text patterns check that a whole text has a shape and read its parts at the same time, with groups.</li>
+  <li>The hour is not any two digits: <code>[01][0-9]</code> covers 00 to 19, and the rest needs an alternative. A pattern that is anchored at the start and at the end rejects a line with anything extra around it.</li>
+  <li>The groups come as a list of <code>Option</code> values, and a <code>match</code> on that list can name each part. The hour and the minute are still text: <code>toInt</code> returns a <code>Result</code>.</li>
+</ol>

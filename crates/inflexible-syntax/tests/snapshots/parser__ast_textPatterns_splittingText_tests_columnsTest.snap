@@ -1,0 +1,46 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: textPatterns/splittingText/tests/columnsTest.ifx
+---
+import columns @1:1-1:15
+pub fn separatorsWithSpaces() -> Result(Unit, String) @3:1-5:2
+  block @3:55-5:2
+    call @4:3-4:65
+      name test::equal @4:3-4:14
+      call @4:15-4:42
+        name columns::read @4:15-4:28
+        string @4:29-4:41
+          text "a , b;c ,d"
+      list @4:44-4:64
+        string @4:45-4:48
+          text "a"
+        string @4:50-4:53
+          text "b"
+        string @4:55-4:58
+          text "c"
+        string @4:60-4:63
+          text "d"
+pub fn aLineWithoutSeparators() -> Result(Unit, String) @7:1-9:2
+  block @7:57-9:2
+    call @8:3-8:49
+      name test::equal @8:3-8:14
+      call @8:15-8:37
+        name columns::read @8:15-8:28
+        string @8:29-8:36
+          text "alone"
+      list @8:39-8:48
+        string @8:40-8:47
+          text "alone"
+pub fn extraSpacesAreOneSeparator() -> Result(Unit, String) @11:1-13:2
+  block @11:61-13:2
+    call @12:3-12:62
+      name test::equal @12:3-12:14
+      call @12:15-12:45
+        name columns::words @12:15-12:29
+        string @12:30-12:44
+          text "  one   two "
+      list @12:47-12:61
+        string @12:48-12:53
+          text "one"
+        string @12:55-12:60
+          text "two"
