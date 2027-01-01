@@ -150,19 +150,6 @@ Published at [inflexible.dev/playground](https://inflexible.dev/playground/) (se
 [DEPLOY.md](DEPLOY.md)). It is a
 static site: the compiler and the interpreter run in the browser as WebAssembly.
 
-- Examples by category, each with its description and expected output; edits are kept in the
-  browser until **Reset**.
-- Live errors as you type, the same as `inflexible check`, across every file of the example.
-- **Run** (`Ctrl/Cmd + Enter`), **Format** (`Shift+Alt+F`), and the **Problems** and
-  **Syntax tree** tabs. Programs run in a Web Worker and stop after 5 seconds.
-- **Run tests** (`Shift+Ctrl/Cmd + Enter`), next to Run, for an example that has a `tests/` folder:
-  it runs every test of every test file of the example, as `inflexible test` does, on the text in
-  the editor, and shows the report in the **Tests** tab.
-- `?example=types/records` in the URL opens an example.
-- **Exercises** (decision 0025): the second tab of the sidebar, fifty-three problems in one list
-  ordered by difficulty. The editor has the starter code; the statement, hints and a test report
-  are on the side. Progress is kept in `localStorage`. `?exercise=doubleIt` opens one.
-
 ```sh
 cd playground
 npm install
@@ -186,65 +173,12 @@ Archives for macOS, Linux and Windows are on the
 
 ### Examples
 
-Every example is a small project of its own in `examples/<category>/<example>/`:
-
-- `main.ifx`, the entry, with `pub fn main(console: Console) -> Unit` (taking the capabilities it
-  uses, SPEC 4.10); other modules next to it, and tests in
-  `tests/` (SPEC 12.2) if the example has any;
-- `description.html`, a trusted HTML fragment shown in the playground: a `<p>` saying what the
-  program does, then `<h2>What to notice</h2>` and a `<ul>`;
-- `output.txt`, exactly what `main` prints to stdout;
-- `errors.txt`, only if `main` writes to stderr (`console.printError`): exactly what it writes;
-- `exit.txt`, only if the run does not end normally with code 0: `exited with code N`, or the
-  fatal error and its stack trace as the playground shows them
-  (`fatal error: division by zero at main.ifx:14:3`, then one line per call).
-
-The examples run `main` on an in-memory host, so the clock and the random numbers are fixed, a
-request gets an `Err`, and the expected output is always the same; in the playground the clock
-and the random numbers are real. The tests of an example build their own fake capabilities
-(`test::console`, `test::net`...), so they do not depend on that host.
-
-`examples/index.json` lists the categories and their examples, in sidebar order, with their
-titles. To add an example, create its folder with those files and add it to `index.json`:
-the playground finds the files by glob, so no TypeScript changes. `cargo test` checks that
-`index.json` and the folders match, runs every example's `main.ifx` comparing stdout, stderr and
-how it ends with those files, runs every example's tests, checks that every `.ifx` file is in
-canonical form (write examples, then run `inflexible fmt` on them), and snapshots the tokens and syntax tree of every
-`.ifx` file (new snapshots are created with `INSTA_UPDATE=always cargo test`; review them). Each
-example folder is a separate project, so check them one at a time
-(`inflexible check examples/<category>/<example>`); type names only need to be unique within an
-example.
+Small projects in `examples/<category>/<example>/`, each with a `main.ifx`, a `description.html`
+and the `output.txt` it must print, and optionally `tests/`. The playground lists them by
+category, and `cargo test` runs every one and compares the output. How to write one: [EXAMPLES.md](EXAMPLES.md).
 
 ### Exercises
 
-Every exercise is a folder `exercises/<id>/`, listed in `exercises/index.json` in the order the
-playground shows (by difficulty: `warmUp` (shown as "Very easy"), `easy`, `medium`, `hard`):
-
-- `statement.html`: the statement, with `<h2>Examples</h2>` and a `<ul>` of sample calls and
-  results. It describes the problem, never the technique or the stdlib function;
-- `starter.ifx`: the file the person edits, which compiles and fails at least one test;
-- `tests.ifx`: the test cases; `solution.ifx`: the reference solution;
-- `hints.html`: one to three hints, each an `<li>` of an `<ol>`.
-
-The index has, for each exercise, `id` (the folder), `title`, `difficulty`, `module` and `topic`.
-The topic is only for our coverage checks; the playground never reads it. `module` is the name of
-the person's module: the playground and `cargo test` build a project of `<module>.ifx` (the
-starter or the solution) and `tests/<module>Test.ifx` (`tests.ifx`), so `tests.ifx` imports
-`<module>` (the `test` module, like all the stdlib, needs no import). A module's type has the module's name (SPEC 4.1), so an exercise that
-defines `Tree` has the module `tree`.
-
-Cases are written like any test (SPEC 12.2): `pub fn name() -> Result(Unit, String)` with
-`test::equal` (an exercise about code that takes a capability can build the fake it needs with
-`test::console`, `test::net` and the others). Two conventions give them more to show:
-
-- a test whose name starts with `hidden` is a hidden case: the report shows hidden cases as a
-  count ("4 hidden cases passed"), and in full only when one fails;
-- the `//` comment above a test says what it calls (`// double(21)`); the report shows it as the
-  case's input.
-
-Each case runs with a limit of 5,000,000 interpreter steps (`RunOptions::max_steps`), so a loop
-that never ends fails its test. The folders do not form a project, so `inflexible check` cannot
-check them in place: `cargo test -p inflexible-wasm` builds the project of each exercise, checks
-it (formatting included), runs the solution against the tests (all must pass) and the starter
-(at least one must fail), and checks `index.json` against the folders. To add an exercise,
-create the folder with those files, add it to the index, and run `inflexible fmt exercises`.
+Problems in `exercises/<id>/`, each with a statement, hints, a starter, a reference solution and
+tests, shown in the playground by difficulty. `cargo test` checks that the solution passes and the
+starter fails. How to write one: [EXAMPLES.md](EXAMPLES.md).
