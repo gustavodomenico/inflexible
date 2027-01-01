@@ -8,8 +8,8 @@
 //! IR's [`NativeId`]s index both; a test below checks that the two declarations match.
 //!
 //! `resource::load` needs its argument embedded at compile time: the compiler replaces the call
-//! with the value of the file, so the function listed here is never run. `json::decode` and
-//! `resource::decode` are run by the interpreter itself, which knows the type at each call
+//! with the value of the file, so the function listed here is never run. `j.decode()` and
+//! `r.decode()` are run by the interpreter itself, which knows the type at each call
 //! (decision 0024).
 
 use num_bigint::{BigInt, Sign};

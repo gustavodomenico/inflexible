@@ -22,7 +22,7 @@ pub static MODULE: NativeModule = NativeModule {
     functions: &[
         native("json", "parse", 1, parse),
         native("json", "serialize", 1, serialize),
-        native("json", "decode", 1, super::decode::unreachable),
+        method("json", "decode", 1, super::decode::unreachable),
         method("json", "field", 2, document::field),
         method("json", "at", 2, document::at),
         method("json", "toInt", 1, document::to_int),

@@ -288,15 +288,11 @@ mod tests {
                     function.name
                 );
                 let takes_own = matches!((params.first(), own), (Some(Type::Con(id, _)), Some(own)) if *id == own);
-                // `decode` takes a document but builds a value of the caller's type, so it is
-                // written with its module, like a constructor (decision 0024).
-                if function.name != "decode" {
-                    assert_eq!(
-                        takes_own, function.method,
-                        "{}::{} method flag",
-                        module.name, function.name
-                    );
-                }
+                assert_eq!(
+                    takes_own, function.method,
+                    "{}::{} method flag",
+                    module.name, function.name
+                );
             }
         }
     }

@@ -5,5 +5,5 @@ pub type Config {
 // Reads the configuration from a resource. The compiler already checked that the file is valid
 // YAML; this checks that it has the shape of `Config`.
 pub fn fromResource(r: Resource) -> Result(Config, String) {
-  resource::decode(r)
+  r.decode()
 }

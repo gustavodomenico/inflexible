@@ -557,7 +557,7 @@ pub type User {
 }
 
 pub fn fromJson(j: Json) -> Result(User, String) {
-  json::decode(j)
+  j.decode()
 }
 ";
 
@@ -572,11 +572,11 @@ pub type User {
 }
 
 pub fn listFromJson(j: Json) -> Result(List(User), String) {
-  json::decode(j)
+  j.decode()
 }
 
 pub fn fromJson(j: Json) -> Result(User, String) {
-  let user = json::decode(j)?
+  let user = j.decode()?
   match user.age < 0 {
     True -> Err(\"age cannot be negative\")
     False -> Ok(user)
@@ -594,7 +594,7 @@ fn decode_needs_a_type_it_can_infer() {
             "\
 pub fn main(console: Console) -> Unit {
   console.print(\"\")
-  match json::decode(json::parse(\"1\")?) {
+  match json::parse(\"1\")?.decode() {
     Ok(_) -> Unit
     Err(_) -> Unit
   }
@@ -616,7 +616,7 @@ fn decode_only_builds_the_type_of_its_module() {
 import user
 
 pub fn load(j: Json) -> Result(User, String) {
-  json::decode(j)
+  j.decode()
 }
 ",
             ),
@@ -640,7 +640,7 @@ pub type User {
 }
 
 pub fn fromJson(j: Json) -> Result(User, String) {
-  json::decode(j)
+  j.decode()
 }
 ";
     project_rejects(
@@ -653,7 +653,7 @@ pub type Address {
 }
 
 pub fn fromJson(j: Json) -> Result(Address, String) {
-  json::decode(j)
+  j.decode()
 }
 ";
     project_accepts(&[("address.ifx", with_conversion), ("user.ifx", user)]);
@@ -665,7 +665,7 @@ pub fn fromJson(j: Json) -> Result(Address, String) {
     );
     // And a `Resource` is read by `fromResource`, not by `fromJson`.
     let from_resource = user
-        .replace("json::decode", "resource::decode")
+        .replace("j.decode()", "r.decode()")
         .replace("fromJson(j: Json)", "fromResource(r: Resource)")
         .replace("(j)", "(r)");
     project_rejects(
@@ -688,7 +688,7 @@ pub type Task {
 }
 
 pub fn fromJson(j: Json) -> Result(Task, String) {
-  json::decode(j)
+  j.decode()
 }
 ",
         )],
@@ -750,7 +750,7 @@ pub fn show() -> String {
 }
 
 pub fn fromJson(j: Json) -> Result(Loop(Int), String) {
-  json::decode(j)
+  j.decode()
 }
 
 fn make(x: T) -> Loop(T) {
@@ -790,6 +790,34 @@ pub fn show(x: T) -> String {
 ",
         )],
         "is not data",
+    );
+}
+
+#[test]
+fn decode_is_a_method_and_the_module_form_is_an_error() {
+    let old_form = USER_FROM_JSON.replace("j.decode()", "json::decode(j)");
+    let errors = check_project(&[("user.ifx", &old_form)]);
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.contains("`json::decode` is a method: call it on its first argument")),
+        "got {errors:#?}"
+    );
+    let resource = "\
+pub type User {
+  User(name: String)
+}
+
+pub fn fromResource(r: Resource) -> Result(User, String) {
+  resource::decode(r)
+}
+";
+    let errors = check_project(&[("user.ifx", resource)]);
+    assert!(
+        errors
+            .iter()
+            .any(|e| e.contains("`resource::decode` is a method")),
+        "got {errors:#?}"
     );
 }
 

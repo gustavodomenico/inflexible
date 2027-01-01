@@ -18,16 +18,6 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 
 ## Open
 
-### `decode` as a method
-
-- **Problem:** `json::decode(j)` and `resource::decode(r)` are called with the module prefix,
-  because their receiver is not of the module's type (decision 0024), while the reading methods
-  (`j.field("x")`) are methods.
-- **Proposal:** call it `j.decode()`.
-- **Costs:** the target type is chosen by the result type, not the receiver, and `decode` is
-  allowed only inside the target type's module; a method form hides that restriction.
-- **What would decide it:** the first programs that decode several types in a row.
-
 ### Data constraint through type variables
 
 - **Problem:** `json::serialize` and `decode` accept only concrete data types, so a generic helper
@@ -184,6 +174,8 @@ Accepted entries become decisions and leave the list above; these are the links.
 
 - Precedence of `not`: decision [0033](decisions/0033-not-before-a-comparison.md) (an error for
   `not` before a comparison without parentheses; the table does not change).
+- `decode` as a method: decision [0034](decisions/0034-decode-is-a-method.md) (`j.decode()` and
+  `r.decode()`).
 
 ## Rejected
 
@@ -197,7 +189,6 @@ Accepted entries become decisions and leave the list above; these are the links.
   `List` from another module, so that `text.trim().normalize().split(",")` stays a chain
   (decision 0015 makes only functions of the module's own type methods).
 
-
 ### Methods as values (bound methods)
 
 - **Reason (2027-01-01):** it is a second spelling of the same call (`console.print` and the
@@ -207,7 +198,6 @@ Accepted entries become decisions and leave the list above; these are the links.
   one way (it is not a forwarding lambda, SPEC 4.8).
 - **Was:** allow `console.print` as a value, "the function that prints on this console", so that
   `xs.each(console.print)` works.
-
 
 ### Constraints on generics (traits, interfaces)
 

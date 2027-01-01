@@ -1365,7 +1365,7 @@ impl<'p, 'h> Interp<'p, 'h> {
         self.located(fatal, span)
     }
 
-    /// `json::decode(j)` and `resource::decode(r)`: reads the document as the type the checker
+    /// `j.decode()` and `r.decode()`: reads the document as the type the checker
     /// recorded for this call (decision 0024).
     fn call_decode(&mut self, call: &'p Call, args: Vec<Value>) -> R<Step<'p>> {
         let program = self.program;

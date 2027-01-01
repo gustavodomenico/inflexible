@@ -10,11 +10,11 @@ pub let maxAge: Int @7:1-7:26
 pub fn fromJson(j: Json) -> Result(User, String) @11:1-18:2
   doc "Reads a user from JSON: `decode` builds the value, then the module checks it. The nested\naddress is read by `address::fromJson`, so the address module checks its own part."
   block @11:50-18:2
-    let user @12:3-12:30
-      try ? @12:14-12:30
-        call @12:14-12:29
-          name json::decode @12:14-12:26
-          name j @12:27-12:28
+    let user @12:3-12:25
+      try ? @12:14-12:25
+        call @12:14-12:24
+          field .decode @12:14-12:22
+            name j @12:14-12:15
     match @13:3-17:4
       binary < @13:9-13:21
         field .age @13:9-13:17

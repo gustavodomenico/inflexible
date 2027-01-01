@@ -84,7 +84,7 @@ pub type Shape {
 }
 
 pub fn fromJson(j: Json) -> Result(Shape, String) {
-  json::decode(j)
+  j.decode()
 }
 
 pub fn make(which: Int) -> Shape {
@@ -102,7 +102,7 @@ pub type User {
 }
 
 pub fn fromJson(j: Json) -> Result(User, String) {
-  let user = json::decode(j)?
+  let user = j.decode()?
   match user.age < 0 {
     True -> Err(\"age cannot be negative\")
     False -> Ok(user)
@@ -547,7 +547,7 @@ pub type Address {
 }
 
 pub fn fromJson(j: Json) -> Result(Address, String) {
-  let address = json::decode(j)?
+  let address = j.decode()?
   match address.city.isEmpty() {
     True -> Err(\"city cannot be empty\")
     False -> Ok(address)
@@ -563,7 +563,7 @@ pub type Customer {
 }
 
 pub fn fromJson(j: Json) -> Result(Customer, String) {
-  json::decode(j)
+  j.decode()
 }
 ";
 
@@ -625,7 +625,7 @@ pub type Event {
 }
 
 pub fn fromJson(j: Json) -> Result(Event, String) {
-  json::decode(j)
+  j.decode()
 }
 ";
     let main = "
@@ -666,7 +666,7 @@ pub type Tree {
 }
 
 pub fn fromJson(j: Json) -> Result(Tree, String) {
-  json::decode(j)
+  j.decode()
 }
 
 pub fn sum(t: Tree) -> Int {
@@ -712,7 +712,7 @@ pub type Config {
 }
 
 pub fn fromResource(r: Resource) -> Result(Config, String) {
-  resource::decode(r)
+  r.decode()
 }
 ";
 

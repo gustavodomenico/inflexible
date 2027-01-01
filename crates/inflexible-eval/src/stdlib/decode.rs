@@ -1,4 +1,4 @@
-//! `json::decode` and `resource::decode`: reading a document into a value of the type the
+//! `j.decode()` and `r.decode()`: reading a document into a value of the type the
 //! compiler inferred at the call (decision 0024).
 //!
 //! The type checker records, for each call, a [`Decoder`]: the shape of the type, with the

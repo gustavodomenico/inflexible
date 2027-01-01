@@ -7,6 +7,6 @@ pub type Config @1:1-3:2
 pub fn fromResource(r: Resource) -> Result(Config, String) @7:1-9:2
   doc "Reads the configuration from a resource. The compiler already checked that the file is valid\nYAML; this checks that it has the shape of `Config`."
   block @7:60-9:2
-    call @8:3-8:22
-      name resource::decode @8:3-8:19
-      name r @8:20-8:21
+    call @8:3-8:13
+      field .decode @8:3-8:11
+        name r @8:3-8:4

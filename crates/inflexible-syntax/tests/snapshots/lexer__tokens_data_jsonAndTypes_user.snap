@@ -66,14 +66,13 @@ description: data/jsonAndTypes/user.ifx
  12:3   Let
  12:7   LowerIdent("user")
  12:12  Equals
- 12:14  LowerIdent("json")
- 12:18  ColonColon
- 12:20  LowerIdent("decode")
- 12:26  LeftParen
- 12:27  LowerIdent("j")
- 12:28  RightParen
- 12:29  Question
- 12:30  Newline { blank_line_after: false }
+ 12:14  LowerIdent("j")
+ 12:15  Dot
+ 12:16  LowerIdent("decode")
+ 12:22  LeftParen
+ 12:23  RightParen
+ 12:24  Question
+ 12:25  Newline { blank_line_after: false }
  13:3   Match
  13:9   LowerIdent("user")
  13:13  Dot

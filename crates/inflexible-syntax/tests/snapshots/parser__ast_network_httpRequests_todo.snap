@@ -7,9 +7,9 @@ pub type Todo @2:1-4:2
   constructor Todo(userId: Int, id: Int, title: String, completed: Bool) @3:3-3:61
 pub fn fromJson(j: Json) -> Result(Todo, String) @6:1-8:2
   block @6:50-8:2
-    call @7:3-7:18
-      name json::decode @7:3-7:15
-      name j @7:16-7:17
+    call @7:3-7:13
+      field .decode @7:3-7:11
+        name j @7:3-7:4
 pub fn fromHttpResponse(response: HttpResponse) -> Result(Todo, String) @11:1-16:2
   doc "Reads the to-do in the answer of the server: only a 200 has one."
   block @11:73-16:2

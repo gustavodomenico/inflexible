@@ -237,7 +237,7 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
   a type: `toUpper` is an error (the function is `uppercase`).
 - `fromJson` and `fromResource` are conversions from the stdlib types `Json` and `Resource`:
   `pub fn fromJson(j: Json) -> Result(User, String)` is the only way to build a `User` from a
-  document, and it may call `json::decode` (4.6). They follow the same rule as `fromX`: the
+  document, and it may call `j.decode()` (4.6). They follow the same rule as `fromX`: the
   source module is not yours.
 - `toString` is also the conversion that interpolation calls (2.6), so it only takes part in
   interpolation when it returns `String`.
@@ -386,10 +386,12 @@ User(name: "Ana", age: 30, email: None)
 Writing the fields in another order (`User(age: 30, name: "Ana", email: None)`) is an error
 whose help shows them in order. The same holds for a copy with changes and for patterns (5.4).
 
-Another way to build a value inside its module is decoding a document: `json::decode(j)` and
-`resource::decode(r)` build a value of any data type (13.2) from a `Json` or `Resource`, and are
-only allowed inside the module that defines the target type (the top-level type, after peeling
-`List`, `Option`, `Dict`, `Pair` and `Entry`). Types of other modules found inside it are read
+Another way to build a value inside its module is decoding a document: `j.decode()` and
+`r.decode()` are methods of `Json` and `Resource` (4.3) that build a value of any data type
+(13.2), and are only allowed inside the module that defines the target type (the top-level
+type, after peeling `List`, `Option`, `Dict`, `Pair` and `Entry`). The target type is not the
+receiver's: it comes from where the result is used, such as the declared return type of the
+function. Writing `json::decode(j)` is the usual error for a method called as a function. Types of other modules found inside it are read
 through that module's `pub fromJson` or `fromResource`, so their validation always runs.
 
 Copy with changes (creates a new value; the original does not change). Only for types with a
@@ -641,13 +643,13 @@ match age >= 18 {
 - Logical operators are words: `and`, `or`, `not`. There is no `&&`, `||` or `!`.
 - Comparisons do not chain: `a < b < c` is an error.
 - Mixing `and` and `or` without parentheses is an error: `(a and b) or c`.
-- `/` on `Int` truncates toward zero; `%` takes the sign of the dividend.
-- Division or remainder by zero (Int or Float) is a fatal error (section 7.3).
 - `not` binds tighter than a comparison, so `not a == b` would mean `(not a) == b`, which reads
   like `not (a == b)` but is not. To keep one reading, `not` followed by a comparison without
   parentheses is an error (as is `not a < b`): write the opposite comparison (`a != b`,
   `a >= b`), `not (a == b)` to negate the result, or `(not a) == b` to compare the result of
   `not`. Both parenthesized forms are valid.
+- `/` on `Int` truncates toward zero; `%` takes the sign of the dividend.
+- Division or remainder by zero (Int or Float) is a fatal error (section 7.3).
 - There is no concatenation operator; strings are built with interpolation.
 - There are no user-defined operators.
 
@@ -942,9 +944,10 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | importing a stdlib module, `import a::{b, c}` | stdlib modules are always there; one `import` per project module (4.2) |
 | a module prefix on a constructor in a pattern (`order::Less ->`) | `Less ->`: found from the type matched (5.4) |
 | `&&`, `||`, `!` | `and`, `or`, `not` |
+| `not a == b` without parentheses | `a != b`, `not (a == b)` or `(not a) == b` (5.5) |
+| `json::decode(j)`, `resource::decode(r)` | `j.decode()`, `r.decode()` (4.6, 13.2) |
 | concatenation operator, `string::concat` | interpolation, `parts.join(separator)` |
 | block comments, end-of-line comments, `///` | `//` on its own line |
-| `not a == b` without parentheses | `a != b`, `not (a == b)` or `(not a) == b` (5.5) |
 | single quotes, multi-line strings | double quotes, `\n`, `resource::load` |
 | hexadecimal, binary, scientific notation, `1.`, `.5` | canonical decimal |
 | `true`/`false`, `()` | `True`/`False`, `Unit` |
@@ -1682,7 +1685,7 @@ type Json {
 |---|---|
 | `parse` | `(text: String) -> Result(Json, String)` (RFC 8259; Ints have arbitrary precision; duplicate keys and nesting deeper than 256 are errors) |
 | `serialize` | `(value: T) -> String` where `T` is a data type; compact output |
-| `decode` | `(j: Json) -> Result(T, String)` where `T` is a data type; only inside the module of `T` (4.6) |
+| `decode` | `(j: Json) -> Result(T, String)`, a method: `j.decode()`; `T` is a data type taken from where the result is used, and it is only allowed inside the module of `T` (4.6) |
 | `field` | `(j: Json, name: String) -> Result(Json, String)` |
 | `at` | `(j: Json, index: Int) -> Result(Json, String)` |
 | `toInt` | `(j: Json) -> Result(Int, String)` |

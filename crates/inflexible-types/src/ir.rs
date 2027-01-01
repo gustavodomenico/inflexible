@@ -57,13 +57,13 @@ pub struct Program {
     /// type name: where `value.name(...)` looks for `name` (decision 0015). Type names are
     /// unique in a program.
     pub type_modules: HashMap<String, TypeModule>,
-    /// How each call of `json::decode` and `resource::decode` reads its type, by the module that
+    /// How each call of `j.decode()` and `r.decode()` reads its type, by the module that
     /// holds the call and the span of the call (decision 0024). The type checker knows the type
     /// at the call site; the interpreter does not, so it reads it here.
     pub decodes: HashMap<(ModuleId, Span), Decoder>,
 }
 
-/// How one call of `json::decode` or `resource::decode` reads a document into a value.
+/// How one call of `j.decode()` or `r.decode()` reads a document into a value.
 #[derive(Debug, Clone)]
 pub struct Decoder {
     /// The type being read: `Result(T, String)` holds a `T`.

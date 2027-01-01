@@ -47,13 +47,12 @@ description: network/httpRequests/todo.ifx
   6:48  RightParen
   6:50  LeftBrace
   6:51  Newline { blank_line_after: false }
-  7:3   LowerIdent("json")
-  7:7   ColonColon
-  7:9   LowerIdent("decode")
-  7:15  LeftParen
-  7:16  LowerIdent("j")
-  7:17  RightParen
-  7:18  Newline { blank_line_after: false }
+  7:3   LowerIdent("j")
+  7:4   Dot
+  7:5   LowerIdent("decode")
+  7:11  LeftParen
+  7:12  RightParen
+  7:13  Newline { blank_line_after: false }
   8:1   RightBrace
   8:2   Newline { blank_line_after: true }
  10:1   Comment("Reads the to-do in the answer of the server: only a 200 has one.")

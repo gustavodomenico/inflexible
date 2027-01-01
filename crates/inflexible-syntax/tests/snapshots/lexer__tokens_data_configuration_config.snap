@@ -56,13 +56,12 @@ description: data/configuration/config.ifx
   7:58  RightParen
   7:60  LeftBrace
   7:61  Newline { blank_line_after: false }
-  8:3   LowerIdent("resource")
-  8:11  ColonColon
-  8:13  LowerIdent("decode")
-  8:19  LeftParen
-  8:20  LowerIdent("r")
-  8:21  RightParen
-  8:22  Newline { blank_line_after: false }
+  8:3   LowerIdent("r")
+  8:4   Dot
+  8:5   LowerIdent("decode")
+  8:11  LeftParen
+  8:12  RightParen
+  8:13  Newline { blank_line_after: false }
   9:1   RightBrace
   9:2   Newline { blank_line_after: false }
  10:1   Eof

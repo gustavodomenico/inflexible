@@ -9,7 +9,7 @@ pub let maxAge: Int = 150
 // Reads a user from JSON: `decode` builds the value, then the module checks it. The nested
 // address is read by `address::fromJson`, so the address module checks its own part.
 pub fn fromJson(j: Json) -> Result(User, String) {
-  let user = json::decode(j)?
+  let user = j.decode()?
   match user.age < 0, user.age > maxAge {
     True, _ -> Err("the age is negative")
     _, True -> Err("the age is above the maximum")

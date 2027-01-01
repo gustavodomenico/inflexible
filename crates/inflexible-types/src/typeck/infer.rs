@@ -820,9 +820,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                     instance.span,
                 )
                 .with_label("used as a value")
-                .with_help(format!(
-                    "write `{name}(document)`: the type it reads comes from the call"
-                )),
+                .with_help("write `document.decode()`: the type it reads comes from the call"),
             );
             return;
         };
@@ -2776,6 +2774,11 @@ impl<'e, 'a> Checker<'e, 'a> {
                         .insert(name.span, MethodTarget::Native(id));
                     let callee = native_name(id);
                     let ty = self.instantiate_native(id, name.span, callee.clone());
+                    if let Some(instance) = self.instances.last_mut()
+                        && instance.span == name.span
+                    {
+                        instance.call = Some(span);
+                    }
                     if function.name == "map"
                         && let Type::Fn(_, ret) = &ty
                         && let Type::Con(_, ret_args) = ret.as_ref()

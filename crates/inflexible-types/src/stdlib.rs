@@ -33,7 +33,7 @@ pub struct Function {
     /// (SPEC 3.5).
     pub comparable: &'static [&'static str],
     /// The type variables of [`Function::signature`] that must be *data types* (decision 0024):
-    /// the values `json::serialize` writes and `json::decode` and `resource::decode` read. A
+    /// the values `json::serialize` writes and `j.decode()` and `r.decode()` read. A
     /// data type cannot hold a function, a `Set`, a `Duration`, a `Unit` or a `Result`.
     pub data: &'static [&'static str],
 }
@@ -489,7 +489,7 @@ pub static JSON: Module = Module {
     functions: &[
         function("parse", 1, "fn(String) -> Result(Json, String)"),
         function("serialize", 1, "fn(T) -> String").data(&["T"]),
-        function("decode", 1, "fn(Json) -> Result(T, String)").data(&["T"]),
+        method("decode", 1, "fn(Json) -> Result(T, String)").data(&["T"]),
         method("field", 2, "fn(Json, String) -> Result(Json, String)"),
         method("at", 2, "fn(Json, Int) -> Result(Json, String)"),
         method("toInt", 1, "fn(Json) -> Result(Int, String)"),
@@ -649,7 +649,7 @@ pub static RESOURCE: Module = Module {
     name: "resource",
     functions: &[
         function("load", 1, "fn(String) -> Resource"),
-        function("decode", 1, "fn(Resource) -> Result(T, String)").data(&["T"]),
+        method("decode", 1, "fn(Resource) -> Result(T, String)").data(&["T"]),
         method(
             "field",
             2,

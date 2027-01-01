@@ -147,12 +147,12 @@ const STDLIB: Record<string, StdlibModule> = {
   httpRequest: { functions: [], methods: [] },
   httpResponse: { functions: [], methods: [] },
   json: {
-    functions: ["parse", "serialize", "decode"],
-    methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
+    functions: ["parse", "serialize"],
+    methods: ["decode", "field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
   },
   resource: {
-    functions: ["load", "decode"],
-    methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
+    functions: ["load"],
+    methods: ["decode", "field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
   },
   test: { functions: ["equal"], methods: [] },
 };

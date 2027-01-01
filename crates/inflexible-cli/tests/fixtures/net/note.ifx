@@ -3,5 +3,5 @@ pub type Note {
 }
 
 pub fn fromJson(j: Json) -> Result(Note, String) {
-  json::decode(j)
+  j.decode()
 }

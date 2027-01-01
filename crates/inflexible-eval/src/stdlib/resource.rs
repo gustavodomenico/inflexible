@@ -13,7 +13,7 @@ pub static MODULE: NativeModule = NativeModule {
     name: "resource",
     functions: &[
         native("resource", "load", 1, super::decode::unreachable),
-        native("resource", "decode", 1, super::decode::unreachable),
+        method("resource", "decode", 1, super::decode::unreachable),
         method("resource", "field", 2, document::field),
         method("resource", "at", 2, document::at),
         method("resource", "toInt", 1, document::to_int),

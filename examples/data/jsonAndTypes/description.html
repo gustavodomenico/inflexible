@@ -2,7 +2,7 @@
 printed again as JSON, or the error found is printed.</p>
 <h2>What to notice</h2>
 <ul>
-  <li><code>json::decode</code> builds a <code>User</code> from a <code>Json</code> document. It is only allowed inside <code>user.ifx</code>, so decoding cannot skip the validation.</li>
+  <li><code>j.decode()</code> builds a <code>User</code> from a <code>Json</code> document. It is only allowed inside <code>user.ifx</code>, so decoding cannot skip the validation.</li>
   <li><code>Option(String)</code> fields accept a missing key or <code>null</code>.</li>
   <li><code>Address</code> lives in another module; decoding it goes through <code>address::fromJson</code>, so its own checks run too.</li>
   <li>Errors name the path of the bad value, such as <code>age</code> or <code>address</code>.</li>

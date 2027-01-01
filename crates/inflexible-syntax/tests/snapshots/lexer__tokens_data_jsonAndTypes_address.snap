@@ -45,14 +45,13 @@ description: data/jsonAndTypes/address.ifx
   7:3   Let
   7:7   LowerIdent("address")
   7:15  Equals
-  7:17  LowerIdent("json")
-  7:21  ColonColon
-  7:23  LowerIdent("decode")
-  7:29  LeftParen
-  7:30  LowerIdent("j")
-  7:31  RightParen
-  7:32  Question
-  7:33  Newline { blank_line_after: false }
+  7:17  LowerIdent("j")
+  7:18  Dot
+  7:19  LowerIdent("decode")
+  7:25  LeftParen
+  7:26  RightParen
+  7:27  Question
+  7:28  Newline { blank_line_after: false }
   8:3   Match
   8:9   LowerIdent("address")
   8:16  Dot

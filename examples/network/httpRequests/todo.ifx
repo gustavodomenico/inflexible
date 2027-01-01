@@ -4,7 +4,7 @@ pub type Todo {
 }
 
 pub fn fromJson(j: Json) -> Result(Todo, String) {
-  json::decode(j)
+  j.decode()
 }
 
 // Reads the to-do in the answer of the server: only a 200 has one.

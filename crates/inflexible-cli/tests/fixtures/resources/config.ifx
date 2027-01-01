@@ -3,5 +3,5 @@ pub type Config {
 }
 
 pub fn fromResource(r: Resource) -> Result(Config, String) {
-  resource::decode(r)
+  r.decode()
 }

@@ -1,6 +1,6 @@
 //! Data types and decoding (decision 0024).
 //!
-//! `json::serialize`, `json::decode` and `resource::decode` work on *data types*: Bool, Int,
+//! `json::serialize`, `j.decode()` and `r.decode()` work on *data types*: Bool, Int,
 //! Float, String, List, Option, Dict with String keys, Pair, Entry, the date types, `Json` and
 //! `Resource`, and the project types made only of those. A type that holds a function is not one
 //! (like the comparable constraint of SPEC 3.5, it is an implicit constraint of the stdlib
