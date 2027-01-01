@@ -1,7 +1,7 @@
 import "./style.css";
 import * as monaco from "./monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
-import { FMT_HELP, isFixedByFormat, loadChecker, type Checker, type Label } from "./checker";
+import { FMT_HELP, isFixedByFormat, loadChecker, type Checker, type FormatResult, type Label } from "./checker";
 import { CATEGORIES, EXAMPLES, type Example, type SourceFile, isResource } from "./examples";
 import {
   EXERCISES,
@@ -21,6 +21,7 @@ import {
   type Exercise,
   type ExerciseFiles,
 } from "./exercises";
+import { readItem, removeItem, storageKeys, writeItem } from "./storage";
 import { renderReport } from "./testReport";
 import { LANGUAGE_ID, THEME_ID, registerInflexible } from "./inflexibleLanguage";
 import {
@@ -140,7 +141,7 @@ function modelFor(example: Example, file: SourceFile): monaco.editor.ITextModel 
   const model = monaco.editor.createModel(savedText(example, file), language, uri);
   model.onDidChangeContent(() => {
     const saved: SavedFile = { base: file.content, text: model.getValue() };
-    localStorage.setItem(storageKey(example, file), JSON.stringify(saved));
+    writeItem(storageKey(example, file), JSON.stringify(saved));
     scheduleCheck(example);
   });
   return model;
@@ -159,7 +160,7 @@ interface SavedFile {
  */
 function savedText(example: Example, file: SourceFile): string {
   const key = storageKey(example, file);
-  const raw = localStorage.getItem(key);
+  const raw = readItem(key);
   if (raw === null) {
     return file.content;
   }
@@ -171,7 +172,7 @@ function savedText(example: Example, file: SourceFile): string {
   } catch {
     // Not JSON: saved by an older version of the playground.
   }
-  localStorage.removeItem(key);
+  removeItem(key);
   return file.content;
 }
 
@@ -232,7 +233,7 @@ function openExample(example: Example, focus = true): void {
 
 function resetExample(): void {
   for (const file of currentExample.files) {
-    localStorage.removeItem(storageKey(currentExample, file));
+    removeItem(storageKey(currentExample, file));
     monaco.editor.getModel(modelUri(currentExample, file))?.setValue(file.content);
   }
   showConsole(
@@ -723,7 +724,15 @@ function formatCurrentFile(): void {
     showConsole("idle", "Resources are YAML files: only inflexible files are formatted.");
     return;
   }
-  const { formatted, diagnostics } = checker.format(model.getValue());
+  let result: FormatResult;
+  try {
+    result = checker.format(model.getValue());
+  } catch (error) {
+    showView("output");
+    showConsole("error", block("output-text", internalError(currentFile.name, error).message));
+    return;
+  }
+  const { formatted, diagnostics } = result;
   if (formatted === null) {
     const reason = diagnostics[0]?.message ?? "it has errors";
     showView("output");
@@ -1285,15 +1294,10 @@ function removeStaleEdits(): void {
     ...EXAMPLES.flatMap((example) => example.files.map((file) => storageKey(example, file))),
     ...EXERCISES.map((exercise) => exerciseStorageKey(exercise)),
   ]);
-  const stale: string[] = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key?.startsWith(`${STORAGE_PREFIX}:`) && !known.has(key)) {
-      stale.push(key);
+  for (const key of storageKeys()) {
+    if (key.startsWith(`${STORAGE_PREFIX}:`) && !known.has(key)) {
+      removeItem(key);
     }
-  }
-  for (const key of stale) {
-    localStorage.removeItem(key);
   }
 }
 

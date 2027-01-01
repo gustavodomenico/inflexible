@@ -93,7 +93,7 @@ export type WorkerResponse =
 export const TIME_LIMIT_MS = 5000;
 
 class WorkerRunner implements Runner {
-  private worker: Worker = new RunWorker();
+  private worker: Worker | undefined = startWorker();
   private nextId = 0;
 
   run(request: RunRequest): Promise<RunResult> {
@@ -117,7 +117,14 @@ class WorkerRunner implements Runner {
     parse: (json: string) => T,
     crash: (reason: string) => T,
   ): Promise<T | { readonly status: "timeout" | "unavailable"; readonly message: string }> {
+    this.worker ??= startWorker();
     const worker = this.worker;
+    if (!worker) {
+      return Promise.resolve({
+        status: "unavailable",
+        message: "Could not start the interpreter: this browser did not allow a Web Worker.",
+      });
+    }
     const id = ++this.nextId;
     return new Promise((resolve) => {
       const finish = (
@@ -152,7 +159,9 @@ class WorkerRunner implements Runner {
             finish(crash(response.message), true);
             break;
           case "unavailable":
-            finish({ status: "unavailable", message: response.message }, false);
+            // The worker keeps its failed load forever: a new one tries again on the next run
+            // (the failure may have been the network).
+            finish({ status: "unavailable", message: response.message }, true);
             break;
         }
       };
@@ -186,8 +195,18 @@ class WorkerRunner implements Runner {
   private restart(worker: Worker): void {
     worker.terminate();
     if (this.worker === worker) {
-      this.worker = new RunWorker();
+      this.worker = startWorker();
     }
+  }
+}
+
+/** A new run worker, or `undefined` when the browser refuses to create one (such as a CSP). */
+function startWorker(): Worker | undefined {
+  try {
+    return new RunWorker();
+  } catch (error) {
+    console.error(error);
+    return undefined;
   }
 }
 

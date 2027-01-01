@@ -115,6 +115,11 @@ expected_sha256() {
 main() {
     target=$(detect_target)
 
+    # Fail before downloading anything when a tool needed later is missing.
+    have curl || have wget || fail "curl or wget is required to download files"
+    have tar || fail "tar is required to unpack the download"
+    have sha256sum || have shasum || fail "sha256sum or shasum is required to verify the download"
+
     version=${INFLEXIBLE_VERSION:-}
     version=${version#v}
     if [ -z "$version" ]; then
@@ -134,7 +139,9 @@ main() {
     base="$RELEASES_URL/download/v$version"
 
     work=$(mktemp -d "${TMPDIR:-/tmp}/inflexible-install.XXXXXX") || fail "could not create a temporary folder"
-    trap 'rm -rf "$work"' EXIT
+    # The binary is staged beside its final name; a failure before the rename removes it too.
+    staged="$install_dir/.inflexible.$$"
+    trap 'rm -rf "$work"; rm -f "$staged"' EXIT
     trap 'exit 1' INT TERM HUP
 
     say "installing inflexible $version for $target"
@@ -144,6 +151,7 @@ main() {
     expected=$(expected_sha256 "$work/SHA256SUMS" "$archive")
     [ -n "$expected" ] || fail "SHA256SUMS has no entry for $archive"
     actual=$(sha256_of "$work/$archive")
+    [ -n "$actual" ] || fail "could not compute the SHA-256 of $archive"
     if [ "$actual" != "$expected" ]; then
         fail "checksum mismatch for $archive (expected $expected, got $actual); nothing was installed"
     fi
@@ -155,11 +163,14 @@ main() {
     mkdir -p "$install_dir" || fail "could not create $install_dir (set INFLEXIBLE_INSTALL_DIR to another folder)"
     [ -w "$install_dir" ] || fail "$install_dir is not writable (set INFLEXIBLE_INSTALL_DIR to another folder)"
     # Copy beside the final name and rename, so a running inflexible is never half replaced.
-    cp "$work/$name/inflexible" "$install_dir/.inflexible.$$"
-    chmod 755 "$install_dir/.inflexible.$$"
-    mv -f "$install_dir/.inflexible.$$" "$install_dir/inflexible"
+    cp "$work/$name/inflexible" "$staged" || fail "could not copy the binary into $install_dir"
+    chmod 755 "$staged" || fail "could not make $staged executable"
+    mv -f "$staged" "$install_dir/inflexible" || fail "could not replace $install_dir/inflexible"
 
-    say "installed $("$install_dir/inflexible" --version) to $install_dir/inflexible"
+    if ! installed=$("$install_dir/inflexible" --version 2>&1); then
+        fail "installed $install_dir/inflexible, but it does not run on this system: $installed"
+    fi
+    say "installed $installed to $install_dir/inflexible"
     case ":$PATH:" in
         *":$install_dir:"*) ;;
         *)

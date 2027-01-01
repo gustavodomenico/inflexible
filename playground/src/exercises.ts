@@ -4,6 +4,7 @@
 // exercises nobody opens are not downloaded.
 import indexJson from "../../exercises/index.json";
 import type { SourceFile } from "./examples";
+import { readItem, writeItem } from "./storage";
 
 export type Difficulty = "warmUp" | "easy" | "medium" | "hard";
 
@@ -158,7 +159,7 @@ const PROGRESS_KEY = "inflexible-exercises:progress";
 
 function readProgress(): Record<string, ExerciseProgress> {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "{}");
+    const value: unknown = JSON.parse(readItem(PROGRESS_KEY) ?? "{}");
     if (typeof value !== "object" || value === null) {
       return {};
     }
@@ -182,7 +183,7 @@ function update(id: string, change: (progress: ExerciseProgress) => void): Exerc
   const progress = all[id] ?? { solved: false, runs: 0, hints: 0 };
   change(progress);
   all[id] = progress;
-  localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
+  writeItem(PROGRESS_KEY, JSON.stringify(all));
   return progress;
 }
 
