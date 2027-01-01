@@ -1,5 +1,4 @@
 import odds
-import test
 
 // squares([1, 2, 3, 4, 5])
 pub fn oneToFive() -> Result(Unit, String) {

@@ -1,5 +1,3 @@
-import list
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   list::range(1, 16).each(fn(n) { console.print(fizzBuzz(n)) })

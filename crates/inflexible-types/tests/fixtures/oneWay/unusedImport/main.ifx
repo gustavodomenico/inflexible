@@ -1,19 +1,19 @@
-import int
-import list
-import order
+import color
 import shape
 
-// `int` is only used by a method call, which needs no import; `list` is not used at all.
+// `int` is only used by a method call, and `order` only in a pattern: neither needs an import.
 pub fn main(system: System) -> Unit {
   let console = system.console()
   console.print(describe(shape::square(2)))
   console.print(3.toString())
 }
 
-// `shape` is used as a prefix and as a type name; `order` only in a pattern.
+// `shape` is used as a prefix and as a type name; `color` only in a pattern, which needs no
+// import, so its import is never used.
 fn describe(s: Shape) -> String {
-  match s.side.compare(2) {
-    order::Less -> "small"
-    _ -> "large"
+  match s.side.compare(2), s.color {
+    Less, Red -> "small and red"
+    Less, Blue -> "small and blue"
+    _, _ -> "large"
   }
 }

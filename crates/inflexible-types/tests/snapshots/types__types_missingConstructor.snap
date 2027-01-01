@@ -2,19 +2,19 @@
 source: crates/inflexible-types/tests/types.rs
 description: missingConstructor
 ---
-main.ifx:11:3: this `match` does not cover `Rect(width: _, height: _)`
+main.ifx:8:3: this `match` does not cover `Rect(width: _, height: _)`
    |   match shape {
    |   ^^^^^^^^^^^ no arm matches `Rect(width: _, height: _)`
    = help: add an arm `Rect(width: _, height: _) -> ...`
-main.ifx:18:3: this `match` does not cover `Square(side: _)` and `Rect(width: _, height: _)`
+main.ifx:15:3: this `match` does not cover `Square(side: _)` and `Rect(width: _, height: _)`
    |   match shape {
    |   ^^^^^^^^^^^ no arm matches these values
    = help: add an arm for each missing case, or a last arm `_ -> ...` if they are all handled the same way
-main.ifx:24:3: this `match` does not cover `order::Equal`
+main.ifx:21:3: this `match` does not cover `Equal`
    |   match o {
-   |   ^^^^^^^ no arm matches `order::Equal`
-   = help: add an arm `order::Equal -> ...`
-main.ifx:31:3: this `match` does not cover `weekday::Monday`, `weekday::Tuesday`, `weekday::Wednesday` and 2 more
+   |   ^^^^^^^ no arm matches `Equal`
+   = help: add an arm `Equal -> ...`
+main.ifx:28:3: this `match` does not cover `Monday`, `Tuesday`, `Wednesday` and 2 more
    |   match day {
    |   ^^^^^^^^^ no arm matches these values
    = help: add an arm for each missing case, or a last arm `_ -> ...` if they are all handled the same way

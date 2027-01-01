@@ -1,6 +1,3 @@
-import date
-import zone
-
 pub fn later(d: Date) -> Instant {
   d.at(zone::utc, zone::utc)
 }

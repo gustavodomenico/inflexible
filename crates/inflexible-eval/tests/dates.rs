@@ -45,8 +45,6 @@ fn errors(source: &str) -> Vec<String> {
 #[test]
 fn dates_use_the_method_form() {
     let source = "\
-import date
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match date::new(2026, 1, 31) {
@@ -76,9 +74,6 @@ fn show(console: Console, d: Date) -> Unit {
 #[test]
 fn weekdays_are_matched_by_name() {
     let source = "\
-import date
-import weekday
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match date::fromString(\"2026-12-30\") {
@@ -89,9 +84,9 @@ pub fn main(system: System) -> Unit {
 
 fn name(day: Weekday) -> String {
   match day {
-    weekday::Saturday -> \"weekend\"
-    weekday::Sunday -> \"weekend\"
-    weekday::Wednesday -> \"midweek\"
+    Saturday -> \"weekend\"
+    Sunday -> \"weekend\"
+    Wednesday -> \"midweek\"
     _ -> \"weekday\"
   }
 }
@@ -102,12 +97,6 @@ fn name(day: Weekday) -> String {
 #[test]
 fn instants_convert_to_local_dates_and_times_with_a_zone() {
     let source = "\
-import duration
-import instant
-import order
-import time
-import zone
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match parts() {
@@ -124,9 +113,9 @@ fn parts() -> Result(String, String) {
   let back = day.at(time::new(10, 5, 0)?, saoPaulo)
   let later = placed.add(duration::minutes(90))
   let relation = match placed.compare(later) {
-    order::Less -> \"before\"
-    order::Equal -> \"same\"
-    order::Greater -> \"after\"
+    Less -> \"before\"
+    Equal -> \"same\"
+    Greater -> \"after\"
   }
   let elapsed = placed.until(later).toString()
   let moments = \"{placed.toString()} {day.toString()} {wall.toString()} {back.toString()}\"
@@ -142,11 +131,6 @@ fn parts() -> Result(String, String) {
 #[test]
 fn validation_errors_quote_the_input() {
     let source = "\
-import date
-import instant
-import time
-import zone
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   report(console, date::fromString(\"2026-02-30\"))
@@ -191,8 +175,6 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn arithmetic_out_of_range_is_fatal_at_the_call() {
     let source = "\
-import date
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match date::new(9999, 12, 31) {
@@ -214,8 +196,6 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn methods_cannot_be_called_with_the_prefix_and_values_cannot_be_built() {
     let source = "\
-import date
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let d = date::Date(year: 2026, month: 2, day: 30)

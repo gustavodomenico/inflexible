@@ -1,5 +1,3 @@
-import date
-
 pub fn daysBetween(start: String, end: String) -> Result(Int, String) {
   let first = readDate(start)?
   let last = readDate(end)?

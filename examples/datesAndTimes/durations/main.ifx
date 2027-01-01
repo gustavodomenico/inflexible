@@ -1,6 +1,3 @@
-import duration
-import instant
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let meeting = duration::hours(1).add(duration::minutes(30))

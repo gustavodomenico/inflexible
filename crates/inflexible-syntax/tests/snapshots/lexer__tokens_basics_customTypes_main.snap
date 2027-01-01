@@ -187,68 +187,60 @@ description: basics/customTypes/main.ifx
  18:9   LowerIdent("r")
  18:11  LeftBrace
  18:12  Newline { blank_line_after: false }
- 19:5   LowerIdent("rectangle")
- 19:14  ColonColon
- 19:16  UpperIdent("Rectangle")
- 19:25  LeftParen
- 19:26  LowerIdent("corner")
- 19:32  Colon
- 19:34  LowerIdent("point")
- 19:39  ColonColon
- 19:41  UpperIdent("Point")
- 19:46  LeftParen
- 19:47  LowerIdent("x")
- 19:48  Colon
- 19:50  Int("0")
- 19:51  Comma
- 19:53  LowerIdent("y")
- 19:54  Colon
- 19:56  Int("0")
- 19:57  RightParen
- 19:58  Comma
- 19:60  LowerIdent("width")
- 19:65  Colon
- 19:67  Underscore
- 19:68  Comma
- 19:70  LowerIdent("height")
- 19:76  Colon
- 19:78  Underscore
- 19:79  RightParen
- 19:81  Arrow
- 19:84  StringStart
- 19:85  StringText("at the origin")
- 19:98  StringEnd
- 19:99  Newline { blank_line_after: false }
- 20:5   LowerIdent("rectangle")
- 20:14  ColonColon
- 20:16  UpperIdent("Rectangle")
- 20:25  LeftParen
- 20:26  LowerIdent("corner")
- 20:32  Colon
- 20:34  LowerIdent("point")
- 20:39  ColonColon
- 20:41  UpperIdent("Point")
- 20:46  LeftParen
- 20:47  LowerIdent("x")
- 20:48  Colon
- 20:50  LowerIdent("x")
- 20:51  Comma
- 20:53  LowerIdent("y")
- 20:54  Colon
- 20:56  Underscore
- 20:57  RightParen
- 20:58  Comma
- 20:60  LowerIdent("width")
- 20:65  Colon
- 20:67  LowerIdent("w")
- 20:68  Comma
- 20:70  LowerIdent("height")
- 20:76  Colon
- 20:78  Underscore
- 20:79  RightParen
- 20:81  Arrow
- 20:84  LeftBrace
- 20:85  Newline { blank_line_after: false }
+ 19:5   UpperIdent("Rectangle")
+ 19:14  LeftParen
+ 19:15  LowerIdent("corner")
+ 19:21  Colon
+ 19:23  UpperIdent("Point")
+ 19:28  LeftParen
+ 19:29  LowerIdent("x")
+ 19:30  Colon
+ 19:32  Int("0")
+ 19:33  Comma
+ 19:35  LowerIdent("y")
+ 19:36  Colon
+ 19:38  Int("0")
+ 19:39  RightParen
+ 19:40  Comma
+ 19:42  LowerIdent("width")
+ 19:47  Colon
+ 19:49  Underscore
+ 19:50  Comma
+ 19:52  LowerIdent("height")
+ 19:58  Colon
+ 19:60  Underscore
+ 19:61  RightParen
+ 19:63  Arrow
+ 19:66  StringStart
+ 19:67  StringText("at the origin")
+ 19:80  StringEnd
+ 19:81  Newline { blank_line_after: false }
+ 20:5   UpperIdent("Rectangle")
+ 20:14  LeftParen
+ 20:15  LowerIdent("corner")
+ 20:21  Colon
+ 20:23  UpperIdent("Point")
+ 20:28  LeftParen
+ 20:29  LowerIdent("x")
+ 20:30  Colon
+ 20:32  LowerIdent("x")
+ 20:33  Comma
+ 20:35  LowerIdent("y")
+ 20:36  Colon
+ 20:38  Underscore
+ 20:39  RightParen
+ 20:40  Comma
+ 20:42  LowerIdent("width")
+ 20:47  Colon
+ 20:49  LowerIdent("w")
+ 20:50  Comma
+ 20:52  LowerIdent("height")
+ 20:58  Colon
+ 20:60  Underscore
+ 20:61  RightParen
+ 20:63  Arrow
+ 20:66  LeftBrace
+ 20:67  Newline { blank_line_after: false }
  21:7   Let
  21:11  LowerIdent("right")
  21:17  Equals

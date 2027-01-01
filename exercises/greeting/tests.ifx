@@ -1,5 +1,4 @@
 import greeting
-import test
 
 // hello("Ana")
 pub fn ana() -> Result(Unit, String) {

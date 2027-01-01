@@ -10,7 +10,7 @@ pub fn main(system: System) -> Unit {
 
 fn name(s: Shape) -> String {
   match s {
-    shape::Circle(radius: _) -> "circle"
-    shape::Rect(width: _, height: _) -> "rectangle"
+    Circle(radius: _) -> "circle"
+    Rect(width: _, height: _) -> "rectangle"
   }
 }

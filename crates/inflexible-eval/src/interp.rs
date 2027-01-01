@@ -1527,6 +1527,9 @@ impl<'p, 'h> Interp<'p, 'h> {
                 }
                 Ok(literal == value)
             }
+            Pattern::Pending(_) => Err(Fatal::type_error(
+                "a constructor pattern was never resolved".to_string(),
+            )),
             Pattern::Constructor { ctor, fields } => {
                 let ctor = &self.ctors[*ctor as usize];
                 let data = match value {

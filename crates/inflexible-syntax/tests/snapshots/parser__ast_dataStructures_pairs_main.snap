@@ -2,184 +2,183 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: dataStructures/pairs/main.ifx
 ---
-import pair @1:1-1:12
-pub fn main(system: System) -> Unit @3:1-15:2
-  block @3:37-15:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let names @5:3-5:55
-      list @5:15-5:55
-        string @5:16-5:21
+pub fn main(system: System) -> Unit @1:1-13:2
+  block @1:37-13:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let names @3:3-3:55
+      list @3:15-3:55
+        string @3:16-3:21
           text "Ana"
-        string @5:23-5:30
+        string @3:23-3:30
           text "Bruno"
-        string @5:32-5:39
+        string @3:32-3:39
           text "Carla"
-        string @5:41-5:47
+        string @3:41-3:47
           text "Duda"
-        string @5:49-5:54
+        string @3:49-3:54
           text "Eva"
-    let points @6:3-6:42
-      list @6:16-6:42
-        int 1250 @6:17-6:21
-        int 980 @6:23-6:26
-        int 310 @6:28-6:31
-        int 75 @6:33-6:35
-        int 4 @6:37-6:38
-        int 0 @6:40-6:41
-    let ranking @8:3-8:34
-      call @8:17-8:34
-        field .zip @8:17-8:26
-          name names @8:17-8:22
-        name points @8:27-8:33
-    call @9:3-9:61
-      field .each @9:3-9:25
-        call @9:3-9:20
-          field .indexed @9:3-9:18
-            name ranking @9:3-9:10
-      lambda(row) @9:26-9:60
-        block @9:34-9:60
-          call @9:36-9:58
-            name printRow @9:36-9:44
-            name console @9:45-9:52
-            name row @9:54-9:57
-    let split @10:3-10:32
-      call @10:15-10:32
-        name cut @10:15-10:18
-        name ranking @10:19-10:26
-        int 100 @10:28-10:31
-    call @11:3-11:55
-      field .print @11:3-11:16
-        name console @11:3-11:10
-      string @11:17-11:54
+    let points @4:3-4:42
+      list @4:16-4:42
+        int 1250 @4:17-4:21
+        int 980 @4:23-4:26
+        int 310 @4:28-4:31
+        int 75 @4:33-4:35
+        int 4 @4:37-4:38
+        int 0 @4:40-4:41
+    let ranking @6:3-6:34
+      call @6:17-6:34
+        field .zip @6:17-6:26
+          name names @6:17-6:22
+        name points @6:27-6:33
+    call @7:3-7:61
+      field .each @7:3-7:25
+        call @7:3-7:20
+          field .indexed @7:3-7:18
+            name ranking @7:3-7:10
+      lambda(row) @7:26-7:60
+        block @7:34-7:60
+          call @7:36-7:58
+            name printRow @7:36-7:44
+            name console @7:45-7:52
+            name row @7:54-7:57
+    let split @8:3-8:32
+      call @8:15-8:32
+        name cut @8:15-8:18
+        name ranking @8:19-8:26
+        int 100 @8:28-8:31
+    call @9:3-9:55
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      string @9:17-9:54
         text "qualified: "
-        call @11:30-11:52
-          field .join @11:30-11:46
-            field .first @11:30-11:41
-              name split @11:30-11:35
-          string @11:47-11:51
+        call @9:30-9:52
+          field .join @9:30-9:46
+            field .first @9:30-9:41
+              name split @9:30-9:35
+          string @9:47-9:51
             text ", "
-    call @12:3-12:50
+    call @10:3-10:50
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      string @10:17-10:49
+        text "out: "
+        call @10:24-10:47
+          field .join @10:24-10:41
+            field .second @10:24-10:36
+              name split @10:24-10:29
+          string @10:42-10:46
+            text ", "
+    call @12:3-12:96
       field .print @12:3-12:16
         name console @12:3-12:10
-      string @12:17-12:49
-        text "out: "
-        call @12:24-12:47
-          field .join @12:24-12:41
-            field .second @12:24-12:36
-              name split @12:24-12:29
-          string @12:42-12:46
-            text ", "
-    call @14:3-14:96
-      field .print @14:3-14:16
-        name console @14:3-14:10
-      string @14:17-14:95
+      string @12:17-12:95
         text "["
-        call @14:20-14:41
-          field .padStart @14:20-14:32
-            string @14:20-14:23
+        call @12:20-12:41
+          field .padStart @12:20-12:32
+            string @12:20-12:23
               text "7"
-          int 6 @14:33-14:34
-          string @14:36-14:40
+          int 6 @12:33-12:34
+          string @12:36-12:40
             text "-="
         text "] ["
-        call @14:46-14:68
-          field .padEnd @14:46-14:60
-            string @14:46-14:53
+        call @12:46-12:68
+          field .padEnd @12:46-12:60
+            string @12:46-12:53
               text "Bruno"
-          int 3 @14:61-14:62
-          string @14:64-14:67
+          int 3 @12:61-12:62
+          string @12:64-12:67
             text "."
         text "] ["
-        call @14:73-14:92
-          field .padEnd @14:73-14:85
-            string @14:73-14:78
+        call @12:73-12:92
+          field .padEnd @12:73-12:85
+            string @12:73-12:78
               text "Eva"
-          int 6 @14:86-14:87
-          string @14:89-14:91
+          int 6 @12:86-12:87
+          string @12:89-12:91
         text "]"
-fn printRow(console: Console, row: Pair(Int, Pair(String, Int))) -> Unit @18:1-23:2
+fn printRow(console: Console, row: Pair(Int, Pair(String, Int))) -> Unit @16:1-21:2
   doc "Each row is a position, counted from 0, paired with a name and its score."
-  block @18:74-23:2
-    let position @19:3-19:61
-      call @19:18-19:61
-        field .padStart @19:18-19:53
-          call @19:18-19:44
-            field .toString @19:18-19:42
-              group @19:18-19:33
-                binary + @19:19-19:32
-                  field .first @19:19-19:28
-                    name row @19:19-19:22
-                  int 1 @19:31-19:32
-        int 2 @19:54-19:55
-        string @19:57-19:60
+  block @16:74-21:2
+    let position @17:3-17:61
+      call @17:18-17:61
+        field .padStart @17:18-17:53
+          call @17:18-17:44
+            field .toString @17:18-17:42
+              group @17:18-17:33
+                binary + @17:19-17:32
+                  field .first @17:19-17:28
+                    name row @17:19-17:22
+                  int 1 @17:31-17:32
+        int 2 @17:54-17:55
+        string @17:57-17:60
           text " "
-    let name @20:3-20:45
-      call @20:14-20:45
-        field .padEnd @20:14-20:37
-          field .first @20:14-20:30
-            field .second @20:14-20:24
-              name row @20:14-20:17
-        int 8 @20:38-20:39
-        string @20:41-20:44
+    let name @18:3-18:45
+      call @18:14-18:45
+        field .padEnd @18:14-18:37
+          field .first @18:14-18:30
+            field .second @18:14-18:24
+              name row @18:14-18:17
+        int 8 @18:38-18:39
+        string @18:41-18:44
           text "."
-    let score @21:3-21:60
-      call @21:15-21:60
-        field .padStart @21:15-21:52
-          call @21:15-21:43
-            field .toString @21:15-21:41
-              field .second @21:15-21:32
-                field .second @21:15-21:25
-                  name row @21:15-21:18
-        int 6 @21:53-21:54
-        string @21:56-21:59
+    let score @19:3-19:60
+      call @19:15-19:60
+        field .padStart @19:15-19:52
+          call @19:15-19:43
+            field .toString @19:15-19:41
+              field .second @19:15-19:32
+                field .second @19:15-19:25
+                  name row @19:15-19:18
+        int 6 @19:53-19:54
+        string @19:56-19:59
           text " "
-    call @22:3-22:45
-      field .print @22:3-22:16
-        name console @22:3-22:10
-      string @22:17-22:44
-        name position @22:19-22:27
+    call @20:3-20:45
+      field .print @20:3-20:16
+        name console @20:3-20:10
+      string @20:17-20:44
+        name position @20:19-20:27
         text ". "
-        name name @22:31-22:35
-        name score @22:37-22:42
-fn cut(ranking: List(Pair(String, Int)), minimum: Int) -> Pair(List(String), List(String)) @26:1-30:2
+        name name @20:31-20:35
+        name score @20:37-20:42
+fn cut(ranking: List(Pair(String, Int)), minimum: Int) -> Pair(List(String), List(String)) @24:1-28:2
   doc "The ranking goes from best to worst, so it splits at the first score below the minimum."
-  block @26:92-30:2
-    let qualified @27:3-27:75
-      call @27:19-27:75
-        field .takeWhile @27:19-27:36
-          name ranking @27:19-27:26
-        lambda(entry) @27:37-27:74
-          block @27:47-27:74
-            binary >= @27:49-27:72
-              field .second @27:49-27:61
-                name entry @27:49-27:54
-              name minimum @27:65-27:72
-    let out @28:3-28:69
-      call @28:13-28:69
-        field .dropWhile @28:13-28:30
-          name ranking @28:13-28:20
-        lambda(entry) @28:31-28:68
-          block @28:41-28:68
-            binary >= @28:43-28:66
-              field .second @28:43-28:55
-                name entry @28:43-28:48
-              name minimum @28:59-28:66
-    call @29:3-29:90
-      name pair::new @29:3-29:12
-      call @29:13-29:53
-        field .map @29:13-29:26
-          name qualified @29:13-29:22
-        lambda(entry) @29:27-29:52
-          block @29:37-29:52
-            field .first @29:39-29:50
-              name entry @29:39-29:44
-      call @29:55-29:89
-        field .map @29:55-29:62
-          name out @29:55-29:58
-        lambda(entry) @29:63-29:88
-          block @29:73-29:88
-            field .first @29:75-29:86
-              name entry @29:75-29:80
+  block @24:92-28:2
+    let qualified @25:3-25:75
+      call @25:19-25:75
+        field .takeWhile @25:19-25:36
+          name ranking @25:19-25:26
+        lambda(entry) @25:37-25:74
+          block @25:47-25:74
+            binary >= @25:49-25:72
+              field .second @25:49-25:61
+                name entry @25:49-25:54
+              name minimum @25:65-25:72
+    let out @26:3-26:69
+      call @26:13-26:69
+        field .dropWhile @26:13-26:30
+          name ranking @26:13-26:20
+        lambda(entry) @26:31-26:68
+          block @26:41-26:68
+            binary >= @26:43-26:66
+              field .second @26:43-26:55
+                name entry @26:43-26:48
+              name minimum @26:59-26:66
+    call @27:3-27:90
+      name pair::new @27:3-27:12
+      call @27:13-27:53
+        field .map @27:13-27:26
+          name qualified @27:13-27:22
+        lambda(entry) @27:27-27:52
+          block @27:37-27:52
+            field .first @27:39-27:50
+              name entry @27:39-27:44
+      call @27:55-27:89
+        field .map @27:55-27:62
+          name out @27:55-27:58
+        lambda(entry) @27:63-27:88
+          block @27:73-27:88
+            field .first @27:75-27:86
+              name entry @27:75-27:80

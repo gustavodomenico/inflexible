@@ -1,5 +1,4 @@
 import circle
-import float
 
 pub fn main(system: System) -> Unit {
   let console = system.console()

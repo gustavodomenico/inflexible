@@ -1,5 +1,4 @@
 import factorial
-import test
 
 // of(5)
 pub fn five() -> Result(Unit, String) {

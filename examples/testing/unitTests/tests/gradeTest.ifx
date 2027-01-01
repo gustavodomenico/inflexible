@@ -1,5 +1,4 @@
 import grade
-import test
 
 pub fn ninetyIsAnA() -> Result(Unit, String) {
   test::equal(grade::letter(90), Ok("A"))

@@ -1,5 +1,3 @@
-import json
-
 pub type Address {
   Address(city: String, zip: Option(String))
 }

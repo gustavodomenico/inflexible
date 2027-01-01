@@ -1,6 +1,7 @@
 # 0020. Exhaustiveness and reachability of `match`
 
-- Status: accepted
+- Status: accepted; replaced in part by [0028](0028-stdlib-without-imports.md) (missing cases
+  are written without a module prefix in every module)
 - Date: 2026-12-31
 
 ## Context

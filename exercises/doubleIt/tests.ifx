@@ -1,5 +1,4 @@
 import doubling
-import test
 
 // double(21)
 pub fn twentyOne() -> Result(Unit, String) {

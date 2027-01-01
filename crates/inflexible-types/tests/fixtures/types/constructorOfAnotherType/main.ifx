@@ -1,0 +1,30 @@
+import color
+
+pub fn name(c: Color) -> String {
+  match c {
+    Red -> "red"
+    Less -> "less"
+    _ -> "other"
+  }
+}
+
+pub fn sign(n: Int) -> String {
+  match n {
+    Positive -> "positive"
+    _ -> "other"
+  }
+}
+
+pub fn size(x: T) -> Int {
+  match x {
+    Circle(radius: r) -> r
+    _ -> 0
+  }
+}
+
+pub fn text(j: Json) -> String {
+  match j {
+    Text(value: s) -> s
+    _ -> ""
+  }
+}

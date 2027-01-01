@@ -1,5 +1,3 @@
-import dict
-
 pub fn count(sentence: String) -> Dict(String, Int) {
   let words = sentence.lowercase().split(" ").filter(fn(word) { not word.isEmpty() })
   words.fold(dict::empty(), addWord)

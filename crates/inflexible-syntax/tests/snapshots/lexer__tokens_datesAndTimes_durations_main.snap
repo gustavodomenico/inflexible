@@ -2,272 +2,266 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: datesAndTimes/durations/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("duration")
-  1:16  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("instant")
-  2:15  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  LowerIdent("system")
-  4:19  Colon
-  4:21  UpperIdent("System")
-  4:27  RightParen
-  4:29  Arrow
-  4:32  UpperIdent("Unit")
-  4:37  LeftBrace
-  4:38  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("console")
-  5:15  Equals
-  5:17  LowerIdent("system")
-  5:23  Dot
-  5:24  LowerIdent("console")
-  5:31  LeftParen
-  5:32  RightParen
-  5:33  Newline { blank_line_after: false }
-  6:3   Let
-  6:7   LowerIdent("meeting")
-  6:15  Equals
-  6:17  LowerIdent("duration")
-  6:25  ColonColon
-  6:27  LowerIdent("hours")
-  6:32  LeftParen
-  6:33  Int("1")
-  6:34  RightParen
-  6:35  Dot
-  6:36  LowerIdent("add")
-  6:39  LeftParen
-  6:40  LowerIdent("duration")
-  6:48  ColonColon
-  6:50  LowerIdent("minutes")
-  6:57  LeftParen
-  6:58  Int("30")
-  6:60  RightParen
-  6:61  RightParen
-  6:62  Newline { blank_line_after: false }
-  7:3   LowerIdent("console")
-  7:10  Dot
-  7:11  LowerIdent("print")
-  7:16  LeftParen
-  7:17  StringStart
-  7:18  StringText("meeting: ")
-  7:27  InterpolationStart
-  7:28  LowerIdent("meeting")
-  7:35  Dot
-  7:36  LowerIdent("toString")
-  7:44  LeftParen
-  7:45  RightParen
-  7:46  InterpolationEnd
-  7:47  StringEnd
-  7:48  RightParen
-  7:49  Newline { blank_line_after: false }
-  8:3   LowerIdent("console")
-  8:10  Dot
-  8:11  LowerIdent("print")
-  8:16  LeftParen
-  8:17  StringStart
-  8:18  StringText("break: ")
-  8:25  InterpolationStart
-  8:26  LowerIdent("duration")
-  8:34  ColonColon
-  8:36  LowerIdent("seconds")
-  8:43  LeftParen
-  8:44  Int("90")
-  8:46  RightParen
-  8:47  Dot
-  8:48  LowerIdent("toString")
-  8:56  LeftParen
-  8:57  RightParen
-  8:58  InterpolationEnd
-  8:59  StringEnd
-  8:60  RightParen
-  8:61  Newline { blank_line_after: false }
-  9:3   LowerIdent("console")
-  9:10  Dot
-  9:11  LowerIdent("print")
-  9:16  LeftParen
-  9:17  StringStart
-  9:18  StringText("shift: ")
-  9:25  InterpolationStart
-  9:26  LowerIdent("duration")
-  9:34  ColonColon
-  9:36  LowerIdent("hours")
-  9:41  LeftParen
-  9:42  Int("36")
-  9:44  RightParen
-  9:45  Dot
-  9:46  LowerIdent("toString")
-  9:54  LeftParen
-  9:55  RightParen
-  9:56  InterpolationEnd
-  9:57  StringEnd
-  9:58  RightParen
-  9:59  Newline { blank_line_after: false }
- 10:3   Match
- 10:9   LowerIdent("schedule")
- 10:17  LeftParen
- 10:18  LowerIdent("console")
- 10:25  Comma
- 10:27  LowerIdent("meeting")
- 10:34  RightParen
- 10:36  LeftBrace
- 10:37  Newline { blank_line_after: false }
- 11:5   UpperIdent("Ok")
- 11:7   LeftParen
- 11:8   Underscore
- 11:9   RightParen
- 11:11  Arrow
- 11:14  UpperIdent("Unit")
- 11:18  Newline { blank_line_after: false }
- 12:5   UpperIdent("Err")
- 12:8   LeftParen
- 12:9   LowerIdent("reason")
- 12:15  RightParen
- 12:17  Arrow
- 12:20  LowerIdent("console")
- 12:27  Dot
- 12:28  LowerIdent("print")
- 12:33  LeftParen
- 12:34  LowerIdent("reason")
- 12:40  RightParen
- 12:41  Newline { blank_line_after: false }
- 13:3   RightBrace
- 13:4   Newline { blank_line_after: false }
- 14:1   RightBrace
- 14:2   Newline { blank_line_after: true }
- 16:1   Comment("add moves an instant by an exact amount; until measures the time between two instants.")
- 16:90  Newline { blank_line_after: false }
- 17:1   Fn
- 17:4   LowerIdent("schedule")
- 17:12  LeftParen
- 17:13  LowerIdent("console")
- 17:20  Colon
- 17:22  UpperIdent("Console")
- 17:29  Comma
- 17:31  LowerIdent("meeting")
- 17:38  Colon
- 17:40  UpperIdent("Duration")
- 17:48  RightParen
- 17:50  Arrow
- 17:53  UpperIdent("Result")
- 17:59  LeftParen
- 17:60  UpperIdent("Unit")
- 17:64  Comma
- 17:66  UpperIdent("String")
- 17:72  RightParen
- 17:74  LeftBrace
- 17:75  Newline { blank_line_after: false }
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("meeting")
+  3:15  Equals
+  3:17  LowerIdent("duration")
+  3:25  ColonColon
+  3:27  LowerIdent("hours")
+  3:32  LeftParen
+  3:33  Int("1")
+  3:34  RightParen
+  3:35  Dot
+  3:36  LowerIdent("add")
+  3:39  LeftParen
+  3:40  LowerIdent("duration")
+  3:48  ColonColon
+  3:50  LowerIdent("minutes")
+  3:57  LeftParen
+  3:58  Int("30")
+  3:60  RightParen
+  3:61  RightParen
+  3:62  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("meeting: ")
+  4:27  InterpolationStart
+  4:28  LowerIdent("meeting")
+  4:35  Dot
+  4:36  LowerIdent("toString")
+  4:44  LeftParen
+  4:45  RightParen
+  4:46  InterpolationEnd
+  4:47  StringEnd
+  4:48  RightParen
+  4:49  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  StringText("break: ")
+  5:25  InterpolationStart
+  5:26  LowerIdent("duration")
+  5:34  ColonColon
+  5:36  LowerIdent("seconds")
+  5:43  LeftParen
+  5:44  Int("90")
+  5:46  RightParen
+  5:47  Dot
+  5:48  LowerIdent("toString")
+  5:56  LeftParen
+  5:57  RightParen
+  5:58  InterpolationEnd
+  5:59  StringEnd
+  5:60  RightParen
+  5:61  Newline { blank_line_after: false }
+  6:3   LowerIdent("console")
+  6:10  Dot
+  6:11  LowerIdent("print")
+  6:16  LeftParen
+  6:17  StringStart
+  6:18  StringText("shift: ")
+  6:25  InterpolationStart
+  6:26  LowerIdent("duration")
+  6:34  ColonColon
+  6:36  LowerIdent("hours")
+  6:41  LeftParen
+  6:42  Int("36")
+  6:44  RightParen
+  6:45  Dot
+  6:46  LowerIdent("toString")
+  6:54  LeftParen
+  6:55  RightParen
+  6:56  InterpolationEnd
+  6:57  StringEnd
+  6:58  RightParen
+  6:59  Newline { blank_line_after: false }
+  7:3   Match
+  7:9   LowerIdent("schedule")
+  7:17  LeftParen
+  7:18  LowerIdent("console")
+  7:25  Comma
+  7:27  LowerIdent("meeting")
+  7:34  RightParen
+  7:36  LeftBrace
+  7:37  Newline { blank_line_after: false }
+  8:5   UpperIdent("Ok")
+  8:7   LeftParen
+  8:8   Underscore
+  8:9   RightParen
+  8:11  Arrow
+  8:14  UpperIdent("Unit")
+  8:18  Newline { blank_line_after: false }
+  9:5   UpperIdent("Err")
+  9:8   LeftParen
+  9:9   LowerIdent("reason")
+  9:15  RightParen
+  9:17  Arrow
+  9:20  LowerIdent("console")
+  9:27  Dot
+  9:28  LowerIdent("print")
+  9:33  LeftParen
+  9:34  LowerIdent("reason")
+  9:40  RightParen
+  9:41  Newline { blank_line_after: false }
+ 10:3   RightBrace
+ 10:4   Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Comment("add moves an instant by an exact amount; until measures the time between two instants.")
+ 13:90  Newline { blank_line_after: false }
+ 14:1   Fn
+ 14:4   LowerIdent("schedule")
+ 14:12  LeftParen
+ 14:13  LowerIdent("console")
+ 14:20  Colon
+ 14:22  UpperIdent("Console")
+ 14:29  Comma
+ 14:31  LowerIdent("meeting")
+ 14:38  Colon
+ 14:40  UpperIdent("Duration")
+ 14:48  RightParen
+ 14:50  Arrow
+ 14:53  UpperIdent("Result")
+ 14:59  LeftParen
+ 14:60  UpperIdent("Unit")
+ 14:64  Comma
+ 14:66  UpperIdent("String")
+ 14:72  RightParen
+ 14:74  LeftBrace
+ 14:75  Newline { blank_line_after: false }
+ 15:3   Let
+ 15:7   LowerIdent("start")
+ 15:13  Equals
+ 15:15  LowerIdent("instant")
+ 15:22  ColonColon
+ 15:24  LowerIdent("fromString")
+ 15:34  LeftParen
+ 15:35  StringStart
+ 15:36  StringText("2026-12-30T13:00:00Z")
+ 15:56  StringEnd
+ 15:57  RightParen
+ 15:58  Question
+ 15:59  Newline { blank_line_after: false }
+ 16:3   Let
+ 16:7   LowerIdent("end")
+ 16:11  Equals
+ 16:13  LowerIdent("start")
+ 16:18  Dot
+ 16:19  LowerIdent("add")
+ 16:22  LeftParen
+ 16:23  LowerIdent("meeting")
+ 16:30  RightParen
+ 16:31  Newline { blank_line_after: false }
+ 17:3   LowerIdent("console")
+ 17:10  Dot
+ 17:11  LowerIdent("print")
+ 17:16  LeftParen
+ 17:17  StringStart
+ 17:18  StringText("from ")
+ 17:23  InterpolationStart
+ 17:24  LowerIdent("start")
+ 17:29  Dot
+ 17:30  LowerIdent("toString")
+ 17:38  LeftParen
+ 17:39  RightParen
+ 17:40  InterpolationEnd
+ 17:41  StringText(" to ")
+ 17:45  InterpolationStart
+ 17:46  LowerIdent("end")
+ 17:49  Dot
+ 17:50  LowerIdent("toString")
+ 17:58  LeftParen
+ 17:59  RightParen
+ 17:60  InterpolationEnd
+ 17:61  StringEnd
+ 17:62  RightParen
+ 17:63  Newline { blank_line_after: false }
  18:3   Let
- 18:7   LowerIdent("start")
- 18:13  Equals
- 18:15  LowerIdent("instant")
- 18:22  ColonColon
- 18:24  LowerIdent("fromString")
- 18:34  LeftParen
- 18:35  StringStart
- 18:36  StringText("2026-12-30T13:00:00Z")
- 18:56  StringEnd
- 18:57  RightParen
- 18:58  Question
- 18:59  Newline { blank_line_after: false }
- 19:3   Let
- 19:7   LowerIdent("end")
- 19:11  Equals
- 19:13  LowerIdent("start")
- 19:18  Dot
- 19:19  LowerIdent("add")
- 19:22  LeftParen
- 19:23  LowerIdent("meeting")
- 19:30  RightParen
- 19:31  Newline { blank_line_after: false }
+ 18:7   LowerIdent("deadline")
+ 18:16  Equals
+ 18:18  LowerIdent("instant")
+ 18:25  ColonColon
+ 18:27  LowerIdent("fromString")
+ 18:37  LeftParen
+ 18:38  StringStart
+ 18:39  StringText("2026-12-31T09:15:00Z")
+ 18:59  StringEnd
+ 18:60  RightParen
+ 18:61  Question
+ 18:62  Newline { blank_line_after: false }
+ 19:3   LowerIdent("console")
+ 19:10  Dot
+ 19:11  LowerIdent("print")
+ 19:16  LeftParen
+ 19:17  StringStart
+ 19:18  StringText("left until the deadline: ")
+ 19:43  InterpolationStart
+ 19:44  LowerIdent("end")
+ 19:47  Dot
+ 19:48  LowerIdent("until")
+ 19:53  LeftParen
+ 19:54  LowerIdent("deadline")
+ 19:62  RightParen
+ 19:63  Dot
+ 19:64  LowerIdent("toString")
+ 19:72  LeftParen
+ 19:73  RightParen
+ 19:74  InterpolationEnd
+ 19:75  StringEnd
+ 19:76  RightParen
+ 19:77  Newline { blank_line_after: false }
  20:3   LowerIdent("console")
  20:10  Dot
  20:11  LowerIdent("print")
  20:16  LeftParen
  20:17  StringStart
- 20:18  StringText("from ")
- 20:23  InterpolationStart
- 20:24  LowerIdent("start")
- 20:29  Dot
- 20:30  LowerIdent("toString")
- 20:38  LeftParen
- 20:39  RightParen
- 20:40  InterpolationEnd
- 20:41  StringText(" to ")
- 20:45  InterpolationStart
- 20:46  LowerIdent("end")
- 20:49  Dot
- 20:50  LowerIdent("toString")
- 20:58  LeftParen
- 20:59  RightParen
- 20:60  InterpolationEnd
- 20:61  StringEnd
- 20:62  RightParen
- 20:63  Newline { blank_line_after: false }
- 21:3   Let
- 21:7   LowerIdent("deadline")
- 21:16  Equals
- 21:18  LowerIdent("instant")
- 21:25  ColonColon
- 21:27  LowerIdent("fromString")
- 21:37  LeftParen
- 21:38  StringStart
- 21:39  StringText("2026-12-31T09:15:00Z")
- 21:59  StringEnd
- 21:60  RightParen
- 21:61  Question
- 21:62  Newline { blank_line_after: false }
- 22:3   LowerIdent("console")
- 22:10  Dot
- 22:11  LowerIdent("print")
- 22:16  LeftParen
- 22:17  StringStart
- 22:18  StringText("left until the deadline: ")
- 22:43  InterpolationStart
- 22:44  LowerIdent("end")
- 22:47  Dot
- 22:48  LowerIdent("until")
- 22:53  LeftParen
- 22:54  LowerIdent("deadline")
- 22:62  RightParen
- 22:63  Dot
- 22:64  LowerIdent("toString")
- 22:72  LeftParen
- 22:73  RightParen
- 22:74  InterpolationEnd
- 22:75  StringEnd
- 22:76  RightParen
- 22:77  Newline { blank_line_after: false }
- 23:3   LowerIdent("console")
- 23:10  Dot
- 23:11  LowerIdent("print")
- 23:16  LeftParen
- 23:17  StringStart
- 23:18  StringText("from the deadline back: ")
- 23:42  InterpolationStart
- 23:43  LowerIdent("deadline")
- 23:51  Dot
- 23:52  LowerIdent("until")
- 23:57  LeftParen
- 23:58  LowerIdent("end")
- 23:61  RightParen
- 23:62  Dot
- 23:63  LowerIdent("toString")
- 23:71  LeftParen
- 23:72  RightParen
- 23:73  InterpolationEnd
- 23:74  StringEnd
- 23:75  RightParen
- 23:76  Newline { blank_line_after: false }
- 24:3   UpperIdent("Ok")
- 24:5   LeftParen
- 24:6   UpperIdent("Unit")
- 24:10  RightParen
- 24:11  Newline { blank_line_after: false }
- 25:1   RightBrace
- 25:2   Newline { blank_line_after: false }
- 26:1   Eof
+ 20:18  StringText("from the deadline back: ")
+ 20:42  InterpolationStart
+ 20:43  LowerIdent("deadline")
+ 20:51  Dot
+ 20:52  LowerIdent("until")
+ 20:57  LeftParen
+ 20:58  LowerIdent("end")
+ 20:61  RightParen
+ 20:62  Dot
+ 20:63  LowerIdent("toString")
+ 20:71  LeftParen
+ 20:72  RightParen
+ 20:73  InterpolationEnd
+ 20:74  StringEnd
+ 20:75  RightParen
+ 20:76  Newline { blank_line_after: false }
+ 21:3   UpperIdent("Ok")
+ 21:5   LeftParen
+ 21:6   UpperIdent("Unit")
+ 21:10  RightParen
+ 21:11  Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

@@ -10,7 +10,7 @@ pub fn main(system: System) -> Unit {
 fn report(console: Console, text: String) -> Unit {
   match area(text) {
     Ok(n) -> console.print("{text}: area {n.toString()}")
-    Err(sizeError::MissingSide(label: _)) -> console.print("{text}: write two sides, like 3x4")
+    Err(MissingSide(label: _)) -> console.print("{text}: write two sides, like 3x4")
     Err(error) -> console.print("{text}: {error.toString()}")
   }
 }

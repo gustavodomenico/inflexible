@@ -4,126 +4,123 @@ description: data/jsonAndTypes/user.ifx
 ---
   1:1   Import
   1:8   LowerIdent("address")
-  1:15  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("json")
-  2:12  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Type
-  4:10  UpperIdent("User")
-  4:15  LeftBrace
-  4:16  Newline { blank_line_after: false }
-  5:3   UpperIdent("User")
-  5:7   LeftParen
-  5:8   LowerIdent("name")
-  5:12  Colon
-  5:14  UpperIdent("String")
-  5:20  Comma
-  5:22  LowerIdent("age")
-  5:25  Colon
-  5:27  UpperIdent("Int")
-  5:30  Comma
-  5:32  LowerIdent("email")
-  5:37  Colon
-  5:39  UpperIdent("Option")
-  5:45  LeftParen
-  5:46  UpperIdent("String")
-  5:52  RightParen
-  5:53  Comma
-  5:55  LowerIdent("address")
-  5:62  Colon
-  5:64  UpperIdent("Address")
-  5:71  RightParen
-  5:72  Newline { blank_line_after: false }
-  6:1   RightBrace
-  6:2   Newline { blank_line_after: true }
-  8:1   Pub
-  8:5   Let
-  8:9   LowerIdent("maxAge")
-  8:15  Colon
-  8:17  UpperIdent("Int")
-  8:21  Equals
-  8:23  Int("150")
-  8:26  Newline { blank_line_after: true }
- 10:1   Comment("Reads a user from JSON: `decode` builds the value, then the module checks it. The nested")
- 10:92  Newline { blank_line_after: false }
- 11:1   Comment("address is read by `address::fromJson`, so the address module checks its own part.")
- 11:86  Newline { blank_line_after: false }
- 12:1   Pub
- 12:5   Fn
- 12:8   LowerIdent("fromJson")
- 12:16  LeftParen
- 12:17  LowerIdent("j")
- 12:18  Colon
- 12:20  UpperIdent("Json")
- 12:24  RightParen
- 12:26  Arrow
- 12:29  UpperIdent("Result")
- 12:35  LeftParen
- 12:36  UpperIdent("User")
- 12:40  Comma
- 12:42  UpperIdent("String")
- 12:48  RightParen
- 12:50  LeftBrace
- 12:51  Newline { blank_line_after: false }
- 13:3   Let
- 13:7   LowerIdent("user")
- 13:12  Equals
- 13:14  LowerIdent("json")
- 13:18  ColonColon
- 13:20  LowerIdent("decode")
- 13:26  LeftParen
- 13:27  LowerIdent("j")
- 13:28  RightParen
- 13:29  Question
- 13:30  Newline { blank_line_after: false }
- 14:3   Match
- 14:9   LowerIdent("user")
- 14:13  Dot
- 14:14  LowerIdent("age")
- 14:18  Less
- 14:20  Int("0")
- 14:21  Comma
- 14:23  LowerIdent("user")
- 14:27  Dot
- 14:28  LowerIdent("age")
- 14:32  Greater
- 14:34  LowerIdent("maxAge")
- 14:41  LeftBrace
+  1:15  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("User")
+  3:15  LeftBrace
+  3:16  Newline { blank_line_after: false }
+  4:3   UpperIdent("User")
+  4:7   LeftParen
+  4:8   LowerIdent("name")
+  4:12  Colon
+  4:14  UpperIdent("String")
+  4:20  Comma
+  4:22  LowerIdent("age")
+  4:25  Colon
+  4:27  UpperIdent("Int")
+  4:30  Comma
+  4:32  LowerIdent("email")
+  4:37  Colon
+  4:39  UpperIdent("Option")
+  4:45  LeftParen
+  4:46  UpperIdent("String")
+  4:52  RightParen
+  4:53  Comma
+  4:55  LowerIdent("address")
+  4:62  Colon
+  4:64  UpperIdent("Address")
+  4:71  RightParen
+  4:72  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Pub
+  7:5   Let
+  7:9   LowerIdent("maxAge")
+  7:15  Colon
+  7:17  UpperIdent("Int")
+  7:21  Equals
+  7:23  Int("150")
+  7:26  Newline { blank_line_after: true }
+  9:1   Comment("Reads a user from JSON: `decode` builds the value, then the module checks it. The nested")
+  9:92  Newline { blank_line_after: false }
+ 10:1   Comment("address is read by `address::fromJson`, so the address module checks its own part.")
+ 10:86  Newline { blank_line_after: false }
+ 11:1   Pub
+ 11:5   Fn
+ 11:8   LowerIdent("fromJson")
+ 11:16  LeftParen
+ 11:17  LowerIdent("j")
+ 11:18  Colon
+ 11:20  UpperIdent("Json")
+ 11:24  RightParen
+ 11:26  Arrow
+ 11:29  UpperIdent("Result")
+ 11:35  LeftParen
+ 11:36  UpperIdent("User")
+ 11:40  Comma
+ 11:42  UpperIdent("String")
+ 11:48  RightParen
+ 11:50  LeftBrace
+ 11:51  Newline { blank_line_after: false }
+ 12:3   Let
+ 12:7   LowerIdent("user")
+ 12:12  Equals
+ 12:14  LowerIdent("json")
+ 12:18  ColonColon
+ 12:20  LowerIdent("decode")
+ 12:26  LeftParen
+ 12:27  LowerIdent("j")
+ 12:28  RightParen
+ 12:29  Question
+ 12:30  Newline { blank_line_after: false }
+ 13:3   Match
+ 13:9   LowerIdent("user")
+ 13:13  Dot
+ 13:14  LowerIdent("age")
+ 13:18  Less
+ 13:20  Int("0")
+ 13:21  Comma
+ 13:23  LowerIdent("user")
+ 13:27  Dot
+ 13:28  LowerIdent("age")
+ 13:32  Greater
+ 13:34  LowerIdent("maxAge")
+ 13:41  LeftBrace
+ 13:42  Newline { blank_line_after: false }
+ 14:5   UpperIdent("True")
+ 14:9   Comma
+ 14:11  Underscore
+ 14:13  Arrow
+ 14:16  UpperIdent("Err")
+ 14:19  LeftParen
+ 14:20  StringStart
+ 14:21  StringText("the age is negative")
+ 14:40  StringEnd
+ 14:41  RightParen
  14:42  Newline { blank_line_after: false }
- 15:5   UpperIdent("True")
- 15:9   Comma
- 15:11  Underscore
+ 15:5   Underscore
+ 15:6   Comma
+ 15:8   UpperIdent("True")
  15:13  Arrow
  15:16  UpperIdent("Err")
  15:19  LeftParen
  15:20  StringStart
- 15:21  StringText("the age is negative")
- 15:40  StringEnd
- 15:41  RightParen
- 15:42  Newline { blank_line_after: false }
+ 15:21  StringText("the age is above the maximum")
+ 15:49  StringEnd
+ 15:50  RightParen
+ 15:51  Newline { blank_line_after: false }
  16:5   Underscore
  16:6   Comma
- 16:8   UpperIdent("True")
- 16:13  Arrow
- 16:16  UpperIdent("Err")
- 16:19  LeftParen
- 16:20  StringStart
- 16:21  StringText("the age is above the maximum")
- 16:49  StringEnd
- 16:50  RightParen
- 16:51  Newline { blank_line_after: false }
- 17:5   Underscore
- 17:6   Comma
- 17:8   Underscore
- 17:10  Arrow
- 17:13  UpperIdent("Ok")
- 17:15  LeftParen
- 17:16  LowerIdent("user")
- 17:20  RightParen
- 17:21  Newline { blank_line_after: false }
- 18:3   RightBrace
- 18:4   Newline { blank_line_after: false }
- 19:1   RightBrace
- 19:2   Newline { blank_line_after: false }
- 20:1   Eof
+ 16:8   Underscore
+ 16:10  Arrow
+ 16:13  UpperIdent("Ok")
+ 16:15  LeftParen
+ 16:16  LowerIdent("user")
+ 16:20  RightParen
+ 16:21  Newline { blank_line_after: false }
+ 17:3   RightBrace
+ 17:4   Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: false }
+ 19:1   Eof

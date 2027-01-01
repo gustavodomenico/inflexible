@@ -1,5 +1,4 @@
 import address
-import json
 
 pub type User {
   User(name: String, age: Int, email: Option(String), address: Address)

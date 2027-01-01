@@ -2,14 +2,14 @@
 source: crates/inflexible-types/tests/types.rs
 description: fieldOrder
 ---
-main.ifx:8:24: field `x` is out of order
-   |     point::Point(y: b, x: a, z: _) -> console.print((a + b).toString())
-   |                        ^^^^ declared before `y`
-   = help: write `point::Point(x: a, y: b, z: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
-main.ifx:14:27: field `first` is out of order
-   |     pair::Pair(second: _, first: f) -> f
-   |                           ^^^^^^^^ declared before `second`
-   = help: write `pair::Pair(first: f, second: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
+main.ifx:7:17: field `x` is out of order
+   |     Point(y: b, x: a, z: _) -> console.print((a + b).toString())
+   |                 ^^^^ declared before `y`
+   = help: write `Point(x: a, y: b, z: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
+main.ifx:13:21: field `first` is out of order
+   |     Pair(second: _, first: f) -> f
+   |                     ^^^^^^^^ declared before `second`
+   = help: write `Pair(first: f, second: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
 point.ifx:6:15: field `x` is out of order
    |   Point(y: y, x: x, z: z)
    |               ^^^^ declared before `y`

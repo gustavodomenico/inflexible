@@ -1,6 +1,3 @@
-import test
-import zone
-
 pub fn nowIsTheFixedInstant() -> Result(Unit, String) {
   let clock = test::system().clock()
   test::equal(clock.now().toString(), "2000-01-01T00:00:00Z")

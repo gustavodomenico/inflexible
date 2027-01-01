@@ -16,8 +16,8 @@ pub fn main(system: System) -> Unit {
 // Patterns go inside nested values too.
 fn describe(r: Rectangle) -> String {
   match r {
-    rectangle::Rectangle(corner: point::Point(x: 0, y: 0), width: _, height: _) -> "at the origin"
-    rectangle::Rectangle(corner: point::Point(x: x, y: _), width: w, height: _) -> {
+    Rectangle(corner: Point(x: 0, y: 0), width: _, height: _) -> "at the origin"
+    Rectangle(corner: Point(x: x, y: _), width: w, height: _) -> {
       let right = x + w
       "spans x from {x.toString()} to {right.toString()}"
     }

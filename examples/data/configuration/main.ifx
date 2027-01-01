@@ -1,5 +1,4 @@
 import config
-import resource
 
 pub fn main(system: System) -> Unit {
   let console = system.console()

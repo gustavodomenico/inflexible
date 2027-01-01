@@ -2,105 +2,104 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: repetition/fold/main.ifx
 ---
-import int @1:1-1:11
-pub fn main(system: System) -> Unit @3:1-15:2
-  block @3:37-15:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let prices @5:3-5:30
-      list @5:16-5:30
-        int 12 @5:17-5:19
-        int 5 @5:21-5:22
-        int 30 @5:24-5:26
-        int 8 @5:28-5:29
-    let words @6:3-6:53
-      list @6:15-6:53
-        string @6:16-6:22
+pub fn main(system: System) -> Unit @1:1-13:2
+  block @1:37-13:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let prices @3:3-3:30
+      list @3:16-3:30
+        int 12 @3:17-3:19
+        int 5 @3:21-3:22
+        int 30 @3:24-3:26
+        int 8 @3:28-3:29
+    let words @4:3-4:53
+      list @4:15-4:53
+        string @4:16-4:22
           text "fold"
-        string @6:24-6:37
+        string @4:24-4:37
           text "accumulates"
-        string @6:39-6:42
+        string @4:39-4:42
           text "a"
-        string @6:44-6:52
+        string @4:44-4:52
           text "result"
-    let total @7:3-7:61
-      call @7:15-7:61
-        field .fold @7:15-7:26
-          name prices @7:15-7:21
-        int 0 @7:27-7:28
-        lambda(sum, price) @7:30-7:60
-          block @7:45-7:60
-            binary + @7:47-7:58
-              name sum @7:47-7:50
-              name price @7:53-7:58
-    let highest @8:3-8:41
-      call @8:17-8:41
-        field .fold @8:17-8:28
-          name prices @8:17-8:23
-        int 0 @8:29-8:30
-        name int::max @8:32-8:40
-    let letters @9:3-9:73
-      call @9:17-9:73
-        field .fold @9:17-9:27
-          name words @9:17-9:22
-        int 0 @9:28-9:29
-        lambda(count, word) @9:31-9:72
-          block @9:47-9:72
-            binary + @9:49-9:70
-              name count @9:49-9:54
-              call @9:57-9:70
-                field .length @9:57-9:68
-                  name word @9:57-9:61
-    let longest @10:3-10:39
-      call @10:17-10:39
-        field .fold @10:17-10:27
-          name words @10:17-10:22
-        string @10:28-10:30
-        name longer @10:32-10:38
-    call @11:3-11:45
+    let total @5:3-5:61
+      call @5:15-5:61
+        field .fold @5:15-5:26
+          name prices @5:15-5:21
+        int 0 @5:27-5:28
+        lambda(sum, price) @5:30-5:60
+          block @5:45-5:60
+            binary + @5:47-5:58
+              name sum @5:47-5:50
+              name price @5:53-5:58
+    let highest @6:3-6:41
+      call @6:17-6:41
+        field .fold @6:17-6:28
+          name prices @6:17-6:23
+        int 0 @6:29-6:30
+        name int::max @6:32-6:40
+    let letters @7:3-7:73
+      call @7:17-7:73
+        field .fold @7:17-7:27
+          name words @7:17-7:22
+        int 0 @7:28-7:29
+        lambda(count, word) @7:31-7:72
+          block @7:47-7:72
+            binary + @7:49-7:70
+              name count @7:49-7:54
+              call @7:57-7:70
+                field .length @7:57-7:68
+                  name word @7:57-7:61
+    let longest @8:3-8:39
+      call @8:17-8:39
+        field .fold @8:17-8:27
+          name words @8:17-8:22
+        string @8:28-8:30
+        name longer @8:32-8:38
+    call @9:3-9:45
+      field .print @9:3-9:16
+        name console @9:3-9:10
+      string @9:17-9:44
+        text "total: "
+        call @9:26-9:42
+          field .toString @9:26-9:40
+            name total @9:26-9:31
+    call @10:3-10:49
+      field .print @10:3-10:16
+        name console @10:3-10:10
+      string @10:17-10:48
+        text "highest: "
+        call @10:28-10:46
+          field .toString @10:28-10:44
+            name highest @10:28-10:35
+    call @11:3-11:49
       field .print @11:3-11:16
         name console @11:3-11:10
-      string @11:17-11:44
-        text "total: "
-        call @11:26-11:42
-          field .toString @11:26-11:40
-            name total @11:26-11:31
-    call @12:3-12:49
+      string @11:17-11:48
+        text "letters: "
+        call @11:28-11:46
+          field .toString @11:28-11:44
+            name letters @11:28-11:35
+    call @12:3-12:38
       field .print @12:3-12:16
         name console @12:3-12:10
-      string @12:17-12:48
-        text "highest: "
-        call @12:28-12:46
-          field .toString @12:28-12:44
-            name highest @12:28-12:35
-    call @13:3-13:49
-      field .print @13:3-13:16
-        name console @13:3-13:10
-      string @13:17-13:48
-        text "letters: "
-        call @13:28-13:46
-          field .toString @13:28-13:44
-            name letters @13:28-13:35
-    call @14:3-14:38
-      field .print @14:3-14:16
-        name console @14:3-14:10
-      string @14:17-14:37
+      string @12:17-12:37
         text "longest: "
-        name longest @14:28-14:35
-fn longer(best: String, word: String) -> String @18:1-23:2
+        name longest @12:28-12:35
+fn longer(best: String, word: String) -> String @16:1-21:2
   doc "Keeps the longest word seen so far; on a tie, the first one wins."
-  block @18:49-23:2
-    match @19:3-22:4
-      binary > @19:9-19:38
-        call @19:9-19:22
-          field .length @19:9-19:20
-            name word @19:9-19:13
-        call @19:25-19:38
-          field .length @19:25-19:36
-            name best @19:25-19:29
-      arm True -> @20:5-20:17
-        name word @20:13-20:17
-      arm False -> @21:5-21:18
-        name best @21:14-21:18
+  block @16:49-21:2
+    match @17:3-20:4
+      binary > @17:9-17:38
+        call @17:9-17:22
+          field .length @17:9-17:20
+            name word @17:9-17:13
+        call @17:25-17:38
+          field .length @17:25-17:36
+            name best @17:25-17:29
+      arm True -> @18:5-18:17
+        name word @18:13-18:17
+      arm False -> @19:5-19:18
+        name best @19:14-19:18

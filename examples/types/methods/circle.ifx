@@ -1,5 +1,3 @@
-import float
-
 pub type Circle {
   Circle(radius: Float)
 }

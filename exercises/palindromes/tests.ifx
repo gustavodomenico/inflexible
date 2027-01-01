@@ -1,5 +1,4 @@
 import palindromes
-import test
 
 // isPalindrome("Anna")
 pub fn anna() -> Result(Unit, String) {

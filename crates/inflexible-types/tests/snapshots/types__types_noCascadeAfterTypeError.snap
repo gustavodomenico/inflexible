@@ -10,9 +10,11 @@ main.ifx:9:13: `+` needs two values of the same type, found `Int` and `String`
    |   match x + "one" {
    |             ^^^^^ `String`
    = at 9:9: `Int`
-main.ifx:17:5: unknown constructor `Nothing`
+main.ifx:17:5: `Option` has no constructor `Nothing`
    |     Nothing -> 0
-   |     ^^^^^^^ not defined
+   |     ^^^^^^^ not a constructor of `Option`
+   = at 15:9: this is `Option(Int)`
+   = help: the constructors of `Option` are `Some` and `None`
 main.ifx:23:3: this `match` does not cover `None`
    |   match x {
    |   ^^^^^^^ no arm matches `None`

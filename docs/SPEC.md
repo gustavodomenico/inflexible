@@ -178,10 +178,10 @@ pub fn countWhere(xs: List(T), condition: fn(T) -> Bool) -> Int {
 ```
 
 A PascalCase name in type position is, in this order: a built-in type, the module's own type,
-the type of an imported module, or a type variable. A type variable cannot have the name of any
-of the first three, nor of the type of a module that is not imported: writing `Date` without
-`import date` is an error, not a type variable. A private type of another module cannot be
-written.
+the type of a stdlib module (always available, 4.2), the type of an imported project module, or
+a type variable. A type variable cannot have the name of any of the first four, nor of the type
+of a project module that is not imported: writing `User` without `import user` is an error, not
+a type variable. A private type of another module cannot be written.
 
 Type variables are quantified per declaration: each call of `countWhere` chooses its own `T`.
 Inside the function, `T` is any type, so a value of type `T` is only passed around, stored and
@@ -233,7 +233,7 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
   `list::has`, the keys of `dict` functions that look them up, the elements of `set` functions
   and `test::equal`.
 - `<`, `<=`, `>`, `>=` only exist for `Int` and `Float`. To order other types, use the stdlib
-  `compare` functions, which return `order::Order`.
+  `compare` functions, which return an `Order` (13.2).
 
 ---
 
@@ -253,34 +253,42 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
 
 ```
 import geometry::shape
-import list
 import user
 ```
 
-- `import` is mandatory for every module whose names are written, including stdlib modules:
-  functions without a receiver, constructors in patterns, constants and functions passed as
-  values. Method calls need no import (4.3).
+- **Stdlib modules need no import** (decision 0028): every module of section 13 is always
+  available, so `list::range(1, 10)`, `json::parse(text)` and `float::pi` are written directly,
+  and their types (`Date`, `Json`, `Order`...) can be named in any type position. Writing
+  `import list` is an error. The `test` module is only available inside `tests/` (12.2).
+- `import` is mandatory for every project module whose names are written: functions without a
+  receiver, constants and functions passed as values. Method calls (4.3) and constructors in
+  patterns (5.4) need no import.
 - At the use site only the last segment of the path is written: `shape::circle(1.0)`.
 - There is no `import ... as` and no importing of individual names.
 - Two imports with the same last segment are an error. A project module cannot have the name of
-  a stdlib module.
+  a stdlib module, so a prefix such as `list::` always names the stdlib module.
 - Circular imports are an error: dependencies form a tree.
 - `import user` also makes the type name `User` available, without prefix, in type positions.
 - An import that is never used is an error. A module is used when one of its names is written
-  with its prefix (`list::range`, `shape::Circle(...)` in a pattern) or when its type is named
-  in a type position. A method call does not use an import (4.3).
+  with its prefix (`user::new`) or when its type is named in a type position. A method call or a
+  constructor in a pattern does not use an import.
 
 ### 4.3 How names are written: context decides
 
 | Where you are | How you write it | What is an error |
 |---|---|---|
 | inside the owning module | `validateAge(x)`, `User(...)`, `maxAge` | `user::validateAge(x)` |
-| in any other module | `user::new(...)`, `user::User(...)` (in patterns) | `new(...)` |
+| in any other module | `user::new(...)`, `list::range(1, 4)` | `new(...)` |
 | a method, anywhere | `u.contact()`, `xs.map(f)` | `user::contact(u)`, `contact(u)` |
+| a constructor in a pattern, anywhere | `User(name: n, age: _)`, `Less` | `user::User(...)`, `order::Less` |
 | type position, anywhere | `User` | `user::User` |
 
 - `::` separates a module from a name. `.` reads a field or calls a method.
 - Prelude constructors (`True`, `Some`, `Ok`...) never take a prefix.
+- **Constructors in patterns** (decision 0028) never take a prefix either, in any module: the
+  constructor is found from the type of the value the pattern matches, as a method is found from
+  its receiver (5.4). In an expression, building a value, a constructor keeps the rule of the
+  first two rows, and outside its module only its module's functions build values (4.6).
 - **Methods** (decision 0015): a function whose first parameter has the module's own type is
   called on that value, and only that way: `text.trim()`, `xs.filter(isEven).length()`,
   `u.contact()`. This also holds inside its own module. The receiver's type determines the
@@ -494,7 +502,7 @@ match n {
 
 - It must be exhaustive: every value of the subjects is matched by some arm. A `match` that
   misses a case is a compile error that names the missing cases as patterns (`None`,
-  `Some(Err(_))`, `[_, .._]`, `shape::Rect(width: _, height: _)`). `Int` and `String` have too
+  `Some(Err(_))`, `[_, .._]`, `Rect(width: _, height: _)`). `Int` and `String` have too
   many values to list, so a `match` on them ends with `_` or a name.
 - Every arm must be able to match: an arm whose values are all matched by earlier arms is a
   compile error. This covers a repeated arm, an arm after `_`, and a `_` after arms that
@@ -535,10 +543,19 @@ match age >= 18 {
 | `name` | any value, binding it to `name` |
 | `42`, `-1`, `"text"` | the literal (Int or String; floats are not patterns) |
 | `True`, `None`, `Some(x)`, `Ok(v)`, `Err(e)` | prelude constructors |
-| `Circle(radius: r)` / `shape::Circle(radius: r)` | a constructor, inside / outside its module |
+| `Circle(radius: r)`, `Less`, `String(value: s)` | a constructor of the type of the value matched |
 | `[]`, `[x]`, `[x, y]` | lists of exactly that length |
 | `[head, ..tail]`, `[first, .._]` | lists of at least that length |
 
+- A constructor in a pattern is written without a module prefix, inside its module and outside
+  it (decision 0028). It is found from the type of the value it matches: the subject of the
+  `match`, or for a nested pattern the type of the field or element it sits in. So
+  `Some(Circle(radius: r))` on an `Option(Shape)` finds `Circle` in `Shape`, and `String(value:
+  s)` means the `Json` case on a `Json` and the `Resource` case on a `Resource`. Writing a prefix
+  (`shape::Circle(...)`) is an error, and so is a name that is not a constructor of the type
+  matched; the message names the type and lists its constructors. The type must be known where
+  the pattern is checked, or later in the same function (a lambda called with a value); when it
+  never is, the pattern is an error.
 - Constructor patterns list **every** field, always by name and in the order of the declaration
   (4.6). Use `_` to ignore a field: `Rect(width: w, height: _)`; `Rect(height: _, width: w)` is an
   error.
@@ -799,7 +816,7 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | `null`, `nil`, `undefined` | `Option(T)` |
 | exceptions, `try`/`catch`, `throw`, `panic`, `todo`, `assert` | `Result(T, E)` and `?` |
 | warnings | errors only |
-| tuples | records (`pair::Pair` for what `list::zip` and `list::indexed` return) |
+| tuples | records (`Pair` for what `list::zip` and `list::indexed` return) |
 | `Char` | `String` (graphemes) |
 | arrays, `Dict`/`Set` literals | `List`, `dict::fromList`, `set::fromList` |
 | `xs[i]`, `xs[a:b]` | `xs.at(i)`, `xs.slice(a, b)` |
@@ -817,6 +834,8 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | constructing or copying a type outside its module | the module's functions |
 | macros, custom operators, FFI | functions, stdlib modules |
 | `import ... as`, importing individual names, own-module prefix | `import module` and rule 4.3 |
+| importing a stdlib module, `import a::{b, c}` | stdlib modules are always there; one `import` per project module (4.2) |
+| a module prefix on a constructor in a pattern (`order::Less ->`) | `Less ->`: found from the type matched (5.4) |
 | `&&`, `||`, `!` | `and`, `or`, `not` |
 | concatenation operator, `string::concat` | interpolation, `parts.join(separator)` |
 | block comments, end-of-line comments, `///` | `//` on its own line |
@@ -932,7 +951,7 @@ pattern      = "_"
              | lowerIdent
              | [ "-" ] intLit
              | stringLit                                     (* no interpolation *)
-             | [ lowerIdent "::" ] upperIdent [ "(" patternArgs ")" ]
+             | upperIdent [ "(" patternArgs ")" ]            (* no module prefix, 5.4 *)
              | "[" [ pattern { "," pattern } [ "," ".." ( lowerIdent | "_" ) ] ] "]" ;
 patternArgs  = fieldPattern { "," fieldPattern } [ "," ]
              | pattern ;                                     (* prelude constructors *)
@@ -968,8 +987,6 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 
 ```
 // fizzBuzz.ifx
-import list
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   list::range(1, 16).each(fn(n) { console.print(fizzBuzz(n)) })
@@ -1071,8 +1088,6 @@ error: empty name
 
 ```
 // shape.ifx
-import float
-
 pub type Shape {
   Circle(radius: Float)
   Rect(width: Float, height: Float)
@@ -1108,8 +1123,8 @@ pub fn main(system: System) -> Unit {
 
 fn name(s: Shape) -> String {
   match s {
-    shape::Circle(radius: _) -> "circle"
-    shape::Rect(width: _, height: _) -> "rectangle"
+    Circle(radius: _) -> "circle"
+    Rect(width: _, height: _) -> "rectangle"
   }
 }
 ```
@@ -1118,7 +1133,6 @@ fn name(s: Shape) -> String {
 
 ```
 // tests/userTest.ifx
-import test
 import user
 
 pub fn createsValidUser() -> Result(Unit, String) {
@@ -1150,8 +1164,8 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
   `tests/geometry/shapeTest.ifx`.
 - Every `pub fn` in a test file is a test and has exactly the signature
   `() -> Result(Unit, String)`. Functions without `pub` are helpers.
-- The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. The `test`
-  module can only be imported inside `tests/`.
+- The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. Like every
+  stdlib module, `test` needs no import, and only the files inside `tests/` can use it.
 - Tests only see the public API of modules, and rule 4.6 applies: they do not construct values
   of other modules directly.
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each

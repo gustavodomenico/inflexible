@@ -1,0 +1,6 @@
+import list
+
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(list::range(1, 3).length().toString())
+}

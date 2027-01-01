@@ -1,5 +1,3 @@
-import test
-
 pub fn consoleHasNoInput() -> Result(Unit, String) {
   test::equal(test::system().console().readLine(), None)
 }

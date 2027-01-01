@@ -1,0 +1,22 @@
+import shape
+
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(name(Some(shape::circle(1))))
+  console.print(compared(1, 2))
+}
+
+fn name(s: Option(Shape)) -> String {
+  match s {
+    Some(shape::Rect(width: w, height: _)) -> "rectangle {w.toString()} wide"
+    option::Some(shape::Circle(radius: _)) -> "circle"
+    None -> "nothing"
+  }
+}
+
+fn compared(a: Int, b: Int) -> String {
+  match a.compare(b) {
+    order::Less -> "less"
+    _ -> "not less"
+  }
+}

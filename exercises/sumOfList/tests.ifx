@@ -1,5 +1,4 @@
 import addition
-import test
 
 // sum([1, 2, 3, 4])
 pub fn oneToFour() -> Result(Unit, String) {

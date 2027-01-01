@@ -1,0 +1,8 @@
+pub type Color {
+  Red
+  Blue
+}
+
+pub fn red() -> Color {
+  Red
+}

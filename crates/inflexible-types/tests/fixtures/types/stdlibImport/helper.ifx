@@ -1,0 +1,4 @@
+// The `test` module is always available, but only to the files inside `tests/`.
+pub fn check() -> Result(Unit, String) {
+  test::equal(1, 1)
+}

@@ -1,5 +1,4 @@
 import parity
-import test
 
 // isEven(4)
 pub fn four() -> Result(Unit, String) {

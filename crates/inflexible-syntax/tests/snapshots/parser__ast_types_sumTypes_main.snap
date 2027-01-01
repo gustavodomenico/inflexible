@@ -53,9 +53,9 @@ fn name(s: Shape) -> String @11:1-16:2
   block @11:29-16:2
     match @12:3-15:4
       name s @12:9-12:10
-      arm shape::Circle(radius: _) -> @13:5-13:41
-        string @13:33-13:41
+      arm Circle(radius: _) -> @13:5-13:34
+        string @13:26-13:34
           text "circle"
-      arm shape::Rect(width: _, height: _) -> @14:5-14:52
-        string @14:41-14:52
+      arm Rect(width: _, height: _) -> @14:5-14:45
+        string @14:34-14:45
           text "rectangle"

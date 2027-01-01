@@ -1,7 +1,12 @@
 import secret
 
+// Stdlib types need no import; a project type needs its module imported.
 pub fn today(d: Date) -> Order {
   d.compare(d)
+}
+
+pub fn side(s: Shape) -> Int {
+  s.side
 }
 
 pub fn hidden(s: Secret) -> Int {

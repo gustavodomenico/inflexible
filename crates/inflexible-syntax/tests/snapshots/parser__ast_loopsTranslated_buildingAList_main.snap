@@ -2,54 +2,53 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/buildingAList/main.ifx
 ---
-import string @1:1-1:14
-pub fn main(system: System) -> Unit @3:1-10:2
-  block @3:37-10:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let words @5:3-5:41
-      list @5:15-5:41
-        string @5:16-5:21
+pub fn main(system: System) -> Unit @1:1-8:2
+  block @1:37-8:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let words @3:3-3:41
+      list @3:15-3:41
+        string @3:16-3:21
           text "map"
-        string @5:23-5:31
+        string @3:23-3:31
           text "builds"
-        string @5:33-5:40
+        string @3:33-3:40
           text "lists"
-    let shouted @6:3-6:45
-      call @6:17-6:45
-        field .map @6:17-6:26
-          name words @6:17-6:22
-        name string::uppercase @6:27-6:44
-    let sizes @7:3-7:86
-      call @7:15-7:86
-        field .map @7:15-7:24
-          name words @7:15-7:20
-        lambda(word) @7:25-7:85
-          block @7:34-7:85
-            string @7:36-7:83
-              name word @7:38-7:42
+    let shouted @4:3-4:45
+      call @4:17-4:45
+        field .map @4:17-4:26
+          name words @4:17-4:22
+        name string::uppercase @4:27-4:44
+    let sizes @5:3-5:86
+      call @5:15-5:86
+        field .map @5:15-5:24
+          name words @5:15-5:20
+        lambda(word) @5:25-5:85
+          block @5:34-5:85
+            string @5:36-5:83
+              name word @5:38-5:42
               text " has "
-              call @7:49-7:73
-                field .toString @7:49-7:71
-                  call @7:49-7:62
-                    field .length @7:49-7:60
-                      name word @7:49-7:53
+              call @5:49-5:73
+                field .toString @5:49-5:71
+                  call @5:49-5:62
+                    field .length @5:49-5:60
+                      name word @5:49-5:53
               text " letters"
-    call @8:3-8:36
-      field .print @8:3-8:16
-        name console @8:3-8:10
-      call @8:17-8:35
-        field .join @8:17-8:29
-          name shouted @8:17-8:24
-        string @8:30-8:34
+    call @6:3-6:36
+      field .print @6:3-6:16
+        name console @6:3-6:10
+      call @6:17-6:35
+        field .join @6:17-6:29
+          name shouted @6:17-6:24
+        string @6:30-6:34
           text ", "
-    call @9:3-9:34
-      field .print @9:3-9:16
-        name console @9:3-9:10
-      call @9:17-9:33
-        field .join @9:17-9:27
-          name sizes @9:17-9:22
-        string @9:28-9:32
+    call @7:3-7:34
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      call @7:17-7:33
+        field .join @7:17-7:27
+          name sizes @7:17-7:22
+        string @7:28-7:32
           text ", "

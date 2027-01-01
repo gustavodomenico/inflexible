@@ -9,7 +9,6 @@ pub fn double(n: Int) -> Int {
 
 const TESTS: &str = "\
 import doubling
-import test
 
 // doubling::double(21)
 pub fn doubleOfTwentyOne() -> Result(Unit, String) {

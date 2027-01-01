@@ -2,23 +2,23 @@
 source: crates/inflexible-types/tests/types.rs
 description: capabilities
 ---
-app.ifx:12:3: `json::serialize` works on data, but `App` is not data
+app.ifx:10:3: `json::serialize` works on data, but `App` is not data
    |   json::serialize(app)
    |   ^^^^^^^^^^^^^^^ not a data type
    = help: field `console` of `App`: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those
-main.ifx:6:16: unknown constructor `System`
+main.ifx:5:16: unknown constructor `System`
    |   let forged = System
    |                ^^^^^^ not defined
    = help: `System` is a capability, and no program can build one: the host gives `main` a `System`, and every other capability comes from it (SPEC 4.6)
-main.ifx:7:17: unknown constructor `Console`
+main.ifx:6:17: unknown constructor `Console`
    |   let another = Console()
    |                 ^^^^^^^ not defined
    = help: `Console` is a capability, and no program can build one: the host gives `main` a `System`, and every other capability comes from it (SPEC 4.6)
-main.ifx:9:22: `Console` has no field `print`
+main.ifx:8:22: `Console` has no field `print`
    |   names.each(console.print)
    |                      ^^^^^ unknown field
    = help: `print` is a method: call it, `console.print()`; to pass it to another function, wrap the call in a lambda
-main.ifx:10:14: `json::serialize` works on data, but `Console` is not data
+main.ifx:9:14: `json::serialize` works on data, but `Console` is not data
    |   let text = json::serialize(console)
    |              ^^^^^^^^^^^^^^^ not a data type
    = help: a capability is a permission to reach the world, not data: it cannot be written or read; data types are Bool, Int, Float, String, List, Option, Dict with String keys, Pair, Entry, Date, Time, Instant, Zone, Json, Resource and project types made only of those

@@ -2,118 +2,117 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: data/readingByHand/main.ifx
 ---
-import json @1:1-1:12
-pub fn main(system: System) -> Unit @3:1-12:2
-  block @3:37-12:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let documents @5:3-10:4
-      list @5:19-10:4
-        string @6:5-6:94
+pub fn main(system: System) -> Unit @1:1-10:2
+  block @1:37-10:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let documents @3:3-8:4
+      list @3:19-8:4
+        string @4:5-4:94
           text "{\"server\": {\"host\": \"localhost\", \"port\": 8080}, \"tags\": [\"web\", \"api\"]}"
-        string @7:5-7:89
+        string @5:5-5:89
           text "{\"server\": {\"host\": \"localhost\", \"port\": \"8080\"}, \"tags\": [\"web\"]}"
-        string @8:5-8:69
+        string @6:5-6:69
           text "{\"server\": {\"host\": \"localhost\"}, \"tags\": [\"web\"]}"
-        string @9:5-9:76
+        string @7:5-7:76
           text "{\"server\": {\"host\": \"localhost\", \"port\": 80}, \"tags\": []}"
-    call @11:3-11:51
-      field .each @11:3-11:17
-        name documents @11:3-11:12
-      lambda(text) @11:18-11:50
-        block @11:27-11:50
-          call @11:29-11:48
-            name show @11:29-11:33
-            name console @11:34-11:41
-            name text @11:43-11:47
-fn show(console: Console, text: String) -> Unit @14:1-19:2
-  block @14:49-19:2
-    match @15:3-18:4
-      call @15:9-15:23
-        name describe @15:9-15:17
-        name text @15:18-15:22
-      arm Ok(summary) -> @16:5-16:42
-        call @16:20-16:42
-          field .print @16:20-16:33
-            name console @16:20-16:27
-          name summary @16:34-16:41
-      arm Err(reason) -> @17:5-17:52
-        call @17:20-17:52
-          field .print @17:20-17:33
-            name console @17:20-17:27
-          string @17:34-17:51
+    call @9:3-9:51
+      field .each @9:3-9:17
+        name documents @9:3-9:12
+      lambda(text) @9:18-9:50
+        block @9:27-9:50
+          call @9:29-9:48
+            name show @9:29-9:33
+            name console @9:34-9:41
+            name text @9:43-9:47
+fn show(console: Console, text: String) -> Unit @12:1-17:2
+  block @12:49-17:2
+    match @13:3-16:4
+      call @13:9-13:23
+        name describe @13:9-13:17
+        name text @13:18-13:22
+      arm Ok(summary) -> @14:5-14:42
+        call @14:20-14:42
+          field .print @14:20-14:33
+            name console @14:20-14:27
+          name summary @14:34-14:41
+      arm Err(reason) -> @15:5-15:52
+        call @15:20-15:52
+          field .print @15:20-15:33
+            name console @15:20-15:27
+          string @15:34-15:51
             text "error: "
-            name reason @17:43-17:49
-fn describe(text: String) -> Result(String, String) @23:1-32:2
+            name reason @15:43-15:49
+fn describe(text: String) -> Result(String, String) @21:1-30:2
   doc "Reads the parts it needs, one at a time. Each step returns a `Result` whose error names where\nin the document it went wrong, so `?` passes it on."
-  block @23:53-32:2
-    let document @24:3-24:36
-      try ? @24:18-24:36
-        call @24:18-24:35
-          name json::parse @24:18-24:29
-          name text @24:30-24:34
-    let server @25:3-25:41
-      try ? @25:16-25:41
-        call @25:16-25:40
-          field .field @25:16-25:30
-            name document @25:16-25:24
-          string @25:31-25:39
+  block @21:53-30:2
+    let document @22:3-22:36
+      try ? @22:18-22:36
+        call @22:18-22:35
+          name json::parse @22:18-22:29
+          name text @22:30-22:34
+    let server @23:3-23:41
+      try ? @23:16-23:41
+        call @23:16-23:40
+          field .field @23:16-23:30
+            name document @23:16-23:24
+          string @23:31-23:39
             text "server"
-    let host @26:3-26:47
-      try ? @26:14-26:47
-        call @26:14-26:46
-          field .toString @26:14-26:44
-            try ? @26:14-26:35
-              call @26:14-26:34
-                field .field @26:14-26:26
-                  name server @26:14-26:20
-                string @26:27-26:33
+    let host @24:3-24:47
+      try ? @24:14-24:47
+        call @24:14-24:46
+          field .toString @24:14-24:44
+            try ? @24:14-24:35
+              call @24:14-24:34
+                field .field @24:14-24:26
+                  name server @24:14-24:20
+                string @24:27-24:33
                   text "host"
-    let port @27:3-27:44
-      try ? @27:14-27:44
-        call @27:14-27:43
-          field .toInt @27:14-27:41
-            try ? @27:14-27:35
-              call @27:14-27:34
-                field .field @27:14-27:26
-                  name server @27:14-27:20
-                string @27:27-27:33
+    let port @25:3-25:44
+      try ? @25:14-25:44
+        call @25:14-25:43
+          field .toInt @25:14-25:41
+            try ? @25:14-25:35
+              call @25:14-25:34
+                field .field @25:14-25:26
+                  name server @25:14-25:20
+                string @25:27-25:33
                   text "port"
-    let tags @28:3-28:37
-      try ? @28:14-28:37
-        call @28:14-28:36
-          field .field @28:14-28:28
-            name document @28:14-28:22
-          string @28:29-28:35
+    let tags @26:3-26:37
+      try ? @26:14-26:37
+        call @26:14-26:36
+          field .field @26:14-26:28
+            name document @26:14-26:22
+          string @26:29-26:35
             text "tags"
-    let count @29:3-29:38
-      call @29:15-29:38
-        field .length @29:15-29:36
-          try ? @29:15-29:29
-            call @29:15-29:28
-              field .toList @29:15-29:26
-                name tags @29:15-29:19
-    let first @30:3-30:38
-      try ? @30:15-30:38
-        call @30:15-30:37
-          field .toString @30:15-30:35
-            try ? @30:15-30:26
-              call @30:15-30:25
-                field .at @30:15-30:22
-                  name tags @30:15-30:19
-                int 0 @30:23-30:24
-    constructor Ok @31:3-31:83
-      string @31:6-31:82
-        name host @31:8-31:12
+    let count @27:3-27:38
+      call @27:15-27:38
+        field .length @27:15-27:36
+          try ? @27:15-27:29
+            call @27:15-27:28
+              field .toList @27:15-27:26
+                name tags @27:15-27:19
+    let first @28:3-28:38
+      try ? @28:15-28:38
+        call @28:15-28:37
+          field .toString @28:15-28:35
+            try ? @28:15-28:26
+              call @28:15-28:25
+                field .at @28:15-28:22
+                  name tags @28:15-28:19
+                int 0 @28:23-28:24
+    constructor Ok @29:3-29:83
+      string @29:6-29:82
+        name host @29:8-29:12
         text ":"
-        call @31:15-31:30
-          field .toString @31:15-31:28
-            name port @31:15-31:19
+        call @29:15-29:30
+          field .toString @29:15-29:28
+            name port @29:15-29:19
         text " has "
-        call @31:37-31:53
-          field .toString @31:37-31:51
-            name count @31:37-31:42
+        call @29:37-29:53
+          field .toString @29:37-29:51
+            name count @29:37-29:42
         text " tags, the first is "
-        name first @31:75-31:80
+        name first @29:75-29:80

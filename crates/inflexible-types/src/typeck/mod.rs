@@ -67,6 +67,8 @@ pub(crate) struct Env<'a> {
     const_schemes: Vec<Option<Scheme>>,
     /// Constructor id to its type and its index among the type's constructors.
     ctors: HashMap<CtorId, (TypeId, usize)>,
+    /// The other way: a type and the index of one of its constructors to the constructor id.
+    ctor_ids: HashMap<(TypeId, usize), CtorId>,
 }
 
 /// What generic functions compare, collected while checking bodies (SPEC 3.5).
@@ -104,6 +106,9 @@ pub(crate) struct Checked {
     /// How each `decode` call reads its type, by module index and the span of the call
     /// (decision 0024).
     pub decodes: Vec<HashMap<Span, Decoder>>,
+    /// The constructor of each pattern found from the type it matches, by module index and the
+    /// span of the constructor's name (decision 0028).
+    pub pattern_ctors: Vec<HashMap<Span, CtorId>>,
 }
 
 /// Checks the types of every module without syntax errors.
@@ -322,6 +327,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         }
     }
 
+    let ctor_ids = ctors.iter().map(|(&id, &place)| (place, id)).collect();
     let env = Env {
         input,
         natives,
@@ -331,6 +337,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         fn_schemes,
         const_schemes,
         ctors,
+        ctor_ids,
     };
 
     for (m, module) in modules.iter().enumerate() {
@@ -343,6 +350,7 @@ pub(crate) fn check(input: &Input) -> Checked {
     let mut comparable = Comparable::default();
     let mut method_targets = vec![MethodTargets::new(); modules.len()];
     let mut decodes: Vec<HashMap<Span, Decoder>> = vec![HashMap::new(); modules.len()];
+    let mut pattern_ctors: Vec<HashMap<Span, CtorId>> = vec![HashMap::new(); modules.len()];
     for (m, module) in modules.iter().enumerate() {
         if module.has_syntax_errors {
             continue;
@@ -352,6 +360,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         errors[m].extend(checker.diagnostics);
         method_targets[m] = checker.method_targets;
         decodes[m] = checker.decodes;
+        pattern_ctors[m] = checker.pattern_ctors;
     }
 
     // Which variables are compared, through any chain of generic calls.
@@ -382,11 +391,13 @@ pub(crate) fn check(input: &Input) -> Checked {
         errors,
         method_targets,
         decodes,
+        pattern_ctors,
     }
 }
 
 /// The type names usable in module `m`, in the order of SPEC 3.2: built-in types, the module's
-/// own type, the types of imported modules.
+/// own type, the types of stdlib modules (always available, decision 0028), the types of
+/// imported project modules.
 fn namespace(
     m: usize,
     modules: &[ParsedModule],
@@ -395,13 +406,13 @@ fn namespace(
     natives: &Natives,
 ) -> HashMap<String, Lookup> {
     let mut names = HashMap::new();
+    for native in stdlib::MODULES {
+        for ty in native.types {
+            names.insert(ty.name.to_string(), Lookup::Type(natives.by_name[ty.name]));
+        }
+    }
     for import in &modules[m].imports {
         match import.target {
-            ImportTarget::Native(native) => {
-                for ty in native.types {
-                    names.insert(ty.name.to_string(), Lookup::Type(natives.by_name[ty.name]));
-                }
-            }
             ImportTarget::Project(index) => {
                 if let (Some(id), Some(decl)) = (module_types[index], &modules[index].ast.type_decl)
                 {

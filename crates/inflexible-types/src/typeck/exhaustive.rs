@@ -27,9 +27,7 @@
 
 use num_bigint::BigInt;
 
-use super::ty::{Methods, TypeId, TypeInfo, builtin};
-use crate::loader::ParsedModule;
-use crate::stdlib::MODULES;
+use super::ty::{TypeId, TypeInfo, builtin};
 
 /// A pattern, as the algorithm sees it.
 #[derive(Debug, Clone, PartialEq)]
@@ -423,11 +421,10 @@ fn build(con: Con, args: Vec<Witness>) -> Witness {
     }
 }
 
-/// Writes missing cases as the user would write them in module `current`.
+/// Writes missing cases as the user would write them: constructors without a module prefix,
+/// in any module (decision 0028).
 pub(crate) struct Printer<'a> {
     pub types: &'a [TypeInfo],
-    pub modules: &'a [ParsedModule],
-    pub current: usize,
 }
 
 impl Printer<'_> {
@@ -466,19 +463,6 @@ impl Printer<'_> {
                     *ty,
                     builtin::BOOL | builtin::UNIT | builtin::OPTION | builtin::RESULT
                 );
-                if !prelude {
-                    match (info.module, info.methods) {
-                        (Some(m), _) if m != self.current => {
-                            out.push_str(self.modules[m].name());
-                            out.push_str("::");
-                        }
-                        (None, Methods::Native(m)) => {
-                            out.push_str(MODULES[m].name);
-                            out.push_str("::");
-                        }
-                        _ => {}
-                    }
-                }
                 out.push_str(&ctor.name);
                 if args.is_empty() {
                     return;
@@ -565,11 +549,7 @@ mod tests {
 
     /// The missing cases, written as in a module of its own.
     fn missing(arms: Vec<Vec<Pat>>) -> Vec<String> {
-        let printer = Printer {
-            types: types(),
-            modules: &[],
-            current: 0,
-        };
+        let printer = Printer { types: types() };
         run(arms)
             .missing
             .iter()
@@ -605,12 +585,12 @@ mod tests {
         assert_eq!(
             missing(vec![vec![ctor("Weekday", "Monday", vec![])]]),
             [
-                "weekday::Tuesday",
-                "weekday::Wednesday",
-                "weekday::Thursday",
-                "weekday::Friday",
-                "weekday::Saturday",
-                "weekday::Sunday"
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday"
             ]
         );
     }
@@ -627,7 +607,7 @@ mod tests {
     fn records_need_their_fields_covered() {
         let entry = |key, value| ctor("Entry", "Entry", vec![key, value]);
         let arms = vec![vec![entry(bool(true), wild())]];
-        assert_eq!(missing(arms), ["entry::Entry(key: False, value: _)"]);
+        assert_eq!(missing(arms), ["Entry(key: False, value: _)"]);
         assert!(missing(vec![vec![entry(wild(), wild())]]).is_empty());
     }
 

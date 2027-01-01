@@ -218,7 +218,7 @@ fn check_project_reports_syntax_errors_and_unimported_files() {
         ),
         (
             "tests/mainTest.ifx",
-            "import test\n\npub fn works() -> Result(Unit, String) {\n  test::equal(1, missing)\n}\n",
+            "pub fn works() -> Result(Unit, String) {\n  test::equal(1, missing)\n}\n",
         ),
     ]);
     assert_eq!(value["files"][0]["file"], "main.ifx");
@@ -233,7 +233,7 @@ fn check_project_reports_syntax_errors_and_unimported_files() {
     );
     assert_eq!(
         value["files"][1]["diagnostics"][0]["primary"]["startLine"],
-        4
+        2
     );
 }
 
@@ -508,7 +508,7 @@ fn check_project_reports_formatting_errors() {
 
 #[test]
 fn run_reads_the_resources_of_the_project() {
-    let main = "import resource\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> console.print(name.toString().toOption().withDefault(\"?\"))\n    Err(e) -> console.print(e)\n  }\n}\n";
+    let main = "pub fn main(system: System) -> Unit {\n  let console = system.console()\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> console.print(name.toString().toOption().withDefault(\"?\"))\n    Err(e) -> console.print(e)\n  }\n}\n";
     assert_eq!(
         run_value(
             &[
@@ -523,8 +523,7 @@ fn run_reads_the_resources_of_the_project() {
 
 #[test]
 fn check_project_lists_the_resources_and_reports_errors_inside_them() {
-    let main =
-        "import resource\n\npub fn config() -> Resource {\n  resource::load(\"config.yaml\")\n}\n";
+    let main = "pub fn config() -> Resource {\n  resource::load(\"config.yaml\")\n}\n";
     assert_eq!(
         check_project_value(&[
             ("main.ifx", main),

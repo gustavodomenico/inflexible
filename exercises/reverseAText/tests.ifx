@@ -1,5 +1,4 @@
 import backwards
-import test
 
 // reverse("stressed")
 pub fn stressed() -> Result(Unit, String) {

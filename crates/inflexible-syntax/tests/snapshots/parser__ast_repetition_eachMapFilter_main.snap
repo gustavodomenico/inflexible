@@ -2,94 +2,93 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: repetition/eachMapFilter/main.ifx
 ---
-import int @1:1-1:11
-pub fn main(system: System) -> Unit @3:1-14:2
-  block @3:37-14:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let numbers @5:3-5:35
-      list @5:17-5:35
-        int 1 @5:18-5:19
-        int 2 @5:21-5:22
-        int 3 @5:24-5:25
-        int 4 @5:27-5:28
-        int 5 @5:30-5:31
-        int 6 @5:33-5:34
-    let evens @6:3-6:37
-      call @6:15-6:37
-        field .filter @6:15-6:29
-          name numbers @6:15-6:22
-        name isEven @6:30-6:36
-    let squares @7:3-7:45
-      call @7:17-7:45
-        field .map @7:17-7:28
-          name numbers @7:17-7:24
-        lambda(n) @7:29-7:44
-          block @7:35-7:44
-            binary * @7:37-7:42
-              name n @7:37-7:38
-              name n @7:41-7:42
-    call @8:3-8:64
-      field .print @8:3-8:16
-        name console @8:3-8:10
-      string @8:17-8:63
+pub fn main(system: System) -> Unit @1:1-12:2
+  block @1:37-12:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let numbers @3:3-3:35
+      list @3:17-3:35
+        int 1 @3:18-3:19
+        int 2 @3:21-3:22
+        int 3 @3:24-3:25
+        int 4 @3:27-3:28
+        int 5 @3:30-3:31
+        int 6 @3:33-3:34
+    let evens @4:3-4:37
+      call @4:15-4:37
+        field .filter @4:15-4:29
+          name numbers @4:15-4:22
+        name isEven @4:30-4:36
+    let squares @5:3-5:45
+      call @5:17-5:45
+        field .map @5:17-5:28
+          name numbers @5:17-5:24
+        lambda(n) @5:29-5:44
+          block @5:35-5:44
+            binary * @5:37-5:42
+              name n @5:37-5:38
+              name n @5:41-5:42
+    call @6:3-6:64
+      field .print @6:3-6:16
+        name console @6:3-6:10
+      string @6:17-6:63
         text "evens: "
-        call @8:26-8:61
-          field .join @8:26-8:55
-            call @8:26-8:50
-              field .map @8:26-8:35
-                name evens @8:26-8:31
-              name int::toString @8:36-8:49
-          string @8:56-8:60
+        call @6:26-6:61
+          field .join @6:26-6:55
+            call @6:26-6:50
+              field .map @6:26-6:35
+                name evens @6:26-6:31
+              name int::toString @6:36-6:49
+          string @6:56-6:60
             text ", "
-    call @9:3-9:68
-      field .print @9:3-9:16
-        name console @9:3-9:10
-      string @9:17-9:67
+    call @7:3-7:68
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:67
         text "squares: "
-        call @9:28-9:65
-          field .join @9:28-9:59
-            call @9:28-9:54
-              field .map @9:28-9:39
-                name squares @9:28-9:35
-              name int::toString @9:40-9:53
-          string @9:60-9:64
+        call @7:28-7:65
+          field .join @7:28-7:59
+            call @7:28-7:54
+              field .map @7:28-7:39
+                name squares @7:28-7:35
+              name int::toString @7:40-7:53
+          string @7:60-7:64
             text ", "
-    call @11:3-13:5
-      field .each @11:3-11:29
-        call @11:3-11:24
-          field .filter @11:3-11:17
-            name numbers @11:3-11:10
-          name isOdd @11:18-11:23
-      lambda(n) @11:30-13:4
-        block @11:36-13:4
-          call @12:5-12:68
-            field .print @12:5-12:18
-              name console @12:5-12:12
-            string @12:19-12:67
-              call @12:21-12:33
-                field .toString @12:21-12:31
-                  name n @12:21-12:22
+    call @9:3-11:5
+      field .each @9:3-9:29
+        call @9:3-9:24
+          field .filter @9:3-9:17
+            name numbers @9:3-9:10
+          name isOdd @9:18-9:23
+      lambda(n) @9:30-11:4
+        block @9:36-11:4
+          call @10:5-10:68
+            field .print @10:5-10:18
+              name console @10:5-10:12
+            string @10:19-10:67
+              call @10:21-10:33
+                field .toString @10:21-10:31
+                  name n @10:21-10:22
               text " times 3 is "
-              call @12:47-12:65
-                field .toString @12:47-12:63
-                  group @12:47-12:54
-                    binary * @12:48-12:53
-                      name n @12:48-12:49
-                      int 3 @12:52-12:53
-fn isEven(n: Int) -> Bool @16:1-18:2
-  block @16:27-18:2
-    binary == @17:3-17:13
-      binary % @17:3-17:8
-        name n @17:3-17:4
-        int 2 @17:7-17:8
-      int 0 @17:12-17:13
-fn isOdd(n: Int) -> Bool @20:1-22:2
-  block @20:26-22:2
-    binary != @21:3-21:13
-      binary % @21:3-21:8
-        name n @21:3-21:4
-        int 2 @21:7-21:8
-      int 0 @21:12-21:13
+              call @10:47-10:65
+                field .toString @10:47-10:63
+                  group @10:47-10:54
+                    binary * @10:48-10:53
+                      name n @10:48-10:49
+                      int 3 @10:52-10:53
+fn isEven(n: Int) -> Bool @14:1-16:2
+  block @14:27-16:2
+    binary == @15:3-15:13
+      binary % @15:3-15:8
+        name n @15:3-15:4
+        int 2 @15:7-15:8
+      int 0 @15:12-15:13
+fn isOdd(n: Int) -> Bool @18:1-20:2
+  block @18:26-20:2
+    binary != @19:3-19:13
+      binary % @19:3-19:8
+        name n @19:3-19:4
+        int 2 @19:7-19:8
+      int 0 @19:12-19:13

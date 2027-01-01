@@ -314,20 +314,17 @@ impl<'a> Walker<'a, '_> {
 
     fn pattern(&mut self, pattern: &'a ast::Pattern) {
         match &pattern.kind {
-            PatternKind::Constructor { module, args, .. } => {
-                if let Some(module) = module {
-                    self.prefix(module);
-                }
-                match args {
-                    PatternArgs::None => {}
-                    PatternArgs::Positional(inner) => self.pattern(inner),
-                    PatternArgs::Fields(fields) => {
-                        for field in fields {
-                            self.pattern(&field.pattern);
-                        }
+            // A prefix on a constructor in a pattern is an error (decision 0028): it uses no
+            // import.
+            PatternKind::Constructor { args, .. } => match args {
+                PatternArgs::None => {}
+                PatternArgs::Positional(inner) => self.pattern(inner),
+                PatternArgs::Fields(fields) => {
+                    for field in fields {
+                        self.pattern(&field.pattern);
                     }
                 }
-            }
+            },
             PatternKind::List { items, .. } => {
                 for item in items {
                     self.pattern(item);
@@ -386,7 +383,9 @@ impl<'a> Walker<'a, '_> {
     fn prefix(&mut self, module: &'a Ident) {
         if self.module.imports.iter().any(|i| i.name == module.name) {
             self.prefixes.insert(&module.name);
-        } else {
+        } else if stdlib::module(&module.name).is_none() {
+            // Stdlib modules need no import (decision 0028); any other prefix without an
+            // import is an error already reported.
             self.unresolved = true;
         }
     }
@@ -415,9 +414,6 @@ impl<'a> Walker<'a, '_> {
             let used = self.prefixes.contains(resolved.name.as_str())
                 || match resolved.target {
                     ImportTarget::Invalid => true,
-                    ImportTarget::Native(native) => {
-                        native.types.iter().any(|ty| types.contains(ty.name))
-                    }
                     ImportTarget::Project(index) => self.input.modules[index]
                         .ast
                         .type_decl
@@ -431,7 +427,9 @@ impl<'a> Walker<'a, '_> {
                         import.span,
                     )
                     .with_label("never used")
-                    .with_help("remove this import (method calls need no import, SPEC 4.3)"),
+                    .with_help(
+                        "remove this import (method calls and constructors in patterns need no import, SPEC 4.3)",
+                    ),
                 );
             }
         }
@@ -466,71 +464,69 @@ impl<'a> Walker<'a, '_> {
             args.len() == params.len() && args.iter().zip(params).all(|(a, p)| is_param(a, *p))
         };
         let callee = strip(callee);
-        let (function, import) =
-            match &callee.kind {
-                ExprKind::Name(ident) | ExprKind::Qualified { name: ident, .. } => {
-                    if !passes(args, &spans) {
+        let (function, import) = match &callee.kind {
+            ExprKind::Name(ident) | ExprKind::Qualified { name: ident, .. } => {
+                if !passes(args, &spans) {
+                    return;
+                }
+                let function = match names.get(&ident.span) {
+                    Some(&NameRef::Function(id)) if !input.functions[id as usize].method => {
+                        self.text(callee.span).to_string()
+                    }
+                    Some(&NameRef::Native(id)) if !stdlib::native_function(id).method => {
+                        self.text(callee.span).to_string()
+                    }
+                    Some(NameRef::Local(binding)) if !spans.contains(binding) => {
+                        self.text(callee.span).to_string()
+                    }
+                    _ => return,
+                };
+                (function, None)
+            }
+            ExprKind::Field { target, field } => match self.method_targets.get(&field.span) {
+                Some(MethodTarget::Field) => {
+                    if !passes(args, &spans) || !self.fixed_receiver(target, &spans) {
                         return;
                     }
-                    let function = match names.get(&ident.span) {
-                        Some(&NameRef::Function(id)) if !input.functions[id as usize].method => {
-                            self.text(callee.span).to_string()
-                        }
-                        Some(&NameRef::Native(id)) if !stdlib::native_function(id).method => {
-                            self.text(callee.span).to_string()
-                        }
-                        Some(NameRef::Local(binding)) if !spans.contains(binding) => {
-                            self.text(callee.span).to_string()
-                        }
-                        _ => return,
+                    (self.text(callee.span).to_string(), None)
+                }
+                Some(&MethodTarget::Native(id)) => {
+                    let Some((first, rest)) = spans.split_first() else {
+                        return;
                     };
+                    if !is_param(target, *first) || !passes(args, rest) {
+                        return;
+                    }
+                    // Stdlib modules need no import (decision 0028).
+                    let module = stdlib::MODULES[id.module as usize].name;
+                    let function = format!("{module}::{}", stdlib::native_function(id).name);
                     (function, None)
                 }
-                ExprKind::Field { target, field } => match self.method_targets.get(&field.span) {
-                    Some(MethodTarget::Field) => {
-                        if !passes(args, &spans) || !self.fixed_receiver(target, &spans) {
-                            return;
-                        }
-                        (self.text(callee.span).to_string(), None)
+                Some(&MethodTarget::Function(id)) => {
+                    let Some((first, rest)) = spans.split_first() else {
+                        return;
+                    };
+                    if !is_param(target, *first) || !passes(args, rest) {
+                        return;
                     }
-                    Some(&MethodTarget::Native(id)) => {
-                        let Some((first, rest)) = spans.split_first() else {
-                            return;
-                        };
-                        if !is_param(target, *first) || !passes(args, rest) {
-                            return;
-                        }
-                        let module = stdlib::MODULES[id.module as usize].name;
-                        let imported = self.module.imports.iter().any(
-                            |i| matches!(i.target, ImportTarget::Native(n) if n.name == module),
-                        );
-                        let function = format!("{module}::{}", stdlib::native_function(id).name);
-                        (function, (!imported).then_some(module.to_string()))
-                    }
-                    Some(&MethodTarget::Function(id)) => {
-                        let Some((first, rest)) = spans.split_first() else {
-                            return;
-                        };
-                        if !is_param(target, *first) || !passes(args, rest) {
-                            return;
-                        }
-                        let def = &input.functions[id as usize];
-                        let owner = def.module as usize;
-                        if owner == self.m {
-                            (def.name.clone(), None)
-                        } else {
-                            let owner_module = &input.modules[owner];
-                            let imported = self.module.imports.iter().any(
+                    let def = &input.functions[id as usize];
+                    let owner = def.module as usize;
+                    if owner == self.m {
+                        (def.name.clone(), None)
+                    } else {
+                        let owner_module = &input.modules[owner];
+                        let imported =
+                            self.module.imports.iter().any(
                                 |i| matches!(i.target, ImportTarget::Project(m) if m == owner),
                             );
-                            let function = format!("{}::{}", owner_module.name(), def.name);
-                            (function, (!imported).then(|| owner_module.path.clone()))
-                        }
+                        let function = format!("{}::{}", owner_module.name(), def.name);
+                        (function, (!imported).then(|| owner_module.path.clone()))
                     }
-                    None => return,
-                },
-                _ => return,
-            };
+                }
+                None => return,
+            },
+            _ => return,
+        };
         let help = match import {
             Some(module) => {
                 format!("pass `{function}` directly, and add `import {module}` (SPEC 4.8)")

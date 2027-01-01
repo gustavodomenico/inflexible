@@ -77,8 +77,6 @@ fn errors(files: &[(&str, &str)]) -> Vec<String> {
 }
 
 const SHAPE: &str = "
-import json
-
 pub type Shape {
   Circle(radius: Float)
   Rect(width: Float, height: Float)
@@ -99,8 +97,6 @@ pub fn make(which: Int) -> Shape {
 ";
 
 const USER: &str = "
-import json
-
 pub type User {
   User(name: String, age: Int, email: Option(String), tags: List(String))
 }
@@ -121,8 +117,6 @@ pub fn make(name: String, age: Int) -> User {
 // ----- parse and serialize --------------------------------------------------------------------
 
 const ROUNDTRIP: &str = "
-import json
-
 pub fn run(text: String) -> String {
   match json::parse(text) {
     Ok(j) -> json::serialize(j)
@@ -172,8 +166,6 @@ fn parse_reports_where_the_text_is_wrong() {
             &[(
                 "main.ifx",
                 "
-import json
-
 pub fn run(text: String) -> Result(String, String) {
   let j = json::parse(text)?
   Ok(json::serialize(j))
@@ -230,7 +222,6 @@ fn parse_limits_how_deep_a_document_nests() {
 #[test]
 fn serialize_writes_records_sum_types_and_options() {
     let main = "
-import json
 import shape
 import user
 
@@ -269,14 +260,6 @@ pub fn run(text: String) -> String {
 #[test]
 fn serialize_writes_dates_dicts_pairs_and_large_numbers() {
     let main = "
-import date
-import dict
-import entry
-import json
-import pair
-import time
-import zone
-
 pub fn run(text: String) -> String {
   match build(text) {
     Ok(output) -> output
@@ -320,8 +303,6 @@ fn build(text: String) -> Result(String, String) {
 #[test]
 fn serialize_escapes_text() {
     let main = "
-import json
-
 pub fn run(text: String) -> String {
   json::serialize(text)
 }
@@ -338,7 +319,7 @@ const DOCUMENT: &str = "{\"server\": {\"host\": \"localhost\", \"port\": 8080, \
 
 fn reading(body: &str) -> Result<String, String> {
     let source = format!(
-        "import json\n\npub fn run(text: String) -> Result(String, String) {{\n  let j = json::parse(text)?\n{body}\n}}\n"
+        "pub fn run(text: String) -> Result(String, String) {{\n  let j = json::parse(text)?\n{body}\n}}\n"
     );
     outcome(&[("main.ifx", &source)], DOCUMENT)
 }
@@ -434,8 +415,6 @@ fn reading_errors_name_the_path() {
 #[test]
 fn the_items_of_a_list_carry_their_paths() {
     let source = "
-import json
-
 pub fn run(text: String) -> Result(String, String) {
   let items = json::parse(text)?.field(\"servers\")?.toList()?
   names(items, \"\")
@@ -460,7 +439,6 @@ fn names(items: List(Json), found: String) -> Result(String, String) {
 // ----- decode ---------------------------------------------------------------------------------
 
 const READ_USER: &str = "
-import json
 import user
 
 pub fn run(text: String) -> Result(String, String) {
@@ -528,7 +506,6 @@ fn decode_errors_name_the_path() {
 #[test]
 fn decode_reads_sum_types() {
     let main = "
-import json
 import shape
 
 pub fn run(text: String) -> Result(String, String) {
@@ -565,8 +542,6 @@ pub fn run(text: String) -> Result(String, String) {
 }
 
 const ADDRESS: &str = "
-import json
-
 pub type Address {
   Address(city: String)
 }
@@ -582,7 +557,6 @@ pub fn fromJson(j: Json) -> Result(Address, String) {
 
 const CUSTOMER: &str = "
 import address
-import json
 
 pub type Customer {
   Customer(name: String, home: Address, others: List(Address), work: Option(Address))
@@ -597,7 +571,6 @@ pub fn fromJson(j: Json) -> Result(Customer, String) {
 fn decode_reads_types_of_other_modules_with_their_conversion() {
     let main = "
 import customer
-import json
 
 pub fn run(text: String) -> Result(String, String) {
   let c = customer::fromJson(json::parse(text)?)?
@@ -647,10 +620,6 @@ pub fn run(text: String) -> Result(String, String) {
 #[test]
 fn decode_reads_dicts_dates_and_documents() {
     let event = "
-import date
-import instant
-import json
-
 pub type Event {
   Event(day: Date, at: Instant, scores: Dict(String, Int), extra: Json)
 }
@@ -661,7 +630,6 @@ pub fn fromJson(j: Json) -> Result(Event, String) {
 ";
     let main = "
 import event
-import json
 
 pub fn run(text: String) -> Result(String, String) {
   let e = event::fromJson(json::parse(text)?)?
@@ -692,8 +660,6 @@ pub fn run(text: String) -> Result(String, String) {
 #[test]
 fn decode_reads_recursive_types() {
     let tree = "
-import json
-
 pub type Tree {
   Leaf(value: Int)
   Node(left: Tree, right: Tree)
@@ -711,7 +677,6 @@ pub fn sum(t: Tree) -> Int {
 }
 ";
     let main = "
-import json
 import tree
 
 pub fn run(text: String) -> Result(String, String) {
@@ -734,8 +699,6 @@ pub fn run(text: String) -> Result(String, String) {
 // ----- resources ------------------------------------------------------------------------------
 
 const CONFIG: &str = "
-import resource
-
 pub type Config {
   Config(
     name: String,
@@ -755,8 +718,6 @@ pub fn fromResource(r: Resource) -> Result(Config, String) {
 
 const LOAD_CONFIG: &str = "
 import config
-import json
-import resource
 
 pub fn run(text: String) -> Result(String, String) {
   let c = config::fromResource(resource::load(\"config.yaml\"))?
@@ -805,8 +766,6 @@ banner: |
 #[test]
 fn resources_are_read_by_hand_too() {
     let main = "
-import resource
-
 pub fn run(text: String) -> Result(String, String) {
   let r = resource::load(\"texts/welcome.yaml\")
   let title = r.field(\"title\")?.toString()?
@@ -838,9 +797,6 @@ pub fn run(text: String) -> Result(String, String) {
 #[test]
 fn a_resource_can_be_serialized() {
     let main = "
-import json
-import resource
-
 pub fn run(text: String) -> String {
   let r = resource::load(\"a.yaml\")
   \"{json::serialize(r)}{text}\"
@@ -864,8 +820,6 @@ pub fn run(text: String) -> String {
 #[test]
 fn resource_errors_are_compile_errors() {
     let main = "
-import resource
-
 pub fn run(text: String) -> Resource {
   resource::load(\"a.yaml\")
 }

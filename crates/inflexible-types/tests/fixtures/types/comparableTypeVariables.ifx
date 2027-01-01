@@ -1,6 +1,3 @@
-import dict
-import entry
-
 pub fn contains(xs: List(T), x: T) -> Bool {
   match xs {
     [] -> False

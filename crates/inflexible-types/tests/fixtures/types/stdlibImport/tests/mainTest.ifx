@@ -1,0 +1,5 @@
+import test
+
+pub fn counts() -> Result(Unit, String) {
+  test::equal(list::range(1, 3).length(), 2)
+}

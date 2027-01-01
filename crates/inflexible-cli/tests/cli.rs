@@ -112,7 +112,7 @@ fn check_reports_resolution_errors_across_files() {
     );
     // `report.ifx` is not imported by any other file: a check covers it anyway.
     assert!(
-        errors.contains("error: module `list` is not imported"),
+        errors.contains("error: module `numbers` is not imported"),
         "{errors}"
     );
     assert!(
@@ -341,7 +341,7 @@ fn test_reports_failures_and_fatal_errors() {
         "{text}"
     );
     assert!(
-        text.contains("FAIL tests/mathTest.ifx dividesByZero\n  fatal error: division by zero at tests/fixtures/failingTests/tests/mathTest.ifx:8:15\n"),
+        text.contains("FAIL tests/mathTest.ifx dividesByZero\n  fatal error: division by zero at tests/fixtures/failingTests/tests/mathTest.ifx:6:15\n"),
         "{text}"
     );
     assert!(

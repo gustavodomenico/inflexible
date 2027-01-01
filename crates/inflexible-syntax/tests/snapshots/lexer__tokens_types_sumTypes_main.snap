@@ -127,36 +127,32 @@ description: types/sumTypes/main.ifx
  12:9   LowerIdent("s")
  12:11  LeftBrace
  12:12  Newline { blank_line_after: false }
- 13:5   LowerIdent("shape")
- 13:10  ColonColon
- 13:12  UpperIdent("Circle")
- 13:18  LeftParen
- 13:19  LowerIdent("radius")
- 13:25  Colon
- 13:27  Underscore
- 13:28  RightParen
- 13:30  Arrow
- 13:33  StringStart
- 13:34  StringText("circle")
- 13:40  StringEnd
- 13:41  Newline { blank_line_after: false }
- 14:5   LowerIdent("shape")
- 14:10  ColonColon
- 14:12  UpperIdent("Rect")
- 14:16  LeftParen
- 14:17  LowerIdent("width")
- 14:22  Colon
- 14:24  Underscore
- 14:25  Comma
- 14:27  LowerIdent("height")
- 14:33  Colon
- 14:35  Underscore
- 14:36  RightParen
- 14:38  Arrow
- 14:41  StringStart
- 14:42  StringText("rectangle")
- 14:51  StringEnd
- 14:52  Newline { blank_line_after: false }
+ 13:5   UpperIdent("Circle")
+ 13:11  LeftParen
+ 13:12  LowerIdent("radius")
+ 13:18  Colon
+ 13:20  Underscore
+ 13:21  RightParen
+ 13:23  Arrow
+ 13:26  StringStart
+ 13:27  StringText("circle")
+ 13:33  StringEnd
+ 13:34  Newline { blank_line_after: false }
+ 14:5   UpperIdent("Rect")
+ 14:9   LeftParen
+ 14:10  LowerIdent("width")
+ 14:15  Colon
+ 14:17  Underscore
+ 14:18  Comma
+ 14:20  LowerIdent("height")
+ 14:26  Colon
+ 14:28  Underscore
+ 14:29  RightParen
+ 14:31  Arrow
+ 14:34  StringStart
+ 14:35  StringText("rectangle")
+ 14:44  StringEnd
+ 14:45  Newline { blank_line_after: false }
  15:3   RightBrace
  15:4   Newline { blank_line_after: false }
  16:1   RightBrace

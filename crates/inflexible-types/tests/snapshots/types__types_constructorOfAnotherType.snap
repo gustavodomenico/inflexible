@@ -1,0 +1,24 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: constructorOfAnotherType
+---
+main.ifx:6:5: `Color` has no constructor `Less`
+   |     Less -> "less"
+   |     ^^^^ not a constructor of `Color`
+   = at 4:9: this is `Color`
+   = help: the constructors of `Color` are `Red` and `Green`
+main.ifx:13:5: `Int` has no constructor `Positive`
+   |     Positive -> "positive"
+   |     ^^^^^^^^ not a constructor of `Int`
+   = at 12:9: this is `Int`
+   = help: `Int` has no constructors: match it with a literal, a name or `_`
+main.ifx:20:5: `T` has no constructor `Circle`
+   |     Circle(radius: r) -> r
+   |     ^^^^^^ not a constructor of `T`
+   = at 19:9: this is `T`
+   = help: `T` has no constructors: match it with a name or `_`
+main.ifx:27:5: `Json` has no constructor `Text`
+   |     Text(value: s) -> s
+   |     ^^^^ not a constructor of `Json`
+   = at 26:9: this is `Json`
+   = help: the constructors of `Json` are `Null`, `Bool`, `Int`, `Float`, `String`, `List` and `Object`

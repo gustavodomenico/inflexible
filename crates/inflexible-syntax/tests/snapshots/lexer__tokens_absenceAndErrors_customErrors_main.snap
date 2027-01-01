@@ -117,28 +117,26 @@ description: absenceAndErrors/customErrors/main.ifx
  12:58  Newline { blank_line_after: false }
  13:5   UpperIdent("Err")
  13:8   LeftParen
- 13:9   LowerIdent("sizeError")
- 13:18  ColonColon
- 13:20  UpperIdent("MissingSide")
- 13:31  LeftParen
- 13:32  LowerIdent("label")
- 13:37  Colon
- 13:39  Underscore
- 13:40  RightParen
- 13:41  RightParen
- 13:43  Arrow
- 13:46  LowerIdent("console")
- 13:53  Dot
- 13:54  LowerIdent("print")
- 13:59  LeftParen
- 13:60  StringStart
- 13:61  InterpolationStart
- 13:62  LowerIdent("text")
- 13:66  InterpolationEnd
- 13:67  StringText(": write two sides, like 3x4")
- 13:94  StringEnd
- 13:95  RightParen
- 13:96  Newline { blank_line_after: false }
+ 13:9   UpperIdent("MissingSide")
+ 13:20  LeftParen
+ 13:21  LowerIdent("label")
+ 13:26  Colon
+ 13:28  Underscore
+ 13:29  RightParen
+ 13:30  RightParen
+ 13:32  Arrow
+ 13:35  LowerIdent("console")
+ 13:42  Dot
+ 13:43  LowerIdent("print")
+ 13:48  LeftParen
+ 13:49  StringStart
+ 13:50  InterpolationStart
+ 13:51  LowerIdent("text")
+ 13:55  InterpolationEnd
+ 13:56  StringText(": write two sides, like 3x4")
+ 13:83  StringEnd
+ 13:84  RightParen
+ 13:85  Newline { blank_line_after: false }
  14:5   UpperIdent("Err")
  14:8   LeftParen
  14:9   LowerIdent("error")

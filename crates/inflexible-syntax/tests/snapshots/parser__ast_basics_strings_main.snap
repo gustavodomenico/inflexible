@@ -2,110 +2,109 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: basics/strings/main.ifx
 ---
-import string @1:1-1:14
-pub fn main(system: System) -> Unit @3:1-14:2
-  block @3:37-14:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let word @5:3-5:22
-      string @5:14-5:22
+pub fn main(system: System) -> Unit @1:1-12:2
+  block @1:37-12:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let word @3:3-3:22
+      string @3:14-3:22
         text "café👍🏽"
-    let csv @6:3-6:35
-      string @6:13-6:35
+    let csv @4:3-4:35
+      string @4:13-4:35
         text "  red, green ,blue  "
-    let colors @7:3-7:48
-      call @7:16-7:48
-        field .map @7:16-7:34
-          call @7:16-7:30
-            field .split @7:16-7:25
-              name csv @7:16-7:19
-            string @7:26-7:29
+    let colors @5:3-5:48
+      call @5:16-5:48
+        field .map @5:16-5:34
+          call @5:16-5:30
+            field .split @5:16-5:25
+              name csv @5:16-5:19
+            string @5:26-5:29
               text ","
-        name string::trim @7:35-7:47
-    call @8:3-8:67
+        name string::trim @5:35-5:47
+    call @6:3-6:67
+      field .print @6:3-6:16
+        name console @6:3-6:10
+      string @6:17-6:66
+        name word @6:19-6:23
+        text " has "
+        call @6:30-6:54
+          field .toString @6:30-6:52
+            call @6:30-6:43
+              field .length @6:30-6:41
+                name word @6:30-6:34
+        text " graphemes"
+    call @7:3-7:61
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:60
+        text "graphemes: "
+        call @7:30-7:58
+          field .join @7:30-7:51
+            call @7:30-7:46
+              field .graphemes @7:30-7:44
+                name word @7:30-7:34
+          string @7:52-7:57
+            text " | "
+    call @8:3-8:47
       field .print @8:3-8:16
         name console @8:3-8:10
-      string @8:17-8:66
-        name word @8:19-8:23
-        text " has "
-        call @8:30-8:54
-          field .toString @8:30-8:52
-            call @8:30-8:43
-              field .length @8:30-8:41
-                name word @8:30-8:34
-        text " graphemes"
-    call @9:3-9:61
+      string @8:17-8:46
+        text "colors: "
+        call @8:27-8:44
+          field .join @8:27-8:38
+            name colors @8:27-8:33
+          string @8:39-8:43
+            text ", "
+    call @9:3-9:57
       field .print @9:3-9:16
         name console @9:3-9:10
-      string @9:17-9:60
-        text "graphemes: "
-        call @9:30-9:58
-          field .join @9:30-9:51
-            call @9:30-9:46
-              field .graphemes @9:30-9:44
-                name word @9:30-9:34
-          string @9:52-9:57
-            text " | "
-    call @10:3-10:47
+      string @9:17-9:56
+        text "shout: "
+        call @9:26-9:54
+          field .uppercase @9:26-9:52
+            call @9:26-9:42
+              field .join @9:26-9:37
+                name colors @9:26-9:32
+              string @9:38-9:41
+                text " "
+    call @10:3-10:54
       field .print @10:3-10:16
         name console @10:3-10:10
-      string @10:17-10:46
-        text "colors: "
-        call @10:27-10:44
-          field .join @10:27-10:38
-            name colors @10:27-10:33
-          string @10:39-10:43
-            text ", "
-    call @11:3-11:57
+      string @10:17-10:53
+        text "\"42\" -> "
+        call @10:29-10:51
+          name describe @10:29-10:37
+          call @10:38-10:50
+            field .toInt @10:38-10:48
+              string @10:38-10:42
+                text "42"
+    call @11:3-11:56
       field .print @11:3-11:16
         name console @11:3-11:10
-      string @11:17-11:56
-        text "shout: "
-        call @11:26-11:54
-          field .uppercase @11:26-11:52
-            call @11:26-11:42
-              field .join @11:26-11:37
-                name colors @11:26-11:32
-              string @11:38-11:41
-                text " "
-    call @12:3-12:54
-      field .print @12:3-12:16
-        name console @12:3-12:10
-      string @12:17-12:53
-        text "\"42\" -> "
-        call @12:29-12:51
-          name describe @12:29-12:37
-          call @12:38-12:50
-            field .toInt @12:38-12:48
-              string @12:38-12:42
-                text "42"
-    call @13:3-13:56
-      field .print @13:3-13:16
-        name console @13:3-13:10
-      string @13:17-13:55
+      string @11:17-11:55
         text "\"4x2\" -> "
-        call @13:30-13:53
-          name describe @13:30-13:38
-          call @13:39-13:52
-            field .toInt @13:39-13:50
-              string @13:39-13:44
+        call @11:30-11:53
+          name describe @11:30-11:38
+          call @11:39-11:52
+            field .toInt @11:39-11:50
+              string @11:39-11:44
                 text "4x2"
-fn describe(parsed: Result(Int, String)) -> String @17:1-22:2
+fn describe(parsed: Result(Int, String)) -> String @15:1-20:2
   doc "toInt can fail, so it returns a Result instead of a number."
-  block @17:52-22:2
-    match @18:3-21:4
-      name parsed @18:9-18:15
-      arm Ok(n) -> @19:5-19:34
-        string @19:14-19:34
+  block @15:52-20:2
+    match @16:3-19:4
+      name parsed @16:9-16:15
+      arm Ok(n) -> @17:5-17:34
+        string @17:14-17:34
           text "Ok("
-          call @19:19-19:31
-            field .toString @19:19-19:29
-              name n @19:19-19:20
+          call @17:19-17:31
+            field .toString @17:19-17:29
+              name n @17:19-17:20
           text ")"
-      arm Err(reason) -> @20:5-20:35
-        string @20:20-20:35
+      arm Err(reason) -> @18:5-18:35
+        string @18:20-18:35
           text "Err("
-          name reason @20:26-20:32
+          name reason @18:26-18:32
           text ")"

@@ -1,5 +1,3 @@
-import pair
-
 pub fn numeral(n: Int) -> Result(String, String) {
   match n >= 1 and n <= 3999 {
     True -> Ok(build(n, symbols()))

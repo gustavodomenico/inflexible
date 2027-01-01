@@ -1,5 +1,3 @@
-import set
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let alice = set::fromList(["rust", "go", "elm", "go"])

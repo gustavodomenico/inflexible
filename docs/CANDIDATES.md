@@ -117,9 +117,16 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 ### Packages and external dependencies
 
 - **Problem:** a project can only use its own modules and the stdlib.
-- **Proposal:** a manifest file and a way to depend on other projects.
+- **Proposal:** a manifest file and a way to depend on other projects. A package is worth having
+  when there are external dependencies: it is then a real unit, with a version, a manifest and
+  type names that can clash with the project's. It is not worth having to group imports.
 - **Costs:** versions, a registry or addresses, and a way to avoid two copies of a type with the
   same name (decision 0015 says a type name means one type in the whole program).
+- **Not taken now:** making a folder a package (`import geometry` exposing every module of the
+  folder, and the modules of one folder seeing each other without an import). Reading a call
+  would no longer tell where it comes from, adding a file could break files that were not
+  touched, and an import would no longer tell which modules are used; with no file above 4
+  imports and none using subfolders, there is no problem to solve yet (decision 0028).
 - **What would decide it:** more than one project wanting to share modules.
 
 ### Writing the stdlib in inflexible

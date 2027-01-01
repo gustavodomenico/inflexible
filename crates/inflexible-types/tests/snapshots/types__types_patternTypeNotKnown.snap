@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: patternTypeNotKnown
+---
+main.ifx:19:7: cannot infer the type of the value matched by `Circle`
+   |       Circle(radius: r) -> r
+   |       ^^^^^^^^^^^^^^^^^ type not known when matching this pattern
+   = help: a constructor in a pattern is found from the type of the value it matches (SPEC 5.4), so that type must be known: a lambda gets the types of its parameters from the call it is passed to, so pass it directly to that call

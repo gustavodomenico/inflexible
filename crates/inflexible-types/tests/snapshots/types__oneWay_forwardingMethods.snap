@@ -17,4 +17,4 @@ main.ifx:7:26: this lambda only passes its parameters on to `counter::next`
 main.ifx:8:40: this lambda only passes its parameters on to `result::isOk`
    |   let present = [Ok(1), Err("no")].map(fn(r) { r.isOk() })
    |                                        ^^^^^^^^^^^^^^^^^^ the same as `result::isOk`
-   = help: pass `result::isOk` directly, and add `import result` (SPEC 4.8)
+   = help: pass `result::isOk` directly (SPEC 4.8)

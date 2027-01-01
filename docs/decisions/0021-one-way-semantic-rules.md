@@ -1,6 +1,7 @@
 # 0021. The "one way" semantic rules
 
-- Status: accepted
+- Status: accepted; replaced in part by [0028](0028-stdlib-without-imports.md) (stdlib modules
+  are never imported, and a constructor in a pattern uses no import)
 - Date: 2026-12-31
 
 ## Context

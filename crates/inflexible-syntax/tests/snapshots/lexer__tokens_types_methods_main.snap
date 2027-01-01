@@ -4,139 +4,136 @@ description: types/methods/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("circle")
-  1:14  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("float")
-  2:13  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  LowerIdent("system")
-  4:19  Colon
-  4:21  UpperIdent("System")
-  4:27  RightParen
-  4:29  Arrow
-  4:32  UpperIdent("Unit")
-  4:37  LeftBrace
-  4:38  Newline { blank_line_after: false }
+  1:14  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
   5:3   Let
-  5:7   LowerIdent("console")
-  5:15  Equals
-  5:17  LowerIdent("system")
-  5:23  Dot
-  5:24  LowerIdent("console")
-  5:31  LeftParen
-  5:32  RightParen
-  5:33  Newline { blank_line_after: false }
+  5:7   LowerIdent("small")
+  5:13  Equals
+  5:15  LowerIdent("circle")
+  5:21  ColonColon
+  5:23  LowerIdent("new")
+  5:26  LeftParen
+  5:27  Float("1.0")
+  5:30  RightParen
+  5:31  Newline { blank_line_after: false }
   6:3   Let
-  6:7   LowerIdent("small")
-  6:13  Equals
-  6:15  LowerIdent("circle")
-  6:21  ColonColon
-  6:23  LowerIdent("new")
-  6:26  LeftParen
-  6:27  Float("1.0")
-  6:30  RightParen
-  6:31  Newline { blank_line_after: false }
-  7:3   Let
-  7:7   LowerIdent("big")
-  7:11  Equals
-  7:13  LowerIdent("small")
-  7:18  Dot
-  7:19  LowerIdent("scale")
-  7:24  LeftParen
-  7:25  Float("3.0")
-  7:28  RightParen
-  7:29  Newline { blank_line_after: false }
+  6:7   LowerIdent("big")
+  6:11  Equals
+  6:13  LowerIdent("small")
+  6:18  Dot
+  6:19  LowerIdent("scale")
+  6:24  LeftParen
+  6:25  Float("3.0")
+  6:28  RightParen
+  6:29  Newline { blank_line_after: false }
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  LowerIdent("small")
+  7:22  Dot
+  7:23  LowerIdent("describe")
+  7:31  LeftParen
+  7:32  RightParen
+  7:33  RightParen
+  7:34  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
-  8:17  LowerIdent("small")
-  8:22  Dot
-  8:23  LowerIdent("describe")
-  8:31  LeftParen
-  8:32  RightParen
-  8:33  RightParen
-  8:34  Newline { blank_line_after: false }
+  8:17  LowerIdent("big")
+  8:20  Dot
+  8:21  LowerIdent("describe")
+  8:29  LeftParen
+  8:30  RightParen
+  8:31  RightParen
+  8:32  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
-  9:17  LowerIdent("big")
-  9:20  Dot
-  9:21  LowerIdent("describe")
-  9:29  LeftParen
-  9:30  RightParen
-  9:31  RightParen
-  9:32  Newline { blank_line_after: false }
- 10:3   LowerIdent("console")
- 10:10  Dot
- 10:11  LowerIdent("print")
- 10:16  LeftParen
- 10:17  StringStart
- 10:18  StringText("big area: ")
- 10:28  InterpolationStart
- 10:29  LowerIdent("big")
- 10:32  Dot
- 10:33  LowerIdent("area")
- 10:37  LeftParen
- 10:38  RightParen
- 10:39  Dot
- 10:40  LowerIdent("round")
- 10:45  LeftParen
- 10:46  RightParen
- 10:47  Dot
- 10:48  LowerIdent("toString")
- 10:56  LeftParen
- 10:57  RightParen
- 10:58  InterpolationEnd
- 10:59  StringEnd
- 10:60  RightParen
- 10:61  Newline { blank_line_after: false }
- 11:3   Let
- 11:7   LowerIdent("areas")
- 11:13  Equals
- 11:15  LeftBracket
- 11:16  LowerIdent("small")
- 11:21  Comma
- 11:23  LowerIdent("big")
- 11:26  RightBracket
- 11:27  Dot
- 11:28  LowerIdent("map")
- 11:31  LeftParen
- 11:32  LowerIdent("circle")
- 11:38  ColonColon
- 11:40  LowerIdent("area")
- 11:44  RightParen
- 11:45  Newline { blank_line_after: false }
- 12:3   LowerIdent("console")
- 12:10  Dot
- 12:11  LowerIdent("print")
- 12:16  LeftParen
- 12:17  StringStart
- 12:18  StringText("areas: ")
- 12:25  InterpolationStart
- 12:26  LowerIdent("areas")
- 12:31  Dot
- 12:32  LowerIdent("map")
- 12:35  LeftParen
- 12:36  LowerIdent("float")
- 12:41  ColonColon
- 12:43  LowerIdent("toString")
- 12:51  RightParen
- 12:52  Dot
- 12:53  LowerIdent("join")
- 12:57  LeftParen
- 12:58  StringStart
- 12:59  StringText(", ")
- 12:61  StringEnd
- 12:62  RightParen
- 12:63  InterpolationEnd
- 12:64  StringEnd
- 12:65  RightParen
- 12:66  Newline { blank_line_after: false }
- 13:1   RightBrace
- 13:2   Newline { blank_line_after: false }
- 14:1   Eof
+  9:17  StringStart
+  9:18  StringText("big area: ")
+  9:28  InterpolationStart
+  9:29  LowerIdent("big")
+  9:32  Dot
+  9:33  LowerIdent("area")
+  9:37  LeftParen
+  9:38  RightParen
+  9:39  Dot
+  9:40  LowerIdent("round")
+  9:45  LeftParen
+  9:46  RightParen
+  9:47  Dot
+  9:48  LowerIdent("toString")
+  9:56  LeftParen
+  9:57  RightParen
+  9:58  InterpolationEnd
+  9:59  StringEnd
+  9:60  RightParen
+  9:61  Newline { blank_line_after: false }
+ 10:3   Let
+ 10:7   LowerIdent("areas")
+ 10:13  Equals
+ 10:15  LeftBracket
+ 10:16  LowerIdent("small")
+ 10:21  Comma
+ 10:23  LowerIdent("big")
+ 10:26  RightBracket
+ 10:27  Dot
+ 10:28  LowerIdent("map")
+ 10:31  LeftParen
+ 10:32  LowerIdent("circle")
+ 10:38  ColonColon
+ 10:40  LowerIdent("area")
+ 10:44  RightParen
+ 10:45  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("areas: ")
+ 11:25  InterpolationStart
+ 11:26  LowerIdent("areas")
+ 11:31  Dot
+ 11:32  LowerIdent("map")
+ 11:35  LeftParen
+ 11:36  LowerIdent("float")
+ 11:41  ColonColon
+ 11:43  LowerIdent("toString")
+ 11:51  RightParen
+ 11:52  Dot
+ 11:53  LowerIdent("join")
+ 11:57  LeftParen
+ 11:58  StringStart
+ 11:59  StringText(", ")
+ 11:61  StringEnd
+ 11:62  RightParen
+ 11:63  InterpolationEnd
+ 11:64  StringEnd
+ 11:65  RightParen
+ 11:66  Newline { blank_line_after: false }
+ 12:1   RightBrace
+ 12:2   Newline { blank_line_after: false }
+ 13:1   Eof

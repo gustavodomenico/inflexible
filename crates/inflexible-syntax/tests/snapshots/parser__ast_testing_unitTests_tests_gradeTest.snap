@@ -3,56 +3,55 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: testing/unitTests/tests/gradeTest.ifx
 ---
 import grade @1:1-1:13
-import test @2:1-2:12
-pub fn ninetyIsAnA() -> Result(Unit, String) @4:1-6:2
-  block @4:46-6:2
-    call @5:3-5:42
-      name test::equal @5:3-5:14
-      call @5:15-5:32
-        name grade::letter @5:15-5:28
-        int 90 @5:29-5:31
-      constructor Ok @5:34-5:41
-        string @5:37-5:40
+pub fn ninetyIsAnA() -> Result(Unit, String) @3:1-5:2
+  block @3:46-5:2
+    call @4:3-4:42
+      name test::equal @4:3-4:14
+      call @4:15-4:32
+        name grade::letter @4:15-4:28
+        int 90 @4:29-4:31
+      constructor Ok @4:34-4:41
+        string @4:37-4:40
           text "A"
-pub fn boundariesBetweenLetters() -> Result(Unit, String) @8:1-12:2
-  block @8:59-12:2
-    let b @9:3-9:29
+pub fn boundariesBetweenLetters() -> Result(Unit, String) @7:1-11:2
+  block @7:59-11:2
+    let b @8:3-8:29
+      try ? @8:11-8:29
+        call @8:11-8:28
+          name grade::letter @8:11-8:24
+          int 70 @8:25-8:27
+    let c @9:3-9:29
       try ? @9:11-9:29
         call @9:11-9:28
           name grade::letter @9:11-9:24
-          int 70 @9:25-9:27
-    let c @10:3-10:29
-      try ? @10:11-10:29
-        call @10:11-10:28
-          name grade::letter @10:11-10:24
-          int 69 @10:25-10:27
-    call @11:3-11:34
-      name test::equal @11:3-11:14
-      list @11:15-11:21
-        name b @11:16-11:17
-        name c @11:19-11:20
-      list @11:23-11:33
-        string @11:24-11:27
+          int 69 @9:25-9:27
+    call @10:3-10:34
+      name test::equal @10:3-10:14
+      list @10:15-10:21
+        name b @10:16-10:17
+        name c @10:19-10:20
+      list @10:23-10:33
+        string @10:24-10:27
           text "B"
-        string @11:29-11:32
+        string @10:29-10:32
           text "C"
-pub fn belowFiftyFails() -> Result(Unit, String) @14:1-16:2
-  block @14:50-16:2
-    call @15:3-15:42
-      name test::equal @15:3-15:14
-      call @15:15-15:32
-        name grade::letter @15:15-15:28
-        int 49 @15:29-15:31
-      constructor Ok @15:34-15:41
-        string @15:37-15:40
+pub fn belowFiftyFails() -> Result(Unit, String) @13:1-15:2
+  block @13:50-15:2
+    call @14:3-14:42
+      name test::equal @14:3-14:14
+      call @14:15-14:32
+        name grade::letter @14:15-14:28
+        int 49 @14:29-14:31
+      constructor Ok @14:34-14:41
+        string @14:37-14:40
           text "F"
-pub fn rejectsScoresAboveOneHundred() -> Result(Unit, String) @18:1-20:2
-  block @18:63-20:2
-    call @19:3-19:66
-      name test::equal @19:3-19:14
-      call @19:15-19:33
-        name grade::letter @19:15-19:28
-        int 101 @19:29-19:32
-      constructor Err @19:35-19:65
-        string @19:39-19:64
+pub fn rejectsScoresAboveOneHundred() -> Result(Unit, String) @17:1-19:2
+  block @17:63-19:2
+    call @18:3-18:66
+      name test::equal @18:3-18:14
+      call @18:15-18:33
+        name grade::letter @18:15-18:28
+        int 101 @18:29-18:32
+      constructor Err @18:35-18:65
+        string @18:39-18:64
           text "score out of range: 101"

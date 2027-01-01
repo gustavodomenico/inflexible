@@ -1,6 +1,8 @@
 # 0007. Modules are files, one type per module, mandatory imports and prefixes
 
-- Status: accepted; replaced in part by [0015](0015-method-calls.md) (method calls)
+- Status: accepted; replaced in part by [0015](0015-method-calls.md) (method calls) and
+  [0028](0028-stdlib-without-imports.md) (stdlib modules need no import; constructors in
+  patterns take no prefix)
 - Date: 2026-12-30
 
 ## Context

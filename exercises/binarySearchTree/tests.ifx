@@ -1,5 +1,3 @@
-import list
-import test
 import tree
 
 // inOrder(empty())

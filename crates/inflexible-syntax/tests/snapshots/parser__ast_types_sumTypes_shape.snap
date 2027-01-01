@@ -2,33 +2,32 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: types/sumTypes/shape.ifx
 ---
-import float @1:1-1:13
-pub type Shape @3:1-6:2
-  constructor Circle(radius: Float) @4:3-4:24
-  constructor Rect(width: Float, height: Float) @5:3-5:36
-pub fn circle(radius: Float) -> Shape @8:1-10:2
-  block @8:39-10:2
-    constructor Circle @9:3-9:25
-      field radius @9:10-9:24
-        name radius @9:18-9:24
-pub fn rect(width: Float, height: Float) -> Shape @12:1-14:2
-  block @12:51-14:2
-    constructor Rect @13:3-13:37
-      field width @13:8-13:20
-        name width @13:15-13:20
-      field height @13:22-13:36
-        name height @13:30-13:36
-pub fn area(s: Shape) -> Float @16:1-21:2
-  block @16:32-21:2
-    match @17:3-20:4
-      name s @17:9-17:10
-      arm Circle(radius: r) -> @18:5-18:43
-        binary * @18:26-18:43
-          binary * @18:26-18:39
-            name float::pi @18:26-18:35
-            name r @18:38-18:39
-          name r @18:42-18:43
-      arm Rect(width: w, height: h) -> @19:5-19:39
-        binary * @19:34-19:39
-          name w @19:34-19:35
-          name h @19:38-19:39
+pub type Shape @1:1-4:2
+  constructor Circle(radius: Float) @2:3-2:24
+  constructor Rect(width: Float, height: Float) @3:3-3:36
+pub fn circle(radius: Float) -> Shape @6:1-8:2
+  block @6:39-8:2
+    constructor Circle @7:3-7:25
+      field radius @7:10-7:24
+        name radius @7:18-7:24
+pub fn rect(width: Float, height: Float) -> Shape @10:1-12:2
+  block @10:51-12:2
+    constructor Rect @11:3-11:37
+      field width @11:8-11:20
+        name width @11:15-11:20
+      field height @11:22-11:36
+        name height @11:30-11:36
+pub fn area(s: Shape) -> Float @14:1-19:2
+  block @14:32-19:2
+    match @15:3-18:4
+      name s @15:9-15:10
+      arm Circle(radius: r) -> @16:5-16:43
+        binary * @16:26-16:43
+          binary * @16:26-16:39
+            name float::pi @16:26-16:35
+            name r @16:38-16:39
+          name r @16:42-16:43
+      arm Rect(width: w, height: h) -> @17:5-17:39
+        binary * @17:34-17:39
+          name w @17:34-17:35
+          name h @17:38-17:39

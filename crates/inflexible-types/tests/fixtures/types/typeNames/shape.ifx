@@ -1,0 +1,3 @@
+pub type Shape {
+  Shape(side: Int)
+}

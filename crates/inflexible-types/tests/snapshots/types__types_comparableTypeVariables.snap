@@ -2,15 +2,15 @@
 source: crates/inflexible-types/tests/types.rs
 description: comparableTypeVariables
 ---
-main.ifx:20:3: `appears` compares its `T` values, but here `T` is `fn(Int) -> Int`
+main.ifx:17:3: `appears` compares its `T` values, but here `T` is `fn(Int) -> Int`
    |   appears([double], double)
    |   ^^^^^^^ functions cannot be compared
    = help: `appears` uses `==` on values of type `T` (directly or through the functions it calls), so `T` cannot be a type that holds functions (SPEC 3.5)
-main.ifx:24:12: `list::has` compares its `T` values, but here `T` is `fn(Int) -> Int`
+main.ifx:21:12: `list::has` compares its `T` values, but here `T` is `fn(Int) -> Int`
    |   [double].has(double)
    |            ^^^ functions cannot be compared
    = help: `list::has` uses `==` on values of type `T` (directly or through the functions it calls), so `T` cannot be a type that holds functions (SPEC 3.5)
-main.ifx:28:11: `dict::fromList` compares its `K` values, but here `K` is `fn(Int) -> Int`
+main.ifx:25:11: `dict::fromList` compares its `K` values, but here `K` is `fn(Int) -> Int`
    |   let d = dict::fromList([entry::new(double, 1)])
    |           ^^^^^^^^^^^^^^ functions cannot be compared
    = help: `dict::fromList` uses `==` on values of type `K` (directly or through the functions it calls), so `K` cannot be a type that holds functions (SPEC 3.5)

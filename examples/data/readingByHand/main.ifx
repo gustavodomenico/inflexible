@@ -1,5 +1,3 @@
-import json
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let documents = [

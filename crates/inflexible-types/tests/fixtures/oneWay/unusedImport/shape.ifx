@@ -1,7 +1,9 @@
+import color
+
 pub type Shape {
-  Shape(side: Int)
+  Shape(side: Int, color: Color)
 }
 
 pub fn square(side: Int) -> Shape {
-  Shape(side: side)
+  Shape(side: side, color: color::red())
 }

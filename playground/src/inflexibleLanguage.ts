@@ -5,10 +5,11 @@ export const THEME_ID = "inflexible-dark";
 
 const KEYWORDS = ["fn", "pub", "type", "let", "match", "import", "and", "or", "not"];
 
-// Standard library v1 (docs/SPEC.md, section 13). Used for completion only. `functions` take no
-// receiver and are called with the prefix (`list::range(1, 4)`); `methods` take the module's
-// type first and are called on a value (`xs.map(f)`, decision 0015). Both can be passed as
-// values with the prefix (`int::toString`).
+// Standard library v1 (docs/SPEC.md, section 13). Used for completion only. Every stdlib module
+// is always available, with no `import` (decision 0028). `functions` take no receiver and are
+// called with the prefix (`list::range(1, 4)`); `methods` take the module's type first and are
+// called on a value (`xs.map(f)`, decision 0015). Both can be passed as values with the prefix
+// (`int::toString`).
 interface StdlibModule {
   readonly functions: readonly string[];
   readonly methods: readonly string[];
@@ -335,7 +336,7 @@ function completionItems(
       label,
       kind: Kind.Module,
       insertText: label,
-      detail: "stdlib module",
+      detail: "stdlib module (no import needed)",
       range,
     })),
     ...PRELUDE.map((label) => ({ label, kind: Kind.Class, insertText: label, range })),

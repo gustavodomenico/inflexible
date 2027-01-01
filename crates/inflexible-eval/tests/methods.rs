@@ -148,9 +148,6 @@ pub fn parsed() -> Result(Int, String) {
 #[test]
 fn stdlib_values_have_methods() {
     let main = "\
-import int
-import set
-
 pub fn texts() -> List(String) {
   [
     5.toString(),
@@ -216,7 +213,6 @@ pub fn next() -> Int {
 fn methods_cannot_be_called_as_functions() {
     let main = "\
 import circle
-import list
 
 pub fn main(system: System) -> Unit {
   let a = list::length([1, 2])
@@ -262,8 +258,6 @@ fn grow(c: Circle, factor: Int) -> Circle {
 #[test]
 fn methods_can_be_passed_as_values_with_the_prefix() {
     let main = "\
-import int
-
 pub fn texts() -> List(String) {
   [1, 2].map(int::toString)
 }

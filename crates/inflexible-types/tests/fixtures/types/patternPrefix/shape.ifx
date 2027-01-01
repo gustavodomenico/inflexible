@@ -1,0 +1,15 @@
+pub type Shape {
+  Circle(radius: Int)
+  Rect(width: Int, height: Int)
+}
+
+pub fn circle(radius: Int) -> Shape {
+  Circle(radius: radius)
+}
+
+pub fn isRound(s: Shape) -> Bool {
+  match s {
+    shape::Circle(radius: _) -> True
+    Rect(width: _, height: _) -> False
+  }
+}

@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: missingImportedConstructor
 ---
-main.ifx:4:3: this `match` does not cover `shape::Rect(width: _, height: _)`
+main.ifx:4:3: this `match` does not cover `Rect(width: _, height: _)`
    |   match s {
-   |   ^^^^^^^ no arm matches `shape::Rect(width: _, height: _)`
-   = help: add an arm `shape::Rect(width: _, height: _) -> ...`
+   |   ^^^^^^^ no arm matches `Rect(width: _, height: _)`
+   = help: add an arm `Rect(width: _, height: _) -> ...`

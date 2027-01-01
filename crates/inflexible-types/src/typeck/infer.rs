@@ -1,6 +1,6 @@
 //! Checking function bodies: inference by unification inside one top-level function at a time.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use inflexible_syntax::ast::{
     self, ArmBody, BinaryOp, ConstructorArgs, Expr, ExprKind, FnDecl, Ident, LambdaParam,
@@ -15,7 +15,7 @@ use super::data::{self, Problem, Source};
 use super::exhaustive::{self, Pat, Printer};
 use super::ty::{FieldInfo, Methods, Type, TypeInfo, builtin};
 use super::{Comparable, Env, MethodTarget, holds_function, show_type};
-use crate::ir::{ConstId, Decoder, FunctionId, NativeId};
+use crate::ir::{ConstId, CtorId, Decoder, FunctionId, NativeId};
 use crate::resolve::{NameRef, Names};
 use crate::stdlib::{self, MODULES};
 
@@ -104,6 +104,17 @@ enum Deferred<'a> {
         result: Type,
         returns: Vec<ReturnCtx>,
     },
+    /// A constructor pattern matching a value whose type is not known yet: its constructor is
+    /// found from that type (decision 0028). Its sub-patterns were checked against `args`, one
+    /// fresh type per sub-pattern as written.
+    Pattern {
+        subject: Type,
+        pattern: &'a ast::Pattern,
+        subject_span: Option<Span>,
+        args: Vec<Type>,
+        /// The span of the `match` the pattern belongs to.
+        site: Option<Span>,
+    },
 }
 
 impl Deferred<'_> {
@@ -111,14 +122,7 @@ impl Deferred<'_> {
         match self {
             Deferred::Field { receiver, .. } | Deferred::Method { receiver, .. } => receiver,
             Deferred::Try { operand, .. } => operand,
-        }
-    }
-
-    fn target(&self) -> &Expr {
-        match self {
-            Deferred::Field { target, .. }
-            | Deferred::Method { target, .. }
-            | Deferred::Try { target, .. } => target,
+            Deferred::Pattern { subject, .. } => subject,
         }
     }
 }
@@ -142,11 +146,12 @@ struct Instance {
 /// A `match` without errors in its subjects and patterns, checked for exhaustiveness and
 /// reachability at the end of the top-level function, when the subjects' types are known.
 struct MatchSite<'a> {
+    /// The whole `match`.
+    span: Span,
     /// From `match` to the last subject.
     head: Span,
     subjects: Vec<Type>,
     arms: &'a [ast::Arm],
-    rows: Vec<Vec<Pat>>,
 }
 
 struct Var {
@@ -165,6 +170,9 @@ pub(super) struct Checker<'e, 'a> {
     pub method_targets: HashMap<Span, MethodTarget>,
     /// How each `decode` call of the module reads its type, by the span of the call.
     pub decodes: HashMap<Span, Decoder>,
+    /// The constructor of each pattern found from the type it matches, by the span of the
+    /// constructor's name (decision 0028).
+    pub pattern_ctors: HashMap<Span, CtorId>,
     comparable: &'e mut Comparable,
 
     // State of the top-level declaration being checked.
@@ -183,6 +191,11 @@ pub(super) struct Checker<'e, 'a> {
     maps: Vec<(Type, Span, &'static str)>,
     instances: Vec<Instance>,
     matches: Vec<MatchSite<'a>>,
+    /// The `match` whose patterns are being checked.
+    current_match: Option<Span>,
+    /// The `match`es with an error in a pattern checked late (deferred): not checked for
+    /// missing cases.
+    dirty_matches: HashSet<Span>,
     /// Set when unification fails because a type would contain itself.
     infinite: bool,
 }
@@ -198,6 +211,7 @@ impl<'e, 'a> Checker<'e, 'a> {
             diagnostics: Vec::new(),
             method_targets: HashMap::new(),
             decodes: HashMap::new(),
+            pattern_ctors: HashMap::new(),
             comparable,
             current: None,
             rigid: Vec::new(),
@@ -210,6 +224,8 @@ impl<'e, 'a> Checker<'e, 'a> {
             maps: Vec::new(),
             instances: Vec::new(),
             matches: Vec::new(),
+            current_match: None,
+            dirty_matches: HashSet::new(),
             infinite: false,
         }
     }
@@ -842,8 +858,29 @@ impl<'e, 'a> Checker<'e, 'a> {
         }
         while !self.deferred.is_empty() {
             for item in std::mem::take(&mut self.deferred) {
+                if let Deferred::Pattern {
+                    subject,
+                    pattern,
+                    args,
+                    site,
+                    ..
+                } = &item
+                    && matches!(self.resolve(subject), Type::Var(_))
+                {
+                    self.unknown_pattern_type(pattern, *site);
+                    self.poison(subject);
+                    for arg in args {
+                        self.poison(arg);
+                    }
+                    continue;
+                }
                 if matches!(self.resolve(item.receiver()), Type::Var(_)) {
-                    let target = item.target();
+                    let target = match &item {
+                        Deferred::Field { target, .. }
+                        | Deferred::Method { target, .. }
+                        | Deferred::Try { target, .. } => *target,
+                        Deferred::Pattern { .. } => unreachable!("handled above"),
+                    };
                     let what = match self.quote(target) {
                         Some(text) => format!("`{text}`"),
                         None => "this value".to_string(),
@@ -852,6 +889,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                         Deferred::Field { field, .. } => format!("reading `.{}`", field.name),
                         Deferred::Method { name, .. } => format!("calling `.{}(...)`", name.name),
                         Deferred::Try { .. } => "using `?`".to_string(),
+                        Deferred::Pattern { .. } => unreachable!("handled above"),
                     };
                     let diagnostic = Diagnostic::new(
                         format!("cannot infer the type of {what}"),
@@ -869,7 +907,46 @@ impl<'e, 'a> Checker<'e, 'a> {
         }
     }
 
+    /// A constructor pattern whose matched type is still unknown at the end of the function.
+    fn unknown_pattern_type(&mut self, pattern: &ast::Pattern, site: Option<Span>) {
+        let name = match &pattern.kind {
+            PatternKind::Constructor { name, .. } => name.name.as_str(),
+            _ => "",
+        };
+        self.error(
+            Diagnostic::new(
+                format!("cannot infer the type of the value matched by `{name}`"),
+                pattern.span,
+            )
+            .with_label("type not known when matching this pattern")
+            .with_help(
+                "a constructor in a pattern is found from the type of the value it matches (SPEC 5.4), so that type must be known: a lambda gets the types of its parameters from the call it is passed to, so pass it directly to that call",
+            ),
+        );
+        if let Some(site) = site {
+            self.dirty_matches.insert(site);
+        }
+    }
+
     fn run_deferred(&mut self, item: Deferred<'a>) {
+        if let Deferred::Pattern {
+            subject,
+            pattern,
+            subject_span,
+            args,
+            site,
+        } = item
+        {
+            let before = self.diagnostics.len();
+            let resolved = self.resolve(&subject);
+            self.pattern_from_type(&resolved, pattern, &subject, subject_span, Some(&args));
+            if self.diagnostics.len() != before
+                && let Some(site) = site
+            {
+                self.dirty_matches.insert(site);
+            }
+            return;
+        }
         let (ty, result, span) = match item {
             Deferred::Field {
                 receiver,
@@ -907,6 +984,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                 self.returns = saved;
                 (ty, result, span)
             }
+            Deferred::Pattern { .. } => unreachable!("handled above"),
         };
         if !self.unify(&result, &ty) {
             let expected = self.show(&result);
@@ -1071,7 +1149,7 @@ impl<'e, 'a> Checker<'e, 'a> {
             Some(&NameRef::NativeConstant(id)) => {
                 env.natives.constants[id.module as usize][id.index as usize].clone()
             }
-            Some(NameRef::Constructor(_)) | None => Type::Error,
+            Some(NameRef::Constructor(_) | NameRef::PatternConstructor) | None => Type::Error,
         }
     }
 
@@ -1314,7 +1392,7 @@ impl<'e, 'a> Checker<'e, 'a> {
         subjects: &'a [Expr],
         arms: &'a [ast::Arm],
         expected: Option<&Expected>,
-        span: Span,
+        match_span: Span,
     ) -> Type {
         let before = self.diagnostics.len();
         let subject_types: Vec<Type> = subjects.iter().map(|s| self.expr(s, None)).collect();
@@ -1330,7 +1408,9 @@ impl<'e, 'a> Checker<'e, 'a> {
                     None => (Type::Error, None),
                 };
                 let before = self.diagnostics.len();
+                let saved = self.current_match.replace(match_span);
                 self.pattern(pattern, &ty, span);
+                self.current_match = saved;
                 clean &= self.diagnostics.len() == before;
             }
             let result_span = match &arm.body {
@@ -1352,21 +1432,15 @@ impl<'e, 'a> Checker<'e, 'a> {
             }
         }
         if clean && let Some(last) = subjects.last() {
-            let rows: Option<Vec<Vec<Pat>>> = arms
-                .iter()
-                .map(|arm| arm.patterns.iter().map(|p| self.pat(p)).collect())
-                .collect();
-            if let Some(rows) = rows {
-                self.matches.push(MatchSite {
-                    head: Span {
-                        start: span.start,
-                        end: last.span.end,
-                    },
-                    subjects: subject_types,
-                    arms,
-                    rows,
-                });
-            }
+            self.matches.push(MatchSite {
+                span: match_span,
+                head: Span {
+                    start: match_span.start,
+                    end: last.span.end,
+                },
+                subjects: subject_types,
+                arms,
+            });
         }
         match (expected, first) {
             (Some(expected), _) => expected.ty.clone(),
@@ -1411,39 +1485,230 @@ impl<'e, 'a> Checker<'e, 'a> {
             }
             PatternKind::Constructor { name, args, .. } => {
                 let env = self.env;
-                let resolved = match self.names.get(&name.span) {
-                    Some(NameRef::Constructor(id)) => env.ctors.get(id).copied(),
-                    _ => None,
-                };
-                let Some((type_id, index)) = resolved else {
-                    self.pattern_args(args, |_| Type::Error);
-                    return;
-                };
-                let info = &env.types[type_id as usize];
-                let fresh: Vec<Type> = info.params.iter().map(|p| self.fresh(Some(p))).collect();
-                let ty = Type::Con(type_id, fresh.clone());
-                self.pattern_type(&ty, subject, pattern.span, subject_span);
-                let ctor = &info.constructors[index];
-                match args {
-                    PatternArgs::None => {}
-                    PatternArgs::Positional(inner) => {
-                        let field = ctor
-                            .fields
-                            .first()
-                            .map_or(Type::Error, |f| f.ty.instantiate(&fresh));
-                        self.pattern(inner, &field, None);
-                    }
-                    PatternArgs::Fields(fields) => {
-                        for field in fields {
-                            let ty = ctor
-                                .fields
-                                .iter()
-                                .find(|f| f.name == field.name.name)
-                                .map_or(Type::Error, |f| f.ty.instantiate(&fresh));
-                            self.pattern(&field.pattern, &ty, None);
+                match self.names.get(&name.span) {
+                    // A prelude constructor, resolved by its name.
+                    Some(NameRef::Constructor(id)) => match env.ctors.get(id) {
+                        Some(&(type_id, index)) => {
+                            self.constructor_pattern(
+                                type_id,
+                                index,
+                                pattern,
+                                subject,
+                                subject_span,
+                                None,
+                            );
                         }
-                    }
+                        None => self.pattern_args(args, |_| Type::Error),
+                    },
+                    // Any other constructor, found from the type of the value matched.
+                    Some(NameRef::PatternConstructor) => match self.resolve(subject) {
+                        Type::Var(_) => {
+                            let written = sub_patterns(args);
+                            let types: Vec<Type> =
+                                written.iter().map(|_| self.fresh(None)).collect();
+                            for (inner, ty) in written.iter().zip(&types) {
+                                self.pattern(inner, ty, None);
+                            }
+                            self.deferred.push(Deferred::Pattern {
+                                subject: subject.clone(),
+                                pattern,
+                                subject_span,
+                                args: types,
+                                site: self.current_match,
+                            });
+                        }
+                        resolved => {
+                            self.pattern_from_type(&resolved, pattern, subject, subject_span, None);
+                        }
+                    },
+                    _ => self.pattern_args(args, |_| Type::Error),
                 }
+            }
+        }
+    }
+
+    /// A constructor pattern whose constructor is found from `resolved`, the type of the value
+    /// it matches (decision 0028). `args`, when the pattern was deferred, are the types its
+    /// sub-patterns were already checked against.
+    fn pattern_from_type(
+        &mut self,
+        resolved: &Type,
+        pattern: &'a ast::Pattern,
+        subject: &Type,
+        subject_span: Option<Span>,
+        args: Option<&[Type]>,
+    ) {
+        let PatternKind::Constructor {
+            name,
+            args: written,
+            ..
+        } = &pattern.kind
+        else {
+            return;
+        };
+        let env = self.env;
+        let found = match resolved {
+            Type::Con(id, _) => env.types[*id as usize]
+                .constructors
+                .iter()
+                .position(|c| c.name == name.name)
+                .map(|index| (*id, index)),
+            _ => None,
+        };
+        let problem = match found {
+            Some((type_id, index)) => {
+                let private = self.private_type(type_id, name.span);
+                if !private && let Some(&ctor) = env.ctor_ids.get(&(type_id, index)) {
+                    self.pattern_ctors.insert(name.span, ctor);
+                    self.constructor_pattern(type_id, index, pattern, subject, subject_span, args);
+                    return;
+                }
+                private
+            }
+            None => false,
+        };
+        if !problem && *resolved != Type::Error {
+            let diagnostic = self.not_a_constructor_of(resolved, name, subject_span);
+            self.error(diagnostic);
+        }
+        match args {
+            None => self.pattern_args(written, |_| Type::Error),
+            Some(types) => {
+                for ty in types {
+                    self.poison(ty);
+                }
+            }
+        }
+    }
+
+    /// Reports a pattern on a type that is private to another module; returns whether it is.
+    fn private_type(&mut self, type_id: super::ty::TypeId, at: Span) -> bool {
+        let env = self.env;
+        let info = &env.types[type_id as usize];
+        let Some(owner) = info.module else {
+            return false;
+        };
+        let module = &env.input.modules[owner];
+        if owner == self.module || module.ast.type_decl.as_ref().is_none_or(|d| d.public) {
+            return false;
+        }
+        self.error(
+            Diagnostic::new(
+                format!(
+                    "type `{}` is private to module `{}`",
+                    info.name, module.path
+                ),
+                at,
+            )
+            .with_label("not `pub`")
+            .with_help(format!(
+                "mark the type `pub` in `{}` to use it here",
+                module.source.name()
+            )),
+        );
+        true
+    }
+
+    /// `name` in a pattern is not a constructor of `ty`, the type of the value matched.
+    fn not_a_constructor_of(
+        &self,
+        ty: &Type,
+        name: &Ident,
+        subject_span: Option<Span>,
+    ) -> Diagnostic {
+        let (shown, constructors) = match ty {
+            Type::Con(id, _) => {
+                let info = &self.env.types[*id as usize];
+                let names: Vec<String> = info
+                    .constructors
+                    .iter()
+                    .map(|c| format!("`{}`", c.name))
+                    .collect();
+                (info.name.clone(), names)
+            }
+            other => (self.show(other), Vec::new()),
+        };
+        let help = if !constructors.is_empty() {
+            format!(
+                "the {} of `{shown}` {} {}",
+                if constructors.len() == 1 {
+                    "constructor"
+                } else {
+                    "constructors"
+                },
+                if constructors.len() == 1 { "is" } else { "are" },
+                join_words(&constructors)
+            )
+        } else if ty.is_con(builtin::INT) || ty.is_con(builtin::STRING) {
+            format!("`{shown}` has no constructors: match it with a literal, a name or `_`")
+        } else if ty.is_con(builtin::LIST) {
+            "a list has no constructors: match it with `[]`, `[x, ..rest]`, a name or `_`"
+                .to_string()
+        } else if ty.is_con(builtin::FLOAT) {
+            "floats are not patterns: compare with `<`, `>` or `.compare(...)` and match the result"
+                .to_string()
+        } else {
+            format!("`{shown}` has no constructors: match it with a name or `_`")
+        };
+        let mut diagnostic = Diagnostic::new(
+            format!("`{shown}` has no constructor `{}`", name.name),
+            name.span,
+        )
+        .with_label(format!("not a constructor of `{shown}`"))
+        .with_help(help);
+        if let Some(subject_span) = subject_span {
+            diagnostic =
+                diagnostic.with_secondary(subject_span, format!("this is `{}`", self.show(ty)));
+        }
+        diagnostic
+    }
+
+    /// Checks a constructor pattern of a known constructor against the value it matches, and
+    /// its sub-patterns against the constructor's fields. `args`, when the pattern was
+    /// deferred, are the types its sub-patterns were already checked against.
+    fn constructor_pattern(
+        &mut self,
+        type_id: super::ty::TypeId,
+        index: usize,
+        pattern: &'a ast::Pattern,
+        subject: &Type,
+        subject_span: Option<Span>,
+        args: Option<&[Type]>,
+    ) {
+        let PatternKind::Constructor { args: written, .. } = &pattern.kind else {
+            return;
+        };
+        let env = self.env;
+        let info = &env.types[type_id as usize];
+        let fresh: Vec<Type> = info.params.iter().map(|p| self.fresh(Some(p))).collect();
+        let ty = Type::Con(type_id, fresh.clone());
+        self.pattern_type(&ty, subject, pattern.span, subject_span);
+        let ctor = &info.constructors[index];
+        let fields: Vec<(&'a ast::Pattern, Type)> = match written {
+            PatternArgs::None => Vec::new(),
+            PatternArgs::Positional(inner) => {
+                let field = ctor
+                    .fields
+                    .first()
+                    .map_or(Type::Error, |f| f.ty.instantiate(&fresh));
+                vec![(&**inner, field)]
+            }
+            PatternArgs::Fields(fields) => fields
+                .iter()
+                .map(|field| {
+                    let ty = ctor
+                        .fields
+                        .iter()
+                        .find(|f| f.name == field.name.name)
+                        .map_or(Type::Error, |f| f.ty.instantiate(&fresh));
+                    (&field.pattern, ty)
+                })
+                .collect(),
+        };
+        for (position, (inner, field)) in fields.into_iter().enumerate() {
+            match args.and_then(|types| types.get(position)) {
+                None => self.pattern(inner, &field, None),
+                Some(checked) => self.pattern_type(checked, &field, inner.span, None),
             }
         }
     }
@@ -1506,8 +1771,10 @@ impl<'e, 'a> Checker<'e, 'a> {
                 }
             }
             PatternKind::Constructor { name, args, .. } => {
-                let Some(NameRef::Constructor(id)) = self.names.get(&name.span) else {
-                    return None;
+                let id = match self.names.get(&name.span) {
+                    Some(NameRef::Constructor(id)) => id,
+                    Some(NameRef::PatternConstructor) => self.pattern_ctors.get(&name.span)?,
+                    _ => return None,
                 };
                 let &(type_id, index) = self.env.ctors.get(id)?;
                 let fields = &self.env.types[type_id as usize].constructors[index].fields;
@@ -1538,18 +1805,22 @@ impl<'e, 'a> Checker<'e, 'a> {
         for ty in &site.subjects {
             self.zonk(ty).visit(&mut |t| has_error |= *t == Type::Error);
         }
-        if has_error {
+        if has_error || self.dirty_matches.contains(&site.span) {
             return;
         }
-        let env = self.env;
-        let Some(report) = exhaustive::check(&env.types, &site.rows) else {
+        let rows: Option<Vec<Vec<Pat>>> = site
+            .arms
+            .iter()
+            .map(|arm| arm.patterns.iter().map(|p| self.pat(p)).collect())
+            .collect();
+        let Some(rows) = rows else {
             return;
         };
-        let printer = Printer {
-            types: &env.types,
-            modules: env.input.modules,
-            current: self.module,
+        let env = self.env;
+        let Some(report) = exhaustive::check(&env.types, &rows) else {
+            return;
         };
+        let printer = Printer { types: &env.types };
         let patterns_span = |arm: &ast::Arm| match (arm.patterns.first(), arm.patterns.last()) {
             (Some(first), Some(last)) => first.span.to(last.span),
             _ => arm.span,
@@ -2454,5 +2725,14 @@ fn join_words(words: &[String]) -> String {
         [] => String::new(),
         [one] => one.clone(),
         [init @ .., last] => format!("{} and {last}", init.join(", ")),
+    }
+}
+
+/// The sub-patterns of a constructor pattern, in the order they are written.
+fn sub_patterns(args: &PatternArgs) -> Vec<&ast::Pattern> {
+    match args {
+        PatternArgs::None => Vec::new(),
+        PatternArgs::Positional(inner) => vec![&**inner],
+        PatternArgs::Fields(fields) => fields.iter().map(|f| &f.pattern).collect(),
     }
 }

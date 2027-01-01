@@ -1,5 +1,4 @@
 import brackets
-import test
 
 // isBalanced("([]{})")
 pub fn nested() -> Result(Unit, String) {

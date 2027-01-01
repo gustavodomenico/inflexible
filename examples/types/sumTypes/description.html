@@ -2,7 +2,7 @@
 <h2>What to notice</h2>
 <ul>
   <li>A sum type with two constructors, each with named fields.</li>
-  <li>Inside the module, <code>Circle(radius: r)</code>; outside, <code>shape::Circle(radius: _)</code>.</li>
+  <li>A pattern names the constructor without a prefix, inside the module and outside it: <code>Circle(radius: _)</code>. The type of the value matched says which <code>Circle</code> it is.</li>
   <li>Patterns list every field by name; <code>_</code> ignores one.</li>
   <li><code>fold</code> accumulates with an explicit initial value; <code>s.area()</code> calls the function of <code>shape.ifx</code>.</li>
 </ul>

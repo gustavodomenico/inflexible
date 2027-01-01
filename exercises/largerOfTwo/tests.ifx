@@ -1,5 +1,4 @@
 import bigger
-import test
 
 // larger(3, 9)
 pub fn threeAndNine() -> Result(Unit, String) {

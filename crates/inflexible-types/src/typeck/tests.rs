@@ -130,8 +130,6 @@ pub fn f() -> Int {
 fn generic_functions_are_instantiated_at_each_use() {
     accepts(
         "\
-import string
-
 pub fn identity(x: T) -> T {
   x
 }
@@ -156,14 +154,12 @@ pub fn lengths() -> List(Int) {
 fn methods_are_resolved_from_the_receiver_type() {
     accepts(
         "\
-import order
-
 pub fn f(xs: List(Int), text: String, o: Option(Int)) -> Int {
   let sorted = xs.sort(fn(a, b) { b.compare(a) })
   let parsed = text.trim().toInt().toOption().withDefault(0)
   let first = sorted.at(0).withDefault(o.withDefault(parsed))
   match first.compare(parsed) {
-    order::Less -> first
+    Less -> first
     _ -> parsed
   }
 }
@@ -373,13 +369,27 @@ pub fn b() -> String {
 
 #[test]
 fn types_of_modules_that_are_not_imported_are_not_type_variables() {
-    rejects(
+    let errors = check_files(&[
+        ("shape.ifx", "pub type Shape {\n  Shape(side: Int)\n}\n"),
+        ("main.ifx", "pub fn f(s: Shape) -> Int {\n  s.side\n}\n"),
+    ]);
+    assert_eq!(
+        errors,
+        ["main.ifx:1: type `Shape` belongs to module `shape`, which is not imported"]
+    );
+}
+
+#[test]
+fn stdlib_types_need_no_import() {
+    accepts(
         "\
-pub fn f(d: Date) -> Int {
-  1
+pub fn f(d: Date, j: Json, o: Order) -> String {
+  match o {
+    Less -> d.toString()
+    _ -> json::serialize(j)
+  }
 }
 ",
-        "type `Date` belongs to module `date`, which is not imported",
     );
 }
 
@@ -387,10 +397,6 @@ pub fn f(d: Date) -> Int {
 fn dict_and_set_are_built_in_types() {
     accepts(
         "\
-import dict
-import entry
-import set
-
 pub fn f(d: Dict(String, Int), s: Set(Int)) -> Int {
   let more = d.insert(\"b\", 2)
   let all = dict::fromList([entry::new(\"a\", 1)])
@@ -430,11 +436,6 @@ fn natives_are_checked_against_their_declarations() {
 fn pairs_zip_indexed_and_padding() {
     accepts(
         "\
-import date
-import list
-import pair
-import weekday
-
 pub fn rows(names: List(String), scores: List(Int)) -> List(String) {
   names.zip(scores).map(fn(p) { \"{p.first.padEnd(8, \".\")}{p.second.toString().padStart(4, \" \")}\" })
 }
@@ -449,7 +450,7 @@ pub fn split(xs: List(Int)) -> Pair(List(Int), List(Int)) {
 
 pub fn swap(p: Pair(A, B)) -> Pair(B, A) {
   match p {
-    pair::Pair(first: a, second: b) -> pair::new(b, a)
+    Pair(first: a, second: b) -> pair::new(b, a)
   }
 }
 
@@ -496,8 +497,6 @@ pub fn f(s: String) -> String {
 fn pairs_are_built_only_by_their_module() {
     rejects(
         "\
-import pair
-
 pub fn f() -> Pair(Int, Int) {
   pair::Pair(first: 1, second: 2)
 }
@@ -544,8 +543,6 @@ fn project_rejects(files: &[(&str, &str)], expected: &str) {
 }
 
 const USER_FROM_JSON: &str = "\
-import json
-
 pub type User {
   User(name: String, age: Int)
 }
@@ -561,8 +558,6 @@ fn decode_builds_the_type_of_its_own_module() {
     project_accepts(&[(
         "user.ifx",
         "\
-import json
-
 pub type User {
   User(name: String, age: Int)
 }
@@ -588,8 +583,6 @@ fn decode_needs_a_type_it_can_infer() {
         &[(
             "main.ifx",
             "\
-import json
-
 pub fn main(system: System) -> Unit {
   system.console().print(\"\")
   match json::decode(json::parse(\"1\")?) {
@@ -611,7 +604,6 @@ fn decode_only_builds_the_type_of_its_module() {
             (
                 "main.ifx",
                 "\
-import json
 import user
 
 pub fn load(j: Json) -> Result(User, String) {
@@ -633,7 +625,6 @@ pub type Address {
 ";
     let user = "\
 import address
-import json
 
 pub type User {
   User(name: String, address: Address)
@@ -648,8 +639,6 @@ pub fn fromJson(j: Json) -> Result(User, String) {
         "`Address` is read by `address::fromJson`, but module `address` has no `fromJson`",
     );
     let with_conversion = "\
-import json
-
 pub type Address {
   Address(city: String)
 }
@@ -667,7 +656,6 @@ pub fn fromJson(j: Json) -> Result(Address, String) {
     );
     // And a `Resource` is read by `fromResource`, not by `fromJson`.
     let from_resource = user
-        .replace("import json", "import resource")
         .replace("json::decode", "resource::decode")
         .replace("fromJson(j: Json)", "fromResource(r: Resource)")
         .replace("(j)", "(r)");
@@ -686,8 +674,6 @@ fn types_that_hold_functions_are_not_data() {
         &[(
             "task.ifx",
             "\
-import json
-
 pub type Task {
   Task(name: String, run: fn(Int) -> Int)
 }
@@ -703,8 +689,6 @@ pub fn fromJson(j: Json) -> Result(Task, String) {
         &[(
             "main.ifx",
             "\
-import json
-
 pub fn main(system: System) -> Unit {
   let text = json::serialize(fn(n) { n + 1 })
   main(system)
@@ -717,23 +701,15 @@ pub fn main(system: System) -> Unit {
 
 #[test]
 fn types_without_a_data_form_are_not_data() {
-    for (module, ty, value) in [
-        ("set", "Set(Int)", "set::empty()"),
-        ("duration", "Duration", "duration::seconds(1)"),
-        ("dict", "Dict(Int, Int)", "dict::empty()"),
-        ("option", "Result(Int, String)", "Ok(1)"),
+    for (ty, value) in [
+        ("Set(Int)", "set::empty()"),
+        ("Duration", "duration::seconds(1)"),
+        ("Dict(Int, Int)", "dict::empty()"),
+        ("Result(Int, String)", "Ok(1)"),
     ] {
-        let mut imports = [module, "json"].to_vec();
-        imports.sort_unstable();
-        let imports: String = imports.iter().map(|m| format!("import {m}\n")).collect();
         let source = format!(
-            "{imports}\npub fn show() -> String {{\n  json::serialize(make())\n}}\n\nfn make() -> {ty} {{\n  {value}\n}}\n"
+            "pub fn show() -> String {{\n  json::serialize(make())\n}}\n\nfn make() -> {ty} {{\n  {value}\n}}\n"
         );
-        let source = if module == "option" {
-            source.replace("import option\n", "")
-        } else {
-            source
-        };
         project_rejects(&[("main.ifx", &source)], "is not data");
     }
 }
@@ -743,8 +719,6 @@ fn serialize_takes_data() {
     project_accepts(&[(
         "main.ifx",
         "\
-import json
-
 pub fn show(xs: List(Option(Int)), names: Dict(String, Float)) -> String {
   \"{json::serialize(xs)}{json::serialize(names)}\"
 }
@@ -757,8 +731,6 @@ fn a_type_that_holds_itself_with_larger_arguments_is_not_data() {
     // The check followed `Loop(Int)`, `Loop(List(Int))`, `Loop(List(List(Int)))`... forever,
     // so `inflexible check` never finished.
     let source = "\
-import json
-
 pub type Loop(T) {
   Loop(next: Loop(List(T)), value: T)
   End
@@ -785,8 +757,6 @@ fn make(x: T) -> Loop(T) {
     project_accepts(&[(
         "swap.ifx",
         "\
-import json
-
 pub type Swap(A, B) {
   Swap(next: Swap(B, A), first: A)
   Stop
@@ -805,8 +775,6 @@ fn serialize_and_decode_reject_type_variables() {
         &[(
             "main.ifx",
             "\
-import json
-
 pub fn show(x: T) -> String {
   json::serialize(x)
 }
@@ -822,8 +790,6 @@ fn decode_must_be_called() {
         &[(
             "user.ifx",
             "\
-import json
-
 pub type User {
   User(name: String)
 }
@@ -862,8 +828,6 @@ fn documents_are_read_with_methods() {
     project_accepts(&[(
         "main.ifx",
         "\
-import json
-
 pub fn port(j: Json) -> Result(Int, String) {
   let server = j.field(\"server\")?
   server.field(\"port\")?.toInt()
@@ -879,8 +843,6 @@ pub fn first(j: Json) -> Result(String, String) {
         &[(
             "main.ifx",
             "\
-import json
-
 pub fn make() -> Json {
   json::Null
 }
@@ -893,8 +855,6 @@ pub fn make() -> Json {
 #[test]
 fn resource_load_reads_a_file_of_the_resources_folder() {
     let main = "\
-import resource
-
 pub fn config() -> Resource {
   resource::load(\"config.yaml\")
 }
@@ -926,9 +886,7 @@ fn resource_load_takes_a_literal_path_inside_resources() {
         } else {
             ""
         };
-        format!(
-            "import resource\n\npub fn config({params}) -> Resource {{\n  resource::load({argument})\n}}\n"
-        )
+        format!("pub fn config({params}) -> Resource {{\n  resource::load({argument})\n}}\n")
     };
     project_rejects(
         &[("main.ifx", &call("path"))],
@@ -954,4 +912,194 @@ fn resource_load_takes_a_literal_path_inside_resources() {
         ("main.ifx", &call("\"texts/welcome.yaml\"")),
         ("resources/texts/welcome.yaml", "title: Welcome\n"),
     ]);
+}
+
+// ----- Stdlib without imports, constructors in patterns without prefix (decision 0028) --------
+
+const SHAPE: &str = "\
+pub type Shape {
+  Circle(radius: Int)
+  Rect(width: Int, height: Int)
+}
+
+pub fn circle(radius: Int) -> Shape {
+  Circle(radius: radius)
+}
+";
+
+#[test]
+fn stdlib_modules_need_no_import() {
+    let errors = check_files(&[
+        (
+            "main.ifx",
+            "\
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(list::range(0, 3).length().toString())
+  console.print(float::pi.toString())
+  match json::parse(\"[1]\") {
+    Ok(List(items: xs)) -> console.print(xs.length().toString())
+    _ -> console.print(\"not a list\")
+  }
+}
+",
+        ),
+        (
+            "tests/mainTest.ifx",
+            "pub fn counts() -> Result(Unit, String) {\n  test::equal(list::range(0, 3).length(), 3)\n}\n",
+        ),
+    ]);
+    assert!(errors.is_empty(), "unexpected errors: {errors:#?}");
+}
+
+#[test]
+fn importing_a_stdlib_module_is_an_error() {
+    rejects(
+        "import list\n\npub fn count() -> Int {\n  list::range(0, 2).length()\n}\n",
+        "the stdlib module `list` needs no import",
+    );
+}
+
+#[test]
+fn constructors_in_patterns_come_from_the_matched_type() {
+    let errors = check_files(&[
+        ("shape.ifx", SHAPE),
+        (
+            "main.ifx",
+            "\
+import shape
+
+pub fn first(shapes: List(Shape)) -> Int {
+  match shapes.at(0) {
+    Some(Circle(radius: r)) -> r
+    Some(Rect(width: w, height: _)) -> w
+    None -> 0
+  }
+}
+
+pub fn made(result: Result(Shape, String)) -> Int {
+  match result {
+    Ok(Circle(radius: r)) -> r
+    Ok(Rect(width: _, height: h)) -> h
+    Err(_) -> first([shape::circle(0)])
+  }
+}
+",
+        ),
+    ]);
+    assert!(errors.is_empty(), "unexpected errors: {errors:#?}");
+}
+
+#[test]
+fn a_prefix_on_a_constructor_in_a_pattern_is_an_error() {
+    let errors = check_files(&[
+        ("shape.ifx", SHAPE),
+        (
+            "main.ifx",
+            "\
+import shape
+
+pub fn round(s: Shape) -> Bool {
+  match s {
+    shape::Circle(radius: _) -> True
+    Rect(width: _, height: _) -> False
+  }
+}
+",
+        ),
+    ]);
+    assert_eq!(
+        errors,
+        ["main.ifx:5: a constructor in a pattern takes no module prefix"]
+    );
+}
+
+#[test]
+fn a_constructor_of_another_type_is_an_error() {
+    let errors = check_files(&[
+        ("shape.ifx", SHAPE),
+        (
+            "main.ifx",
+            "\
+import shape
+
+pub fn name(o: Option(Shape)) -> String {
+  match o {
+    Some(Less) -> \"less\"
+    _ -> \"other\"
+  }
+}
+",
+        ),
+    ]);
+    assert_eq!(errors, ["main.ifx:5: `Shape` has no constructor `Less`"]);
+}
+
+#[test]
+fn missing_cases_are_written_without_a_prefix() {
+    let errors = check_files(&[
+        ("shape.ifx", SHAPE),
+        (
+            "main.ifx",
+            "\
+import shape
+
+pub fn round(s: Shape) -> Bool {
+  match s {
+    Circle(radius: _) -> True
+  }
+}
+",
+        ),
+    ]);
+    assert_eq!(
+        errors,
+        ["main.ifx:4: this `match` does not cover `Rect(width: _, height: _)`"]
+    );
+}
+
+#[test]
+fn a_module_imported_only_for_patterns_is_unused() {
+    let errors = check_files(&[
+        ("shape.ifx", SHAPE),
+        (
+            "factory.ifx",
+            "import shape\n\npub fn make() -> Shape {\n  shape::circle(1)\n}\n",
+        ),
+        (
+            "main.ifx",
+            "\
+import factory
+import shape
+
+pub fn round() -> Bool {
+  match factory::make() {
+    Circle(radius: _) -> True
+    Rect(width: _, height: _) -> False
+  }
+}
+",
+        ),
+    ]);
+    assert_eq!(errors, ["main.ifx:2: `shape` is imported but never used"]);
+}
+
+#[test]
+fn a_pattern_waits_for_the_type_of_a_lambda_parameter() {
+    accepts(
+        "\
+pub type Main {
+  Circle(radius: Int)
+}
+
+pub fn sizeOf(m: Main) -> Int {
+  let get = fn(x) {
+    match x {
+      Circle(radius: r) -> r + 1
+    }
+  }
+  get(m)
+}
+",
+    );
 }

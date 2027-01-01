@@ -1,5 +1,3 @@
-import resource
-
 pub type Config {
   Config(name: String, port: Int)
 }

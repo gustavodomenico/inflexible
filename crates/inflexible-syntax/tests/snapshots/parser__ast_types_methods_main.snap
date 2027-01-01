@@ -3,63 +3,62 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: types/methods/main.ifx
 ---
 import circle @1:1-1:14
-import float @2:1-2:13
-pub fn main(system: System) -> Unit @4:1-13:2
-  block @4:37-13:2
-    let console @5:3-5:33
-      call @5:17-5:33
-        field .console @5:17-5:31
-          name system @5:17-5:23
-    let small @6:3-6:31
-      call @6:15-6:31
-        name circle::new @6:15-6:26
-        float 1.0 @6:27-6:30
-    let big @7:3-7:29
-      call @7:13-7:29
-        field .scale @7:13-7:24
-          name small @7:13-7:18
-        float 3.0 @7:25-7:28
-    call @8:3-8:34
+pub fn main(system: System) -> Unit @3:1-12:2
+  block @3:37-12:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
+    let small @5:3-5:31
+      call @5:15-5:31
+        name circle::new @5:15-5:26
+        float 1.0 @5:27-5:30
+    let big @6:3-6:29
+      call @6:13-6:29
+        field .scale @6:13-6:24
+          name small @6:13-6:18
+        float 3.0 @6:25-6:28
+    call @7:3-7:34
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      call @7:17-7:33
+        field .describe @7:17-7:31
+          name small @7:17-7:22
+    call @8:3-8:32
       field .print @8:3-8:16
         name console @8:3-8:10
-      call @8:17-8:33
-        field .describe @8:17-8:31
-          name small @8:17-8:22
-    call @9:3-9:32
+      call @8:17-8:31
+        field .describe @8:17-8:29
+          name big @8:17-8:20
+    call @9:3-9:61
       field .print @9:3-9:16
         name console @9:3-9:10
-      call @9:17-9:31
-        field .describe @9:17-9:29
-          name big @9:17-9:20
-    call @10:3-10:61
-      field .print @10:3-10:16
-        name console @10:3-10:10
-      string @10:17-10:60
+      string @9:17-9:60
         text "big area: "
-        call @10:29-10:58
-          field .toString @10:29-10:56
-            call @10:29-10:47
-              field .round @10:29-10:45
-                call @10:29-10:39
-                  field .area @10:29-10:37
-                    name big @10:29-10:32
-    let areas @11:3-11:45
-      call @11:15-11:45
-        field .map @11:15-11:31
-          list @11:15-11:27
-            name small @11:16-11:21
-            name big @11:23-11:26
-        name circle::area @11:32-11:44
-    call @12:3-12:66
-      field .print @12:3-12:16
-        name console @12:3-12:10
-      string @12:17-12:65
+        call @9:29-9:58
+          field .toString @9:29-9:56
+            call @9:29-9:47
+              field .round @9:29-9:45
+                call @9:29-9:39
+                  field .area @9:29-9:37
+                    name big @9:29-9:32
+    let areas @10:3-10:45
+      call @10:15-10:45
+        field .map @10:15-10:31
+          list @10:15-10:27
+            name small @10:16-10:21
+            name big @10:23-10:26
+        name circle::area @10:32-10:44
+    call @11:3-11:66
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:65
         text "areas: "
-        call @12:26-12:63
-          field .join @12:26-12:57
-            call @12:26-12:52
-              field .map @12:26-12:35
-                name areas @12:26-12:31
-              name float::toString @12:36-12:51
-          string @12:58-12:62
+        call @11:26-11:63
+          field .join @11:26-11:57
+            call @11:26-11:52
+              field .map @11:26-11:35
+                name areas @11:26-11:31
+              name float::toString @11:36-11:51
+          string @11:58-11:62
             text ", "

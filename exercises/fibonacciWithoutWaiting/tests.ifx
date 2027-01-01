@@ -1,5 +1,4 @@
 import fibonacci
-import test
 
 // nth(10)
 pub fn ten() -> Result(Unit, String) {

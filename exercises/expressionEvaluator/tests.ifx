@@ -1,5 +1,4 @@
 import calculator
-import test
 
 // evaluate("2 + 3 * 4")
 pub fn precedence() -> Result(Unit, String) {

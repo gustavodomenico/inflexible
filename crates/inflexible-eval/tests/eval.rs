@@ -886,7 +886,7 @@ import geometry::shape
 pub fn total() -> Int {
   let s = shape::square(3)
   let size = match s {
-    shape::Square(side: side) -> side
+    Square(side: side) -> side
   }
   s.area() + size + shape::unit
 }
@@ -923,6 +923,108 @@ pub fn area(s: Shape) -> Int {
         &RunOptions::default(),
     );
     assert_eq!(result, Ok(int(13)));
+}
+
+#[test]
+fn constructors_in_patterns_are_found_from_the_matched_type() {
+    // `main` never names `Shape`, so it does not import `shape`: each pattern finds its
+    // constructor from the type of the value it matches (decision 0028), nested ones too, and
+    // `String` means a `Json` case or a `Resource` case depending on the value.
+    let files = [
+        (
+            "main.ifx",
+            "\
+import factory
+
+pub fn describe() -> String {
+  let shapes = factory::shapes()
+  let first = match shapes.at(0) {
+    Some(Circle(radius: r)) -> \"circle {r.toString()}\"
+    Some(Square(side: _)) -> \"square\"
+    None -> \"none\"
+  }
+  let rest = match shapes {
+    [_, Square(side: s), .._] -> \"then a square {s.toString()}\"
+    _ -> \"then something else\"
+  }
+  let sized = match factory::sized(2) {
+    Ok(Square(side: s)) -> s
+    Ok(Circle(radius: r)) -> r
+    Err(_) -> 0
+  }
+  let later = fn(x) {
+    match x {
+      Circle(radius: r) -> r
+      Square(side: s) -> s
+    }
+  }
+  \"{first}, {rest}, {sized.toString()}, {later(factory::circle(7)).toString()}, {text()}\"
+}
+
+fn text() -> String {
+  let fromJson = match json::parse(\"\\\"j\\\"\") {
+    Ok(String(value: s)) -> s
+    _ -> \"?\"
+  }
+  let fromResource = match resource::load(\"name.yaml\") {
+    String(value: s) -> s
+    _ -> \"?\"
+  }
+  \"{fromJson}{fromResource}\"
+}
+",
+        ),
+        (
+            "factory.ifx",
+            "\
+import shape
+
+pub fn shapes() -> List(Shape) {
+  [shape::circle(1), shape::square(3)]
+}
+
+pub fn sized(side: Int) -> Result(Shape, String) {
+  Ok(shape::square(side))
+}
+
+pub fn circle(radius: Int) -> Shape {
+  shape::circle(radius)
+}
+",
+        ),
+        (
+            "shape.ifx",
+            "\
+pub type Shape {
+  Circle(radius: Int)
+  Square(side: Int)
+}
+
+pub fn circle(radius: Int) -> Shape {
+  Circle(radius: radius)
+}
+
+pub fn square(side: Int) -> Shape {
+  Square(side: side)
+}
+",
+        ),
+        ("resources/name.yaml", "r\n"),
+    ];
+    let program = load("main.ifx", &project(&files)).unwrap_or_else(|e| panic!("{}", render(&e)));
+    let mut host = BufferedHost::default();
+    let result = call_function(
+        &program,
+        "main",
+        "describe",
+        Vec::new(),
+        &mut host,
+        &RunOptions::default(),
+    );
+    assert_eq!(
+        result,
+        Ok(Value::string("circle 1, then a square 3, 2, 7, jr"))
+    );
 }
 
 // ----- Loading and resolution errors ----------------------------------------------------------
@@ -1039,16 +1141,29 @@ fn import_graph_errors() {
     );
     assert_error(&errors, "b.ifx: circular import");
 
+    // Stdlib modules need no import (decision 0028).
     let errors = load_errors(
         &[(
             "main.ifx",
-            "import test\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
+            "import list\n\npub fn main(system: System) -> Unit {\n  system.console().print(list::range(0, 2).length().toString())\n}\n",
         )],
         "main.ifx",
     );
     assert_error(
         &errors,
-        "main.ifx: the `test` module can only be imported by tests",
+        "main.ifx: the stdlib module `list` needs no import",
+    );
+
+    let errors = load_errors(
+        &[(
+            "main.ifx",
+            "pub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n  test::equal(1, 1)\n}\n",
+        )],
+        "main.ifx",
+    );
+    assert_error(
+        &errors,
+        "main.ifx: the `test` module can only be used by tests",
     );
 
     let errors = load_errors(

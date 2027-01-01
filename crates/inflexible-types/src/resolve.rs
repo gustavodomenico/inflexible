@@ -46,6 +46,9 @@ pub(crate) enum NameRef {
     Native(NativeId),
     NativeConstant(NativeId),
     Constructor(CtorId),
+    /// A constructor in a pattern, other than a prelude one: found from the type of the value
+    /// it matches, so the type checker resolves it (decision 0028).
+    PatternConstructor,
 }
 
 /// The names of one module, keyed by the span of the identifier: of the name itself for
@@ -65,24 +68,12 @@ pub(crate) fn resolve(
     let mut resources = Resources::default();
 
     let prelude = register_types(&mut builder, PRELUDE_TYPES);
-    let mut natives: HashMap<&'static str, TypeSymbols> = HashMap::new();
-    for module in &modules {
-        for import in &module.imports {
-            if let ImportTarget::Native(native) = import.target {
-                natives
-                    .entry(native.name)
-                    .or_insert_with(|| native_type_symbols(&mut builder, native));
-            }
-        }
-    }
-    // `resource::load` builds a `Resource` with its entries, even when `entry` is not imported.
-    if natives.contains_key("resource")
-        && let Some((_, entry)) = stdlib::module("entry")
-    {
-        natives
-            .entry("entry")
-            .or_insert_with(|| native_type_symbols(&mut builder, entry));
-    }
+    // Every stdlib module is available without an import (decision 0028).
+    let natives: HashMap<&'static str, TypeSymbols> = stdlib::MODULES
+        .iter()
+        .filter(|native| !native.types.is_empty())
+        .map(|native| (native.name, native_type_symbols(&mut builder, native)))
+        .collect();
 
     // Pass 1: the top-level names of every module.
     let mut symbols = Vec::new();
@@ -100,6 +91,7 @@ pub(crate) fn resolve(
 
     // Pass 2: bodies, in modules without syntax errors (decision 0013).
     let mut names: Vec<Names> = Vec::with_capacity(modules.len());
+    let mut pending: Vec<Option<PendingPattern>> = Vec::new();
     for index in 0..modules.len() {
         if modules[index].has_syntax_errors {
             names.push(Names::new());
@@ -114,6 +106,7 @@ pub(crate) fn resolve(
             module: index,
             sources,
             resources: &mut resources,
+            pending: &mut pending,
             diagnostics: Vec::new(),
             scopes: Vec::new(),
             function_name: String::new(),
@@ -163,6 +156,9 @@ pub(crate) fn resolve(
         module.diagnostics.extend(errors);
         module.diagnostics.extend(rules);
     }
+
+    // Pass 5: the constructor patterns the type checker resolved from the types they match.
+    finish_patterns(&mut builder, pending, &checked.pattern_ctors, &mut modules);
 
     let mut errors: Vec<FileErrors> = Vec::new();
     for module in &mut modules {
@@ -617,6 +613,8 @@ struct Lowerer<'a> {
     /// Where `resource::load` reads the files of `resources/`.
     sources: &'a dyn SourceProvider,
     resources: &'a mut Resources,
+    /// The constructor patterns left for the type checker, by index ([`Pattern::Pending`]).
+    pending: &'a mut Vec<Option<PendingPattern>>,
     diagnostics: Vec<Diagnostic>,
     scopes: Vec<FnScope>,
     /// The top-level function or constant being lowered (to name lambdas).
@@ -1436,13 +1434,11 @@ impl Lowerer<'_> {
         self.placeholder()
     }
 
-    /// An imported module that has a public function or constant called `name`.
+    /// An imported module that has a public function or constant called `name`, or else a
+    /// stdlib module with a function (not a method) or constant of that name.
     fn imported_module_with(&self, name: &str) -> Option<String> {
-        self.current().imports.iter().find_map(|import| {
+        let imported = self.current().imports.iter().find_map(|import| {
             let found = match import.target {
-                ImportTarget::Native(native) => {
-                    native.function(name).is_some() || native.constant(name).is_some()
-                }
                 ImportTarget::Project(index) => {
                     let symbols = &self.symbols[index];
                     symbols
@@ -1457,12 +1453,39 @@ impl Lowerer<'_> {
                 ImportTarget::Invalid => false,
             };
             found.then(|| import.name.clone())
+        });
+        let is_test = self.current().is_test();
+        imported.or_else(|| {
+            stdlib::MODULES
+                .iter()
+                .filter(|native| is_test || !native.tests_only)
+                .find(|native| {
+                    native.function(name).is_some_and(|(_, f)| !f.method)
+                        || native.constant(name).is_some()
+                })
+                .map(|native| native.name.to_string())
         })
     }
 
     /// Resolves a `module::` prefix. `None` means an error was reported, or the import itself
     /// is invalid.
     fn module_ref(&mut self, module: &Ident, member: &str) -> Option<ModuleRef> {
+        // Stdlib modules need no import (decision 0028); a project module cannot take their
+        // names, so the prefix alone says which module it is.
+        if let Some((_, native)) = stdlib::module(&module.name) {
+            if native.tests_only && !self.current().is_test() {
+                self.error(
+                    Diagnostic::new(
+                        format!("the `{}` module can only be used by tests", module.name),
+                        module.span,
+                    )
+                    .with_label("not inside `tests/`")
+                    .with_help("move the tests to a file inside the `tests/` folder"),
+                );
+                return None;
+            }
+            return Some(ModuleRef::Native(native));
+        }
         if let Some(import) = self
             .current()
             .imports
@@ -1470,7 +1493,6 @@ impl Lowerer<'_> {
             .find(|i| i.name == module.name)
         {
             return match import.target {
-                ImportTarget::Native(native) => Some(ModuleRef::Native(native)),
                 ImportTarget::Project(index) => Some(ModuleRef::Project(index)),
                 ImportTarget::Invalid => None,
             };
@@ -1593,20 +1615,20 @@ impl Lowerer<'_> {
         &mut self,
         module: Option<&Ident>,
         name: &Ident,
-        in_pattern: bool,
     ) -> Option<(CtorId, Owner)> {
-        let resolved = self.find_constructor(module, name, in_pattern);
+        let resolved = self.find_constructor(module, name);
         if let Some((id, _)) = resolved {
             self.names.insert(name.span, NameRef::Constructor(id));
         }
         resolved
     }
 
+    /// A constructor in an expression (building a value). Constructors in patterns are found
+    /// from the type they match instead (decision 0028).
     fn find_constructor(
         &mut self,
         module: Option<&Ident>,
         name: &Ident,
-        in_pattern: bool,
     ) -> Option<(CtorId, Owner)> {
         let Some(module) = module else {
             if let Some(&id) = self.prelude.get(&name.name) {
@@ -1628,15 +1650,11 @@ impl Lowerer<'_> {
                     "`{}` is a capability, and no program can build one: the host gives `main` a `System`, and every other capability comes from it (SPEC 4.6)",
                     name.name
                 ));
-            } else if let Some(owner) = self.imported_module_with_constructor(&name.name) {
-                diagnostic = diagnostic.with_help(if in_pattern {
-                    format!("constructors of other modules take the module prefix: `{owner}::{}`", name.name)
-                } else {
-                    format!(
-                        "`{}` belongs to module `{owner}`: values of its type are created by functions of `{owner}`",
-                        name.name
-                    )
-                });
+            } else if let Some(owner) = self.module_with_constructor(&name.name) {
+                diagnostic = diagnostic.with_help(format!(
+                    "`{}` belongs to module `{owner}`: values of its type are created by functions of `{owner}`",
+                    name.name
+                ));
             }
             self.error(diagnostic);
             return None;
@@ -1722,13 +1740,10 @@ impl Lowerer<'_> {
         }
     }
 
-    fn imported_module_with_constructor(&self, name: &str) -> Option<String> {
-        self.current().imports.iter().find_map(|import| {
+    /// An imported module, or else a stdlib module, whose type has a constructor called `name`.
+    fn module_with_constructor(&self, name: &str) -> Option<String> {
+        let imported = self.current().imports.iter().find_map(|import| {
             let found = match import.target {
-                ImportTarget::Native(native) => self
-                    .natives
-                    .get(native.name)
-                    .is_some_and(|ty| ty.constructors.contains_key(name)),
                 ImportTarget::Project(index) => self.symbols[index]
                     .ty
                     .as_ref()
@@ -1736,6 +1751,16 @@ impl Lowerer<'_> {
                 ImportTarget::Invalid => false,
             };
             found.then(|| import.name.clone())
+        });
+        imported.or_else(|| {
+            stdlib::MODULES
+                .iter()
+                .find(|native| {
+                    self.natives
+                        .get(native.name)
+                        .is_some_and(|ty| ty.constructors.contains_key(name))
+                })
+                .map(|native| native.name.to_string())
         })
     }
 
@@ -1746,7 +1771,7 @@ impl Lowerer<'_> {
         args: &ast::ConstructorArgs,
         span: Span,
     ) -> Expr {
-        let resolved = self.resolve_constructor(module, name, false);
+        let resolved = self.resolve_constructor(module, name);
         // Lower the arguments even when the constructor is wrong, to report their errors too.
         let lowered = match args {
             ast::ConstructorArgs::None => LoweredArgs::None,
@@ -2092,168 +2117,81 @@ impl Lowerer<'_> {
                 Pattern::List { items, rest }
             }
             PatternKind::Constructor { module, name, args } => {
-                self.lower_constructor_pattern(module.as_ref(), name, args, pattern.span, bound)
+                self.lower_constructor_pattern(pattern, module.as_ref(), name, args, bound)
             }
         }
     }
 
+    /// A constructor in a pattern. A prelude constructor is resolved here, by its name; any
+    /// other is found from the type of the value it matches, which only the type checker knows
+    /// (decision 0028): the pattern is left pending and finished after type checking
+    /// ([`finish_patterns`]).
     fn lower_constructor_pattern(
         &mut self,
+        pattern: &ast::Pattern,
         module: Option<&Ident>,
         name: &Ident,
         args: &ast::PatternArgs,
-        span: Span,
         bound: &mut HashMap<String, Span>,
     ) -> Pattern {
-        let resolved = self.resolve_constructor(module, name, true);
+        if let Some(module) = module {
+            let written = self.unprefixed(pattern);
+            self.error(
+                Diagnostic::new(
+                    "a constructor in a pattern takes no module prefix",
+                    module.span.to(name.span),
+                )
+                .with_label(format!("remove `{}::`", module.name))
+                .with_help(format!(
+                    "write `{written}`: the constructor is found from the type of the value it matches (SPEC 5.4)"
+                )),
+            );
+        }
+        let written: Vec<Span> = match args {
+            ast::PatternArgs::Fields(fields) => fields.iter().map(|f| f.span).collect(),
+            _ => Vec::new(),
+        };
         let lowered = match args {
-            ast::PatternArgs::None => LoweredPatternArgs::None,
+            ast::PatternArgs::None => PatternArgs::None,
             ast::PatternArgs::Positional(p) => {
-                LoweredPatternArgs::Positional(self.lower_pattern(p, bound))
+                PatternArgs::Positional(self.lower_pattern(p, bound))
             }
-            ast::PatternArgs::Fields(fields) => LoweredPatternArgs::Fields(
+            ast::PatternArgs::Fields(fields) => PatternArgs::Fields(
                 fields
                     .iter()
-                    .map(|f| (&f.name, self.lower_pattern(&f.pattern, bound)))
+                    .map(|f| (f.name.clone(), self.lower_pattern(&f.pattern, bound)))
                     .collect(),
             ),
         };
-        let Some((id, owner)) = resolved else {
-            return Pattern::Wildcard;
-        };
-        let fields = self.builder.constructors[id as usize].fields.clone();
-        let positional = owner == Owner::Prelude;
-        let ctor_name = &name.name;
-        let constructor = |fields| Pattern::Constructor { ctor: id, fields };
-        match lowered {
-            LoweredPatternArgs::None if fields.is_empty() => constructor(Vec::new()),
-            LoweredPatternArgs::None => {
-                let help = if positional {
-                    format!("write `{ctor_name}(_)` to ignore the value")
-                } else {
-                    format!("write `{ctor_name}({})`", field_list(&fields, ": _"))
-                };
-                self.error(
-                    Diagnostic::new(
-                        format!("the pattern `{ctor_name}` must list its fields"),
-                        span,
-                    )
-                    .with_help(help),
-                );
-                Pattern::Wildcard
-            }
-            LoweredPatternArgs::Positional(_) if fields.is_empty() => {
-                self.error(
-                    Diagnostic::new(format!("`{ctor_name}` has no values to match"), span)
-                        .with_help(format!("write `{ctor_name}`")),
-                );
-                Pattern::Wildcard
-            }
-            LoweredPatternArgs::Positional(p) if positional => constructor(vec![(0, p)]),
-            LoweredPatternArgs::Positional(_) => {
-                self.error(
-                    Diagnostic::new(format!("the fields of `{ctor_name}` must be named"), span)
-                        .with_help(format!(
-                            "write `{ctor_name}({})`",
-                            field_list(&fields, ": ...")
-                        )),
-                );
-                Pattern::Wildcard
-            }
-            LoweredPatternArgs::Fields(_) if positional => {
-                self.error(
-                    Diagnostic::new(
-                        "prelude constructors match their value without a name",
-                        span,
-                    )
-                    .with_help(format!("write `{ctor_name}(...)`")),
-                );
-                Pattern::Wildcard
-            }
-            LoweredPatternArgs::Fields(_) if fields.is_empty() => {
-                self.error(
-                    Diagnostic::new(format!("`{ctor_name}` has no fields"), span)
-                        .with_help(format!("write `{ctor_name}`")),
-                );
-                Pattern::Wildcard
-            }
-            LoweredPatternArgs::Fields(given) => {
-                let written: Vec<Span> = match args {
-                    ast::PatternArgs::Fields(fields) => fields.iter().map(|f| f.span).collect(),
-                    _ => Vec::new(),
-                };
-                let mut seen = vec![false; fields.len()];
-                let mut lowered = Vec::new();
-                let mut ok = true;
-                for (ident, p) in given {
-                    match fields.iter().position(|f| *f == ident.name) {
-                        Some(index) if seen[index] => {
-                            ok = false;
-                            self.error(
-                                Diagnostic::new(
-                                    format!("field `{}` is listed twice", ident.name),
-                                    ident.span,
-                                )
-                                .with_help("remove one of them"),
-                            );
-                        }
-                        Some(index) => {
-                            seen[index] = true;
-                            lowered.push((index as u32, p));
-                        }
-                        None => {
-                            ok = false;
-                            self.error(unknown_field(ctor_name, &ident.name, ident.span, &fields));
-                        }
-                    }
-                }
-                let missing: Vec<String> = fields
-                    .iter()
-                    .zip(&seen)
-                    .filter(|(_, seen)| !**seen)
-                    .map(|(field, _)| format!("`{field}`"))
-                    .collect();
-                if !missing.is_empty() {
-                    self.error(
-                        Diagnostic::new(
-                            format!(
-                                "missing {} {} in the pattern `{ctor_name}`",
-                                if missing.len() == 1 {
-                                    "field"
-                                } else {
-                                    "fields"
-                                },
-                                missing.join(", ")
-                            ),
-                            span,
-                        )
-                        .with_help(
-                            "a constructor pattern lists every field; use `_` to ignore one",
-                        ),
-                    );
-                    return Pattern::Wildcard;
-                }
-                if !ok {
-                    return Pattern::Wildcard;
-                }
-                let order: Vec<usize> = lowered.iter().map(|(index, _)| *index as usize).collect();
-                self.check_field_order(
-                    &constructor_head(module, name),
-                    &fields,
-                    None,
-                    &written,
-                    &order,
-                    true,
-                );
-                constructor(lowered)
-            }
+        if let Some(&id) = self.prelude.get(&name.name) {
+            self.names.insert(name.span, NameRef::Constructor(id));
+            return finish_constructor_pattern(
+                &self.builder.constructors,
+                id,
+                true,
+                name,
+                lowered,
+                PatternSite {
+                    span: pattern.span,
+                    written: &written,
+                    text: self.modules[self.module].source.text(),
+                },
+                &mut self.diagnostics,
+            );
         }
+        self.names.insert(name.span, NameRef::PatternConstructor);
+        self.pending.push(Some(PendingPattern {
+            module: self.module,
+            name: name.clone(),
+            span: pattern.span,
+            args: lowered,
+            written,
+        }));
+        Pattern::Pending((self.pending.len() - 1) as u32)
     }
 
-    /// Fields are written in the order of the declaration, in a construction, a copy with
-    /// changes and a pattern alike (SPEC 4.6, 5.4): `Point(y: 2, x: 1)` is an error. `written`
-    /// holds the span of each field as written (`y: 2`) and `order` its index in the
-    /// declaration; `base` is the span of `..value` in a copy.
+    /// Reports fields written out of the order of the declaration in a construction or a copy
+    /// with changes (SPEC 4.6); see [`field_order_problem`].
     fn check_field_order(
         &mut self,
         head: &str,
@@ -2263,54 +2201,418 @@ impl Lowerer<'_> {
         order: &[usize],
         pattern: bool,
     ) {
-        let Some(misplaced) = (1..order.len()).find(|&i| order[i] < order[i - 1]) else {
-            return;
-        };
-        let before = order[..misplaced].iter().copied().max().unwrap_or(0);
-        let text = |span: Span| -> &str {
-            self.current()
-                .source
-                .text()
-                .get(span.start as usize..span.end as usize)
-                .unwrap_or("")
-        };
-        let mut sorted: Vec<(usize, Span)> =
-            order.iter().copied().zip(written.iter().copied()).collect();
-        sorted.sort_by_key(|(index, _)| *index);
-        let mut parts: Vec<String> = base.map(|b| format!("..{}", text(b))).into_iter().collect();
-        parts.extend(sorted.iter().map(|(_, span)| text(*span).to_string()));
-        let mut fix = format!("{head}({})", parts.join(", "));
-        if fix.len() > 60 || fix.contains('\n') {
-            let names: Vec<String> = sorted
-                .iter()
-                .map(|(index, _)| fields[*index].clone())
-                .collect();
-            let copy = if base.is_some() { "..value, " } else { "" };
-            fix = format!("{head}({copy}{})", field_list(&names, ": ..."));
+        let problem = field_order_problem(
+            self.current().source.text(),
+            head,
+            fields,
+            base,
+            written,
+            order,
+            pattern,
+        );
+        if let Some(diagnostic) = problem {
+            self.error(diagnostic);
         }
-        let (what, section) = if pattern {
-            ("a pattern lists", "5.4")
-        } else {
-            ("a constructor takes", "4.6")
-        };
-        let field = &fields[order[misplaced]];
-        let span = written[misplaced];
-        let help = format!(
-            "write `{fix}`: {what} its fields in the order of the declaration (SPEC {section})"
-        );
-        self.error(
-            Diagnostic::new(format!("field `{field}` is out of order"), span)
-                .with_label(format!("declared before `{}`", fields[before]))
-                .with_help(help),
-        );
+    }
+
+    /// A pattern as written, without the module prefixes of its constructors, to quote in a
+    /// help message; shortened when it is long.
+    fn unprefixed(&self, pattern: &ast::Pattern) -> String {
+        let mut prefixes = Vec::new();
+        collect_prefixes(pattern, &mut prefixes);
+        let mut out = String::new();
+        let mut at = pattern.span.start;
+        for (start, end) in prefixes {
+            out.push_str(self.text(Span {
+                start: at,
+                end: start,
+            }));
+            at = end;
+        }
+        out.push_str(self.text(Span {
+            start: at,
+            end: pattern.span.end,
+        }));
+        if out.len() <= 60 && !out.contains('\n') {
+            return out;
+        }
+        match &pattern.kind {
+            PatternKind::Constructor { name, args, .. } => match args {
+                ast::PatternArgs::None => name.name.clone(),
+                _ => format!("{}(...)", name.name),
+            },
+            _ => "...".to_string(),
+        }
     }
 }
 
-/// `shape::Circle` or `Circle`, as written.
-fn constructor_head(module: Option<&Ident>, name: &Ident) -> String {
-    match module {
-        Some(module) => format!("{}::{}", module.name, name.name),
-        None => name.name.clone(),
+/// Where the `module::` prefixes of the constructors of a pattern are: from the start of the
+/// module name to the start of the constructor name.
+fn collect_prefixes(pattern: &ast::Pattern, out: &mut Vec<(u32, u32)>) {
+    match &pattern.kind {
+        PatternKind::Constructor { module, name, args } => {
+            if let Some(module) = module {
+                out.push((module.span.start, name.span.start));
+            }
+            match args {
+                ast::PatternArgs::None => {}
+                ast::PatternArgs::Positional(inner) => collect_prefixes(inner, out),
+                ast::PatternArgs::Fields(fields) => {
+                    for field in fields {
+                        collect_prefixes(&field.pattern, out);
+                    }
+                }
+            }
+        }
+        PatternKind::List { items, .. } => {
+            for item in items {
+                collect_prefixes(item, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+/// The sub-patterns of a constructor pattern, as written.
+enum PatternArgs {
+    None,
+    Positional(Pattern),
+    Fields(Vec<(Ident, Pattern)>),
+}
+
+/// A constructor pattern waiting for the type checker to find its constructor.
+struct PendingPattern {
+    module: usize,
+    name: Ident,
+    span: Span,
+    args: PatternArgs,
+    /// The span of each named field as written (`radius: r`), for the order check.
+    written: Vec<Span>,
+}
+
+/// Where a constructor pattern is written: its span, the span of each named field as written,
+/// and the text of its file (to quote the fields in the field order help).
+struct PatternSite<'a> {
+    span: Span,
+    written: &'a [Span],
+    text: &'a str,
+}
+
+/// Checks the fields of a constructor pattern against its constructor and builds the pattern,
+/// or reports what does not match and gives a wildcard (the program will not run).
+fn finish_constructor_pattern(
+    constructors: &[ConstructorDef],
+    id: CtorId,
+    positional: bool,
+    name: &Ident,
+    lowered: PatternArgs,
+    site: PatternSite,
+    diagnostics: &mut Vec<Diagnostic>,
+) -> Pattern {
+    let PatternSite {
+        span,
+        written,
+        text,
+    } = site;
+    let fields = &constructors[id as usize].fields;
+    let ctor_name = &name.name;
+    let constructor = |fields| Pattern::Constructor { ctor: id, fields };
+    match lowered {
+        PatternArgs::None if fields.is_empty() => constructor(Vec::new()),
+        PatternArgs::None => {
+            let help = if positional {
+                format!("write `{ctor_name}(_)` to ignore the value")
+            } else {
+                format!("write `{ctor_name}({})`", field_list(fields, ": _"))
+            };
+            diagnostics.push(
+                Diagnostic::new(
+                    format!("the pattern `{ctor_name}` must list its fields"),
+                    span,
+                )
+                .with_help(help),
+            );
+            Pattern::Wildcard
+        }
+        PatternArgs::Positional(_) if fields.is_empty() => {
+            diagnostics.push(
+                Diagnostic::new(format!("`{ctor_name}` has no values to match"), span)
+                    .with_help(format!("write `{ctor_name}`")),
+            );
+            Pattern::Wildcard
+        }
+        PatternArgs::Positional(p) if positional => constructor(vec![(0, p)]),
+        PatternArgs::Positional(_) => {
+            diagnostics.push(
+                Diagnostic::new(format!("the fields of `{ctor_name}` must be named"), span)
+                    .with_help(format!(
+                        "write `{ctor_name}({})`",
+                        field_list(fields, ": ...")
+                    )),
+            );
+            Pattern::Wildcard
+        }
+        PatternArgs::Fields(_) if positional => {
+            diagnostics.push(
+                Diagnostic::new(
+                    "prelude constructors match their value without a name",
+                    span,
+                )
+                .with_help(format!("write `{ctor_name}(...)`")),
+            );
+            Pattern::Wildcard
+        }
+        PatternArgs::Fields(_) if fields.is_empty() => {
+            diagnostics.push(
+                Diagnostic::new(format!("`{ctor_name}` has no fields"), span)
+                    .with_help(format!("write `{ctor_name}`")),
+            );
+            Pattern::Wildcard
+        }
+        PatternArgs::Fields(given) => {
+            let mut seen = vec![false; fields.len()];
+            let mut lowered = Vec::new();
+            let mut ok = true;
+            for (ident, p) in given {
+                match fields.iter().position(|f| *f == ident.name) {
+                    Some(index) if seen[index] => {
+                        ok = false;
+                        diagnostics.push(
+                            Diagnostic::new(
+                                format!("field `{}` is listed twice", ident.name),
+                                ident.span,
+                            )
+                            .with_help("remove one of them"),
+                        );
+                    }
+                    Some(index) => {
+                        seen[index] = true;
+                        lowered.push((index as u32, p));
+                    }
+                    None => {
+                        ok = false;
+                        diagnostics.push(unknown_field(ctor_name, &ident.name, ident.span, fields));
+                    }
+                }
+            }
+            let missing: Vec<String> = fields
+                .iter()
+                .zip(&seen)
+                .filter(|(_, seen)| !**seen)
+                .map(|(field, _)| format!("`{field}`"))
+                .collect();
+            if !missing.is_empty() {
+                diagnostics.push(
+                    Diagnostic::new(
+                        format!(
+                            "missing {} {} in the pattern `{ctor_name}`",
+                            if missing.len() == 1 {
+                                "field"
+                            } else {
+                                "fields"
+                            },
+                            missing.join(", ")
+                        ),
+                        span,
+                    )
+                    .with_help("a constructor pattern lists every field; use `_` to ignore one"),
+                );
+                return Pattern::Wildcard;
+            }
+            if !ok {
+                return Pattern::Wildcard;
+            }
+            let order: Vec<usize> = lowered.iter().map(|(index, _)| *index as usize).collect();
+            diagnostics.extend(field_order_problem(
+                text, ctor_name, fields, None, written, &order, true,
+            ));
+            constructor(lowered)
+        }
+    }
+}
+
+/// Pass 5: replaces every pending constructor pattern with the constructor the type checker
+/// found for it from the type it matches (decision 0028), checking its fields. Errors go to the
+/// module of the pattern.
+fn finish_patterns(
+    builder: &mut Builder,
+    pending: Vec<Option<PendingPattern>>,
+    found: &[HashMap<Span, CtorId>],
+    modules: &mut [ParsedModule],
+) {
+    if pending.is_empty() {
+        return;
+    }
+    let mut finisher = Finisher {
+        constructors: &builder.constructors,
+        pending,
+        found,
+        modules,
+    };
+    for function in &mut builder.functions {
+        finisher.expr(&mut function.body);
+    }
+    for constant in &mut builder.constants {
+        finisher.expr(&mut constant.body);
+    }
+}
+
+struct Finisher<'a> {
+    constructors: &'a [ConstructorDef],
+    pending: Vec<Option<PendingPattern>>,
+    found: &'a [HashMap<Span, CtorId>],
+    modules: &'a mut [ParsedModule],
+}
+
+impl Finisher<'_> {
+    fn expr(&mut self, expr: &mut Expr) {
+        match expr {
+            Expr::Literal(_)
+            | Expr::Local(_)
+            | Expr::Function(_)
+            | Expr::Native(_)
+            | Expr::Constant(..)
+            | Expr::NativeConstant(_)
+            | Expr::Lambda(_) => {}
+            Expr::Construct(construct) => {
+                for field in &mut construct.fields {
+                    self.expr(field);
+                }
+            }
+            Expr::Update(update) => {
+                self.expr(&mut update.base);
+                for (_, value) in &mut update.updates {
+                    self.expr(value);
+                }
+            }
+            Expr::List(list) => {
+                for item in &mut list.items {
+                    self.expr(item);
+                }
+                if let Some(rest) = &mut list.rest {
+                    self.expr(rest);
+                }
+            }
+            Expr::Match(m) => {
+                for subject in &mut m.subjects {
+                    self.expr(subject);
+                }
+                for arm in &mut m.arms {
+                    for pattern in &mut arm.patterns {
+                        self.pattern(pattern);
+                    }
+                    self.expr(&mut arm.body);
+                }
+            }
+            Expr::Call(call) => {
+                if let Callee::Value(callee) = &mut call.callee {
+                    self.expr(callee);
+                }
+                for arg in &mut call.args {
+                    self.expr(arg);
+                }
+            }
+            Expr::Field(field) => self.expr(&mut field.target),
+            Expr::Try(unary) | Expr::Not(unary) | Expr::Negate(unary) => {
+                self.expr(&mut unary.operand);
+            }
+            Expr::Binary(binary) | Expr::And(binary) | Expr::Or(binary) => {
+                self.expr(&mut binary.left);
+                self.expr(&mut binary.right);
+            }
+            Expr::Interpolation(interpolation) => {
+                for part in &mut interpolation.parts {
+                    if let Part::Expr(value, _) = part {
+                        self.expr(value);
+                    }
+                }
+            }
+            Expr::Block(block) => {
+                for line in &mut block.lines {
+                    match line {
+                        Line::Let(_, value) | Line::Expr(value) => self.expr(value),
+                    }
+                }
+                self.expr(&mut block.result);
+            }
+        }
+    }
+
+    fn pattern(&mut self, pattern: &mut Pattern) {
+        match pattern {
+            Pattern::Pending(index) => {
+                let index = *index as usize;
+                *pattern = self.finish(index);
+            }
+            Pattern::Constructor { fields, .. } => {
+                for (_, field) in fields {
+                    self.pattern(field);
+                }
+            }
+            Pattern::List { items, .. } => {
+                for item in items {
+                    self.pattern(item);
+                }
+            }
+            Pattern::Wildcard | Pattern::Bind(_) | Pattern::Literal(_) => {}
+        }
+    }
+
+    fn finish(&mut self, index: usize) -> Pattern {
+        let Some(PendingPattern {
+            module,
+            name,
+            span,
+            mut args,
+            written,
+        }) = self.pending.get_mut(index).and_then(Option::take)
+        else {
+            return Pattern::Wildcard;
+        };
+        match &mut args {
+            PatternArgs::None => {}
+            PatternArgs::Positional(inner) => self.pattern(inner),
+            PatternArgs::Fields(fields) => {
+                for (_, field) in fields {
+                    self.pattern(field);
+                }
+            }
+        }
+        let ParsedModule {
+            source,
+            diagnostics,
+            ..
+        } = &mut self.modules[module];
+        match self.found[module].get(&name.span) {
+            Some(&id) => finish_constructor_pattern(
+                self.constructors,
+                id,
+                false,
+                &name,
+                args,
+                PatternSite {
+                    span,
+                    written: &written,
+                    text: source.text(),
+                },
+                diagnostics,
+            ),
+            None => {
+                // The type checker reports why it found no constructor; this only keeps a
+                // pattern it could not reach from running as a wildcard.
+                if diagnostics.is_empty() {
+                    diagnostics.push(
+                        Diagnostic::new(
+                            format!("cannot find the constructor `{}`", name.name),
+                            name.span,
+                        )
+                        .with_label("type not known")
+                        .with_help("a constructor in a pattern is found from the type of the value it matches (SPEC 5.4)"),
+                    );
+                }
+                Pattern::Wildcard
+            }
+        }
     }
 }
 
@@ -2321,12 +2623,6 @@ enum LoweredArgs<'a> {
         base: Option<Expr>,
         fields: Vec<(&'a Ident, Expr)>,
     },
-}
-
-enum LoweredPatternArgs<'a> {
-    None,
-    Positional(Pattern),
-    Fields(Vec<(&'a Ident, Pattern)>),
 }
 
 fn not_a_literal(span: Span) -> Diagnostic {
@@ -2350,6 +2646,67 @@ fn resource_path_problem(path: &str) -> Option<&'static str> {
         )
     } else {
         None
+    }
+}
+
+/// Fields are written in the order of the declaration, in a construction, a copy with changes
+/// and a pattern alike (SPEC 4.6, 5.4): `Point(y: 2, x: 1)` is an error. `written` holds the
+/// span of each field as written (`y: 2`) in `text` and `order` its index in the declaration;
+/// `base` is the span of `..value` in a copy.
+fn field_order_problem(
+    text: &str,
+    head: &str,
+    fields: &[String],
+    base: Option<Span>,
+    written: &[Span],
+    order: &[usize],
+    pattern: bool,
+) -> Option<Diagnostic> {
+    let misplaced = (1..order.len()).find(|&i| order[i] < order[i - 1])?;
+    let before = order[..misplaced].iter().copied().max().unwrap_or(0);
+    let quote = |span: Span| -> &str {
+        text.get(span.start as usize..span.end as usize)
+            .unwrap_or("")
+    };
+    let mut sorted: Vec<(usize, Span)> =
+        order.iter().copied().zip(written.iter().copied()).collect();
+    sorted.sort_by_key(|(index, _)| *index);
+    let mut parts: Vec<String> = base
+        .map(|b| format!("..{}", quote(b)))
+        .into_iter()
+        .collect();
+    parts.extend(sorted.iter().map(|(_, span)| quote(*span).to_string()));
+    let mut fix = format!("{head}({})", parts.join(", "));
+    if fix.len() > 60 || fix.contains('\n') {
+        let names: Vec<String> = sorted
+            .iter()
+            .map(|(index, _)| fields[*index].clone())
+            .collect();
+        let copy = if base.is_some() { "..value, " } else { "" };
+        fix = format!("{head}({copy}{})", field_list(&names, ": ..."));
+    }
+    let (what, section) = if pattern {
+        ("a pattern lists", "5.4")
+    } else {
+        ("a constructor takes", "4.6")
+    };
+    let field = &fields[order[misplaced]];
+    let span = *written.get(misplaced)?;
+    let help = format!(
+        "write `{fix}`: {what} its fields in the order of the declaration (SPEC {section})"
+    );
+    Some(
+        Diagnostic::new(format!("field `{field}` is out of order"), span)
+            .with_label(format!("declared before `{}`", fields[before]))
+            .with_help(help),
+    )
+}
+
+/// `shape::Circle` or `Circle`, as written.
+fn constructor_head(module: Option<&Ident>, name: &Ident) -> String {
+    match module {
+        Some(module) => format!("{}::{}", module.name, name.name),
+        None => name.name.clone(),
     }
 }
 

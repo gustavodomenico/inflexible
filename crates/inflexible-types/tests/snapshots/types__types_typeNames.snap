@@ -2,15 +2,11 @@
 source: crates/inflexible-types/tests/types.rs
 description: typeNames
 ---
-main.ifx:3:17: type `Date` belongs to module `date`, which is not imported
-   | pub fn today(d: Date) -> Order {
-   |                 ^^^^ not imported
-   = help: add `import date` at the top of the file: importing a module makes its type available by name
-main.ifx:3:26: type `Order` belongs to module `order`, which is not imported
-   | pub fn today(d: Date) -> Order {
-   |                          ^^^^^ not imported
-   = help: add `import order` at the top of the file: importing a module makes its type available by name
-main.ifx:7:18: type `Secret` is private to module `secret`
+main.ifx:8:16: type `Shape` belongs to module `shape`, which is not imported
+   | pub fn side(s: Shape) -> Int {
+   |                ^^^^^ not imported
+   = help: add `import shape` at the top of the file: importing a module makes its type available by name
+main.ifx:12:18: type `Secret` is private to module `secret`
    | pub fn hidden(s: Secret) -> Int {
    |                  ^^^^^^ not `pub`
    = help: mark the type `pub` in module `secret` to use it here

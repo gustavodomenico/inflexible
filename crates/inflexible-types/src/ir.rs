@@ -399,6 +399,10 @@ pub enum Pattern {
         items: Vec<Pattern>,
         rest: Option<Rest>,
     },
+    /// A constructor pattern whose constructor is found from the type of the value it matches
+    /// (decision 0028). Resolution leaves it for the type checker and replaces it before the
+    /// program is built: a [`Program`] never holds one.
+    Pending(u32),
 }
 
 /// The `..rest` of a list pattern.

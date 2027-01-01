@@ -203,7 +203,7 @@ The index has, for each exercise, `id` (the folder), `title`, `difficulty`, `mod
 The topic is only for our coverage checks; the playground never reads it. `module` is the name of
 the person's module: the playground and `cargo test` build a project of `<module>.ifx` (the
 starter or the solution) and `tests/<module>Test.ifx` (`tests.ifx`), so `tests.ifx` imports
-`<module>` and `test`. A module's type has the module's name (SPEC 4.1), so an exercise that
+`<module>` (the `test` module, like all the stdlib, needs no import). A module's type has the module's name (SPEC 4.1), so an exercise that
 defines `Tree` has the module `tree`.
 
 Cases are written like any test (SPEC 12.2): `pub fn name() -> Result(Unit, String)` with

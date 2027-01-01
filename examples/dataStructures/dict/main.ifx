@@ -1,6 +1,3 @@
-import dict
-import entry
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let capitals = dict::fromList([entry::new("France", "Paris"), entry::new("Japan", "Tokyo")])

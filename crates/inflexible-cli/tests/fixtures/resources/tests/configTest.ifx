@@ -1,6 +1,4 @@
 import config
-import resource
-import test
 
 pub fn loadsTheConfiguration() -> Result(Unit, String) {
   let c = config::fromResource(resource::load("config.yaml"))?

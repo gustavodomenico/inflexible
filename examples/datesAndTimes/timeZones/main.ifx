@@ -1,7 +1,3 @@
-import instant
-import time
-import zone
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match tour(console) {

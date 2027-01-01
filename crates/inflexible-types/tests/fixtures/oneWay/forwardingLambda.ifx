@@ -1,6 +1,3 @@
-import int
-import list
-
 pub fn doubled(xs: List(Int)) -> List(Int) {
   xs.map(fn(x) { double(x) })
 }

@@ -136,9 +136,7 @@
           <div class="pair">
             <figure>
               <figcaption>main.ifx</figcaption>
-              <pre><code><span class="k">import</span> list
-
-<span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
+              <pre><code><span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
   <span class="k">let</span> console = system.console()
   list::range(<span class="n">1</span>, <span class="n">16</span>).each(<span class="k">fn</span>(n) { console.print(fizzBuzz(n)) })
 }

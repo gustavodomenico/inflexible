@@ -6,13 +6,12 @@ use std::collections::BTreeMap;
 
 use inflexible_syntax::{Diagnostic, SourceFile, Span, ast, format_errors, parse_file};
 
-use crate::stdlib::Module as NativeModule;
 use crate::{SourceProvider, stdlib};
 
-/// What an `import` refers to.
+/// What an `import` refers to. Only project modules are imported: stdlib modules are always
+/// available (decision 0028).
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum ImportTarget {
-    Native(&'static NativeModule),
     /// Index into [`Loaded::modules`].
     Project(usize),
     /// The import has an error (already reported); uses of the module are not checked.
@@ -208,37 +207,27 @@ impl Loader<'_> {
         import: &ast::Import,
     ) -> (ImportTarget, Option<Diagnostic>) {
         let text = import.path_text();
-        if import.path.len() == 1
-            && let Some((_, native)) = stdlib::module(&text)
-        {
-            if native.tests_only && !self.modules[importer].is_test() {
-                return (
-                    ImportTarget::Invalid,
-                    Some(
-                        Diagnostic::new(
-                            format!("the `{text}` module can only be imported by tests"),
-                            import.span,
-                        )
-                        .with_label("not inside `tests/`")
-                        .with_help("move the tests to a file inside the `tests/` folder"),
-                    ),
-                );
-            }
+        // Stdlib modules are always available, so importing one is an error (decision 0028).
+        if import.path.len() == 1 && stdlib::module(&text).is_some() {
             let file = file_path(&text);
-            if self.sources.read(&file).is_some() {
-                return (
-                    ImportTarget::Native(native),
-                    Some(
-                        Diagnostic::new(
-                            format!("`{file}` has the name of the stdlib module `{text}`"),
-                            import.span,
-                        )
-                        .with_label("this imports the stdlib module")
-                        .with_help(reserved_help(&text, &file)),
-                    ),
-                );
-            }
-            return (ImportTarget::Native(native), None);
+            let diagnostic = if self.sources.read(&file).is_some() {
+                Diagnostic::new(
+                    format!("`{file}` has the name of the stdlib module `{text}`"),
+                    import.span,
+                )
+                .with_label("this names the stdlib module")
+                .with_help(reserved_help(&text, &file))
+            } else {
+                Diagnostic::new(
+                    format!("the stdlib module `{text}` needs no import"),
+                    import.span,
+                )
+                .with_label("always available")
+                .with_help(format!(
+                    "stdlib modules need no import: remove this line and write `{text}::...` directly (SPEC 4.2)"
+                ))
+            };
+            return (ImportTarget::Invalid, Some(diagnostic));
         }
 
         let last = import

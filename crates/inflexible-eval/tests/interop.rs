@@ -26,10 +26,6 @@ fn run(source: &str, options: &RunOptions) -> (String, Result<(), Fatal>) {
 #[test]
 fn natives_call_closures_and_function_values() {
     let source = "\
-import entry
-import int
-import order
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let offset = 10
@@ -43,15 +39,15 @@ pub fn main(system: System) -> Unit {
 
 fn describe(o: Order) -> String {
   match o {
-    order::Less -> \"less\"
-    order::Equal -> \"equal\"
-    order::Greater -> \"greater\"
+    Less -> \"less\"
+    Equal -> \"equal\"
+    Greater -> \"greater\"
   }
 }
 
 fn key(e: Entry(String, Int)) -> String {
   match e {
-    entry::Entry(key: k, value: _) -> k
+    Entry(key: k, value: _) -> k
   }
 }
 ";
@@ -80,8 +76,6 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn native_errors_point_at_the_call() {
     let source = "\
-import date
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match date::new(9999, 12, 31) {
@@ -236,8 +230,6 @@ fn list_functions_run_by_the_interpreter_behave_as_the_natives() {
     let programs = [
         // Results, including empty lists and the early exit of `find`.
         "\
-import int
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let xs = [3, 1, 4, 1, 5]
@@ -366,10 +358,6 @@ fn depth(n: Int) -> Int {
 #[test]
 fn pairs_zip_indexed_take_while_drop_while_and_padding() {
     let source = "\
-import date
-import int
-import pair
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let names = [\"Ana\", \"Bruno\", \"Carla\"]
@@ -400,7 +388,7 @@ fn row(p: Pair(String, Int)) -> String {
 
 fn describe(p: Pair(String, Int)) -> String {
   match p {
-    pair::Pair(first: f, second: s) -> \"{f} and {s.toString()}\"
+    Pair(first: f, second: s) -> \"{f} and {s.toString()}\"
   }
 }
 ";

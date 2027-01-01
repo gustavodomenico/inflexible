@@ -1,6 +1,3 @@
-import date
-import weekday
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   match date::new(2026, 2, 30) {
@@ -30,8 +27,8 @@ fn dayOf(d: Date) -> String {
 // weekday() returns a Weekday, matched by name like any sum type.
 fn kind(day: Weekday) -> String {
   match day {
-    weekday::Saturday -> "on the weekend"
-    weekday::Sunday -> "on the weekend"
+    Saturday -> "on the weekend"
+    Sunday -> "on the weekend"
     _ -> "a workday"
   }
 }

@@ -4,178 +4,175 @@ description: data/configuration/main.ifx
 ---
   1:1   Import
   1:8   LowerIdent("config")
-  1:14  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("resource")
-  2:16  Newline { blank_line_after: true }
-  4:1   Pub
-  4:5   Fn
-  4:8   LowerIdent("main")
-  4:12  LeftParen
-  4:13  LowerIdent("system")
-  4:19  Colon
-  4:21  UpperIdent("System")
-  4:27  RightParen
-  4:29  Arrow
-  4:32  UpperIdent("Unit")
-  4:37  LeftBrace
-  4:38  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("console")
-  5:15  Equals
-  5:17  LowerIdent("system")
-  5:23  Dot
-  5:24  LowerIdent("console")
-  5:31  LeftParen
-  5:32  RightParen
-  5:33  Newline { blank_line_after: false }
-  6:3   Match
-  6:9   LowerIdent("config")
-  6:15  ColonColon
-  6:17  LowerIdent("fromResource")
-  6:29  LeftParen
-  6:30  LowerIdent("resource")
-  6:38  ColonColon
-  6:40  LowerIdent("load")
-  6:44  LeftParen
-  6:45  StringStart
-  6:46  StringText("config.yaml")
-  6:57  StringEnd
-  6:58  RightParen
-  6:59  RightParen
-  6:61  LeftBrace
-  6:62  Newline { blank_line_after: false }
-  7:5   UpperIdent("Ok")
-  7:7   LeftParen
-  7:8   LowerIdent("c")
-  7:9   RightParen
-  7:11  Arrow
-  7:14  LowerIdent("show")
-  7:18  LeftParen
-  7:19  LowerIdent("console")
-  7:26  Comma
-  7:28  LowerIdent("c")
-  7:29  RightParen
-  7:30  Newline { blank_line_after: false }
-  8:5   UpperIdent("Err")
-  8:8   LeftParen
-  8:9   LowerIdent("reason")
-  8:15  RightParen
-  8:17  Arrow
-  8:20  LowerIdent("console")
-  8:27  Dot
-  8:28  LowerIdent("print")
-  8:33  LeftParen
-  8:34  StringStart
-  8:35  StringText("error: ")
-  8:42  InterpolationStart
-  8:43  LowerIdent("reason")
-  8:49  InterpolationEnd
-  8:50  StringEnd
-  8:51  RightParen
-  8:52  Newline { blank_line_after: false }
-  9:3   RightBrace
-  9:4   Newline { blank_line_after: false }
- 10:1   RightBrace
- 10:2   Newline { blank_line_after: true }
- 12:1   Fn
- 12:4   LowerIdent("show")
- 12:8   LeftParen
- 12:9   LowerIdent("console")
- 12:16  Colon
- 12:18  UpperIdent("Console")
- 12:25  Comma
- 12:27  LowerIdent("c")
- 12:28  Colon
- 12:30  UpperIdent("Config")
- 12:36  RightParen
- 12:38  Arrow
- 12:41  UpperIdent("Unit")
- 12:46  LeftBrace
- 12:47  Newline { blank_line_after: false }
+  1:14  Newline { blank_line_after: true }
+  3:1   Pub
+  3:5   Fn
+  3:8   LowerIdent("main")
+  3:12  LeftParen
+  3:13  LowerIdent("system")
+  3:19  Colon
+  3:21  UpperIdent("System")
+  3:27  RightParen
+  3:29  Arrow
+  3:32  UpperIdent("Unit")
+  3:37  LeftBrace
+  3:38  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("console")
+  4:15  Equals
+  4:17  LowerIdent("system")
+  4:23  Dot
+  4:24  LowerIdent("console")
+  4:31  LeftParen
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
+  5:3   Match
+  5:9   LowerIdent("config")
+  5:15  ColonColon
+  5:17  LowerIdent("fromResource")
+  5:29  LeftParen
+  5:30  LowerIdent("resource")
+  5:38  ColonColon
+  5:40  LowerIdent("load")
+  5:44  LeftParen
+  5:45  StringStart
+  5:46  StringText("config.yaml")
+  5:57  StringEnd
+  5:58  RightParen
+  5:59  RightParen
+  5:61  LeftBrace
+  5:62  Newline { blank_line_after: false }
+  6:5   UpperIdent("Ok")
+  6:7   LeftParen
+  6:8   LowerIdent("c")
+  6:9   RightParen
+  6:11  Arrow
+  6:14  LowerIdent("show")
+  6:18  LeftParen
+  6:19  LowerIdent("console")
+  6:26  Comma
+  6:28  LowerIdent("c")
+  6:29  RightParen
+  6:30  Newline { blank_line_after: false }
+  7:5   UpperIdent("Err")
+  7:8   LeftParen
+  7:9   LowerIdent("reason")
+  7:15  RightParen
+  7:17  Arrow
+  7:20  LowerIdent("console")
+  7:27  Dot
+  7:28  LowerIdent("print")
+  7:33  LeftParen
+  7:34  StringStart
+  7:35  StringText("error: ")
+  7:42  InterpolationStart
+  7:43  LowerIdent("reason")
+  7:49  InterpolationEnd
+  7:50  StringEnd
+  7:51  RightParen
+  7:52  Newline { blank_line_after: false }
+  8:3   RightBrace
+  8:4   Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Fn
+ 11:4   LowerIdent("show")
+ 11:8   LeftParen
+ 11:9   LowerIdent("console")
+ 11:16  Colon
+ 11:18  UpperIdent("Console")
+ 11:25  Comma
+ 11:27  LowerIdent("c")
+ 11:28  Colon
+ 11:30  UpperIdent("Config")
+ 11:36  RightParen
+ 11:38  Arrow
+ 11:41  UpperIdent("Unit")
+ 11:46  LeftBrace
+ 11:47  Newline { blank_line_after: false }
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  InterpolationStart
+ 12:19  LowerIdent("c")
+ 12:20  Dot
+ 12:21  LowerIdent("name")
+ 12:25  InterpolationEnd
+ 12:26  StringText(" listens on port ")
+ 12:43  InterpolationStart
+ 12:44  LowerIdent("c")
+ 12:45  Dot
+ 12:46  LowerIdent("port")
+ 12:50  Dot
+ 12:51  LowerIdent("toString")
+ 12:59  LeftParen
+ 12:60  RightParen
+ 12:61  InterpolationEnd
+ 12:62  StringEnd
+ 12:63  RightParen
+ 12:64  Newline { blank_line_after: false }
  13:3   LowerIdent("console")
  13:10  Dot
  13:11  LowerIdent("print")
  13:16  LeftParen
  13:17  StringStart
- 13:18  InterpolationStart
- 13:19  LowerIdent("c")
- 13:20  Dot
- 13:21  LowerIdent("name")
- 13:25  InterpolationEnd
- 13:26  StringText(" listens on port ")
- 13:43  InterpolationStart
- 13:44  LowerIdent("c")
- 13:45  Dot
- 13:46  LowerIdent("port")
- 13:50  Dot
- 13:51  LowerIdent("toString")
- 13:59  LeftParen
- 13:60  RightParen
- 13:61  InterpolationEnd
- 13:62  StringEnd
- 13:63  RightParen
- 13:64  Newline { blank_line_after: false }
- 14:3   LowerIdent("console")
+ 13:18  StringText("tags: ")
+ 13:24  InterpolationStart
+ 13:25  LowerIdent("c")
+ 13:26  Dot
+ 13:27  LowerIdent("tags")
+ 13:31  Dot
+ 13:32  LowerIdent("join")
+ 13:36  LeftParen
+ 13:37  StringStart
+ 13:38  StringText(", ")
+ 13:40  StringEnd
+ 13:41  RightParen
+ 13:42  InterpolationEnd
+ 13:43  StringEnd
+ 13:44  RightParen
+ 13:45  Newline { blank_line_after: false }
+ 14:3   Match
+ 14:9   LowerIdent("c")
  14:10  Dot
- 14:11  LowerIdent("print")
- 14:16  LeftParen
- 14:17  StringStart
- 14:18  StringText("tags: ")
- 14:24  InterpolationStart
- 14:25  LowerIdent("c")
- 14:26  Dot
- 14:27  LowerIdent("tags")
- 14:31  Dot
- 14:32  LowerIdent("join")
- 14:36  LeftParen
- 14:37  StringStart
- 14:38  StringText(", ")
- 14:40  StringEnd
- 14:41  RightParen
- 14:42  InterpolationEnd
- 14:43  StringEnd
- 14:44  RightParen
- 14:45  Newline { blank_line_after: false }
- 15:3   Match
- 15:9   LowerIdent("c")
- 15:10  Dot
- 15:11  LowerIdent("debug")
- 15:17  LeftBrace
- 15:18  Newline { blank_line_after: false }
- 16:5   UpperIdent("True")
- 16:10  Arrow
- 16:13  LowerIdent("console")
- 16:20  Dot
- 16:21  LowerIdent("print")
- 16:26  LeftParen
- 16:27  StringStart
- 16:28  StringText("debug mode is on")
- 16:44  StringEnd
- 16:45  RightParen
- 16:46  Newline { blank_line_after: false }
- 17:5   UpperIdent("False")
- 17:11  Arrow
- 17:14  LowerIdent("console")
- 17:21  Dot
- 17:22  LowerIdent("print")
- 17:27  LeftParen
- 17:28  StringStart
- 17:29  StringText("debug mode is off")
- 17:46  StringEnd
- 17:47  RightParen
- 17:48  Newline { blank_line_after: false }
- 18:3   RightBrace
- 18:4   Newline { blank_line_after: false }
- 19:3   LowerIdent("console")
- 19:10  Dot
- 19:11  LowerIdent("print")
- 19:16  LeftParen
- 19:17  LowerIdent("c")
- 19:18  Dot
- 19:19  LowerIdent("welcome")
- 19:26  RightParen
- 19:27  Newline { blank_line_after: false }
- 20:1   RightBrace
- 20:2   Newline { blank_line_after: false }
- 21:1   Eof
+ 14:11  LowerIdent("debug")
+ 14:17  LeftBrace
+ 14:18  Newline { blank_line_after: false }
+ 15:5   UpperIdent("True")
+ 15:10  Arrow
+ 15:13  LowerIdent("console")
+ 15:20  Dot
+ 15:21  LowerIdent("print")
+ 15:26  LeftParen
+ 15:27  StringStart
+ 15:28  StringText("debug mode is on")
+ 15:44  StringEnd
+ 15:45  RightParen
+ 15:46  Newline { blank_line_after: false }
+ 16:5   UpperIdent("False")
+ 16:11  Arrow
+ 16:14  LowerIdent("console")
+ 16:21  Dot
+ 16:22  LowerIdent("print")
+ 16:27  LeftParen
+ 16:28  StringStart
+ 16:29  StringText("debug mode is off")
+ 16:46  StringEnd
+ 16:47  RightParen
+ 16:48  Newline { blank_line_after: false }
+ 17:3   RightBrace
+ 17:4   Newline { blank_line_after: false }
+ 18:3   LowerIdent("console")
+ 18:10  Dot
+ 18:11  LowerIdent("print")
+ 18:16  LeftParen
+ 18:17  LowerIdent("c")
+ 18:18  Dot
+ 18:19  LowerIdent("welcome")
+ 18:26  RightParen
+ 18:27  Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: false }
+ 20:1   Eof

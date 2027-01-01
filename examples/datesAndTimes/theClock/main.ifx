@@ -1,5 +1,3 @@
-import duration
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let clock = system.clock()

@@ -2,17 +2,13 @@
 source: crates/inflexible-types/tests/types.rs
 description: stdlibArguments
 ---
-main.ifx:4:26: type `Instant` belongs to module `instant`, which is not imported
-   | pub fn later(d: Date) -> Instant {
-   |                          ^^^^^^^ not imported
-   = help: add `import instant` at the top of the file: importing a module makes its type available by name
-main.ifx:5:8: argument 1 of `date::at` must be `Time`, found `Zone`
+main.ifx:2:8: argument 1 of `date::at` must be `Time`, found `Zone`
    |   d.at(zone::utc, zone::utc)
    |        ^^^^^^^^^ `Zone`
-main.ifx:9:14: argument 1 of `string::split` must be `String`, found `Int`
+main.ifx:6:14: argument 1 of `string::split` must be `String`, found `Int`
    |   text.split(1)
    |              ^ `Int`
    = help: convert it with `.toString()`
-main.ifx:13:3: `list::join` is called on a `List(String)`, but this is `List(Int)`
+main.ifx:10:3: `list::join` is called on a `List(String)`, but this is `List(Int)`
    |   [1, 2].join(", ")
    |   ^^^^^^ `List(Int)`

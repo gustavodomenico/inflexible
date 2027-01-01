@@ -2,14 +2,14 @@
 source: crates/inflexible-types/tests/types.rs
 description: testSignature
 ---
-tests/mainTest.ifx:7:8: a test must have the signature `() -> Result(Unit, String)`
+tests/mainTest.ifx:5:8: a test must have the signature `() -> Result(Unit, String)`
    | pub fn returnsBool() -> Bool {
    |        ^^^^^^^^^^^ `returnsBool` is a test because it is `pub`
    = help: write `pub fn returnsBool() -> Result(Unit, String)`, or remove `pub` if it is a helper
-tests/mainTest.ifx:11:8: a test must have the signature `() -> Result(Unit, String)`
+tests/mainTest.ifx:9:8: a test must have the signature `() -> Result(Unit, String)`
    | pub fn takesInput(n: Int) -> Result(Unit, String) {
    |        ^^^^^^^^^^ `takesInput` is a test because it is `pub`
    = help: write `pub fn takesInput() -> Result(Unit, String)`, or remove `pub` if it is a helper
-tests/mainTest.ifx:16:18: argument 2 of `test::equal` must be `Int`, found `String`
+tests/mainTest.ifx:14:18: argument 2 of `test::equal` must be `Int`, found `String`
    |   test::equal(1, "1")
    |                  ^^^ `String`

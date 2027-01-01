@@ -1,7 +1,4 @@
-import dict
-import entry
 import frequency
-import test
 
 // count("to be or not to be")
 pub fn shakespeare() -> Result(Unit, String) {

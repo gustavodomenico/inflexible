@@ -1,5 +1,3 @@
-import pair
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let names = ["Ana", "Bruno", "Carla", "Duda", "Eva"]

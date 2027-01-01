@@ -2,72 +2,71 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: datesAndTimes/theClock/main.ifx
 ---
-import duration @1:1-1:16
-pub fn main(system: System) -> Unit @3:1-13:2
-  block @3:37-13:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let clock @5:3-5:29
-      call @5:15-5:29
-        field .clock @5:15-5:27
-          name system @5:15-5:21
-    let now @6:3-6:24
-      call @6:13-6:24
-        field .now @6:13-6:22
-          name clock @6:13-6:18
-    let here @7:3-7:26
-      call @7:14-7:26
-        field .zone @7:14-7:24
-          name clock @7:14-7:19
-    call @8:3-8:41
+pub fn main(system: System) -> Unit @1:1-11:2
+  block @1:37-11:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let clock @3:3-3:29
+      call @3:15-3:29
+        field .clock @3:15-3:27
+          name system @3:15-3:21
+    let now @4:3-4:24
+      call @4:13-4:24
+        field .now @4:13-4:22
+          name clock @4:13-4:18
+    let here @5:3-5:26
+      call @5:14-5:26
+        field .zone @5:14-5:24
+          name clock @5:14-5:19
+    call @6:3-6:41
+      field .print @6:3-6:16
+        name console @6:3-6:10
+      string @6:17-6:40
+        text "now: "
+        call @6:24-6:38
+          field .toString @6:24-6:36
+            name now @6:24-6:27
+    call @7:3-7:37
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:36
+        text "zone: "
+        field .name @7:25-7:34
+          name here @7:25-7:29
+    call @8:3-8:56
       field .print @8:3-8:16
         name console @8:3-8:10
-      string @8:17-8:40
-        text "now: "
-        call @8:24-8:38
-          field .toString @8:24-8:36
-            name now @8:24-8:27
-    call @9:3-9:37
+      string @8:17-8:55
+        text "today: "
+        call @8:26-8:53
+          field .toString @8:26-8:51
+            call @8:26-8:42
+              field .toDate @8:26-8:36
+                name now @8:26-8:29
+              name here @8:37-8:41
+    call @9:3-9:61
       field .print @9:3-9:16
         name console @9:3-9:10
-      string @9:17-9:36
-        text "zone: "
-        field .name @9:25-9:34
-          name here @9:25-9:29
-    call @10:3-10:56
+      string @9:17-9:60
+        text "local time: "
+        call @9:31-9:58
+          field .toString @9:31-9:56
+            call @9:31-9:47
+              field .toTime @9:31-9:41
+                name now @9:31-9:34
+              name here @9:42-9:46
+    call @10:3-10:73
       field .print @10:3-10:16
         name console @10:3-10:10
-      string @10:17-10:55
-        text "today: "
-        call @10:26-10:53
-          field .toString @10:26-10:51
-            call @10:26-10:42
-              field .toDate @10:26-10:36
-                name now @10:26-10:29
-              name here @10:37-10:41
-    call @11:3-11:61
-      field .print @11:3-11:16
-        name console @11:3-11:10
-      string @11:17-11:60
-        text "local time: "
-        call @11:31-11:58
-          field .toString @11:31-11:56
-            call @11:31-11:47
-              field .toTime @11:31-11:41
-                name now @11:31-11:34
-              name here @11:42-11:46
-    call @12:3-12:73
-      field .print @12:3-12:16
-        name console @12:3-12:10
-      string @12:17-12:72
+      string @10:17-10:72
         text "in one hour: "
-        call @12:32-12:70
-          field .toString @12:32-12:68
-            call @12:32-12:59
-              field .add @12:32-12:39
-                name now @12:32-12:35
-              call @12:40-12:58
-                name duration::hours @12:40-12:55
-                int 1 @12:56-12:57
+        call @10:32-10:70
+          field .toString @10:32-10:68
+            call @10:32-10:59
+              field .add @10:32-10:39
+                name now @10:32-10:35
+              call @10:40-10:58
+                name duration::hours @10:40-10:55
+                int 1 @10:56-10:57

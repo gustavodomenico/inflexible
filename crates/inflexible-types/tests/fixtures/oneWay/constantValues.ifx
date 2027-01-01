@@ -1,5 +1,3 @@
-import list
-
 pub let name: String = "inflexible"
 
 pub let banner: String = "{name}!"

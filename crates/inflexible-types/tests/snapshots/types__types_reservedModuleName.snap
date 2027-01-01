@@ -8,7 +8,7 @@ files.ifx:1:1: a project module cannot have the name of the stdlib module `files
    = help: `files` is the name of a module of the standard library (`system`, `console`, `files`, `env`, `clock`, `list`, ...): choose another name for `files.ifx`
 main.ifx:1:1: `files.ifx` has the name of the stdlib module `files`
    | import files
-   | ^^^^^^^^^^^^ this imports the stdlib module
+   | ^^^^^^^^^^^^ this names the stdlib module
    = help: `files` is the name of a module of the standard library (`system`, `console`, `files`, `env`, `clock`, `list`, ...): choose another name for `files.ifx`
 main.ifx:5:24: module `files` has no function or constant `name`
    |   console.print(files::name())

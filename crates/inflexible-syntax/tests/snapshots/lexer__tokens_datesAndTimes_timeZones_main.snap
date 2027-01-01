@@ -2,50 +2,80 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: datesAndTimes/timeZones/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("instant")
-  1:15  Newline { blank_line_after: false }
-  2:1   Import
-  2:8   LowerIdent("time")
-  2:12  Newline { blank_line_after: false }
-  3:1   Import
-  3:8   LowerIdent("zone")
-  3:12  Newline { blank_line_after: true }
-  5:1   Pub
-  5:5   Fn
-  5:8   LowerIdent("main")
-  5:12  LeftParen
-  5:13  LowerIdent("system")
-  5:19  Colon
-  5:21  UpperIdent("System")
-  5:27  RightParen
-  5:29  Arrow
-  5:32  UpperIdent("Unit")
-  5:37  LeftBrace
-  5:38  Newline { blank_line_after: false }
-  6:3   Let
-  6:7   LowerIdent("console")
-  6:15  Equals
-  6:17  LowerIdent("system")
-  6:23  Dot
-  6:24  LowerIdent("console")
-  6:31  LeftParen
-  6:32  RightParen
-  6:33  Newline { blank_line_after: false }
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   Match
+  3:9   LowerIdent("tour")
+  3:13  LeftParen
+  3:14  LowerIdent("console")
+  3:21  RightParen
+  3:23  LeftBrace
+  3:24  Newline { blank_line_after: false }
+  4:5   UpperIdent("Ok")
+  4:7   LeftParen
+  4:8   Underscore
+  4:9   RightParen
+  4:11  Arrow
+  4:14  UpperIdent("Unit")
+  4:18  Newline { blank_line_after: false }
+  5:5   UpperIdent("Err")
+  5:8   LeftParen
+  5:9   LowerIdent("reason")
+  5:15  RightParen
+  5:17  Arrow
+  5:20  LowerIdent("console")
+  5:27  Dot
+  5:28  LowerIdent("print")
+  5:33  LeftParen
+  5:34  LowerIdent("reason")
+  5:40  RightParen
+  5:41  Newline { blank_line_after: false }
+  6:3   RightBrace
+  6:4   Newline { blank_line_after: false }
   7:3   Match
-  7:9   LowerIdent("tour")
-  7:13  LeftParen
-  7:14  LowerIdent("console")
-  7:21  RightParen
-  7:23  LeftBrace
-  7:24  Newline { blank_line_after: false }
+  7:9   LowerIdent("zone")
+  7:13  ColonColon
+  7:15  LowerIdent("fromString")
+  7:25  LeftParen
+  7:26  StringStart
+  7:27  StringText("Mars/Olympus")
+  7:39  StringEnd
+  7:40  RightParen
+  7:42  LeftBrace
+  7:43  Newline { blank_line_after: false }
   8:5   UpperIdent("Ok")
   8:7   LeftParen
-  8:8   Underscore
-  8:9   RightParen
-  8:11  Arrow
-  8:14  UpperIdent("Unit")
-  8:18  Newline { blank_line_after: false }
+  8:8   LowerIdent("place")
+  8:13  RightParen
+  8:15  Arrow
+  8:18  LowerIdent("console")
+  8:25  Dot
+  8:26  LowerIdent("print")
+  8:31  LeftParen
+  8:32  LowerIdent("place")
+  8:37  Dot
+  8:38  LowerIdent("name")
+  8:42  RightParen
+  8:43  Newline { blank_line_after: false }
   9:5   UpperIdent("Err")
   9:8   LeftParen
   9:9   LowerIdent("reason")
@@ -60,259 +90,220 @@ description: datesAndTimes/timeZones/main.ifx
   9:41  Newline { blank_line_after: false }
  10:3   RightBrace
  10:4   Newline { blank_line_after: false }
- 11:3   Match
- 11:9   LowerIdent("zone")
- 11:13  ColonColon
- 11:15  LowerIdent("fromString")
- 11:25  LeftParen
- 11:26  StringStart
- 11:27  StringText("Mars/Olympus")
- 11:39  StringEnd
- 11:40  RightParen
- 11:42  LeftBrace
- 11:43  Newline { blank_line_after: false }
- 12:5   UpperIdent("Ok")
- 12:7   LeftParen
- 12:8   LowerIdent("place")
- 12:13  RightParen
- 12:15  Arrow
- 12:18  LowerIdent("console")
- 12:25  Dot
- 12:26  LowerIdent("print")
- 12:31  LeftParen
- 12:32  LowerIdent("place")
- 12:37  Dot
- 12:38  LowerIdent("name")
- 12:42  RightParen
- 12:43  Newline { blank_line_after: false }
- 13:5   UpperIdent("Err")
- 13:8   LeftParen
- 13:9   LowerIdent("reason")
- 13:15  RightParen
- 13:17  Arrow
- 13:20  LowerIdent("console")
- 13:27  Dot
- 13:28  LowerIdent("print")
- 13:33  LeftParen
- 13:34  LowerIdent("reason")
- 13:40  RightParen
- 13:41  Newline { blank_line_after: false }
- 14:3   RightBrace
- 14:4   Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Comment("The same instant falls on a different date and time in each zone.")
- 17:69  Newline { blank_line_after: false }
- 18:1   Fn
- 18:4   LowerIdent("tour")
- 18:8   LeftParen
- 18:9   LowerIdent("console")
- 18:16  Colon
- 18:18  UpperIdent("Console")
- 18:25  RightParen
- 18:27  Arrow
- 18:30  UpperIdent("Result")
- 18:36  LeftParen
- 18:37  UpperIdent("Unit")
- 18:41  Comma
- 18:43  UpperIdent("String")
- 18:49  RightParen
- 18:51  LeftBrace
- 18:52  Newline { blank_line_after: false }
- 19:3   Let
- 19:7   LowerIdent("launch")
- 19:14  Equals
- 19:16  LowerIdent("instant")
- 19:23  ColonColon
- 19:25  LowerIdent("fromString")
- 19:35  LeftParen
- 19:36  StringStart
- 19:37  StringText("2026-12-30T15:00:00Z")
- 19:57  StringEnd
- 19:58  RightParen
- 19:59  Question
- 19:60  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Comment("The same instant falls on a different date and time in each zone.")
+ 13:69  Newline { blank_line_after: false }
+ 14:1   Fn
+ 14:4   LowerIdent("tour")
+ 14:8   LeftParen
+ 14:9   LowerIdent("console")
+ 14:16  Colon
+ 14:18  UpperIdent("Console")
+ 14:25  RightParen
+ 14:27  Arrow
+ 14:30  UpperIdent("Result")
+ 14:36  LeftParen
+ 14:37  UpperIdent("Unit")
+ 14:41  Comma
+ 14:43  UpperIdent("String")
+ 14:49  RightParen
+ 14:51  LeftBrace
+ 14:52  Newline { blank_line_after: false }
+ 15:3   Let
+ 15:7   LowerIdent("launch")
+ 15:14  Equals
+ 15:16  LowerIdent("instant")
+ 15:23  ColonColon
+ 15:25  LowerIdent("fromString")
+ 15:35  LeftParen
+ 15:36  StringStart
+ 15:37  StringText("2026-12-30T15:00:00Z")
+ 15:57  StringEnd
+ 15:58  RightParen
+ 15:59  Question
+ 15:60  Newline { blank_line_after: false }
+ 16:3   Let
+ 16:7   LowerIdent("saoPaulo")
+ 16:16  Equals
+ 16:18  LowerIdent("zone")
+ 16:22  ColonColon
+ 16:24  LowerIdent("fromString")
+ 16:34  LeftParen
+ 16:35  StringStart
+ 16:36  StringText("America/Sao_Paulo")
+ 16:53  StringEnd
+ 16:54  RightParen
+ 16:55  Question
+ 16:56  Newline { blank_line_after: false }
+ 17:3   Let
+ 17:7   LowerIdent("tokyo")
+ 17:13  Equals
+ 17:15  LowerIdent("zone")
+ 17:19  ColonColon
+ 17:21  LowerIdent("fromString")
+ 17:31  LeftParen
+ 17:32  StringStart
+ 17:33  StringText("Asia/Tokyo")
+ 17:43  StringEnd
+ 17:44  RightParen
+ 17:45  Question
+ 17:46  Newline { blank_line_after: false }
+ 18:3   LowerIdent("console")
+ 18:10  Dot
+ 18:11  LowerIdent("print")
+ 18:16  LeftParen
+ 18:17  StringStart
+ 18:18  StringText("launch: ")
+ 18:26  InterpolationStart
+ 18:27  LowerIdent("launch")
+ 18:33  Dot
+ 18:34  LowerIdent("toString")
+ 18:42  LeftParen
+ 18:43  RightParen
+ 18:44  InterpolationEnd
+ 18:45  StringEnd
+ 18:46  RightParen
+ 18:47  Newline { blank_line_after: false }
+ 19:3   LeftBracket
+ 19:4   LowerIdent("zone")
+ 19:8   ColonColon
+ 19:10  LowerIdent("utc")
+ 19:13  Comma
+ 19:15  LowerIdent("saoPaulo")
+ 19:23  Comma
+ 19:25  LowerIdent("tokyo")
+ 19:30  RightBracket
+ 19:31  Dot
+ 19:32  LowerIdent("each")
+ 19:36  LeftParen
+ 19:37  Fn
+ 19:39  LeftParen
+ 19:40  LowerIdent("place")
+ 19:45  RightParen
+ 19:47  LeftBrace
+ 19:49  LowerIdent("console")
+ 19:56  Dot
+ 19:57  LowerIdent("print")
+ 19:62  LeftParen
+ 19:63  LowerIdent("local")
+ 19:68  LeftParen
+ 19:69  LowerIdent("launch")
+ 19:75  Comma
+ 19:77  LowerIdent("place")
+ 19:82  RightParen
+ 19:83  RightParen
+ 19:85  RightBrace
+ 19:86  RightParen
+ 19:87  Newline { blank_line_after: false }
  20:3   Let
- 20:7   LowerIdent("saoPaulo")
- 20:16  Equals
- 20:18  LowerIdent("zone")
- 20:22  ColonColon
- 20:24  LowerIdent("fromString")
- 20:34  LeftParen
- 20:35  StringStart
- 20:36  StringText("America/Sao_Paulo")
- 20:53  StringEnd
- 20:54  RightParen
- 20:55  Question
- 20:56  Newline { blank_line_after: false }
- 21:3   Let
- 21:7   LowerIdent("tokyo")
- 21:13  Equals
- 21:15  LowerIdent("zone")
- 21:19  ColonColon
- 21:21  LowerIdent("fromString")
- 21:31  LeftParen
- 21:32  StringStart
- 21:33  StringText("Asia/Tokyo")
- 21:43  StringEnd
- 21:44  RightParen
- 21:45  Question
- 21:46  Newline { blank_line_after: false }
- 22:3   LowerIdent("console")
- 22:10  Dot
- 22:11  LowerIdent("print")
- 22:16  LeftParen
- 22:17  StringStart
- 22:18  StringText("launch: ")
- 22:26  InterpolationStart
- 22:27  LowerIdent("launch")
- 22:33  Dot
- 22:34  LowerIdent("toString")
- 22:42  LeftParen
- 22:43  RightParen
- 22:44  InterpolationEnd
- 22:45  StringEnd
- 22:46  RightParen
- 22:47  Newline { blank_line_after: false }
- 23:3   LeftBracket
- 23:4   LowerIdent("zone")
- 23:8   ColonColon
- 23:10  LowerIdent("utc")
- 23:13  Comma
- 23:15  LowerIdent("saoPaulo")
- 23:23  Comma
- 23:25  LowerIdent("tokyo")
- 23:30  RightBracket
- 23:31  Dot
- 23:32  LowerIdent("each")
- 23:36  LeftParen
- 23:37  Fn
- 23:39  LeftParen
- 23:40  LowerIdent("place")
- 23:45  RightParen
- 23:47  LeftBrace
- 23:49  LowerIdent("console")
- 23:56  Dot
- 23:57  LowerIdent("print")
- 23:62  LeftParen
- 23:63  LowerIdent("local")
- 23:68  LeftParen
- 23:69  LowerIdent("launch")
- 23:75  Comma
- 23:77  LowerIdent("place")
- 23:82  RightParen
- 23:83  RightParen
- 23:85  RightBrace
- 23:86  RightParen
- 23:87  Newline { blank_line_after: false }
- 24:3   Let
- 24:7   LowerIdent("call")
- 24:12  Equals
- 24:14  LowerIdent("launch")
- 24:20  Dot
- 24:21  LowerIdent("toDate")
- 24:27  LeftParen
- 24:28  LowerIdent("saoPaulo")
- 24:36  RightParen
- 24:37  Dot
- 24:38  LowerIdent("at")
- 24:40  LeftParen
- 24:41  LowerIdent("time")
- 24:45  ColonColon
- 24:47  LowerIdent("new")
- 24:50  LeftParen
- 24:51  Int("18")
- 24:53  Comma
- 24:55  Int("0")
- 24:56  Comma
- 24:58  Int("0")
- 24:59  RightParen
- 24:60  Question
- 24:61  Comma
- 24:63  LowerIdent("saoPaulo")
- 24:71  RightParen
- 24:72  Newline { blank_line_after: false }
- 25:3   LowerIdent("console")
- 25:10  Dot
- 25:11  LowerIdent("print")
- 25:16  LeftParen
- 25:17  StringStart
- 25:18  StringText("18:00 in Sao Paulo is ")
- 25:40  InterpolationStart
- 25:41  LowerIdent("call")
- 25:45  Dot
- 25:46  LowerIdent("toString")
- 25:54  LeftParen
- 25:55  RightParen
- 25:56  InterpolationEnd
- 25:57  StringText(", ")
- 25:59  InterpolationStart
- 25:60  LowerIdent("local")
- 25:65  LeftParen
- 25:66  LowerIdent("call")
- 25:70  Comma
- 25:72  LowerIdent("tokyo")
- 25:77  RightParen
- 25:78  InterpolationEnd
- 25:79  StringEnd
- 25:80  RightParen
- 25:81  Newline { blank_line_after: false }
- 26:3   UpperIdent("Ok")
- 26:5   LeftParen
- 26:6   UpperIdent("Unit")
- 26:10  RightParen
- 26:11  Newline { blank_line_after: false }
+ 20:7   LowerIdent("call")
+ 20:12  Equals
+ 20:14  LowerIdent("launch")
+ 20:20  Dot
+ 20:21  LowerIdent("toDate")
+ 20:27  LeftParen
+ 20:28  LowerIdent("saoPaulo")
+ 20:36  RightParen
+ 20:37  Dot
+ 20:38  LowerIdent("at")
+ 20:40  LeftParen
+ 20:41  LowerIdent("time")
+ 20:45  ColonColon
+ 20:47  LowerIdent("new")
+ 20:50  LeftParen
+ 20:51  Int("18")
+ 20:53  Comma
+ 20:55  Int("0")
+ 20:56  Comma
+ 20:58  Int("0")
+ 20:59  RightParen
+ 20:60  Question
+ 20:61  Comma
+ 20:63  LowerIdent("saoPaulo")
+ 20:71  RightParen
+ 20:72  Newline { blank_line_after: false }
+ 21:3   LowerIdent("console")
+ 21:10  Dot
+ 21:11  LowerIdent("print")
+ 21:16  LeftParen
+ 21:17  StringStart
+ 21:18  StringText("18:00 in Sao Paulo is ")
+ 21:40  InterpolationStart
+ 21:41  LowerIdent("call")
+ 21:45  Dot
+ 21:46  LowerIdent("toString")
+ 21:54  LeftParen
+ 21:55  RightParen
+ 21:56  InterpolationEnd
+ 21:57  StringText(", ")
+ 21:59  InterpolationStart
+ 21:60  LowerIdent("local")
+ 21:65  LeftParen
+ 21:66  LowerIdent("call")
+ 21:70  Comma
+ 21:72  LowerIdent("tokyo")
+ 21:77  RightParen
+ 21:78  InterpolationEnd
+ 21:79  StringEnd
+ 21:80  RightParen
+ 21:81  Newline { blank_line_after: false }
+ 22:3   UpperIdent("Ok")
+ 22:5   LeftParen
+ 22:6   UpperIdent("Unit")
+ 22:10  RightParen
+ 22:11  Newline { blank_line_after: false }
+ 23:1   RightBrace
+ 23:2   Newline { blank_line_after: true }
+ 25:1   Fn
+ 25:4   LowerIdent("local")
+ 25:9   LeftParen
+ 25:10  LowerIdent("moment")
+ 25:16  Colon
+ 25:18  UpperIdent("Instant")
+ 25:25  Comma
+ 25:27  LowerIdent("place")
+ 25:32  Colon
+ 25:34  UpperIdent("Zone")
+ 25:38  RightParen
+ 25:40  Arrow
+ 25:43  UpperIdent("String")
+ 25:50  LeftBrace
+ 25:51  Newline { blank_line_after: false }
+ 26:3   StringStart
+ 26:4   InterpolationStart
+ 26:5   LowerIdent("moment")
+ 26:11  Dot
+ 26:12  LowerIdent("toDate")
+ 26:18  LeftParen
+ 26:19  LowerIdent("place")
+ 26:24  RightParen
+ 26:25  Dot
+ 26:26  LowerIdent("toString")
+ 26:34  LeftParen
+ 26:35  RightParen
+ 26:36  InterpolationEnd
+ 26:37  StringText(" ")
+ 26:38  InterpolationStart
+ 26:39  LowerIdent("moment")
+ 26:45  Dot
+ 26:46  LowerIdent("toTime")
+ 26:52  LeftParen
+ 26:53  LowerIdent("place")
+ 26:58  RightParen
+ 26:59  Dot
+ 26:60  LowerIdent("toString")
+ 26:68  LeftParen
+ 26:69  RightParen
+ 26:70  InterpolationEnd
+ 26:71  StringText(" in ")
+ 26:75  InterpolationStart
+ 26:76  LowerIdent("place")
+ 26:81  Dot
+ 26:82  LowerIdent("name")
+ 26:86  InterpolationEnd
+ 26:87  StringEnd
+ 26:88  Newline { blank_line_after: false }
  27:1   RightBrace
- 27:2   Newline { blank_line_after: true }
- 29:1   Fn
- 29:4   LowerIdent("local")
- 29:9   LeftParen
- 29:10  LowerIdent("moment")
- 29:16  Colon
- 29:18  UpperIdent("Instant")
- 29:25  Comma
- 29:27  LowerIdent("place")
- 29:32  Colon
- 29:34  UpperIdent("Zone")
- 29:38  RightParen
- 29:40  Arrow
- 29:43  UpperIdent("String")
- 29:50  LeftBrace
- 29:51  Newline { blank_line_after: false }
- 30:3   StringStart
- 30:4   InterpolationStart
- 30:5   LowerIdent("moment")
- 30:11  Dot
- 30:12  LowerIdent("toDate")
- 30:18  LeftParen
- 30:19  LowerIdent("place")
- 30:24  RightParen
- 30:25  Dot
- 30:26  LowerIdent("toString")
- 30:34  LeftParen
- 30:35  RightParen
- 30:36  InterpolationEnd
- 30:37  StringText(" ")
- 30:38  InterpolationStart
- 30:39  LowerIdent("moment")
- 30:45  Dot
- 30:46  LowerIdent("toTime")
- 30:52  LeftParen
- 30:53  LowerIdent("place")
- 30:58  RightParen
- 30:59  Dot
- 30:60  LowerIdent("toString")
- 30:68  LeftParen
- 30:69  RightParen
- 30:70  InterpolationEnd
- 30:71  StringText(" in ")
- 30:75  InterpolationStart
- 30:76  LowerIdent("place")
- 30:81  Dot
- 30:82  LowerIdent("name")
- 30:86  InterpolationEnd
- 30:87  StringEnd
- 30:88  Newline { blank_line_after: false }
- 31:1   RightBrace
- 31:2   Newline { blank_line_after: false }
- 32:1   Eof
+ 27:2   Newline { blank_line_after: false }
+ 28:1   Eof

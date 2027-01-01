@@ -62,7 +62,7 @@ fn a_clean_project_has_no_errors() {
         ),
         (
             "tests/userTest.ifx",
-            "import test\nimport user\n\npub fn contact() -> Result(Unit, String) {\n  test::equal(user::new(\"Ana\", \"a@b.c\").contact(), \"Ana <a@b.c>\")\n}\n",
+            "import user\n\npub fn contact() -> Result(Unit, String) {\n  test::equal(user::new(\"Ana\", \"a@b.c\").contact(), \"Ana <a@b.c>\")\n}\n",
         ),
     ]);
     assert_eq!(render(&errors), Vec::<String>::new());
@@ -99,18 +99,18 @@ fn files_that_nothing_imports_are_checked_too() {
         ),
         (
             "report.ifx",
-            "pub fn upTo(n: Int) -> List(Int) {\n  list::range(1, n)\n}\n",
+            "pub fn upTo(n: Int) -> List(Int) {\n  numbers::range(1, n)\n}\n",
         ),
         (
             "tests/mainTest.ifx",
-            "import test\n\npub fn works() -> Result(Unit, String) {\n  test::equal(1, one)\n}\n",
+            "pub fn works() -> Result(Unit, String) {\n  test::equal(1, one)\n}\n",
         ),
     ]);
     assert_eq!(
         render(&errors),
         [
-            "report.ifx:2:3: module `list` is not imported",
-            "tests/mainTest.ifx:4:18: unknown name `one`",
+            "report.ifx:2:3: module `numbers` is not imported",
+            "tests/mainTest.ifx:2:18: unknown name `one`",
         ]
     );
 }
@@ -132,14 +132,14 @@ fn a_module_imported_by_several_files_is_checked_once() {
 }
 
 #[test]
-fn only_tests_import_the_test_module() {
+fn only_tests_use_the_test_module() {
     let errors = check_all(&[(
         "helper.ifx",
-        "import test\n\npub fn check() -> Result(Unit, String) {\n  test::equal(1, 1)\n}\n",
+        "pub fn check() -> Result(Unit, String) {\n  test::equal(1, 1)\n}\n",
     )]);
     assert_eq!(
         render(&errors),
-        ["helper.ifx:1:1: the `test` module can only be imported by tests"]
+        ["helper.ifx:2:3: the `test` module can only be used by tests"]
     );
 }
 

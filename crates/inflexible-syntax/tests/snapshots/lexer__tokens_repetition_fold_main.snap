@@ -2,242 +2,239 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: repetition/fold/main.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("int")
-  1:11  Newline { blank_line_after: true }
-  3:1   Pub
-  3:5   Fn
-  3:8   LowerIdent("main")
-  3:12  LeftParen
-  3:13  LowerIdent("system")
-  3:19  Colon
-  3:21  UpperIdent("System")
-  3:27  RightParen
-  3:29  Arrow
-  3:32  UpperIdent("Unit")
-  3:37  LeftBrace
-  3:38  Newline { blank_line_after: false }
+  1:1   Pub
+  1:5   Fn
+  1:8   LowerIdent("main")
+  1:12  LeftParen
+  1:13  LowerIdent("system")
+  1:19  Colon
+  1:21  UpperIdent("System")
+  1:27  RightParen
+  1:29  Arrow
+  1:32  UpperIdent("Unit")
+  1:37  LeftBrace
+  1:38  Newline { blank_line_after: false }
+  2:3   Let
+  2:7   LowerIdent("console")
+  2:15  Equals
+  2:17  LowerIdent("system")
+  2:23  Dot
+  2:24  LowerIdent("console")
+  2:31  LeftParen
+  2:32  RightParen
+  2:33  Newline { blank_line_after: false }
+  3:3   Let
+  3:7   LowerIdent("prices")
+  3:14  Equals
+  3:16  LeftBracket
+  3:17  Int("12")
+  3:19  Comma
+  3:21  Int("5")
+  3:22  Comma
+  3:24  Int("30")
+  3:26  Comma
+  3:28  Int("8")
+  3:29  RightBracket
+  3:30  Newline { blank_line_after: false }
   4:3   Let
-  4:7   LowerIdent("console")
-  4:15  Equals
-  4:17  LowerIdent("system")
-  4:23  Dot
-  4:24  LowerIdent("console")
-  4:31  LeftParen
-  4:32  RightParen
-  4:33  Newline { blank_line_after: false }
+  4:7   LowerIdent("words")
+  4:13  Equals
+  4:15  LeftBracket
+  4:16  StringStart
+  4:17  StringText("fold")
+  4:21  StringEnd
+  4:22  Comma
+  4:24  StringStart
+  4:25  StringText("accumulates")
+  4:36  StringEnd
+  4:37  Comma
+  4:39  StringStart
+  4:40  StringText("a")
+  4:41  StringEnd
+  4:42  Comma
+  4:44  StringStart
+  4:45  StringText("result")
+  4:51  StringEnd
+  4:52  RightBracket
+  4:53  Newline { blank_line_after: false }
   5:3   Let
-  5:7   LowerIdent("prices")
-  5:14  Equals
-  5:16  LeftBracket
-  5:17  Int("12")
-  5:19  Comma
-  5:21  Int("5")
-  5:22  Comma
-  5:24  Int("30")
-  5:26  Comma
-  5:28  Int("8")
-  5:29  RightBracket
-  5:30  Newline { blank_line_after: false }
+  5:7   LowerIdent("total")
+  5:13  Equals
+  5:15  LowerIdent("prices")
+  5:21  Dot
+  5:22  LowerIdent("fold")
+  5:26  LeftParen
+  5:27  Int("0")
+  5:28  Comma
+  5:30  Fn
+  5:32  LeftParen
+  5:33  LowerIdent("sum")
+  5:36  Comma
+  5:38  LowerIdent("price")
+  5:43  RightParen
+  5:45  LeftBrace
+  5:47  LowerIdent("sum")
+  5:51  Plus
+  5:53  LowerIdent("price")
+  5:59  RightBrace
+  5:60  RightParen
+  5:61  Newline { blank_line_after: false }
   6:3   Let
-  6:7   LowerIdent("words")
-  6:13  Equals
-  6:15  LeftBracket
-  6:16  StringStart
-  6:17  StringText("fold")
-  6:21  StringEnd
-  6:22  Comma
-  6:24  StringStart
-  6:25  StringText("accumulates")
-  6:36  StringEnd
-  6:37  Comma
-  6:39  StringStart
-  6:40  StringText("a")
-  6:41  StringEnd
-  6:42  Comma
-  6:44  StringStart
-  6:45  StringText("result")
-  6:51  StringEnd
-  6:52  RightBracket
-  6:53  Newline { blank_line_after: false }
+  6:7   LowerIdent("highest")
+  6:15  Equals
+  6:17  LowerIdent("prices")
+  6:23  Dot
+  6:24  LowerIdent("fold")
+  6:28  LeftParen
+  6:29  Int("0")
+  6:30  Comma
+  6:32  LowerIdent("int")
+  6:35  ColonColon
+  6:37  LowerIdent("max")
+  6:40  RightParen
+  6:41  Newline { blank_line_after: false }
   7:3   Let
-  7:7   LowerIdent("total")
-  7:13  Equals
-  7:15  LowerIdent("prices")
-  7:21  Dot
-  7:22  LowerIdent("fold")
-  7:26  LeftParen
-  7:27  Int("0")
-  7:28  Comma
-  7:30  Fn
-  7:32  LeftParen
-  7:33  LowerIdent("sum")
-  7:36  Comma
-  7:38  LowerIdent("price")
-  7:43  RightParen
-  7:45  LeftBrace
-  7:47  LowerIdent("sum")
-  7:51  Plus
-  7:53  LowerIdent("price")
-  7:59  RightBrace
-  7:60  RightParen
-  7:61  Newline { blank_line_after: false }
+  7:7   LowerIdent("letters")
+  7:15  Equals
+  7:17  LowerIdent("words")
+  7:22  Dot
+  7:23  LowerIdent("fold")
+  7:27  LeftParen
+  7:28  Int("0")
+  7:29  Comma
+  7:31  Fn
+  7:33  LeftParen
+  7:34  LowerIdent("count")
+  7:39  Comma
+  7:41  LowerIdent("word")
+  7:45  RightParen
+  7:47  LeftBrace
+  7:49  LowerIdent("count")
+  7:55  Plus
+  7:57  LowerIdent("word")
+  7:61  Dot
+  7:62  LowerIdent("length")
+  7:68  LeftParen
+  7:69  RightParen
+  7:71  RightBrace
+  7:72  RightParen
+  7:73  Newline { blank_line_after: false }
   8:3   Let
-  8:7   LowerIdent("highest")
+  8:7   LowerIdent("longest")
   8:15  Equals
-  8:17  LowerIdent("prices")
-  8:23  Dot
-  8:24  LowerIdent("fold")
-  8:28  LeftParen
-  8:29  Int("0")
+  8:17  LowerIdent("words")
+  8:22  Dot
+  8:23  LowerIdent("fold")
+  8:27  LeftParen
+  8:28  StringStart
+  8:29  StringEnd
   8:30  Comma
-  8:32  LowerIdent("int")
-  8:35  ColonColon
-  8:37  LowerIdent("max")
-  8:40  RightParen
-  8:41  Newline { blank_line_after: false }
-  9:3   Let
-  9:7   LowerIdent("letters")
-  9:15  Equals
-  9:17  LowerIdent("words")
-  9:22  Dot
-  9:23  LowerIdent("fold")
-  9:27  LeftParen
-  9:28  Int("0")
-  9:29  Comma
-  9:31  Fn
-  9:33  LeftParen
-  9:34  LowerIdent("count")
-  9:39  Comma
-  9:41  LowerIdent("word")
-  9:45  RightParen
-  9:47  LeftBrace
-  9:49  LowerIdent("count")
-  9:55  Plus
-  9:57  LowerIdent("word")
-  9:61  Dot
-  9:62  LowerIdent("length")
-  9:68  LeftParen
-  9:69  RightParen
-  9:71  RightBrace
-  9:72  RightParen
-  9:73  Newline { blank_line_after: false }
- 10:3   Let
- 10:7   LowerIdent("longest")
- 10:15  Equals
- 10:17  LowerIdent("words")
- 10:22  Dot
- 10:23  LowerIdent("fold")
- 10:27  LeftParen
- 10:28  StringStart
- 10:29  StringEnd
- 10:30  Comma
- 10:32  LowerIdent("longer")
- 10:38  RightParen
- 10:39  Newline { blank_line_after: false }
+  8:32  LowerIdent("longer")
+  8:38  RightParen
+  8:39  Newline { blank_line_after: false }
+  9:3   LowerIdent("console")
+  9:10  Dot
+  9:11  LowerIdent("print")
+  9:16  LeftParen
+  9:17  StringStart
+  9:18  StringText("total: ")
+  9:25  InterpolationStart
+  9:26  LowerIdent("total")
+  9:31  Dot
+  9:32  LowerIdent("toString")
+  9:40  LeftParen
+  9:41  RightParen
+  9:42  InterpolationEnd
+  9:43  StringEnd
+  9:44  RightParen
+  9:45  Newline { blank_line_after: false }
+ 10:3   LowerIdent("console")
+ 10:10  Dot
+ 10:11  LowerIdent("print")
+ 10:16  LeftParen
+ 10:17  StringStart
+ 10:18  StringText("highest: ")
+ 10:27  InterpolationStart
+ 10:28  LowerIdent("highest")
+ 10:35  Dot
+ 10:36  LowerIdent("toString")
+ 10:44  LeftParen
+ 10:45  RightParen
+ 10:46  InterpolationEnd
+ 10:47  StringEnd
+ 10:48  RightParen
+ 10:49  Newline { blank_line_after: false }
  11:3   LowerIdent("console")
  11:10  Dot
  11:11  LowerIdent("print")
  11:16  LeftParen
  11:17  StringStart
- 11:18  StringText("total: ")
- 11:25  InterpolationStart
- 11:26  LowerIdent("total")
- 11:31  Dot
- 11:32  LowerIdent("toString")
- 11:40  LeftParen
- 11:41  RightParen
- 11:42  InterpolationEnd
- 11:43  StringEnd
- 11:44  RightParen
- 11:45  Newline { blank_line_after: false }
+ 11:18  StringText("letters: ")
+ 11:27  InterpolationStart
+ 11:28  LowerIdent("letters")
+ 11:35  Dot
+ 11:36  LowerIdent("toString")
+ 11:44  LeftParen
+ 11:45  RightParen
+ 11:46  InterpolationEnd
+ 11:47  StringEnd
+ 11:48  RightParen
+ 11:49  Newline { blank_line_after: false }
  12:3   LowerIdent("console")
  12:10  Dot
  12:11  LowerIdent("print")
  12:16  LeftParen
  12:17  StringStart
- 12:18  StringText("highest: ")
+ 12:18  StringText("longest: ")
  12:27  InterpolationStart
- 12:28  LowerIdent("highest")
- 12:35  Dot
- 12:36  LowerIdent("toString")
- 12:44  LeftParen
- 12:45  RightParen
- 12:46  InterpolationEnd
- 12:47  StringEnd
- 12:48  RightParen
- 12:49  Newline { blank_line_after: false }
- 13:3   LowerIdent("console")
- 13:10  Dot
- 13:11  LowerIdent("print")
- 13:16  LeftParen
- 13:17  StringStart
- 13:18  StringText("letters: ")
- 13:27  InterpolationStart
- 13:28  LowerIdent("letters")
- 13:35  Dot
- 13:36  LowerIdent("toString")
- 13:44  LeftParen
- 13:45  RightParen
- 13:46  InterpolationEnd
- 13:47  StringEnd
- 13:48  RightParen
- 13:49  Newline { blank_line_after: false }
- 14:3   LowerIdent("console")
- 14:10  Dot
- 14:11  LowerIdent("print")
- 14:16  LeftParen
- 14:17  StringStart
- 14:18  StringText("longest: ")
- 14:27  InterpolationStart
- 14:28  LowerIdent("longest")
- 14:35  InterpolationEnd
- 14:36  StringEnd
- 14:37  RightParen
- 14:38  Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Comment("Keeps the longest word seen so far; on a tie, the first one wins.")
- 17:69  Newline { blank_line_after: false }
- 18:1   Fn
- 18:4   LowerIdent("longer")
- 18:10  LeftParen
- 18:11  LowerIdent("best")
- 18:15  Colon
- 18:17  UpperIdent("String")
- 18:23  Comma
- 18:25  LowerIdent("word")
- 18:29  Colon
- 18:31  UpperIdent("String")
- 18:37  RightParen
- 18:39  Arrow
- 18:42  UpperIdent("String")
- 18:49  LeftBrace
- 18:50  Newline { blank_line_after: false }
- 19:3   Match
- 19:9   LowerIdent("word")
- 19:13  Dot
- 19:14  LowerIdent("length")
- 19:20  LeftParen
- 19:21  RightParen
- 19:23  Greater
- 19:25  LowerIdent("best")
- 19:29  Dot
- 19:30  LowerIdent("length")
- 19:36  LeftParen
- 19:37  RightParen
- 19:39  LeftBrace
- 19:40  Newline { blank_line_after: false }
- 20:5   UpperIdent("True")
- 20:10  Arrow
- 20:13  LowerIdent("word")
- 20:17  Newline { blank_line_after: false }
- 21:5   UpperIdent("False")
- 21:11  Arrow
- 21:14  LowerIdent("best")
- 21:18  Newline { blank_line_after: false }
- 22:3   RightBrace
- 22:4   Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: false }
- 24:1   Eof
+ 12:28  LowerIdent("longest")
+ 12:35  InterpolationEnd
+ 12:36  StringEnd
+ 12:37  RightParen
+ 12:38  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Comment("Keeps the longest word seen so far; on a tie, the first one wins.")
+ 15:69  Newline { blank_line_after: false }
+ 16:1   Fn
+ 16:4   LowerIdent("longer")
+ 16:10  LeftParen
+ 16:11  LowerIdent("best")
+ 16:15  Colon
+ 16:17  UpperIdent("String")
+ 16:23  Comma
+ 16:25  LowerIdent("word")
+ 16:29  Colon
+ 16:31  UpperIdent("String")
+ 16:37  RightParen
+ 16:39  Arrow
+ 16:42  UpperIdent("String")
+ 16:49  LeftBrace
+ 16:50  Newline { blank_line_after: false }
+ 17:3   Match
+ 17:9   LowerIdent("word")
+ 17:13  Dot
+ 17:14  LowerIdent("length")
+ 17:20  LeftParen
+ 17:21  RightParen
+ 17:23  Greater
+ 17:25  LowerIdent("best")
+ 17:29  Dot
+ 17:30  LowerIdent("length")
+ 17:36  LeftParen
+ 17:37  RightParen
+ 17:39  LeftBrace
+ 17:40  Newline { blank_line_after: false }
+ 18:5   UpperIdent("True")
+ 18:10  Arrow
+ 18:13  LowerIdent("word")
+ 18:17  Newline { blank_line_after: false }
+ 19:5   UpperIdent("False")
+ 19:11  Arrow
+ 19:14  LowerIdent("best")
+ 19:18  Newline { blank_line_after: false }
+ 20:3   RightBrace
+ 20:4   Newline { blank_line_after: false }
+ 21:1   RightBrace
+ 21:2   Newline { blank_line_after: false }
+ 22:1   Eof

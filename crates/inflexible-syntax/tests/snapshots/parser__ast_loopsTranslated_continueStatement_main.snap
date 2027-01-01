@@ -2,66 +2,65 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/continueStatement/main.ifx
 ---
-import int @1:1-1:11
-pub fn main(system: System) -> Unit @3:1-9:2
-  block @3:37-9:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let readings @5:3-5:38
-      list @5:18-5:38
-        int 4 @5:19-5:20
-        negate - @5:22-5:24
-          int 1 @5:23-5:24
-        int 7 @5:26-5:27
-        int 0 @5:29-5:30
-        negate - @5:32-5:34
-          int 3 @5:33-5:34
-        int 2 @5:36-5:37
-    call @6:3-6:87
-      field .each @6:3-6:35
-        call @6:3-6:30
-          field .filter @6:3-6:18
-            name readings @6:3-6:11
-          name isPositive @6:19-6:29
-      lambda(n) @6:36-6:86
-        block @6:42-6:86
-          call @6:44-6:84
-            field .print @6:44-6:57
-              name console @6:44-6:51
-            string @6:58-6:83
+pub fn main(system: System) -> Unit @1:1-7:2
+  block @1:37-7:2
+    let console @2:3-2:33
+      call @2:17-2:33
+        field .console @2:17-2:31
+          name system @2:17-2:23
+    let readings @3:3-3:38
+      list @3:18-3:38
+        int 4 @3:19-3:20
+        negate - @3:22-3:24
+          int 1 @3:23-3:24
+        int 7 @3:26-3:27
+        int 0 @3:29-3:30
+        negate - @3:32-3:34
+          int 3 @3:33-3:34
+        int 2 @3:36-3:37
+    call @4:3-4:87
+      field .each @4:3-4:35
+        call @4:3-4:30
+          field .filter @4:3-4:18
+            name readings @4:3-4:11
+          name isPositive @4:19-4:29
+      lambda(n) @4:36-4:86
+        block @4:42-4:86
+          call @4:44-4:84
+            field .print @4:44-4:57
+              name console @4:44-4:51
+            string @4:58-4:83
               text "reading: "
-              call @6:69-6:81
-                field .toString @6:69-6:79
-                  name n @6:69-6:70
-    let squares @7:3-7:65
-      call @7:17-7:65
-        field .map @7:17-7:48
-          call @7:17-7:44
-            field .filter @7:17-7:32
-              name readings @7:17-7:25
-            name isPositive @7:33-7:43
-        lambda(n) @7:49-7:64
-          block @7:55-7:64
-            binary * @7:57-7:62
-              name n @7:57-7:58
-              name n @7:61-7:62
-    call @8:3-8:68
-      field .print @8:3-8:16
-        name console @8:3-8:10
-      string @8:17-8:67
+              call @4:69-4:81
+                field .toString @4:69-4:79
+                  name n @4:69-4:70
+    let squares @5:3-5:65
+      call @5:17-5:65
+        field .map @5:17-5:48
+          call @5:17-5:44
+            field .filter @5:17-5:32
+              name readings @5:17-5:25
+            name isPositive @5:33-5:43
+        lambda(n) @5:49-5:64
+          block @5:55-5:64
+            binary * @5:57-5:62
+              name n @5:57-5:58
+              name n @5:61-5:62
+    call @6:3-6:68
+      field .print @6:3-6:16
+        name console @6:3-6:10
+      string @6:17-6:67
         text "squares: "
-        call @8:28-8:65
-          field .join @8:28-8:59
-            call @8:28-8:54
-              field .map @8:28-8:39
-                name squares @8:28-8:35
-              name int::toString @8:40-8:53
-          string @8:60-8:64
+        call @6:28-6:65
+          field .join @6:28-6:59
+            call @6:28-6:54
+              field .map @6:28-6:39
+                name squares @6:28-6:35
+              name int::toString @6:40-6:53
+          string @6:60-6:64
             text ", "
-fn isPositive(n: Int) -> Bool @11:1-13:2
-  block @11:31-13:2
-    binary > @12:3-12:8
-      name n @12:3-12:4
-      int 0 @12:7-12:8
+fn isPositive(n: Int) -> Bool @9:1-11:2
+  block @9:31-11:2
+    binary > @10:3-10:8
+      name n @10:3-10:4
+      int 0 @10:7-10:8

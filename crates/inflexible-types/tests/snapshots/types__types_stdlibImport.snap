@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: stdlibImport
+---
+helper.ifx:3:3: the `test` module can only be used by tests
+   |   test::equal(1, 1)
+   |   ^^^^ not inside `tests/`
+   = help: move the tests to a file inside the `tests/` folder
+main.ifx:1:1: the stdlib module `list` needs no import
+   | import list
+   | ^^^^^^^^^^^ always available
+   = help: stdlib modules need no import: remove this line and write `list::...` directly (SPEC 4.2)
+tests/mainTest.ifx:1:1: the stdlib module `test` needs no import
+   | import test
+   | ^^^^^^^^^^^ always available
+   = help: stdlib modules need no import: remove this line and write `test::...` directly (SPEC 4.2)

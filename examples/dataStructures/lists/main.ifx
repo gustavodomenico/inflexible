@@ -1,5 +1,3 @@
-import int
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   let scores = [42, 7, 19]

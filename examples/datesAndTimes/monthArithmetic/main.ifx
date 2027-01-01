@@ -1,6 +1,3 @@
-import date
-import order
-
 pub fn main(system: System) -> Unit {
   let console = system.console()
   show(console, afterJanuary31(2026))
@@ -31,9 +28,9 @@ fn invoiceStatus(year: Int, month: Int, day: Int) -> Result(String, String) {
   let due = issued.addMonths(3)
   let today = date::new(year, month, day)?
   let status = match today.compare(due) {
-    order::Less -> "due in {today.daysUntil(due).toString()} days"
-    order::Equal -> "due today"
-    order::Greater -> "overdue by {due.daysUntil(today).toString()} days"
+    Less -> "due in {today.daysUntil(due).toString()} days"
+    Equal -> "due today"
+    Greater -> "overdue by {due.daysUntil(today).toString()} days"
   }
   Ok("{today.toString()}: invoice due {due.toString()}, {status}")
 }

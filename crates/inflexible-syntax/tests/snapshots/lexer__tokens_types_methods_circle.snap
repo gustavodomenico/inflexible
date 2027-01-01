@@ -2,132 +2,129 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: types/methods/circle.ifx
 ---
-  1:1   Import
-  1:8   LowerIdent("float")
-  1:13  Newline { blank_line_after: true }
-  3:1   Pub
-  3:5   Type
-  3:10  UpperIdent("Circle")
-  3:17  LeftBrace
-  3:18  Newline { blank_line_after: false }
-  4:3   UpperIdent("Circle")
-  4:9   LeftParen
-  4:10  LowerIdent("radius")
-  4:16  Colon
-  4:18  UpperIdent("Float")
-  4:23  RightParen
-  4:24  Newline { blank_line_after: false }
-  5:1   RightBrace
-  5:2   Newline { blank_line_after: true }
-  7:1   Comment("No receiver (the first parameter is not a Circle): called as circle::new(2.0).")
-  7:82  Newline { blank_line_after: false }
-  8:1   Pub
-  8:5   Fn
-  8:8   LowerIdent("new")
-  8:11  LeftParen
-  8:12  LowerIdent("radius")
-  8:18  Colon
-  8:20  UpperIdent("Float")
-  8:25  RightParen
-  8:27  Arrow
-  8:30  UpperIdent("Circle")
-  8:37  LeftBrace
-  8:38  Newline { blank_line_after: false }
-  9:3   UpperIdent("Circle")
-  9:9   LeftParen
-  9:10  LowerIdent("radius")
-  9:16  Colon
-  9:18  LowerIdent("radius")
-  9:24  Dot
-  9:25  LowerIdent("absolute")
-  9:33  LeftParen
-  9:34  RightParen
-  9:35  RightParen
-  9:36  Newline { blank_line_after: false }
- 10:1   RightBrace
- 10:2   Newline { blank_line_after: true }
- 12:1   Comment("The first parameter is a Circle, so this is a method: c.area().")
- 12:67  Newline { blank_line_after: false }
- 13:1   Pub
- 13:5   Fn
- 13:8   LowerIdent("area")
- 13:12  LeftParen
- 13:13  LowerIdent("c")
- 13:14  Colon
- 13:16  UpperIdent("Circle")
- 13:22  RightParen
- 13:24  Arrow
- 13:27  UpperIdent("Float")
- 13:33  LeftBrace
- 13:34  Newline { blank_line_after: false }
- 14:3   LowerIdent("float")
- 14:8   ColonColon
- 14:10  LowerIdent("pi")
- 14:13  Star
- 14:15  LowerIdent("c")
- 14:16  Dot
- 14:17  LowerIdent("radius")
- 14:24  Star
- 14:26  LowerIdent("c")
- 14:27  Dot
- 14:28  LowerIdent("radius")
- 14:34  Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Comment("A method inside its own module is also called on the value: c.scale(2.0).")
- 17:77  Newline { blank_line_after: false }
- 18:1   Pub
- 18:5   Fn
- 18:8   LowerIdent("scale")
- 18:13  LeftParen
- 18:14  LowerIdent("c")
- 18:15  Colon
- 18:17  UpperIdent("Circle")
- 18:23  Comma
- 18:25  LowerIdent("factor")
- 18:31  Colon
- 18:33  UpperIdent("Float")
- 18:38  RightParen
- 18:40  Arrow
- 18:43  UpperIdent("Circle")
- 18:50  LeftBrace
- 18:51  Newline { blank_line_after: false }
- 19:3   LowerIdent("new")
- 19:6   LeftParen
- 19:7   LowerIdent("c")
- 19:8   Dot
- 19:9   LowerIdent("radius")
- 19:16  Star
- 19:18  LowerIdent("factor")
- 19:24  RightParen
- 19:25  Newline { blank_line_after: false }
- 20:1   RightBrace
- 20:2   Newline { blank_line_after: true }
- 22:1   Pub
- 22:5   Fn
- 22:8   LowerIdent("describe")
- 22:16  LeftParen
- 22:17  LowerIdent("c")
- 22:18  Colon
- 22:20  UpperIdent("Circle")
- 22:26  RightParen
- 22:28  Arrow
- 22:31  UpperIdent("String")
- 22:38  LeftBrace
- 22:39  Newline { blank_line_after: false }
- 23:3   StringStart
- 23:4   StringText("circle of radius ")
- 23:21  InterpolationStart
- 23:22  LowerIdent("c")
- 23:23  Dot
- 23:24  LowerIdent("radius")
- 23:30  Dot
- 23:31  LowerIdent("toString")
- 23:39  LeftParen
- 23:40  RightParen
- 23:41  InterpolationEnd
- 23:42  StringEnd
- 23:43  Newline { blank_line_after: false }
- 24:1   RightBrace
- 24:2   Newline { blank_line_after: false }
- 25:1   Eof
+  1:1   Pub
+  1:5   Type
+  1:10  UpperIdent("Circle")
+  1:17  LeftBrace
+  1:18  Newline { blank_line_after: false }
+  2:3   UpperIdent("Circle")
+  2:9   LeftParen
+  2:10  LowerIdent("radius")
+  2:16  Colon
+  2:18  UpperIdent("Float")
+  2:23  RightParen
+  2:24  Newline { blank_line_after: false }
+  3:1   RightBrace
+  3:2   Newline { blank_line_after: true }
+  5:1   Comment("No receiver (the first parameter is not a Circle): called as circle::new(2.0).")
+  5:82  Newline { blank_line_after: false }
+  6:1   Pub
+  6:5   Fn
+  6:8   LowerIdent("new")
+  6:11  LeftParen
+  6:12  LowerIdent("radius")
+  6:18  Colon
+  6:20  UpperIdent("Float")
+  6:25  RightParen
+  6:27  Arrow
+  6:30  UpperIdent("Circle")
+  6:37  LeftBrace
+  6:38  Newline { blank_line_after: false }
+  7:3   UpperIdent("Circle")
+  7:9   LeftParen
+  7:10  LowerIdent("radius")
+  7:16  Colon
+  7:18  LowerIdent("radius")
+  7:24  Dot
+  7:25  LowerIdent("absolute")
+  7:33  LeftParen
+  7:34  RightParen
+  7:35  RightParen
+  7:36  Newline { blank_line_after: false }
+  8:1   RightBrace
+  8:2   Newline { blank_line_after: true }
+ 10:1   Comment("The first parameter is a Circle, so this is a method: c.area().")
+ 10:67  Newline { blank_line_after: false }
+ 11:1   Pub
+ 11:5   Fn
+ 11:8   LowerIdent("area")
+ 11:12  LeftParen
+ 11:13  LowerIdent("c")
+ 11:14  Colon
+ 11:16  UpperIdent("Circle")
+ 11:22  RightParen
+ 11:24  Arrow
+ 11:27  UpperIdent("Float")
+ 11:33  LeftBrace
+ 11:34  Newline { blank_line_after: false }
+ 12:3   LowerIdent("float")
+ 12:8   ColonColon
+ 12:10  LowerIdent("pi")
+ 12:13  Star
+ 12:15  LowerIdent("c")
+ 12:16  Dot
+ 12:17  LowerIdent("radius")
+ 12:24  Star
+ 12:26  LowerIdent("c")
+ 12:27  Dot
+ 12:28  LowerIdent("radius")
+ 12:34  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Comment("A method inside its own module is also called on the value: c.scale(2.0).")
+ 15:77  Newline { blank_line_after: false }
+ 16:1   Pub
+ 16:5   Fn
+ 16:8   LowerIdent("scale")
+ 16:13  LeftParen
+ 16:14  LowerIdent("c")
+ 16:15  Colon
+ 16:17  UpperIdent("Circle")
+ 16:23  Comma
+ 16:25  LowerIdent("factor")
+ 16:31  Colon
+ 16:33  UpperIdent("Float")
+ 16:38  RightParen
+ 16:40  Arrow
+ 16:43  UpperIdent("Circle")
+ 16:50  LeftBrace
+ 16:51  Newline { blank_line_after: false }
+ 17:3   LowerIdent("new")
+ 17:6   LeftParen
+ 17:7   LowerIdent("c")
+ 17:8   Dot
+ 17:9   LowerIdent("radius")
+ 17:16  Star
+ 17:18  LowerIdent("factor")
+ 17:24  RightParen
+ 17:25  Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: true }
+ 20:1   Pub
+ 20:5   Fn
+ 20:8   LowerIdent("describe")
+ 20:16  LeftParen
+ 20:17  LowerIdent("c")
+ 20:18  Colon
+ 20:20  UpperIdent("Circle")
+ 20:26  RightParen
+ 20:28  Arrow
+ 20:31  UpperIdent("String")
+ 20:38  LeftBrace
+ 20:39  Newline { blank_line_after: false }
+ 21:3   StringStart
+ 21:4   StringText("circle of radius ")
+ 21:21  InterpolationStart
+ 21:22  LowerIdent("c")
+ 21:23  Dot
+ 21:24  LowerIdent("radius")
+ 21:30  Dot
+ 21:31  LowerIdent("toString")
+ 21:39  LeftParen
+ 21:40  RightParen
+ 21:41  InterpolationEnd
+ 21:42  StringEnd
+ 21:43  Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

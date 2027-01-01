@@ -2,11 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: unusedImport
 ---
-main.ifx:1:1: `int` is imported but never used
-   | import int
-   | ^^^^^^^^^^ never used
-   = help: remove this import (method calls need no import, SPEC 4.3)
-main.ifx:2:1: `list` is imported but never used
-   | import list
-   | ^^^^^^^^^^^ never used
-   = help: remove this import (method calls need no import, SPEC 4.3)
+main.ifx:1:1: `color` is imported but never used
+   | import color
+   | ^^^^^^^^^^^^ never used
+   = help: remove this import (method calls and constructors in patterns need no import, SPEC 4.3)

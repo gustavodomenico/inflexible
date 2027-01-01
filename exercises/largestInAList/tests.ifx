@@ -1,5 +1,4 @@
 import extremes
-import test
 
 // largest([3, 9, 2])
 pub fn threeNineTwo() -> Result(Unit, String) {
