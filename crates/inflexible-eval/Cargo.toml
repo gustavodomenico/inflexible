@@ -10,8 +10,8 @@ workspace = true
 
 [dependencies]
 imbl = "7.1.0"
-inflexible-syntax = { version = "0.3.3", path = "../inflexible-syntax" }
-inflexible-types = { version = "0.3.3", path = "../inflexible-types" }
+inflexible-syntax = { version = "0.4.0", path = "../inflexible-syntax" }
+inflexible-types = { version = "0.4.0", path = "../inflexible-types" }
 num-bigint = "0.5.1"
 num-integer = "0.1.47"
 num-traits = "0.2.19"
