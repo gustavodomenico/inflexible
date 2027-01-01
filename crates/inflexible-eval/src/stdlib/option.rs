@@ -8,7 +8,6 @@ use crate::value::Value;
 pub static MODULE: NativeModule = NativeModule {
     name: "option",
     functions: &[
-        method("option", "isSome", 1, is_some),
         method("option", "map", 2, map),
         method("option", "withDefault", 2, with_default),
         method("option", "toResult", 2, to_result),
@@ -17,11 +16,6 @@ pub static MODULE: NativeModule = NativeModule {
     types: &[],
     tests_only: false,
 };
-
-fn is_some(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [o] = take(args)?;
-    Ok(Value::bool(o.as_option()?.is_some()))
-}
 
 fn map(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [o, f] = take(args)?;
@@ -48,19 +42,6 @@ fn to_result(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 mod tests {
     use super::*;
     use crate::stdlib::testing::{DOUBLE, call, int, native, string};
-
-    #[test]
-    fn is_some() {
-        assert_eq!(
-            call(&MODULE, "isSome", vec![Value::some(int(1))]),
-            Ok(Value::bool(true))
-        );
-        assert_eq!(
-            call(&MODULE, "isSome", vec![Value::none()]),
-            Ok(Value::bool(false))
-        );
-        assert!(call(&MODULE, "isSome", vec![int(1)]).is_err());
-    }
 
     #[test]
     fn map_applies_to_some_only() {

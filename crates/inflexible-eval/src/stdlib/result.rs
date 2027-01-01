@@ -11,7 +11,6 @@ pub static MODULE: NativeModule = NativeModule {
         method("result", "isOk", 1, is_ok),
         method("result", "map", 2, map),
         method("result", "mapError", 2, map_error),
-        method("result", "withDefault", 2, with_default),
         method("result", "toOption", 1, to_option),
     ],
     constants: &[],
@@ -38,11 +37,6 @@ fn map_error(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
         Ok(_) => Ok(r),
         Err(error) => Ok(Value::err(ctx.call(&f, vec![error.clone()])?)),
     }
-}
-
-fn with_default(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [r, default] = take(args)?;
-    Ok(r.as_result()?.ok().cloned().unwrap_or(default))
 }
 
 fn to_option(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
@@ -95,15 +89,7 @@ mod tests {
     }
 
     #[test]
-    fn with_default_and_to_option() {
-        assert_eq!(
-            call(&MODULE, "withDefault", vec![Value::ok(int(2)), int(0)]),
-            Ok(int(2))
-        );
-        assert_eq!(
-            call(&MODULE, "withDefault", vec![err("no"), int(0)]),
-            Ok(int(0))
-        );
+    fn to_option() {
         assert_eq!(
             call(&MODULE, "toOption", vec![Value::ok(int(2))]),
             Ok(Value::some(int(2)))

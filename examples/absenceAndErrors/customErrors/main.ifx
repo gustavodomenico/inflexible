@@ -1,8 +1,9 @@
 import sizeError
 
 pub fn main(system: System) -> Unit {
+  let console = system.console()
   let inputs = ["3x4", "7", "ax4", "3x-2"]
-  inputs.each(fn(text) { report(system.console(), text) })
+  inputs.each(fn(text) { report(console, text) })
 }
 
 // The caller decides what to do with each kind of error; the rest get the general message.

@@ -23,9 +23,9 @@ pub fn main(system: System) -> Unit @5:1-15:2
             name console @9:20-9:27
           name reason @9:34-9:40
     match @11:3-14:4
-      call @11:9-11:39
-        name zone::fromName @11:9-11:23
-        string @11:24-11:38
+      call @11:9-11:41
+        name zone::fromString @11:9-11:25
+        string @11:26-11:40
           text "Mars/Olympus"
       arm Ok(place) -> @12:5-12:43
         call @12:18-12:43
@@ -47,17 +47,17 @@ fn tour(console: Console) -> Result(Unit, String) @18:1-27:2
           name instant::fromString @19:16-19:35
           string @19:36-19:58
             text "2026-12-30T15:00:00Z"
-    let saoPaulo @20:3-20:54
-      try ? @20:18-20:54
-        call @20:18-20:53
-          name zone::fromName @20:18-20:32
-          string @20:33-20:52
+    let saoPaulo @20:3-20:56
+      try ? @20:18-20:56
+        call @20:18-20:55
+          name zone::fromString @20:18-20:34
+          string @20:35-20:54
             text "America/Sao_Paulo"
-    let tokyo @21:3-21:44
-      try ? @21:15-21:44
-        call @21:15-21:43
-          name zone::fromName @21:15-21:29
-          string @21:30-21:42
+    let tokyo @21:3-21:46
+      try ? @21:15-21:46
+        call @21:15-21:45
+          name zone::fromString @21:15-21:31
+          string @21:32-21:44
             text "Asia/Tokyo"
     call @22:3-22:47
       field .print @22:3-22:16

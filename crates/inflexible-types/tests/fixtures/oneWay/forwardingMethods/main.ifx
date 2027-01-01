@@ -5,7 +5,7 @@ pub fn main(system: System) -> Unit {
   let c = counter::new(fn(n) { n + 1 })
   let stepped = [1, 2].map(fn(n) { c.step(n) })
   let advanced = [c].map(fn(each) { each.next() })
-  let present = [Some(1)].map(fn(o) { o.isSome() })
+  let present = [Ok(1), Err("no")].map(fn(r) { r.isOk() })
   console.print("{stepped.length().toString()} {advanced.length().toString()}")
   console.print(present.length().toString())
 }

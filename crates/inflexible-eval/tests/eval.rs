@@ -232,6 +232,38 @@ pub fn negation() -> Bool {
     assert_eq!(value(source, "negation"), Value::bool(false));
 }
 
+/// There is no `option::isSome` (SPEC 13.1, rule 7): it is `o != None`, which type checks for
+/// any `Option(T)`, generic code included.
+#[test]
+fn comparing_with_none_tells_whether_a_value_is_present() {
+    let source = "\
+pub fn present() -> List(Bool) {
+  [1, 0, 2].map(positive).map(isPresent)
+}
+
+pub fn inGenericCode() -> List(Bool) {
+  [isThere([\"a\"].at(0)), isThere([\"a\"].at(3))]
+}
+
+fn positive(n: Int) -> Option(Int) {
+  match n > 0 {
+    True -> Some(n)
+    False -> None
+  }
+}
+
+fn isPresent(o: Option(Int)) -> Bool {
+  o != None
+}
+
+fn isThere(o: Option(T)) -> Bool {
+  o != None
+}
+";
+    assert_eq!(value(source, "present").show(), "[True, False, True]");
+    assert_eq!(value(source, "inGenericCode").show(), "[True, False]");
+}
+
 #[test]
 fn mixing_int_and_float_is_a_type_error() {
     let source = "\
@@ -305,7 +337,7 @@ pub type Shape {
 }
 
 pub fn areas() -> List(Int) {
-  [Circle(radius: 2).area(), Rect(width: 2, height: 5).area(), Rect(height: 1, width: 0).area()]
+  [Circle(radius: 2).area(), Rect(width: 2, height: 5).area(), Rect(width: 0, height: 1).area()]
 }
 
 fn area(s: Shape) -> Int {

@@ -446,7 +446,6 @@ pub static LIST: Module = Module {
 pub static OPTION: Module = Module {
     name: "option",
     functions: &[
-        method("isSome", 1, "fn(Option(T)) -> Bool"),
         method("map", 2, "fn(Option(T), fn(T) -> U) -> Option(U)"),
         method("withDefault", 2, "fn(Option(T), T) -> T"),
         method("toResult", 2, "fn(Option(T), E) -> Result(T, E)"),
@@ -529,7 +528,6 @@ pub static RESULT: Module = Module {
             2,
             "fn(Result(T, E), fn(E) -> F) -> Result(T, F)",
         ),
-        method("withDefault", 2, "fn(Result(T, E), T) -> T"),
         method("toOption", 1, "fn(Result(T, E)) -> Option(T)"),
     ],
     constants: &[],
@@ -650,7 +648,7 @@ pub static WEEKDAY: Module = Module {
 pub static ZONE: Module = Module {
     name: "zone",
     functions: &[function(
-        "fromName",
+        "fromString",
         1,
         "fn(String) -> Result(Zone, String)",
     )],

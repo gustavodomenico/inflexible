@@ -983,6 +983,21 @@ impl<'e, 'a> Checker<'e, 'a> {
         }
     }
 
+    /// `"{name}"`, a string that is only an interpolation of a `String`, is a second spelling
+    /// of `name` (SPEC 2.6).
+    fn only_interpolation(&mut self, string: &Expr, value: &Expr) {
+        let help = match self.quote(value) {
+            Some(text) => format!("write `{text}`"),
+            None => "write the expression without the quotes and braces".to_string(),
+        };
+        let message = "a string that is only an interpolation of a `String` is that `String`";
+        self.error(
+            Diagnostic::new(message, string.span)
+                .with_label("only an interpolation")
+                .with_help(help),
+        );
+    }
+
     fn infer(&mut self, expr: &'a Expr) -> Type {
         match &expr.kind {
             ExprKind::Int(_) => Type::int(),
@@ -991,7 +1006,10 @@ impl<'e, 'a> Checker<'e, 'a> {
                 let expected = Expected::new(Type::string(), Origin::Interpolation);
                 for part in parts {
                     if let StringPart::Interpolation(value) = part {
-                        self.expr(value, Some(&expected));
+                        let ty = self.expr(value, Some(&expected));
+                        if parts.len() == 1 && self.zonk(&ty) == Type::string() {
+                            self.only_interpolation(expr, value);
+                        }
                     }
                 }
                 Type::string()

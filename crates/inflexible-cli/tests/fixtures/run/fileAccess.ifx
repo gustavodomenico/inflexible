@@ -20,7 +20,7 @@ fn roundTrip(console: Console, files: Files, folder: String) -> Unit {
     Ok(_) -> console.print("replaced")
     Err(reason) -> console.print("write failed: {reason}")
   }
-  console.print(files.read(path).withDefault("?"))
+  console.print(files.read(path).toOption().withDefault("?"))
   let missing = "{folder}/missing.txt"
   match files.read(missing) {
     Ok(_) -> console.print("unexpected")

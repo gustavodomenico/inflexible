@@ -171,7 +171,7 @@ impl Reader<'_> {
             TextKind::Date => ("Date", &date::MODULE, "fromString"),
             TextKind::Time => ("Time", &time::MODULE, "fromString"),
             TextKind::Instant => ("Instant", &instant::MODULE, "fromString"),
-            TextKind::Zone => ("Zone", &zone::MODULE, "fromName"),
+            TextKind::Zone => ("Zone", &zone::MODULE, "fromString"),
         };
         let parse = module
             .function(function)

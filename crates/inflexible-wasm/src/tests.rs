@@ -448,12 +448,12 @@ fn run_gives_the_playground_a_console_a_clock_and_nothing_else_of_the_world() {
   console.print(console.readLine().withDefault(\"no input\"))
   console.print(env.args().length().toString())
   console.print(env.variable(\"HOME\").withDefault(\"no variable\"))
-  console.print(files.read(\"note.txt\").withDefault(\"no file\"))
+  console.print(files.read(\"note.txt\").toOption().withDefault(\"no file\"))
   match files.write(\"note.txt\", \"kept\") {
     Ok(_) -> console.print(\"written\")
     Err(reason) -> console.print(reason)
   }
-  console.print(files.read(\"note.txt\").withDefault(\"no file\"))
+  console.print(files.read(\"note.txt\").toOption().withDefault(\"no file\"))
 }
 ";
     assert_eq!(
@@ -508,7 +508,7 @@ fn check_project_reports_formatting_errors() {
 
 #[test]
 fn run_reads_the_resources_of_the_project() {
-    let main = "import resource\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> console.print(name.toString().withDefault(\"?\"))\n    Err(e) -> console.print(e)\n  }\n}\n";
+    let main = "import resource\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  let r = resource::load(\"config.yaml\")\n  match r.field(\"name\") {\n    Ok(name) -> console.print(name.toString().toOption().withDefault(\"?\"))\n    Err(e) -> console.print(e)\n  }\n}\n";
     assert_eq!(
         run_value(
             &[

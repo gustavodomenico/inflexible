@@ -4,8 +4,10 @@ use inflexible_syntax::Span;
 
 /// An error that aborts the program.
 ///
-/// The language only has four: division or remainder by zero, date and time arithmetic that
-/// leaves years 1 to 9999, stack overflow and running out of memory. The interpreter keeps
+/// The language only has the ones SPEC 7.3 lists: division or remainder by zero, a float result
+/// that is too large or undefined, an exponent too large to compute, date and time arithmetic
+/// that leaves years 1 to 9999, a zone the database no longer has, stack overflow, running out
+/// of memory and, when the host sets one, the step limit. The interpreter keeps
 /// checking what the compiler already rules out (a value of the wrong type, a `match` that
 /// misses a case) as a safety net; those errors are marked `internal`, and a program that
 /// compiles cannot reach them.

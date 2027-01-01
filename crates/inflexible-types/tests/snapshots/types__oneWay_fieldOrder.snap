@@ -1,0 +1,28 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: fieldOrder
+---
+main.ifx:8:24: field `x` is out of order
+   |     point::Point(y: b, x: a, z: _) -> console.print((a + b).toString())
+   |                        ^^^^ declared before `y`
+   = help: write `point::Point(x: a, y: b, z: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
+main.ifx:14:27: field `first` is out of order
+   |     pair::Pair(second: _, first: f) -> f
+   |                           ^^^^^^^^ declared before `second`
+   = help: write `pair::Pair(first: f, second: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
+point.ifx:6:15: field `x` is out of order
+   |   Point(y: y, x: x, z: z)
+   |               ^^^^ declared before `y`
+   = help: write `Point(x: x, y: y, z: z)`: a constructor takes its fields in the order of the declaration (SPEC 4.6)
+point.ifx:14:27: field `x` is out of order
+   |   Point(..p, z: p.z + by, x: p.x)
+   |                           ^^^^^^ declared before `z`
+   = help: write `Point(..p, x: p.x, z: p.z + by)`: a constructor takes its fields in the order of the declaration (SPEC 4.6)
+point.ifx:24:5: field `y` is out of order
+   |     y: p.y * 1_000_000 + p.x * 1_000_000,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ declared before `z`
+   = help: write `Point(x: ..., y: ..., z: ...)`: a constructor takes its fields in the order of the declaration (SPEC 4.6)
+point.ifx:31:23: field `y` is out of order
+   |     Point(x: a, z: c, y: b) -> a + b + c
+   |                       ^^^^ declared before `z`
+   = help: write `Point(x: a, y: b, z: c)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)

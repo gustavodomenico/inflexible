@@ -37,8 +37,9 @@ in plain sight.
 
 ## Decision
 
-This is a proposal; it is not approved. The recommended option is *capability values passed as
-parameters*.
+The chosen option is *capability values passed as parameters*. This section and the next two
+are the proposal as it was accepted; "As built" at the end records what was implemented and where
+it deviates.
 
 - **`main` receives a `System`**, the only way to reach the world. `System` holds only what the
   operating system gives a program: `Console`, `Files`, `Env`, `Clock`, `Random`, `Net` and
@@ -46,8 +47,10 @@ parameters*.
   function that takes no capability is pure: same input, same output. The signature tells what a
   function touches.
 - **`System` is a prelude type**, like `Option` and `Result` (SPEC 3.1): `main` names it without
-  an `import`, and there is no `system` module to import (so a parameter called `system` clashes
-  with nothing).
+  an `import`. Its methods live in the stdlib module `system` (as the methods of `Option` live in
+  `option`; see "As built"), whose name is reserved like any stdlib module. A method call needs no
+  import (0015) and a module is only named before `::`, so a parameter called `system` clashes
+  with nothing.
 - **A library defines its own context; `System` does not grow with it.** There is no
   `system.postgres()`. `postgres::connect(system.net(), url)` gives a `Postgres`; another
   driver does the same with a type of its own. The library asks for the capability it needs (a
@@ -191,8 +194,8 @@ settled on paper.
 
 ## What changes
 
-If this decision is accepted, the work is one change that touches the whole repository, because
-every program that prints or reads the world is affected.
+Accepting this decision meant one change that touches the whole repository, because every
+program that prints or reads the world is affected.
 
 The four modules that reach the world have **only** effectful functions today (SPEC 13.2), so
 they become capabilities and the free functions go away:

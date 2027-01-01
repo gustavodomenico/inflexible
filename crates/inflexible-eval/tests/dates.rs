@@ -117,7 +117,7 @@ pub fn main(system: System) -> Unit {
 }
 
 fn parts() -> Result(String, String) {
-  let saoPaulo = zone::fromName(\"America/Sao_Paulo\")?
+  let saoPaulo = zone::fromString(\"America/Sao_Paulo\")?
   let placed = instant::fromString(\"2026-12-30T10:05:00-03:00\")?
   let day = placed.toDate(saoPaulo)
   let wall = placed.toTime(zone::utc)
@@ -152,7 +152,7 @@ pub fn main(system: System) -> Unit {
   report(console, date::fromString(\"2026-02-30\"))
   report(console, time::fromString(\"9:30\"))
   report(console, instant::fromString(\"2026-12-30T10:05:00\"))
-  report(console, zone::fromName(\"Mars/Olympus\"))
+  report(console, zone::fromString(\"Mars/Olympus\"))
 }
 
 fn report(console: Console, r: Result(T, String)) -> Unit {

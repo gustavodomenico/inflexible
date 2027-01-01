@@ -151,7 +151,7 @@ pub fn main(system: System) -> Unit {
   console.print(viaFilter(10_000).length().toString())
   console.print(viaFind(10_000).withDefault(-1).toString())
   console.print(viaOption(10_000).withDefault(-1).toString())
-  console.print(viaResult(10_000).withDefault(-1).toString())
+  console.print(viaResult(10_000).toOption().withDefault(-1).toString())
   console.print(viaErrorCode(10_000).toString())
   viaEach(console, 10_000)
 }
@@ -181,7 +181,7 @@ fn viaFilter(n: Int) -> List(Int) {
 fn viaFind(n: Int) -> Option(Int) {
   match n {
     0 -> Some(0)
-    _ -> [n].find(fn(x) { viaFind(x - 1).isSome() })
+    _ -> [n].find(fn(x) { viaFind(x - 1) != None })
   }
 }
 
@@ -195,7 +195,7 @@ fn viaOption(n: Int) -> Option(Int) {
 fn viaResult(n: Int) -> Result(Int, String) {
   match n {
     0 -> Ok(0)
-    _ -> Ok(n).map(fn(x) { viaResult(x - 1).withDefault(-1) + 1 })
+    _ -> Ok(n).map(fn(x) { viaResult(x - 1).toOption().withDefault(-1) + 1 })
   }
 }
 
@@ -250,8 +250,8 @@ pub fn main(system: System) -> Unit {
   console.print([].map(twice).length().toString())
   console.print(Some(2).map(twice).withDefault(0).toString())
   console.print(None.map(twice).withDefault(0).toString())
-  console.print(Ok(2).map(twice).withDefault(0).toString())
-  console.print(Err(\"no\").map(twice).withDefault(0).toString())
+  console.print(Ok(2).map(twice).toOption().withDefault(0).toString())
+  console.print(Err(\"no\").map(twice).toOption().withDefault(0).toString())
   console.print(errorOf(Err(2).mapError(twice)).toString())
   console.print(errorOf(Ok(2).mapError(twice)).toString())
   xs.each(fn(x) { console.print(x.toString()) })

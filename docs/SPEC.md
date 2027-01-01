@@ -120,6 +120,10 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 "literal brace: \{"
 ```
 
+- A string that is only one interpolation is an error: `"{name}"` is a second spelling of
+  `name`, so the compiler says to write `name` (and `"{n.toString()}"` is `n.toString()`). A
+  string with text around the interpolation, or with several (`"{a}{b}"`, `"x{a}"`), is valid.
+
 - A line that exceeds 100 columns because of a string literal is an error: split the text into
   `let`s. Long texts belong in resource files (section 13, module `resource`).
 
@@ -148,9 +152,13 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Clock` | the current instant and time zone; `system.clock()` (13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
-prefix. `Dict` and `Set` have no constructors: their values come from `dict` and `set`
-functions. The last five are *capabilities* (4.10): they have no constructors either, no
-program can build one, and their methods need no import.
+prefix: a built-in type name in a type position (`Dict(String, Int)`, `Set(Int)`, `Console`)
+needs no import. The functions of their modules follow 4.2 like any other: a function written
+with its prefix needs the import (`import dict` for `dict::fromList(entries)`, `import list` for
+`list::range(1, 4)`), and a method call needs none (`d.get(key)`, `xs.length()`). `Dict` and
+`Set` have no constructors: their values come from `dict` and `set` functions. The last five
+are *capabilities* (4.10): they have no constructors either, no program can build one, and their
+methods need no import.
 
 There are no tuples (use records), no `Char` (use `String`), no arrays (use `List`) and no
 `null`.
@@ -324,11 +332,14 @@ pub type Box(T) {
   `Console`, `Files`, `Env` and `Clock` (3.1) are such types: only the host makes them, and
   having one is the permission to use it. Writing `Console()` is an error that says so.
 
-Construction, always with every field named:
+Construction, always with every field named, in the order of the declaration:
 
 ```
 User(name: "Ana", age: 30, email: None)
 ```
+
+Writing the fields in another order (`User(age: 30, name: "Ana", email: None)`) is an error
+whose help shows them in order. The same holds for a copy with changes and for patterns (5.4).
 
 A third way to build a value inside its module is decoding a document: `json::decode(j)` and
 `resource::decode(r)` build a value of any data type (13.2) from a `Json` or `Resource`, and are
@@ -342,6 +353,8 @@ single constructor (records): a value of a type with several may be another cons
 ```
 User(..u, age: u.age + 1)
 ```
+
+The changed fields follow the order of the declaration too: `User(..u, name: n, age: a)`.
 
 ### 4.7 Functions
 
@@ -526,8 +539,9 @@ match age >= 18 {
 | `[]`, `[x]`, `[x, y]` | lists of exactly that length |
 | `[head, ..tail]`, `[first, .._]` | lists of at least that length |
 
-- Constructor patterns list **every** field, always by name. Use `_` to ignore a field:
-  `Rect(width: w, height: _)`.
+- Constructor patterns list **every** field, always by name and in the order of the declaration
+  (4.6). Use `_` to ignore a field: `Rect(width: w, height: _)`; `Rect(height: _, width: w)` is an
+  error.
 - A name bound by a pattern must be used in its arm; otherwise write `_` (`.._` for a rest).
 - Prelude constructors have positional fields: `Some(x)`, `Ok(v)`, `Err(e)`.
 - In lists, `..` only appears at the end and is always followed by a name or `_`.
@@ -637,12 +651,23 @@ Use `Result(T, E)` when something went wrong and there is a reason (`string::toI
 There are no exceptions, `try`/`catch`, `throw`, `panic`, `todo` or `assert`. Programmers have
 no way to abort the program. The runtime aborts, reporting file, line and message, only on:
 
-- division or remainder by zero;
+- division or remainder by zero, of `Int` or `Float`: `division by zero`, `remainder by zero`;
+- a `Float` result that is too large or undefined, since `NaN` and `Infinity` do not exist
+  (3.1): arithmetic that overflows, or `int::toFloat` of an `Int` beyond the range of floats:
+  `float result is too large or undefined`;
+- `int::power` with an exponent too large to compute (above 4_294_967_295): `exponent is too
+  large`;
 - date and time arithmetic whose result leaves years 1 to 9999 (`addDays`, `addMonths`,
   `instant::add`, and the conversions `date::at` and `instant::toDate` at the edges of that
   range): `date out of range: years go from 1 to 9999` (decision 0017);
-- stack overflow caused by recursion outside tail position;
-- running out of memory.
+- a `Zone` whose name the time zone database no longer has, which only happens when the
+  database changes while the program runs: `time zone America/Sao_Paulo is no longer available`;
+- stack overflow caused by recursion outside tail position: `stack overflow`;
+- running out of memory: `out of memory`. Besides the memory of the machine running out, this is
+  what `list::range`, `string::padStart` and `string::padEnd` report, before trying, when the
+  result cannot fit in memory;
+- in the playground, a test of an exercise that takes too many steps (it may never end):
+  `the program ran too long (more than N steps); it may never end`.
 
 Fatal errors cannot be caught. A `match` with no arm for a value is not one of them: it does
 not compile (5.3). The interpreter still checks for it as a safety net; if a program ever stops
@@ -1157,7 +1182,8 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 5. Normal absence returns `Option`; failure with a reason returns `Result`.
 6. Conversions follow rule 3.4.
 7. No function that is merely a simple combination of others (there is no `list::first`,
-   `list::sum`, `list::any` or `option::isNone`).
+   `list::sum`, `list::any`, `option::isNone` or `option::isSome`, which is `o != None`, and no
+   `result::withDefault`, which is `r.toOption().withDefault(d)`).
 
 ### 13.2 Modules
 
@@ -1237,7 +1263,6 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 
 | Function | Signature |
 |---|---|
-| `isSome` | `(o: Option(T)) -> Bool` |
 | `map` | `(o: Option(T), f: fn(T) -> U) -> Option(U)` |
 | `withDefault` | `(o: Option(T), default: T) -> T` |
 | `toResult` | `(o: Option(T), error: E) -> Result(T, E)` |
@@ -1249,7 +1274,6 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 | `isOk` | `(r: Result(T, E)) -> Bool` |
 | `map` | `(r: Result(T, E), f: fn(T) -> U) -> Result(U, E)` |
 | `mapError` | `(r: Result(T, E), f: fn(E) -> F) -> Result(T, F)` |
-| `withDefault` | `(r: Result(T, E), default: T) -> T` |
 | `toOption` | `(r: Result(T, E)) -> Option(T)` |
 
 **`order`**: defines `type Order { Less Equal Greater }`, used by `compare` and `list::sort`.
@@ -1341,7 +1365,7 @@ to 12.
 | Function | Signature |
 |---|---|
 | `utc` | `Zone` constant |
-| `fromName` | `(name: String) -> Result(Zone, String)` (a name of the IANA time zone database, such as `America/Sao_Paulo`) |
+| `fromString` | `(name: String) -> Result(Zone, String)` (a name of the IANA time zone database, such as `America/Sao_Paulo`, written exactly as the database does: `america/sao_paulo` is an `Err` that names the right spelling) |
 
 **`weekday`**: defines `type Weekday { Monday Tuesday Wednesday Thursday Friday Saturday Sunday }`,
 returned by `date::weekday`.
@@ -1400,8 +1424,19 @@ In the playground the console writes to the output panel and has no input, the c
 are the browser's, there are no arguments and no environment variables, and files exist only in
 memory for the length of one run.
 
-**`json`**: defines `type Json { Null, Bool(value), Int(value), Float(value), String(value),
-List(items), Object(fields: List(Entry(String, Json))) }`. Values are built only by this module.
+**`json`**: defines the type below (decision 0024). Values are built only by this module.
+
+```
+type Json {
+  Null
+  Bool(value: Bool)
+  Int(value: Int)
+  Float(value: Float)
+  String(value: String)
+  List(items: List(Json))
+  Object(fields: List(Entry(String, Json)))
+}
+```
 
 | Function | Signature |
 |---|---|

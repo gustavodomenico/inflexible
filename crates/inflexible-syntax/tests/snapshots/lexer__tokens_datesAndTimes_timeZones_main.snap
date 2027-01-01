@@ -63,14 +63,14 @@ description: datesAndTimes/timeZones/main.ifx
  11:3   Match
  11:9   LowerIdent("zone")
  11:13  ColonColon
- 11:15  LowerIdent("fromName")
- 11:23  LeftParen
- 11:24  StringStart
- 11:25  StringText("Mars/Olympus")
- 11:37  StringEnd
- 11:38  RightParen
- 11:40  LeftBrace
- 11:41  Newline { blank_line_after: false }
+ 11:15  LowerIdent("fromString")
+ 11:25  LeftParen
+ 11:26  StringStart
+ 11:27  StringText("Mars/Olympus")
+ 11:39  StringEnd
+ 11:40  RightParen
+ 11:42  LeftBrace
+ 11:43  Newline { blank_line_after: false }
  12:5   UpperIdent("Ok")
  12:7   LeftParen
  12:8   LowerIdent("place")
@@ -137,27 +137,27 @@ description: datesAndTimes/timeZones/main.ifx
  20:16  Equals
  20:18  LowerIdent("zone")
  20:22  ColonColon
- 20:24  LowerIdent("fromName")
- 20:32  LeftParen
- 20:33  StringStart
- 20:34  StringText("America/Sao_Paulo")
- 20:51  StringEnd
- 20:52  RightParen
- 20:53  Question
- 20:54  Newline { blank_line_after: false }
+ 20:24  LowerIdent("fromString")
+ 20:34  LeftParen
+ 20:35  StringStart
+ 20:36  StringText("America/Sao_Paulo")
+ 20:53  StringEnd
+ 20:54  RightParen
+ 20:55  Question
+ 20:56  Newline { blank_line_after: false }
  21:3   Let
  21:7   LowerIdent("tokyo")
  21:13  Equals
  21:15  LowerIdent("zone")
  21:19  ColonColon
- 21:21  LowerIdent("fromName")
- 21:29  LeftParen
- 21:30  StringStart
- 21:31  StringText("Asia/Tokyo")
- 21:41  StringEnd
- 21:42  RightParen
- 21:43  Question
- 21:44  Newline { blank_line_after: false }
+ 21:21  LowerIdent("fromString")
+ 21:31  LeftParen
+ 21:32  StringStart
+ 21:33  StringText("Asia/Tokyo")
+ 21:43  StringEnd
+ 21:44  RightParen
+ 21:45  Question
+ 21:46  Newline { blank_line_after: false }
  22:3   LowerIdent("console")
  22:10  Dot
  22:11  LowerIdent("print")

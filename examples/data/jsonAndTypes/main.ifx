@@ -2,6 +2,7 @@ import json
 import user
 
 pub fn main(system: System) -> Unit {
+  let console = system.console()
   let inputs = [
     "\{\"name\": \"Ana\", \"age\": 30, \"address\": \{\"city\": \"Lisbon\"}}",
     "\{\"name\": \"Bia\", \"age\": 25, \"email\": \"b@x.pt\", \"address\": \{\"city\": \"Rio\"}}",
@@ -11,7 +12,7 @@ pub fn main(system: System) -> Unit {
     "\{\"name\": \"Eva\", \"age\": \"old\", \"address\": \{\"city\": \"Braga\"}}",
     "\{\"name\": \"Filipe\"",
   ]
-  inputs.each(fn(text) { handle(system.console(), text) })
+  inputs.each(fn(text) { handle(console, text) })
 }
 
 fn handle(console: Console, text: String) -> Unit {

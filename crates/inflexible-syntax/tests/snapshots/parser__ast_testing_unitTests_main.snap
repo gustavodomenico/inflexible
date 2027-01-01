@@ -3,47 +3,49 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: testing/unitTests/main.ifx
 ---
 import grade @1:1-1:13
-pub fn main(system: System) -> Unit @3:1-5:2
-  block @3:37-5:2
-    call @4:3-4:80
-      field .each @4:3-4:29
-        list @4:3-4:24
-          int 95 @4:4-4:6
-          int 72 @4:8-4:10
-          int 50 @4:12-4:14
-          int 12 @4:16-4:18
-          int 101 @4:20-4:23
-      lambda(score) @4:30-4:79
-        block @4:40-4:79
-          call @4:42-4:77
-            name printGrade @4:42-4:52
-            call @4:53-4:69
-              field .console @4:53-4:67
-                name system @4:53-4:59
-            name score @4:71-4:76
-fn printGrade(console: Console, score: Int) -> Unit @7:1-12:2
-  block @7:53-12:2
-    match @8:3-11:4
-      call @8:9-8:29
-        name grade::letter @8:9-8:22
-        name score @8:23-8:28
-      arm Ok(letter) -> @9:5-9:64
-        call @9:19-9:64
-          field .print @9:19-9:32
-            name console @9:19-9:26
-          string @9:33-9:63
-            call @9:35-9:51
-              field .toString @9:35-9:49
-                name score @9:35-9:40
+pub fn main(system: System) -> Unit @3:1-6:2
+  block @3:37-6:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
+    call @5:3-5:71
+      field .each @5:3-5:29
+        list @5:3-5:24
+          int 95 @5:4-5:6
+          int 72 @5:8-5:10
+          int 50 @5:12-5:14
+          int 12 @5:16-5:18
+          int 101 @5:20-5:23
+      lambda(score) @5:30-5:70
+        block @5:40-5:70
+          call @5:42-5:68
+            name printGrade @5:42-5:52
+            name console @5:53-5:60
+            name score @5:62-5:67
+fn printGrade(console: Console, score: Int) -> Unit @8:1-13:2
+  block @8:53-13:2
+    match @9:3-12:4
+      call @9:9-9:29
+        name grade::letter @9:9-9:22
+        name score @9:23-9:28
+      arm Ok(letter) -> @10:5-10:64
+        call @10:19-10:64
+          field .print @10:19-10:32
+            name console @10:19-10:26
+          string @10:33-10:63
+            call @10:35-10:51
+              field .toString @10:35-10:49
+                name score @10:35-10:40
             text ": "
-            name letter @9:55-9:61
-      arm Err(reason) -> @10:5-10:65
-        call @10:20-10:65
-          field .print @10:20-10:33
-            name console @10:20-10:27
-          string @10:34-10:64
-            call @10:36-10:52
-              field .toString @10:36-10:50
-                name score @10:36-10:41
+            name letter @10:55-10:61
+      arm Err(reason) -> @11:5-11:65
+        call @11:20-11:65
+          field .print @11:20-11:33
+            name console @11:20-11:27
+          string @11:34-11:64
+            call @11:36-11:52
+              field .toString @11:36-11:50
+                name score @11:36-11:41
             text ": "
-            name reason @10:56-10:62
+            name reason @11:56-11:62

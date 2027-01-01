@@ -8,7 +8,7 @@ pub fn main(system: System) -> Unit {
     Ok(_) -> Unit
     Err(reason) -> console.print(reason)
   }
-  match zone::fromName("Mars/Olympus") {
+  match zone::fromString("Mars/Olympus") {
     Ok(place) -> console.print(place.name)
     Err(reason) -> console.print(reason)
   }
@@ -17,8 +17,8 @@ pub fn main(system: System) -> Unit {
 // The same instant falls on a different date and time in each zone.
 fn tour(console: Console) -> Result(Unit, String) {
   let launch = instant::fromString("2026-12-30T15:00:00Z")?
-  let saoPaulo = zone::fromName("America/Sao_Paulo")?
-  let tokyo = zone::fromName("Asia/Tokyo")?
+  let saoPaulo = zone::fromString("America/Sao_Paulo")?
+  let tokyo = zone::fromString("Asia/Tokyo")?
   console.print("launch: {launch.toString()}")
   [zone::utc, saoPaulo, tokyo].each(fn(place) { console.print(local(launch, place)) })
   let call = launch.toDate(saoPaulo).at(time::new(18, 0, 0)?, saoPaulo)

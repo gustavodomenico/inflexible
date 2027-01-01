@@ -138,7 +138,7 @@ pub fn identity(x: T) -> T {
 
 pub fn both() -> String {
   let n = identity(1) + 1
-  identity(\"{n.toString()}\")
+  identity(n.toString())
 }
 
 pub fn apply(xs: List(A), f: fn(A) -> B) -> List(B) {
@@ -160,7 +160,7 @@ import order
 
 pub fn f(xs: List(Int), text: String, o: Option(Int)) -> Int {
   let sorted = xs.sort(fn(a, b) { b.compare(a) })
-  let parsed = text.trim().toInt().withDefault(0)
+  let parsed = text.trim().toInt().toOption().withDefault(0)
   let first = sorted.at(0).withDefault(o.withDefault(parsed))
   match first.compare(parsed) {
     order::Less -> first

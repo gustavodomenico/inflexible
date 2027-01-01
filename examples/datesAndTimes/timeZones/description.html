@@ -4,5 +4,5 @@
   <li>An <code>Instant</code> is a point on the timeline; its date and time only exist in a zone: <code>launch.toDate(zone)</code>, <code>launch.toTime(zone)</code>.</li>
   <li>The same instant is December 30 in UTC and in Sao Paulo, but already December 31 in Tokyo.</li>
   <li><code>date.at(time, zone)</code> goes back from the calendar to the timeline. There is no implicit local zone: every conversion names one.</li>
-  <li><code>zone::fromName</code> accepts names of the IANA time zone database and returns an <code>Err</code> for anything else.</li>
+  <li><code>zone::fromString</code> accepts names of the IANA time zone database, spelled exactly as the database does, and returns an <code>Err</code> for anything else.</li>
 </ul>

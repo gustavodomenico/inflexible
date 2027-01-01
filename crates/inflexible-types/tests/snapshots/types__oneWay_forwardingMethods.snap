@@ -14,7 +14,7 @@ main.ifx:7:26: this lambda only passes its parameters on to `counter::next`
    |   let advanced = [c].map(fn(each) { each.next() })
    |                          ^^^^^^^^^^^^^^^^^^^^^^^^ the same as `counter::next`
    = help: pass `counter::next` directly (SPEC 4.8)
-main.ifx:8:31: this lambda only passes its parameters on to `option::isSome`
-   |   let present = [Some(1)].map(fn(o) { o.isSome() })
-   |                               ^^^^^^^^^^^^^^^^^^^^ the same as `option::isSome`
-   = help: pass `option::isSome` directly, and add `import option` (SPEC 4.8)
+main.ifx:8:40: this lambda only passes its parameters on to `result::isOk`
+   |   let present = [Ok(1), Err("no")].map(fn(r) { r.isOk() })
+   |                                        ^^^^^^^^^^^^^^^^^^ the same as `result::isOk`
+   = help: pass `result::isOk` directly, and add `import result` (SPEC 4.8)

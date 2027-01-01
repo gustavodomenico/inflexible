@@ -3,128 +3,130 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: absenceAndErrors/customErrors/main.ifx
 ---
 import sizeError @1:1-1:17
-pub fn main(system: System) -> Unit @3:1-6:2
-  block @3:37-6:2
-    let inputs @4:3-4:43
-      list @4:16-4:43
-        string @4:17-4:22
+pub fn main(system: System) -> Unit @3:1-7:2
+  block @3:37-7:2
+    let console @4:3-4:33
+      call @4:17-4:33
+        field .console @4:17-4:31
+          name system @4:17-4:23
+    let inputs @5:3-5:43
+      list @5:16-5:43
+        string @5:17-5:22
           text "3x4"
-        string @4:24-4:27
+        string @5:24-5:27
           text "7"
-        string @4:29-4:34
+        string @5:29-5:34
           text "ax4"
-        string @4:36-4:42
+        string @5:36-5:42
           text "3x-2"
-    call @5:3-5:59
-      field .each @5:3-5:14
-        name inputs @5:3-5:9
-      lambda(text) @5:15-5:58
-        block @5:24-5:58
-          call @5:26-5:56
-            name report @5:26-5:32
-            call @5:33-5:49
-              field .console @5:33-5:47
-                name system @5:33-5:39
-            name text @5:51-5:55
-fn report(console: Console, text: String) -> Unit @9:1-15:2
+    call @6:3-6:50
+      field .each @6:3-6:14
+        name inputs @6:3-6:9
+      lambda(text) @6:15-6:49
+        block @6:24-6:49
+          call @6:26-6:47
+            name report @6:26-6:32
+            name console @6:33-6:40
+            name text @6:42-6:46
+fn report(console: Console, text: String) -> Unit @10:1-16:2
   doc "The caller decides what to do with each kind of error; the rest get the general message."
-  block @9:51-15:2
-    match @10:3-14:4
-      call @10:9-10:19
-        name area @10:9-10:13
-        name text @10:14-10:18
-      arm Ok(n) -> @11:5-11:58
-        call @11:14-11:58
-          field .print @11:14-11:27
-            name console @11:14-11:21
-          string @11:28-11:57
-            name text @11:30-11:34
+  block @10:51-16:2
+    match @11:3-15:4
+      call @11:9-11:19
+        name area @11:9-11:13
+        name text @11:14-11:18
+      arm Ok(n) -> @12:5-12:58
+        call @12:14-12:58
+          field .print @12:14-12:27
+            name console @12:14-12:21
+          string @12:28-12:57
+            name text @12:30-12:34
             text ": area "
-            call @11:43-11:55
-              field .toString @11:43-11:53
-                name n @11:43-11:44
-      arm Err(sizeError::MissingSide(label: _)) -> @12:5-12:96
-        call @12:46-12:96
-          field .print @12:46-12:59
-            name console @12:46-12:53
-          string @12:60-12:95
-            name text @12:62-12:66
+            call @12:43-12:55
+              field .toString @12:43-12:53
+                name n @12:43-12:44
+      arm Err(sizeError::MissingSide(label: _)) -> @13:5-13:96
+        call @13:46-13:96
+          field .print @13:46-13:59
+            name console @13:46-13:53
+          string @13:60-13:95
+            name text @13:62-13:66
             text ": write two sides, like 3x4"
-      arm Err(error) -> @13:5-13:62
-        call @13:19-13:62
-          field .print @13:19-13:32
-            name console @13:19-13:26
-          string @13:33-13:61
-            name text @13:35-13:39
+      arm Err(error) -> @14:5-14:62
+        call @14:19-14:62
+          field .print @14:19-14:32
+            name console @14:19-14:26
+          string @14:33-14:61
+            name text @14:35-14:39
             text ": "
-            call @13:43-13:59
-              field .toString @13:43-13:57
-                name error @13:43-13:48
-fn area(text: String) -> Result(Int, SizeError) @17:1-22:2
-  block @17:49-22:2
-    let sides @18:3-18:30
-      call @18:15-18:30
-        field .split @18:15-18:25
-          name text @18:15-18:19
-        string @18:26-18:29
+            call @14:43-14:59
+              field .toString @14:43-14:57
+                name error @14:43-14:48
+fn area(text: String) -> Result(Int, SizeError) @18:1-23:2
+  block @18:49-23:2
+    let sides @19:3-19:30
+      call @19:15-19:30
+        field .split @19:15-19:25
+          name text @19:15-19:19
+        string @19:26-19:29
           text "x"
-    let width @19:3-19:39
-      try ? @19:15-19:39
-        call @19:15-19:38
-          name side @19:15-19:19
-          name sides @19:20-19:25
-          int 0 @19:27-19:28
-          string @19:30-19:37
+    let width @20:3-20:39
+      try ? @20:15-20:39
+        call @20:15-20:38
+          name side @20:15-20:19
+          name sides @20:20-20:25
+          int 0 @20:27-20:28
+          string @20:30-20:37
             text "width"
-    let height @20:3-20:41
-      try ? @20:16-20:41
-        call @20:16-20:40
-          name side @20:16-20:20
-          name sides @20:21-20:26
-          int 1 @20:28-20:29
-          string @20:31-20:39
+    let height @21:3-21:41
+      try ? @21:16-21:41
+        call @21:16-21:40
+          name side @21:16-21:20
+          name sides @21:21-21:26
+          int 1 @21:28-21:29
+          string @21:31-21:39
             text "height"
-    constructor Ok @21:3-21:21
-      binary * @21:6-21:20
-        name width @21:6-21:11
-        name height @21:14-21:20
-fn side(sides: List(String), index: Int, label: String) -> Result(Int, SizeError) @25:1-32:2
+    constructor Ok @22:3-22:21
+      binary * @22:6-22:20
+        name width @22:6-22:11
+        name height @22:14-22:20
+fn side(sides: List(String), index: Int, label: String) -> Result(Int, SizeError) @26:1-33:2
   doc "mapError turns the String error of toInt into a SizeError, so ? can return it."
-  block @25:83-32:2
-    let digits @26:3-26:72
-      try ? @26:16-26:72
-        call @26:16-26:71
-          field .toResult @26:16-26:40
-            call @26:16-26:31
-              field .at @26:16-26:24
-                name sides @26:16-26:21
-              name index @26:25-26:30
-          call @26:41-26:70
-            name sizeError::missingSide @26:41-26:63
-            name label @26:64-26:69
-    let n @27:3-27:82
-      try ? @27:11-27:82
-        call @27:11-27:81
-          field .mapError @27:11-27:34
-            call @27:11-27:25
-              field .toInt @27:11-27:23
-                name digits @27:11-27:17
-          lambda(_) @27:35-27:80
-            block @27:41-27:80
-              call @27:43-27:78
-                name sizeError::badNumber @27:43-27:63
-                name label @27:64-27:69
-                name digits @27:71-27:77
-    match @28:3-31:4
-      binary < @28:9-28:14
-        name n @28:9-28:10
-        int 0 @28:13-28:14
-      arm True -> @29:5-29:47
-        constructor Err @29:13-29:47
-          call @29:17-29:46
-            name sizeError::negative @29:17-29:36
-            name label @29:37-29:42
-            name n @29:44-29:45
-      arm False -> @30:5-30:19
-        constructor Ok @30:14-30:19
-          name n @30:17-30:18
+  block @26:83-33:2
+    let digits @27:3-27:72
+      try ? @27:16-27:72
+        call @27:16-27:71
+          field .toResult @27:16-27:40
+            call @27:16-27:31
+              field .at @27:16-27:24
+                name sides @27:16-27:21
+              name index @27:25-27:30
+          call @27:41-27:70
+            name sizeError::missingSide @27:41-27:63
+            name label @27:64-27:69
+    let n @28:3-28:82
+      try ? @28:11-28:82
+        call @28:11-28:81
+          field .mapError @28:11-28:34
+            call @28:11-28:25
+              field .toInt @28:11-28:23
+                name digits @28:11-28:17
+          lambda(_) @28:35-28:80
+            block @28:41-28:80
+              call @28:43-28:78
+                name sizeError::badNumber @28:43-28:63
+                name label @28:64-28:69
+                name digits @28:71-28:77
+    match @29:3-32:4
+      binary < @29:9-29:14
+        name n @29:9-29:10
+        int 0 @29:13-29:14
+      arm True -> @30:5-30:47
+        constructor Err @30:13-30:47
+          call @30:17-30:46
+            name sizeError::negative @30:17-30:36
+            name label @30:37-30:42
+            name n @30:44-30:45
+      arm False -> @31:5-31:19
+        constructor Ok @31:14-31:19
+          name n @31:17-31:18

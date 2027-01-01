@@ -1,7 +1,8 @@
 import grade
 
 pub fn main(system: System) -> Unit {
-  [95, 72, 50, 12, 101].each(fn(score) { printGrade(system.console(), score) })
+  let console = system.console()
+  [95, 72, 50, 12, 101].each(fn(score) { printGrade(console, score) })
 }
 
 fn printGrade(console: Console, score: Int) -> Unit {

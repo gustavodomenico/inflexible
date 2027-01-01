@@ -20,7 +20,7 @@ const UTC: &str = "UTC";
 
 pub static MODULE: NativeModule = NativeModule {
     name: "zone",
-    functions: &[native("zone", "fromName", 1, from_name)],
+    functions: &[native("zone", "fromString", 1, from_string)],
     constants: &[NativeConstant {
         name: "utc",
         value: utc,
@@ -42,7 +42,7 @@ pub(crate) fn lookup(name: &str) -> Option<TimeZone> {
 }
 
 /// `Zone(name: ...)` for `zone`, found by `name`. The database's own spelling is kept, since
-/// lookups ignore case: `america/sao_paulo` gives `America/Sao_Paulo`.
+/// lookups ignore case: a host that reports `america/sao_paulo` gets `America/Sao_Paulo`.
 pub(crate) fn make(zone: &TimeZone, name: &str) -> Value {
     let name = zone.iana_name().unwrap_or(name);
     Value::data(TYPE, TYPE, FIELDS, vec![Value::string(name)])
@@ -70,11 +70,18 @@ fn utc() -> Value {
     Value::data(TYPE, TYPE, FIELDS, vec![Value::string(UTC)])
 }
 
-fn from_name(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
+/// `zone::fromString`: only the exact name of the database is a zone, so each zone has one
+/// spelling. The lookup ignores case, which lets the error name the right spelling.
+fn from_string(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [name] = take(args)?;
     let name = name.as_str()?;
     Ok(match lookup(name) {
-        Some(zone) => Value::ok(make(&zone, name)),
+        Some(zone) => match zone.iana_name() {
+            Some(canonical) if canonical != name => Value::err(Value::string(format!(
+                "\"{name}\" is not a time zone: the name is written \"{canonical}\""
+            ))),
+            _ => Value::ok(make(&zone, name)),
+        },
         None => Value::err(Value::string(format!("\"{name}\" is not a time zone"))),
     })
 }
@@ -85,11 +92,11 @@ mod tests {
     use crate::stdlib::testing::{call, string};
 
     fn from(name: &str) -> Value {
-        call(&MODULE, "fromName", vec![string(name)]).expect("a result")
+        call(&MODULE, "fromString", vec![string(name)]).expect("a result")
     }
 
     #[test]
-    fn from_name_accepts_iana_names() {
+    fn from_string_accepts_iana_names() {
         assert_eq!(
             from("America/Sao_Paulo").show(),
             "Ok(Zone(name: \"America/Sao_Paulo\"))"
@@ -100,15 +107,27 @@ mod tests {
         );
         assert_eq!(from("UTC"), Value::ok(utc()));
         assert_eq!(utc().show(), "Zone(name: \"UTC\")");
-        assert_eq!(
-            from("america/sao_paulo"),
-            from("America/Sao_Paulo"),
-            "the database's spelling is kept"
-        );
     }
 
     #[test]
-    fn from_name_rejects_other_names() {
+    fn from_string_rejects_other_spellings_and_names_the_canonical_one() {
+        for (name, canonical) in [
+            ("america/sao_paulo", "America/Sao_Paulo"),
+            ("AMERICA/NEW_YORK", "America/New_York"),
+            ("utc", "UTC"),
+        ] {
+            assert_eq!(
+                from(name),
+                Value::err(string(&format!(
+                    "\"{name}\" is not a time zone: the name is written \"{canonical}\""
+                ))),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn from_string_rejects_other_names() {
         for name in ["Mars/Olympus", "", "-03:00", "Sao Paulo", "../etc/passwd"] {
             assert_eq!(
                 from(name),

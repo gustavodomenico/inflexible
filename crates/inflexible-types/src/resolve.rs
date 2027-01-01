@@ -1848,6 +1848,7 @@ impl Lowerer<'_> {
             } => {
                 let mut values: Vec<Option<Expr>> = fields.iter().map(|_| None).collect();
                 let mut ok = true;
+                let mut order = Vec::new();
                 for (ident, value) in given {
                     match fields.iter().position(|f| *f == ident.name) {
                         Some(index) if values[index].is_some() => {
@@ -1860,18 +1861,38 @@ impl Lowerer<'_> {
                                 .with_help("remove one of them"),
                             );
                         }
-                        Some(index) => values[index] = Some(value),
+                        Some(index) => {
+                            values[index] = Some(value);
+                            order.push(index);
+                        }
                         None => {
                             ok = false;
                             self.error(unknown_field(ctor_name, &ident.name, ident.span, &fields));
                         }
                     }
                 }
+                // Checked only once every field is known and given once, so the order is the one
+                // problem left.
+                let (base_span, written) = match args {
+                    ast::ConstructorArgs::Fields { base, fields } => (
+                        base.as_ref().map(|base| base.span),
+                        fields.iter().map(|f| f.span).collect(),
+                    ),
+                    _ => (None, Vec::new()),
+                };
                 match base {
                     Some(base) => {
                         if !ok {
                             return self.placeholder();
                         }
+                        self.check_field_order(
+                            &constructor_head(module, name),
+                            &fields,
+                            base_span,
+                            &written,
+                            &order,
+                            false,
+                        );
                         let updates = values
                             .into_iter()
                             .enumerate()
@@ -1910,6 +1931,14 @@ impl Lowerer<'_> {
                         if !ok {
                             return self.placeholder();
                         }
+                        self.check_field_order(
+                            &constructor_head(module, name),
+                            &fields,
+                            None,
+                            &written,
+                            &order,
+                            false,
+                        );
                         let fields = values
                             .into_iter()
                             .map(|v| v.unwrap_or(Expr::Local(0)))
@@ -2149,6 +2178,10 @@ impl Lowerer<'_> {
                 Pattern::Wildcard
             }
             LoweredPatternArgs::Fields(given) => {
+                let written: Vec<Span> = match args {
+                    ast::PatternArgs::Fields(fields) => fields.iter().map(|f| f.span).collect(),
+                    _ => Vec::new(),
+                };
                 let mut seen = vec![false; fields.len()];
                 let mut lowered = Vec::new();
                 let mut ok = true;
@@ -2203,9 +2236,81 @@ impl Lowerer<'_> {
                 if !ok {
                     return Pattern::Wildcard;
                 }
+                let order: Vec<usize> = lowered.iter().map(|(index, _)| *index as usize).collect();
+                self.check_field_order(
+                    &constructor_head(module, name),
+                    &fields,
+                    None,
+                    &written,
+                    &order,
+                    true,
+                );
                 constructor(lowered)
             }
         }
+    }
+
+    /// Fields are written in the order of the declaration, in a construction, a copy with
+    /// changes and a pattern alike (SPEC 4.6, 5.4): `Point(y: 2, x: 1)` is an error. `written`
+    /// holds the span of each field as written (`y: 2`) and `order` its index in the
+    /// declaration; `base` is the span of `..value` in a copy.
+    fn check_field_order(
+        &mut self,
+        head: &str,
+        fields: &[String],
+        base: Option<Span>,
+        written: &[Span],
+        order: &[usize],
+        pattern: bool,
+    ) {
+        let Some(misplaced) = (1..order.len()).find(|&i| order[i] < order[i - 1]) else {
+            return;
+        };
+        let before = order[..misplaced].iter().copied().max().unwrap_or(0);
+        let text = |span: Span| -> &str {
+            self.current()
+                .source
+                .text()
+                .get(span.start as usize..span.end as usize)
+                .unwrap_or("")
+        };
+        let mut sorted: Vec<(usize, Span)> =
+            order.iter().copied().zip(written.iter().copied()).collect();
+        sorted.sort_by_key(|(index, _)| *index);
+        let mut parts: Vec<String> = base.map(|b| format!("..{}", text(b))).into_iter().collect();
+        parts.extend(sorted.iter().map(|(_, span)| text(*span).to_string()));
+        let mut fix = format!("{head}({})", parts.join(", "));
+        if fix.len() > 60 || fix.contains('\n') {
+            let names: Vec<String> = sorted
+                .iter()
+                .map(|(index, _)| fields[*index].clone())
+                .collect();
+            let copy = if base.is_some() { "..value, " } else { "" };
+            fix = format!("{head}({copy}{})", field_list(&names, ": ..."));
+        }
+        let (what, section) = if pattern {
+            ("a pattern lists", "5.4")
+        } else {
+            ("a constructor takes", "4.6")
+        };
+        let field = &fields[order[misplaced]];
+        let span = written[misplaced];
+        let help = format!(
+            "write `{fix}`: {what} its fields in the order of the declaration (SPEC {section})"
+        );
+        self.error(
+            Diagnostic::new(format!("field `{field}` is out of order"), span)
+                .with_label(format!("declared before `{}`", fields[before]))
+                .with_help(help),
+        );
+    }
+}
+
+/// `shape::Circle` or `Circle`, as written.
+fn constructor_head(module: Option<&Ident>, name: &Ident) -> String {
+    match module {
+        Some(module) => format!("{}::{}", module.name, name.name),
+        None => name.name.clone(),
     }
 }
 

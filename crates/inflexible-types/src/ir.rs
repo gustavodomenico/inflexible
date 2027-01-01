@@ -101,7 +101,7 @@ pub enum Shape {
     },
 }
 
-/// The types read from text (`date::fromString`, `zone::fromName`...).
+/// The types read from text (`date::fromString`, `zone::fromString`...).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TextKind {
     Date,

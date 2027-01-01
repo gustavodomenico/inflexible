@@ -13,6 +13,6 @@ pub fn zoneIsUtc() -> Result(Unit, String) {
 
 pub fn saoPauloIsStillInTheLastCentury() -> Result(Unit, String) {
   let clock = test::system().clock()
-  let saoPaulo = zone::fromName("America/Sao_Paulo")?
+  let saoPaulo = zone::fromString("America/Sao_Paulo")?
   test::equal(clock.now().toDate(saoPaulo).toString(), "1999-12-31")
 }

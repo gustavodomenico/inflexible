@@ -1,0 +1,33 @@
+pub let name: String = "Ana"
+
+pub let copy: String = "{name}"
+
+pub let greeting: String = "hello, {name}"
+
+pub fn show(n: Int) -> String {
+  "{n.toString()}"
+}
+
+pub fn same(text: String) -> String {
+  "{text}"
+}
+
+pub fn twice(a: String, b: String) -> String {
+  "{a}{b}"
+}
+
+pub fn prefixed(a: String) -> String {
+  "x{a}"
+}
+
+pub fn suffixed(a: String) -> String {
+  "{a}."
+}
+
+pub fn escaped(a: String) -> String {
+  "\{{a}"
+}
+
+pub fn names(xs: List(String)) -> List(String) {
+  xs.map(fn(x) { "{x}" })
+}

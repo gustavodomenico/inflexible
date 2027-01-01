@@ -1,6 +1,8 @@
 # 0006. String interpolation, no concatenation operator
 
-- Status: accepted
+- Status: accepted; replaced in part by [0015](0015-method-calls.md) (a function that takes its
+  module's type first is called as a method, so the example is now `"total: {n.toString()}"`, and
+  `string::join` became `list::join`, written `parts.join(", ")`)
 - Date: 2026-12-30
 
 ## Context

@@ -1,0 +1,16 @@
+import pair
+import point
+
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  let p = point::new(1, 2, 3)
+  match p {
+    point::Point(y: b, x: a, z: _) -> console.print((a + b).toString())
+  }
+}
+
+pub fn first(p: Pair(Int, String)) -> Int {
+  match p {
+    pair::Pair(second: _, first: f) -> f
+  }
+}

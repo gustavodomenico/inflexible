@@ -84,8 +84,8 @@ const STDLIB: Record<string, StdlibModule> = {
       "dropWhile",
     ],
   },
-  option: { functions: [], methods: ["isSome", "map", "withDefault", "toResult"] },
-  result: { functions: [], methods: ["isOk", "map", "mapError", "withDefault", "toOption"] },
+  option: { functions: [], methods: ["map", "withDefault", "toResult"] },
+  result: { functions: [], methods: ["isOk", "map", "mapError", "toOption"] },
   order: { functions: [], methods: [] },
   entry: { functions: ["new"], methods: [] },
   pair: { functions: ["new"], methods: [] },
@@ -120,7 +120,7 @@ const STDLIB: Record<string, StdlibModule> = {
     functions: ["milliseconds", "seconds", "minutes", "hours"],
     methods: ["toString", "add", "compare"],
   },
-  zone: { functions: ["fromName"], methods: [], constants: ["utc"] },
+  zone: { functions: ["fromString"], methods: [], constants: ["utc"] },
   weekday: { functions: [], methods: ["toString"] },
   // The capabilities (decision 0027): methods of `System`, `Console`, `Files`, `Env` and
   // `Clock`, which are prelude types. `main` receives the `System`; there is no free function.

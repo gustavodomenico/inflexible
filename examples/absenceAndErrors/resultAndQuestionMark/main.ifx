@@ -1,6 +1,7 @@
 pub fn main(system: System) -> Unit {
+  let console = system.console()
   let inputs = ["3x4", "10x25", "7", "ax4", "3x-"]
-  inputs.each(fn(text) { report(system.console(), text) })
+  inputs.each(fn(text) { report(console, text) })
 }
 
 fn report(console: Console, text: String) -> Unit {
