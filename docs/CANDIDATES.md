@@ -28,36 +28,6 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 - **What would decide it:** how often the current rule produces a type error in real programs
   (the exercises and examples are the first source). Noted in decision 0011.
 
-### Extension methods
-
-- **Problem:** a method is a function whose first parameter has the module's own type (decision
-  0015). A helper over `Int`, `String` or `List` from another module cannot be a method, so a
-  chain breaks in the middle and reads inside out again:
-  `text.trim().normalize().split(",")` becomes `split(normalize(text.trim()), ",")`.
-- **Proposal:** an explicit marker (`fn normalize(self text: String)`), allowed only in modules
-  without a type of their own, imported by the programs that use it, and visible only there.
-  A clash with the stdlib or with another extension is a compile error, never a silent priority.
-- **Costs:** a method call stops being resolved by the receiver's type alone; method calls need
-  an `import` again; `.normalize()` no longer says whether it is stdlib or project code; a later
-  stdlib function can clash with a project extension.
-- **What would decide it:** how often a chain breaks because of a helper in real programs. Until
-  then, a `let` names each step.
-
-### Methods as values (bound methods)
-
-- **Problem:** a method is only called as `receiver.method(args)`, and passed as a value it takes
-  the module prefix (`xs.map(int::toString)`, decision 0015). A method whose receiver is not the
-  element cannot be passed: `xs.each(console.print)` is an error, and the one way is a lambda,
-  `xs.each(fn(x) { console.print(x) })`.
-- **Proposal:** allow a bound method as a value, so `console.print` means "the function that
-  prints on this console".
-- **Costs:** a second spelling for the same call (`console.print` and the lambda), against "one
-  way only"; `x.name` would be a field or a method, which decision 0015 avoided by forbidding a
-  method with the name of a field; the forwarding-lambda rule (0021) would have to flag the
-  lambda in the cases the bound method replaces.
-- **What would decide it:** how often real programs wrap a capability call in a lambda that only
-  forwards its argument.
-
 ### `decode` as a method
 
 - **Problem:** `json::decode(j)` and `resource::decode(r)` are called with the module prefix,
@@ -219,6 +189,28 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   interpolation and `main`, which the first chapters teach), and before a push for adoption.
 
 ## Rejected
+
+### Extension methods
+
+- **Reason (2027-01-01):** a method stops being found from the receiver's type alone, method
+  calls need an `import` again, `.normalize()` no longer says whether it is stdlib or project
+  code, and a later stdlib function can clash with a project extension. A `let` that names each
+  step of a chain is the one way, and no program has shown a chain that it hurts.
+- **Was:** a marker (`fn normalize(self text: String)`) for helpers over `Int`, `String` or
+  `List` from another module, so that `text.trim().normalize().split(",")` stays a chain
+  (decision 0015 makes only functions of the module's own type methods).
+
+
+### Methods as values (bound methods)
+
+- **Reason (2027-01-01):** it is a second spelling of the same call (`console.print` and the
+  lambda), against "one way only"; `x.name` would be a field or a method, which decision 0015
+  avoided by forbidding a method with the name of a field; and the lambda shows the capability
+  being used, which is worth a few characters. `xs.each(fn(x) { console.print(x) })` stays the
+  one way (it is not a forwarding lambda, SPEC 4.8).
+- **Was:** allow `console.print` as a value, "the function that prints on this console", so that
+  `xs.each(console.print)` works.
+
 
 ### Constraints on generics (traits, interfaces)
 

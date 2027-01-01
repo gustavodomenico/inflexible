@@ -9,7 +9,7 @@ license.workspace = true
 workspace = true
 
 [dependencies]
-inflexible-syntax = { version = "0.4.0", path = "../inflexible-syntax" }
+inflexible-syntax = { version = "0.4.1", path = "../inflexible-syntax" }
 num-bigint = "0.5.1"
 
 [dev-dependencies]
