@@ -1405,10 +1405,16 @@ pub fn datesComeFromTheClock() -> Result(Unit, String) {
    `addDays` and `addMonths` of `date`); a collection gets a value with `insert`.
 5. Normal absence returns `Option`; failure with a reason returns `Result`.
 6. Conversions follow rule 3.4.
-7. No function that is merely a simple combination of others (there is no `list::first`,
-   `list::sum`, `list::any`, `option::isNone` or `option::isSome`, which is `o != None`, no
-   `result::isOk`, which is `r.toOption() != None`, and no `result::withDefault`, which is
+7. A function that is a simple combination of others may be in the standard library, but only
+   by a decision of its own, with one name (rule 4). The rule of one way is about constructs
+   and types (no `for`, no `while`, one integer type, one list type), not about helper
+   functions. Until a decision adds them there is no `list::first`, `list::sum`, `list::any`,
+   `option::isNone` or `option::isSome` (which is `o != None`), no `result::isOk` (which is
+   `r.toOption() != None`) and no `result::withDefault` (which is
    `r.toOption().withDefault(d)`).
+   A module has the functions of its own type. A `Queue` or a `Stack` may be a type of its own
+   built on a `List`, with its functions (`enqueue`, `dequeue`) in its own module, but the
+   functions of a queue are never added to `List`.
 8. No function that only passes its parameters on to a constructor (4.6): a type whose values
    need no checking has `pub` constructors (`Order`, `Weekday`, `Pair`, `Entry`), and one whose
    values do keeps them private and offers functions that check (`Date`, `Time`, `Zone`...).
