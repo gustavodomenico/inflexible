@@ -142,6 +142,8 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
   effect that reads them, or a sum type in every result.
 - **What would decide it:** the first program that needs to download or copy a file that is not
   text.
+- **Status:** the type and its module are proposed in decision 0038 (`Bytes`, its functions and
+  its conversions with `String`). Still open: the functions that give and take it, and streaming.
 
 ### A tutorial
 
