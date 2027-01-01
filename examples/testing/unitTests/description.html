@@ -2,6 +2,6 @@
 <h2>What to notice</h2>
 <ul>
   <li>Tests live in <code>tests/</code>, mirroring the project: <code>grade.ifx</code> is tested by <code>tests/gradeTest.ifx</code>.</li>
-  <li>Every <code>pub fn</code> of a test file is a test that returns <code>Result(Unit, String)</code>. These take no parameters; a test that prints or reads the clock asks for <code>console: Console</code> or <code>clock: Clock</code> like <code>main</code> does, and gets a console whose output is captured and a clock fixed at 2000-01-01T00:00:00Z.</li>
-  <li>The only assertion is <code>test::equal(actual, expected)</code>; <code>?</code> stops a test early on an <code>Err</code>.</li>
+  <li>Every <code>pub fn</code> of a test file is a test that returns <code>Result(Unit, String)</code>.</li>
+  <li>The assertion is <code>test::equal(actual, expected)</code>, and <code>?</code> stops a test early on an <code>Err</code>.</li>
 </ul>

@@ -1,9 +1,8 @@
-<p>The sizes of <em>Result and ?</em> again, now with an error type of our own instead of a <code>String</code>.</p>
+<p>Parse sizes like <code>3x4</code> and return the area, with an error type of our own instead of a <code>String</code>.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>The error of a <code>Result(T, E)</code> can be any type. A <code>String</code> is enough when the error is only shown; a type of your own lets the caller react to each kind of error.</li>
-  <li><code>SizeError</code> lives in its own file. Its constructors are marked <code>pub</code>, so other modules build its values with the module prefix: <code>sizeError::MissingSide(label: label)</code>. Any value is a valid error here, so there is nothing to check and no function to write for each case.</li>
-  <li>The caller matches the cases it cares about (<code>Err(MissingSide(label: _))</code>, without a prefix: the type of the value says which module it comes from) and handles the rest together (<code>Err(error)</code>). Add a case to <code>SizeError</code> and every <code>match</code> that misses it stops compiling.</li>
+  <li>The error of a <code>Result(T, E)</code> can be any type. A type of your own, here <code>SizeError</code>, lets the caller react to each kind of error.</li>
+  <li>Its constructors are <code>pub</code>, so other modules build them with the module prefix: <code>sizeError::MissingSide(label: label)</code>. Patterns need no prefix.</li>
+  <li><code>report</code> handles one case by itself and the rest together with <code>Err(error)</code>.</li>
   <li><code>mapError</code> turns the <code>String</code> error of <code>toInt</code> into a <code>SizeError</code>, so <code>?</code> can return it.</li>
-  <li><code>toString</code> in the module of the type is its conversion to text, and interpolation calls it: <code>"{text}: {error}"</code>.</li>
 </ul>

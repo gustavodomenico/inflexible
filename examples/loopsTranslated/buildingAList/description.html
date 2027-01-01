@@ -10,7 +10,6 @@ for (const word of words) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li>An empty list filled with <code>push</code> becomes <code>map</code>: it returns the new list, and the original never changes.</li>
+  <li>An empty list filled with <code>push</code> becomes <code>map</code>. It returns a new list with one element per element of the original; the original never changes.</li>
   <li>A method passed as a value keeps its prefix: <code>words.map(string::uppercase)</code>.</li>
-  <li>The new list has exactly one element per element of the original, in the same order.</li>
 </ul>

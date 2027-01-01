@@ -1,9 +1,8 @@
 <p>Read a to-do list, sort it with a compare function of our own and report the lines that are not tasks.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>A constructor marked <code>pub</code> can be used outside its module, with the module prefix, both to build a value, <code>task::Task(title: title, done: True)</code>, and to copy one with changes, <code>task::Task(..call, done: True)</code>.</li>
-  <li>Mark a constructor <code>pub</code> when every combination of fields is a valid value, as with <code>Task</code> and <code>LineError</code>. A type whose values need checking keeps its constructor private and offers a function that checks, like <code>user::new</code> in <em>Records and invariants</em>.</li>
-  <li>A function that only passes its parameters on to the constructor, such as <code>fn new(title: String, done: Bool) -&gt; Task</code>, is an error: mark the constructor <code>pub</code> and call it instead.</li>
-  <li><code>task::compare</code> returns an <code>Order</code> and is given to <code>sort</code>. The constructors of <code>Order</code> are <code>pub</code> in the stdlib, so it builds them as <code>order::Less</code> and <code>order::Greater</code>; patterns still write <code>Less</code> without a prefix.</li>
-  <li>Both modules have a <code>toString</code>, so tasks and errors are interpolated directly: <code>"skipped {error}"</code>.</li>
+  <li>A constructor marked <code>pub</code> can be used outside its module, with the module prefix, to build a value, <code>task::Task(title: title, done: True)</code>, or to copy one with changes, <code>task::Task(..call, done: True)</code>.</li>
+  <li>Mark a constructor <code>pub</code> when every combination of fields is a valid value. If values need checking, keep the constructor private and offer a function that checks.</li>
+  <li><code>task::compare</code> returns an <code>Order</code> and is given to <code>sort</code>.</li>
+  <li>Both types have a <code>toString</code>, so they can be interpolated: <code>"skipped {error}"</code>.</li>
 </ul>

@@ -1,7 +1,7 @@
 <p>Read the current instant and the machine's time zone, and turn them into today's date and the local time.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>Reading the clock is an effect, like printing, so it goes through a capability. <code>main</code> asks for each capability it uses, in a fixed order (<code>Console</code>, <code>Files</code>, <code>Env</code>, <code>Clock</code>, <code>Random</code>, <code>Process</code>, <code>Net</code>): here <code>main(console: Console, clock: Clock)</code>. <code>clock.now()</code> gives an <code>Instant</code> and <code>clock.zone()</code> the zone of the browser or system.</li>
-  <li>There is no <code>today()</code>: today is <code>clock.now().toDate(zone)</code>, because the date depends on where you are.</li>
-  <li>In the playground this shows the real time. A test that takes a <code>Clock</code> always sees the same one, 2000-01-01T00:00:00Z in UTC, so it never depends on when it runs.</li>
+  <li>Reading the clock is an effect, so it comes from a capability: <code>main(console: Console, clock: Clock)</code>. <code>clock.now()</code> gives an <code>Instant</code> and <code>clock.zone()</code> the time zone.</li>
+  <li>There is no <code>today()</code>: the date depends on where you are, so it is <code>clock.now().toDate(zone)</code>.</li>
+  <li>The playground shows the real time. Tests always see the same clock, 2000-01-01T00:00:00Z.</li>
 </ul>

@@ -9,7 +9,7 @@ while (n !== 1) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li>The variables the loop changes become parameters; their starting values are the arguments of the first call, <code>collatzSteps(27, 0)</code>.</li>
+  <li>The variables the loop changes become parameters. Their starting values are the arguments of the first call: <code>collatzSteps(27, 0)</code>.</li>
   <li>The condition becomes a <code>match</code>: one arm returns the result, the others call the function again with the next state.</li>
-  <li>The recursive calls are tail calls, so they use no stack, however many steps the loop takes.</li>
+  <li>These calls are tail calls, so they use no stack however many steps there are.</li>
 </ul>

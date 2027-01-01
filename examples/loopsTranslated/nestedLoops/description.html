@@ -16,8 +16,7 @@ for (let row = 1; row &lt;= 3; row++) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li>The inner loop becomes a function of the outer counter, <code>row(n)</code>; the inner lambda captures <code>n</code>.</li>
-  <li>To print, <code>each</code> runs over the rows and <code>map</code> builds each line; to collect, <code>map</code> gives a list of rows and <code>flatten</code> joins them into one list.</li>
-  <li>Naming the inner loop avoids a lambda inside a lambda, and both uses share it.</li>
-  <li><code>padStart(3, " ")</code> right-aligns each product, like <code>padStart(3)</code> in JavaScript; there is no default fill, so the space is written.</li>
+  <li>The inner loop becomes a function of the outer counter: <code>row(n)</code>.</li>
+  <li>To print, <code>each</code> runs over the rows. To collect, <code>map</code> gives a list of rows and <code>flatten</code> joins them into one list.</li>
+  <li><code>padStart(3, " ")</code> right-aligns each product. The fill is always written.</li>
 </ul>

@@ -1,8 +1,7 @@
 <p>Roll a die ten times, shuffle a small deck and toss a coin, with random numbers from the <code>Random</code> capability.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>A random number is an effect, like reading the clock: it changes each run. So it comes from a capability, <code>main(console: Console, random: Random)</code>, and only functions that are given <code>random</code> can use it. <code>shuffle</code> says so in its signature.</li>
-  <li><code>random.int(1, 7)</code> leaves the end out, like <code>list::range(1, 7)</code>, so a die is 1 to 6. A range with no numbers, such as <code>random.int(3, 3)</code>, is a fatal error. <code>random.float()</code> is at least <code>0.0</code> and less than <code>1.0</code>.</li>
-  <li>There is no <code>shuffle</code> or <code>choice</code> in the library: both are a few lines on top of <code>random.int</code>, as here.</li>
-  <li>In the playground the numbers change each time you press Run. A test that takes a <code>Random</code> always gets the same numbers (the expected output above comes from there), so it never fails by chance.</li>
+  <li>Random numbers change on every run, so they come from a capability: <code>main(console: Console, random: Random)</code>. Only functions given <code>random</code> can use it, and <code>shuffle</code> says so in its signature.</li>
+  <li><code>random.int(1, 7)</code> leaves the end out, so a die gives 1 to 6. <code>random.float()</code> is at least <code>0.0</code> and less than <code>1.0</code>.</li>
+  <li>In the playground the numbers change each time you press Run. Tests always get the same numbers, which is where the output above comes from.</li>
 </ul>

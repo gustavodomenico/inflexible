@@ -1,8 +1,7 @@
-<p>The third team is empty, so <code>perPerson</code> divides by zero. That is a fatal error: the program stops, and the error comes with the calls that led to it.</p>
+<p>The third team is empty, so <code>perPerson</code> divides by zero. That is a fatal error: the program stops and shows the calls that led to it.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>The trace starts where the error happened and goes out: <code>perPerson</code>, called from <code>describe</code>, called from the lambda that <code>main</code> gives to <code>each</code>, called from <code>main</code>. Each line has its location; in the playground, click it to jump there.</li>
-  <li>Lambdas have no names, so a line says where the lambda was written: "a lambda in <code>main</code>".</li>
-  <li>A call in tail position does not come back to its caller, so it leaves no line in the trace (the same property that lets tail recursion run in constant space). Direct recursion that does come back shows as one line, "repeated N times", and a very long trace keeps its first and last lines.</li>
-  <li>Only fatal errors have traces. An <code>Err</code> is a value the caller handles, so it carries no trace; use <code>Result</code> for what can go wrong and leave fatal errors for bugs.</li>
+  <li>The trace starts where the error happened and goes out to <code>main</code>. Each line has its location; in the playground, click it to jump there.</li>
+  <li>A lambda has no name, so its line says where it was written: "a lambda in <code>main</code>".</li>
+  <li>Only fatal errors have traces. An <code>Err</code> is a value the caller handles; use <code>Result</code> for what can go wrong and keep fatal errors for bugs.</li>
 </ul>

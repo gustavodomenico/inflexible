@@ -1,8 +1,8 @@
 <p>Build calendar dates, read their parts, find the day of the week and count the days until New Year.</p>
 <h2>What to notice</h2>
 <ul>
-  <li><code>date::new</code> validates its arguments and returns a <code>Result</code>: February 30 is an <code>Err</code> that says why.</li>
-  <li>A <code>Date</code> has no time and no time zone. Its fields <code>year</code>, <code>month</code> (1 to 12) and <code>day</code> are read directly.</li>
-  <li><code>weekday()</code> returns a <code>Weekday</code>. Its <code>toString()</code> gives the name of the day, <code>Saturday</code>; to decide something from the day, such as whether it falls on a weekend, match it with patterns such as <code>Saturday</code>.</li>
-  <li><code>addDays</code> and <code>daysUntil</code> do the calendar arithmetic, across months and years.</li>
+  <li><code>date::new</code> checks its arguments and returns a <code>Result</code>: February 30 is an <code>Err</code> that says why.</li>
+  <li>A <code>Date</code> has no time and no time zone. Read <code>year</code>, <code>month</code> and <code>day</code> directly.</li>
+  <li><code>weekday()</code> returns a <code>Weekday</code>, which you can print or match with patterns such as <code>Saturday</code>.</li>
+  <li><code>addDays</code> and <code>daysUntil</code> do the calendar arithmetic across months and years.</li>
 </ul>

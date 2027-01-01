@@ -9,7 +9,6 @@ for (const price of prices) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li>There is no mutation: each variable the loop updates becomes a <code>fold</code>, and its starting value becomes the explicit initial value.</li>
-  <li>The step receives the value so far and the element, and returns the next value; an existing function works too: <code>prices.fold(0, int::max)</code>.</li>
-  <li>One loop that updates two variables becomes two folds, each readable on its own line.</li>
+  <li>There is no mutation: a variable the loop updates becomes a <code>fold</code>, and its starting value is the first argument.</li>
+  <li>The step gets the value so far and the element, and returns the next value. An existing function works too: <code>prices.fold(0, int::max)</code>.</li>
 </ul>

@@ -1,9 +1,8 @@
 <p>Declare a <code>Point</code> and a <code>Rectangle</code> that has a <code>Point</code> inside it, then build, read, copy and match them.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>Each file declares at most one type, named after the file: <code>point.ifx</code> defines <code>Point</code>, <code>rectangle.ifx</code> defines <code>Rectangle</code>. To nest one in another, import its module and use the type in a field.</li>
-  <li>A constructor marked <code>pub</code> builds values in other modules too, with the module prefix: <code>point::Point(x: 0, y: 0)</code>. Fields can be read anywhere, nested ones too: <code>room.corner.x</code>.</li>
-  <li><code>point.ifx</code> has a <code>toString</code>, so a <code>Point</code> can be interpolated: <code>"corner: {room.corner}"</code> writes <code>corner: (0, 0)</code>.</li>
-  <li>Nothing changes in place: <code>Rectangle(..r, corner: ...)</code> is a copy with one field replaced, so <code>room</code> keeps its original corner.</li>
-  <li>Patterns go inside nested values: <code>Rectangle(corner: Point(x: 0, y: 0), ...)</code>, with no module prefix.</li>
+  <li>Each file declares one type, named after the file. To nest one in another, import its module and use the type in a field.</li>
+  <li>A <code>pub</code> constructor builds values in other modules, with the module prefix: <code>point::Point(x: 0, y: 0)</code>. Fields can be read anywhere: <code>room.corner.x</code>.</li>
+  <li>Nothing changes in place: <code>Rectangle(..r, corner: ...)</code> is a copy with one field replaced.</li>
+  <li>Patterns go inside nested values, with no module prefix: <code>Rectangle(corner: Point(x: 0, y: 0), ...)</code>.</li>
 </ul>

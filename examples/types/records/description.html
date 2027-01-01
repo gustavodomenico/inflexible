@@ -1,10 +1,8 @@
-<p>Read users in the format <code>name;age;email</code> (email is optional), validate them,
-and print each user's contact or the error found.</p>
+<p>Read users in the format <code>name;age;email</code> (email is optional), validate them, and print each user's contact or the error found.</p>
 <h2>What to notice</h2>
 <ul>
   <li><code>User</code> is a record: a type with one constructor and named fields.</li>
-  <li>The constructor of <code>User</code> is not marked <code>pub</code>, so <code>User</code> values can only be built inside <code>user.ifx</code>, and every user passed validation. A type whose values need no checking marks its constructors <code>pub</code> instead.</li>
+  <li>Its constructor is not <code>pub</code>, so <code>User</code> values can only be built inside <code>user.ifx</code>, and every user passed validation.</li>
   <li><code>email: Option(String)</code>: there is no <code>null</code>.</li>
-  <li>Functions without a receiver take the prefix (<code>user::fromString</code>); methods are called on the value (<code>u.contact()</code>).</li>
-  <li><code>tests/userTest.ifx</code> checks the validation; <code>inflexible test</code> runs it.</li>
+  <li>A function is called with the module prefix, <code>user::fromString</code>. A method is called on the value, <code>u.contact()</code>.</li>
 </ul>

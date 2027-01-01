@@ -1,9 +1,8 @@
-<p>Ask a public test API for a to-do with an HTTP request, read the JSON it answers with into a type of the project, and handle a request that gets no answer.</p>
+<p>Ask a public test API for a to-do, read the JSON answer into a type of the project, and handle a request that gets no answer.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>The network is an effect, so it comes from a capability: <code>main(console: Console, net: Net)</code>. <code>Net</code> comes last in the order of the capabilities (<code>Console</code>, <code>Files</code>, <code>Env</code>, <code>Clock</code>, <code>Random</code>, <code>Process</code>, <code>Net</code>).</li>
-  <li>There is one function for every request, <code>net.send(request)</code>, and no <code>get</code> or <code>post</code>. The request is a record with a <code>pub</code> constructor: <code>httpRequest::HttpRequest(method: httpMethod::Get, url: ..., headers: [...], body: "")</code>. A header is an <code>entry::Entry(key: ..., value: ...)</code>. A JSON body for a <code>Post</code> is <code>json::serialize(value)</code>.</li>
-  <li><code>net.send</code> returns <code>Err</code> only when no answer came: no network, a host that does not exist, a certificate that is not valid, no answer within 30 seconds. An answer with any status, 404 and 500 included, is <code>Ok(response)</code>, and <code>todo::fromHttpResponse</code> decides that only a 200 holds a to-do. Redirects are answers too: a 301 comes back with its <code>location</code> header.</li>
-  <li>The body is read with <code>json::parse</code> and <code>todo::fromJson</code>, like any JSON (the keys of this API are camelCase, as the fields of <code>Todo</code>).</li>
-  <li>With the command line, <code>inflexible run main.ifx</code> prints <code>to-do 1: delectus aut autem (not done)</code> on a machine with internet access. A test has no network, so the expected output above comes from there; the playground has none either, and answers <code>the playground cannot use the network</code>. The tests of this example check <code>fromHttpResponse</code> with an <code>httpResponse::HttpResponse</code> built by hand.</li>
+  <li>The network is a capability, so <code>main</code> asks for it: <code>main(console: Console, net: Net)</code>.</li>
+  <li><code>net.send(request)</code> sends every kind of request. The request is a record built with <code>httpRequest::HttpRequest(...)</code>.</li>
+  <li><code>Err</code> means no answer came at all. An answer with any status, even 404 or 500, is <code>Ok(response)</code>; <code>fromHttpResponse</code> decides that only a 200 holds a to-do.</li>
+  <li>Tests and the playground have no network, so the output above is the <code>Err</code> case. On a machine with internet, <code>inflexible run main.ifx</code> prints the to-do.</li>
 </ul>

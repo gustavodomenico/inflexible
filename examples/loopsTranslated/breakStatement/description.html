@@ -17,7 +17,7 @@ for (const price of prices) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li>Stopping at the first match is <code>find</code>, which returns an <code>Option</code>: <code>None</code> instead of a <code>null</code> sentinel, and <code>match</code> makes you handle it.</li>
+  <li><code>find</code> stops at the first match and returns an <code>Option</code>: <code>None</code> instead of <code>null</code>, and <code>match</code> makes you handle it.</li>
   <li>When no list function stops early the way you need, write the recursion: not making the recursive call is the <code>break</code>.</li>
-  <li>The 5 at the end would fit, but the count stops at 30, exactly like <code>break</code>; <code>filter</code> would have counted it.</li>
+  <li>The 5 at the end would fit, but the count stops at 30, like <code>break</code>. <code>filter</code> would have counted it.</li>
 </ul>

@@ -6,8 +6,6 @@ for (const [i, name] of podium.entries()) {
 }</pre>
 <h2>What to notice</h2>
 <ul>
-  <li><code>indexed()</code> is the counterpart of <code>entries()</code>: it turns each element into a <code>Pair(Int, String)</code>, whose <code>first</code> is the index, counted from 0, and whose <code>second</code> is the element.</li>
+  <li><code>indexed()</code> is the counterpart of <code>entries()</code>: it pairs each element with its index, counted from 0. Read them with <code>first</code> and <code>second</code>.</li>
   <li>The index travels with its element, so the loop body is an ordinary lambda given to <code>each</code>, with no counter to carry.</li>
-  <li>The lambda never writes the type; a signature can name <code>Pair</code> without an import, like any other stdlib type.</li>
-  <li>The alternative, <code>list::range(0, names.length())</code> with <code>names.at(i)</code>, reads worse: <code>at</code> returns an <code>Option</code>, so it needs a <code>None</code> arm that can never happen.</li>
 </ul>
