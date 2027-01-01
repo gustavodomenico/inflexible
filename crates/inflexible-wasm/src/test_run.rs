@@ -108,11 +108,13 @@ fn run_tests_with_limit(files: Vec<ProjectFile>, entry: &str, step_limit: u64) -
             continue;
         }
         let mut host = BufferedHost::default();
+        // A test takes the capabilities it asks for, as `main` does (SPEC 12.2).
+        let capabilities = inflexible_eval::capabilities(&program, &module, &name);
         let result = inflexible_eval::call_function(
             &program,
             &module,
             &name,
-            Vec::new(),
+            capabilities,
             &mut host,
             &options,
         );

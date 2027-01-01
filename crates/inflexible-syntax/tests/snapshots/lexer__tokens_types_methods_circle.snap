@@ -118,13 +118,9 @@ description: types/methods/circle.ifx
  21:22  LowerIdent("c")
  21:23  Dot
  21:24  LowerIdent("radius")
- 21:30  Dot
- 21:31  LowerIdent("toString")
- 21:39  LeftParen
- 21:40  RightParen
- 21:41  InterpolationEnd
- 21:42  StringEnd
- 21:43  Newline { blank_line_after: false }
+ 21:30  InterpolationEnd
+ 21:31  StringEnd
+ 21:32  Newline { blank_line_after: false }
  22:1   RightBrace
  22:2   Newline { blank_line_after: false }
  23:1   Eof

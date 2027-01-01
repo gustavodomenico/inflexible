@@ -3,8 +3,8 @@ pub type Shape {
   Rect(width: Int, height: Int)
 }
 
-pub fn circle(radius: Int) -> Shape {
-  Circle(radius: radius)
+pub fn unit() -> Shape {
+  Circle(radius: 1)
 }
 
 pub fn isRound(s: Shape) -> Bool {

@@ -6,86 +6,69 @@ description: loopsTranslated/indexAndValue/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   Let
-  3:7   LowerIdent("podium")
-  3:14  Equals
-  3:16  LeftBracket
-  3:17  StringStart
-  3:18  StringText("Ana")
-  3:21  StringEnd
-  3:22  Comma
-  3:24  StringStart
-  3:25  StringText("Bruno")
-  3:30  StringEnd
-  3:31  Comma
-  3:33  StringStart
-  3:34  StringText("Carla")
-  3:39  StringEnd
-  3:40  RightBracket
-  3:41  Newline { blank_line_after: false }
-  4:3   Comment("indexed pairs each name with its index, counted from 0: first is the index, second the name.")
-  4:98  Newline { blank_line_after: false }
-  5:3   LowerIdent("podium")
-  5:9   Dot
-  5:10  LowerIdent("indexed")
-  5:17  LeftParen
-  5:18  RightParen
-  5:19  Dot
-  5:20  LowerIdent("each")
-  5:24  LeftParen
-  5:25  Fn
-  5:27  LeftParen
-  5:28  LowerIdent("place")
-  5:33  RightParen
-  5:35  LeftBrace
-  5:36  Newline { blank_line_after: false }
-  6:5   LowerIdent("console")
-  6:12  Dot
-  6:13  LowerIdent("print")
-  6:18  LeftParen
-  6:19  StringStart
-  6:20  InterpolationStart
-  6:21  LeftParen
-  6:22  LowerIdent("place")
-  6:27  Dot
-  6:28  LowerIdent("first")
-  6:34  Plus
-  6:36  Int("1")
-  6:37  RightParen
-  6:38  Dot
-  6:39  LowerIdent("toString")
-  6:47  LeftParen
-  6:48  RightParen
-  6:49  InterpolationEnd
-  6:50  StringText(". ")
-  6:52  InterpolationStart
-  6:53  LowerIdent("place")
-  6:58  Dot
-  6:59  LowerIdent("second")
-  6:65  InterpolationEnd
-  6:66  StringEnd
-  6:67  RightParen
-  6:68  Newline { blank_line_after: false }
-  7:3   RightBrace
-  7:4   RightParen
-  7:5   Newline { blank_line_after: false }
-  8:1   RightBrace
-  8:2   Newline { blank_line_after: false }
-  9:1   Eof
+  2:7   LowerIdent("podium")
+  2:14  Equals
+  2:16  LeftBracket
+  2:17  StringStart
+  2:18  StringText("Ana")
+  2:21  StringEnd
+  2:22  Comma
+  2:24  StringStart
+  2:25  StringText("Bruno")
+  2:30  StringEnd
+  2:31  Comma
+  2:33  StringStart
+  2:34  StringText("Carla")
+  2:39  StringEnd
+  2:40  RightBracket
+  2:41  Newline { blank_line_after: false }
+  3:3   Comment("indexed pairs each name with its index, counted from 0: first is the index, second the name.")
+  3:98  Newline { blank_line_after: false }
+  4:3   LowerIdent("podium")
+  4:9   Dot
+  4:10  LowerIdent("indexed")
+  4:17  LeftParen
+  4:18  RightParen
+  4:19  Dot
+  4:20  LowerIdent("each")
+  4:24  LeftParen
+  4:25  Fn
+  4:27  LeftParen
+  4:28  LowerIdent("place")
+  4:33  RightParen
+  4:35  LeftBrace
+  4:37  LowerIdent("console")
+  4:44  Dot
+  4:45  LowerIdent("print")
+  4:50  LeftParen
+  4:51  StringStart
+  4:52  InterpolationStart
+  4:53  LowerIdent("place")
+  4:58  Dot
+  4:59  LowerIdent("first")
+  4:65  Plus
+  4:67  Int("1")
+  4:68  InterpolationEnd
+  4:69  StringText(". ")
+  4:71  InterpolationStart
+  4:72  LowerIdent("place")
+  4:77  Dot
+  4:78  LowerIdent("second")
+  4:84  InterpolationEnd
+  4:85  StringEnd
+  4:86  RightParen
+  4:88  RightBrace
+  4:89  RightParen
+  4:90  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: false }
+  6:1   Eof

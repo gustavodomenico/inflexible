@@ -1,11 +1,10 @@
 import shape
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
+pub fn main(console: Console) -> Unit {
+  let shapes = [shape::Circle(radius: 1.0), shape::Rect(width: 2.0, height: 3.0)]
   let total = shapes.fold(0.0, fn(acc, s) { acc + s.area() })
   shapes.each(fn(s) { console.print(name(s)) })
-  console.print("total area: {total.toString()}")
+  console.print("total area: {total}")
 }
 
 fn name(s: Shape) -> String {

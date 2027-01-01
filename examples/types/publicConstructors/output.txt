@@ -1,0 +1,6 @@
+  [ ] call Ana
+  [ ] write the report
+  [x] buy milk
+skipped line 3: `?` is not `x` or `-`
+skipped line 5: the task has no title
+[ ] call Ana became [x] call Ana

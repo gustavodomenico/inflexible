@@ -3,9 +3,7 @@ pub type Tree {
   Node(left: Tree, value: Int, right: Tree)
 }
 
-pub fn empty() -> Tree {
-  Leaf
-}
+pub let empty: Tree = Leaf
 
 pub fn insert(t: Tree, n: Int) -> Tree {
   match t {

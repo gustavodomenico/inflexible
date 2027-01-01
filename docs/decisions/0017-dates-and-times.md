@@ -1,7 +1,8 @@
 # 0017. Dates and times: one type per concept, explicit time zones
 
 - Status: accepted; the clock as a free function was replaced by [0027](0027-effects-and-resources.md)
-  (`clock.now()` and `clock.zone()` on a `Clock` derived from `System`); `zone::fromName` was
+  (`clock.now()` and `clock.zone()` on a `Clock`, which `main` asks for since
+  [0029](0029-leaner-syntax.md)); `zone::fromName` was
   later renamed `zone::fromString`, since after `from` the rest of a name is a type (SPEC 3.4),
   and it accepts only the exact name of the database, not other capitalizations
 - Date: 2026-12-30

@@ -2,30 +2,24 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: basics/helloWorld/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-7:2
-  block @1:37-7:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    let name @3:3-3:21
-      string @3:14-3:21
+pub fn main(console: Console) -> Unit @1:1-6:2
+  block @1:39-6:2
+    let name @2:3-2:21
+      string @2:14-2:21
         text "world"
-    let year @4:3-4:18
-      int 2026 @4:14-4:18
-    call @5:3-5:34
+    let year @3:3-3:18
+      int 2026 @3:14-3:18
+    call @4:3-4:34
+      field .print @4:3-4:16
+        name console @4:3-4:10
+      string @4:17-4:33
+        text "Hello, "
+        name name @4:26-4:30
+        text "!"
+    call @5:3-5:52
       field .print @5:3-5:16
         name console @5:3-5:10
-      string @5:17-5:33
-        text "Hello, "
-        name name @5:26-5:30
-        text "!"
-    call @6:3-6:63
-      field .print @6:3-6:16
-        name console @6:3-6:10
-      string @6:17-6:62
+      string @5:17-5:51
         text "Welcome to inflexible in "
-        call @6:44-6:59
-          field .toString @6:44-6:57
-            name year @6:44-6:48
+        name year @5:44-5:48
         text "."

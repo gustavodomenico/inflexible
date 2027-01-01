@@ -2,7 +2,7 @@
 //! [`Host`](crate::host::Host) (decisions 0017 and 0027, SPEC 13.2). The CLI reads the system's
 //! clock, the playground the browser's, and tests a fixed one.
 
-use super::system::expect;
+use super::capability::expect;
 use super::{instant, method, take, zone};
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
@@ -34,7 +34,7 @@ fn zone(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stdlib::system::capability;
+    use crate::stdlib::capability::capability;
     use crate::stdlib::testing::{TestContext, call_in};
 
     #[test]

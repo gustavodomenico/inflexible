@@ -1,12 +1,14 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let capitals = dict::fromList([entry::new("France", "Paris"), entry::new("Japan", "Tokyo")])
+pub fn main(console: Console) -> Unit {
+  let capitals = dict::fromList([
+    entry::Entry(key: "France", value: "Paris"),
+    entry::Entry(key: "Japan", value: "Tokyo"),
+  ])
   let more = capitals.insert("Brazil", "Brasília")
   console.print(capitalOf(more, "Japan"))
   console.print(capitalOf(more, "Brazil"))
   console.print(capitalOf(capitals, "Brazil"))
-  console.print("before insert: {capitals.length().toString()} countries")
-  console.print("after insert: {more.length().toString()} countries")
+  console.print("before insert: {capitals.length()} countries")
+  console.print("after insert: {more.length()} countries")
   console.print("keys: {more.keys().join(", ")}")
 }
 

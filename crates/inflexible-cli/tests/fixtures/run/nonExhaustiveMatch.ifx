@@ -1,5 +1,5 @@
-pub fn main(system: System) -> Unit {
-  system.console().print(name(3))
+pub fn main(console: Console) -> Unit {
+  console.print(name(3))
 }
 
 fn name(n: Int) -> String {

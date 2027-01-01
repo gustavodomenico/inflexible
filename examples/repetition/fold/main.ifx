@@ -1,14 +1,13 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let prices = [12, 5, 30, 8]
   let words = ["fold", "accumulates", "a", "result"]
   let total = prices.fold(0, fn(sum, price) { sum + price })
   let highest = prices.fold(0, int::max)
   let letters = words.fold(0, fn(count, word) { count + word.length() })
   let longest = words.fold("", longer)
-  console.print("total: {total.toString()}")
-  console.print("highest: {highest.toString()}")
-  console.print("letters: {letters.toString()}")
+  console.print("total: {total}")
+  console.print("highest: {highest}")
+  console.print("letters: {letters}")
   console.print("longest: {longest}")
 }
 

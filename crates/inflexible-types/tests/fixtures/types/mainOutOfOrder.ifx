@@ -1,0 +1,3 @@
+pub fn main(clock: Clock, console: Console) -> Unit {
+  console.print(clock.now().toString())
+}

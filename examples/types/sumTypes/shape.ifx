@@ -1,14 +1,6 @@
 pub type Shape {
-  Circle(radius: Float)
-  Rect(width: Float, height: Float)
-}
-
-pub fn circle(radius: Float) -> Shape {
-  Circle(radius: radius)
-}
-
-pub fn rect(width: Float, height: Float) -> Shape {
-  Rect(width: width, height: height)
+  pub Circle(radius: Float)
+  pub Rect(width: Float, height: Float)
 }
 
 pub fn area(s: Shape) -> Float {

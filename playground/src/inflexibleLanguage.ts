@@ -86,10 +86,13 @@ const STDLIB: Record<string, StdlibModule> = {
     ],
   },
   option: { functions: [], methods: ["map", "withDefault", "toResult"] },
-  result: { functions: [], methods: ["isOk", "map", "mapError", "toOption"] },
+  result: { functions: [], methods: ["map", "mapError", "toOption"] },
+  // `Order`, `Entry`, `Pair` and `Weekday` have `pub` constructors (decision 0029): values are
+  // built with the prefix, `order::Less`, `entry::Entry(key: k, value: v)`,
+  // `pair::Pair(first: a, second: b)`.
   order: { functions: [], methods: [] },
-  entry: { functions: ["new"], methods: [] },
-  pair: { functions: ["new"], methods: [] },
+  entry: { functions: [], methods: [] },
+  pair: { functions: [], methods: [] },
   dict: {
     functions: ["empty", "fromList"],
     methods: ["toList", "get", "has", "insert", "remove", "keys", "values", "length", "isEmpty"],
@@ -123,9 +126,9 @@ const STDLIB: Record<string, StdlibModule> = {
   },
   zone: { functions: ["fromString"], methods: [], constants: ["utc"] },
   weekday: { functions: [], methods: ["toString"] },
-  // The capabilities (decision 0027): methods of `System`, `Console`, `Files`, `Env` and
-  // `Clock`, which are prelude types. `main` receives the `System`; there is no free function.
-  system: { functions: [], methods: ["console", "files", "env", "clock"] },
+  // The capabilities (decisions 0027 and 0029): methods of `Console`, `Files`, `Env` and
+  // `Clock`, which are prelude types. `main` asks for the ones it uses as parameters, in that
+  // order: `pub fn main(console: Console, clock: Clock) -> Unit`; there is no free function.
   console: { functions: [], methods: ["print", "readLine"] },
   files: { functions: [], methods: ["read", "write"] },
   env: { functions: [], methods: ["args", "variable"] },
@@ -138,7 +141,7 @@ const STDLIB: Record<string, StdlibModule> = {
     functions: ["load", "decode"],
     methods: ["field", "at", "toInt", "toFloat", "toString", "toBool", "toList"],
   },
-  test: { functions: ["equal", "system"], methods: [] },
+  test: { functions: ["equal"], methods: [] },
 };
 
 /** Every stdlib method name, with the modules that define it (for `value.` completion). */
@@ -161,7 +164,6 @@ const PRELUDE = [
   "Option",
   "Result",
   "Unit",
-  "System",
   "Console",
   "Files",
   "Env",

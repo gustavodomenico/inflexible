@@ -6,430 +6,426 @@ description: dataStructures/pairs/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("names")
+  2:13  Equals
+  2:15  LeftBracket
+  2:16  StringStart
+  2:17  StringText("Ana")
+  2:20  StringEnd
+  2:21  Comma
+  2:23  StringStart
+  2:24  StringText("Bruno")
+  2:29  StringEnd
+  2:30  Comma
+  2:32  StringStart
+  2:33  StringText("Carla")
+  2:38  StringEnd
+  2:39  Comma
+  2:41  StringStart
+  2:42  StringText("Duda")
+  2:46  StringEnd
+  2:47  Comma
+  2:49  StringStart
+  2:50  StringText("Eva")
+  2:53  StringEnd
+  2:54  RightBracket
+  2:55  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("names")
-  3:13  Equals
-  3:15  LeftBracket
-  3:16  StringStart
-  3:17  StringText("Ana")
-  3:20  StringEnd
+  3:7   LowerIdent("points")
+  3:14  Equals
+  3:16  LeftBracket
+  3:17  Int("1250")
   3:21  Comma
-  3:23  StringStart
-  3:24  StringText("Bruno")
-  3:29  StringEnd
-  3:30  Comma
-  3:32  StringStart
-  3:33  StringText("Carla")
-  3:38  StringEnd
-  3:39  Comma
-  3:41  StringStart
-  3:42  StringText("Duda")
-  3:46  StringEnd
-  3:47  Comma
-  3:49  StringStart
-  3:50  StringText("Eva")
-  3:53  StringEnd
-  3:54  RightBracket
-  3:55  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("points")
-  4:14  Equals
-  4:16  LeftBracket
-  4:17  Int("1250")
-  4:21  Comma
-  4:23  Int("980")
-  4:26  Comma
-  4:28  Int("310")
-  4:31  Comma
-  4:33  Int("75")
-  4:35  Comma
-  4:37  Int("4")
-  4:38  Comma
-  4:40  Int("0")
-  4:41  RightBracket
-  4:42  Newline { blank_line_after: false }
-  5:3   Comment("zip stops at the shorter list: the last score, 0, has no name and is left out.")
-  5:84  Newline { blank_line_after: false }
-  6:3   Let
-  6:7   LowerIdent("ranking")
-  6:15  Equals
-  6:17  LowerIdent("names")
-  6:22  Dot
-  6:23  LowerIdent("zip")
-  6:26  LeftParen
-  6:27  LowerIdent("points")
-  6:33  RightParen
-  6:34  Newline { blank_line_after: false }
-  7:3   LowerIdent("ranking")
-  7:10  Dot
-  7:11  LowerIdent("indexed")
+  3:23  Int("980")
+  3:26  Comma
+  3:28  Int("310")
+  3:31  Comma
+  3:33  Int("75")
+  3:35  Comma
+  3:37  Int("4")
+  3:38  Comma
+  3:40  Int("0")
+  3:41  RightBracket
+  3:42  Newline { blank_line_after: false }
+  4:3   Comment("zip stops at the shorter list: the last score, 0, has no name and is left out.")
+  4:84  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("ranking")
+  5:15  Equals
+  5:17  LowerIdent("names")
+  5:22  Dot
+  5:23  LowerIdent("zip")
+  5:26  LeftParen
+  5:27  LowerIdent("points")
+  5:33  RightParen
+  5:34  Newline { blank_line_after: false }
+  6:3   LowerIdent("ranking")
+  6:10  Dot
+  6:11  LowerIdent("indexed")
+  6:18  LeftParen
+  6:19  RightParen
+  6:20  Dot
+  6:21  LowerIdent("each")
+  6:25  LeftParen
+  6:26  Fn
+  6:28  LeftParen
+  6:29  LowerIdent("row")
+  6:32  RightParen
+  6:34  LeftBrace
+  6:36  LowerIdent("printRow")
+  6:44  LeftParen
+  6:45  LowerIdent("console")
+  6:52  Comma
+  6:54  LowerIdent("row")
+  6:57  RightParen
+  6:59  RightBrace
+  6:60  RightParen
+  6:61  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("split")
+  7:13  Equals
+  7:15  LowerIdent("cut")
   7:18  LeftParen
-  7:19  RightParen
-  7:20  Dot
-  7:21  LowerIdent("each")
-  7:25  LeftParen
-  7:26  Fn
-  7:28  LeftParen
-  7:29  LowerIdent("row")
-  7:32  RightParen
-  7:34  LeftBrace
-  7:36  LowerIdent("printRow")
-  7:44  LeftParen
-  7:45  LowerIdent("console")
-  7:52  Comma
-  7:54  LowerIdent("row")
-  7:57  RightParen
-  7:59  RightBrace
-  7:60  RightParen
-  7:61  Newline { blank_line_after: false }
-  8:3   Let
-  8:7   LowerIdent("split")
-  8:13  Equals
-  8:15  LowerIdent("cut")
-  8:18  LeftParen
-  8:19  LowerIdent("ranking")
-  8:26  Comma
-  8:28  Int("100")
-  8:31  RightParen
-  8:32  Newline { blank_line_after: false }
+  7:19  LowerIdent("ranking")
+  7:26  Comma
+  7:28  Int("100")
+  7:31  RightParen
+  7:32  Newline { blank_line_after: false }
+  8:3   LowerIdent("console")
+  8:10  Dot
+  8:11  LowerIdent("print")
+  8:16  LeftParen
+  8:17  StringStart
+  8:18  StringText("qualified: ")
+  8:29  InterpolationStart
+  8:30  LowerIdent("split")
+  8:35  Dot
+  8:36  LowerIdent("first")
+  8:41  Dot
+  8:42  LowerIdent("join")
+  8:46  LeftParen
+  8:47  StringStart
+  8:48  StringText(", ")
+  8:50  StringEnd
+  8:51  RightParen
+  8:52  InterpolationEnd
+  8:53  StringEnd
+  8:54  RightParen
+  8:55  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
   9:17  StringStart
-  9:18  StringText("qualified: ")
-  9:29  InterpolationStart
-  9:30  LowerIdent("split")
-  9:35  Dot
-  9:36  LowerIdent("first")
-  9:41  Dot
-  9:42  LowerIdent("join")
-  9:46  LeftParen
-  9:47  StringStart
-  9:48  StringText(", ")
-  9:50  StringEnd
-  9:51  RightParen
-  9:52  InterpolationEnd
-  9:53  StringEnd
-  9:54  RightParen
-  9:55  Newline { blank_line_after: false }
- 10:3   LowerIdent("console")
- 10:10  Dot
- 10:11  LowerIdent("print")
- 10:16  LeftParen
- 10:17  StringStart
- 10:18  StringText("out: ")
- 10:23  InterpolationStart
- 10:24  LowerIdent("split")
- 10:29  Dot
- 10:30  LowerIdent("second")
- 10:36  Dot
- 10:37  LowerIdent("join")
- 10:41  LeftParen
- 10:42  StringStart
- 10:43  StringText(", ")
- 10:45  StringEnd
- 10:46  RightParen
- 10:47  InterpolationEnd
- 10:48  StringEnd
- 10:49  RightParen
- 10:50  Newline { blank_line_after: false }
- 11:3   Comment("Padding repeats the fill and cuts it to the graphemes missing; it never shortens the text.")
+  9:18  StringText("out: ")
+  9:23  InterpolationStart
+  9:24  LowerIdent("split")
+  9:29  Dot
+  9:30  LowerIdent("second")
+  9:36  Dot
+  9:37  LowerIdent("join")
+  9:41  LeftParen
+  9:42  StringStart
+  9:43  StringText(", ")
+  9:45  StringEnd
+  9:46  RightParen
+  9:47  InterpolationEnd
+  9:48  StringEnd
+  9:49  RightParen
+  9:50  Newline { blank_line_after: false }
+ 10:3   Comment("Padding repeats the fill and cuts it to the graphemes missing; it never shortens the text.")
+ 10:96  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("[")
+ 11:19  InterpolationStart
+ 11:20  StringStart
+ 11:21  StringText("7")
+ 11:22  StringEnd
+ 11:23  Dot
+ 11:24  LowerIdent("padStart")
+ 11:32  LeftParen
+ 11:33  Int("6")
+ 11:34  Comma
+ 11:36  StringStart
+ 11:37  StringText("-=")
+ 11:39  StringEnd
+ 11:40  RightParen
+ 11:41  InterpolationEnd
+ 11:42  StringText("] [")
+ 11:45  InterpolationStart
+ 11:46  StringStart
+ 11:47  StringText("Bruno")
+ 11:52  StringEnd
+ 11:53  Dot
+ 11:54  LowerIdent("padEnd")
+ 11:60  LeftParen
+ 11:61  Int("3")
+ 11:62  Comma
+ 11:64  StringStart
+ 11:65  StringText(".")
+ 11:66  StringEnd
+ 11:67  RightParen
+ 11:68  InterpolationEnd
+ 11:69  StringText("] [")
+ 11:72  InterpolationStart
+ 11:73  StringStart
+ 11:74  StringText("Eva")
+ 11:77  StringEnd
+ 11:78  Dot
+ 11:79  LowerIdent("padEnd")
+ 11:85  LeftParen
+ 11:86  Int("6")
+ 11:87  Comma
+ 11:89  StringStart
+ 11:90  StringEnd
+ 11:91  RightParen
+ 11:92  InterpolationEnd
+ 11:93  StringText("]")
+ 11:94  StringEnd
+ 11:95  RightParen
  11:96  Newline { blank_line_after: false }
- 12:3   LowerIdent("console")
- 12:10  Dot
- 12:11  LowerIdent("print")
- 12:16  LeftParen
- 12:17  StringStart
- 12:18  StringText("[")
- 12:19  InterpolationStart
- 12:20  StringStart
- 12:21  StringText("7")
- 12:22  StringEnd
- 12:23  Dot
- 12:24  LowerIdent("padStart")
- 12:32  LeftParen
- 12:33  Int("6")
- 12:34  Comma
- 12:36  StringStart
- 12:37  StringText("-=")
- 12:39  StringEnd
- 12:40  RightParen
- 12:41  InterpolationEnd
- 12:42  StringText("] [")
- 12:45  InterpolationStart
- 12:46  StringStart
- 12:47  StringText("Bruno")
- 12:52  StringEnd
- 12:53  Dot
- 12:54  LowerIdent("padEnd")
- 12:60  LeftParen
- 12:61  Int("3")
- 12:62  Comma
- 12:64  StringStart
- 12:65  StringText(".")
- 12:66  StringEnd
- 12:67  RightParen
- 12:68  InterpolationEnd
- 12:69  StringText("] [")
- 12:72  InterpolationStart
- 12:73  StringStart
- 12:74  StringText("Eva")
- 12:77  StringEnd
- 12:78  Dot
- 12:79  LowerIdent("padEnd")
- 12:85  LeftParen
- 12:86  Int("6")
- 12:87  Comma
- 12:89  StringStart
- 12:90  StringEnd
- 12:91  RightParen
- 12:92  InterpolationEnd
- 12:93  StringText("]")
- 12:94  StringEnd
- 12:95  RightParen
- 12:96  Newline { blank_line_after: false }
- 13:1   RightBrace
- 13:2   Newline { blank_line_after: true }
- 15:1   Comment("Each row is a position, counted from 0, paired with a name and its score.")
- 15:77  Newline { blank_line_after: false }
- 16:1   Fn
- 16:4   LowerIdent("printRow")
- 16:12  LeftParen
- 16:13  LowerIdent("console")
- 16:20  Colon
- 16:22  UpperIdent("Console")
- 16:29  Comma
- 16:31  LowerIdent("row")
- 16:34  Colon
- 16:36  UpperIdent("Pair")
- 16:40  LeftParen
- 16:41  UpperIdent("Int")
- 16:44  Comma
- 16:46  UpperIdent("Pair")
- 16:50  LeftParen
- 16:51  UpperIdent("String")
- 16:57  Comma
- 16:59  UpperIdent("Int")
- 16:62  RightParen
- 16:63  RightParen
- 16:64  RightParen
- 16:66  Arrow
- 16:69  UpperIdent("Unit")
- 16:74  LeftBrace
- 16:75  Newline { blank_line_after: false }
+ 12:1   RightBrace
+ 12:2   Newline { blank_line_after: true }
+ 14:1   Comment("Each row is a position, counted from 0, paired with a name and its score.")
+ 14:77  Newline { blank_line_after: false }
+ 15:1   Fn
+ 15:4   LowerIdent("printRow")
+ 15:12  LeftParen
+ 15:13  LowerIdent("console")
+ 15:20  Colon
+ 15:22  UpperIdent("Console")
+ 15:29  Comma
+ 15:31  LowerIdent("row")
+ 15:34  Colon
+ 15:36  UpperIdent("Pair")
+ 15:40  LeftParen
+ 15:41  UpperIdent("Int")
+ 15:44  Comma
+ 15:46  UpperIdent("Pair")
+ 15:50  LeftParen
+ 15:51  UpperIdent("String")
+ 15:57  Comma
+ 15:59  UpperIdent("Int")
+ 15:62  RightParen
+ 15:63  RightParen
+ 15:64  RightParen
+ 15:66  Arrow
+ 15:69  UpperIdent("Unit")
+ 15:74  LeftBrace
+ 15:75  Newline { blank_line_after: false }
+ 16:3   Let
+ 16:7   LowerIdent("position")
+ 16:16  Equals
+ 16:18  LeftParen
+ 16:19  LowerIdent("row")
+ 16:22  Dot
+ 16:23  LowerIdent("first")
+ 16:29  Plus
+ 16:31  Int("1")
+ 16:32  RightParen
+ 16:33  Dot
+ 16:34  LowerIdent("toString")
+ 16:42  LeftParen
+ 16:43  RightParen
+ 16:44  Dot
+ 16:45  LowerIdent("padStart")
+ 16:53  LeftParen
+ 16:54  Int("2")
+ 16:55  Comma
+ 16:57  StringStart
+ 16:58  StringText(" ")
+ 16:59  StringEnd
+ 16:60  RightParen
+ 16:61  Newline { blank_line_after: false }
  17:3   Let
- 17:7   LowerIdent("position")
- 17:16  Equals
- 17:18  LeftParen
- 17:19  LowerIdent("row")
- 17:22  Dot
- 17:23  LowerIdent("first")
- 17:29  Plus
- 17:31  Int("1")
- 17:32  RightParen
- 17:33  Dot
- 17:34  LowerIdent("toString")
- 17:42  LeftParen
- 17:43  RightParen
- 17:44  Dot
- 17:45  LowerIdent("padStart")
- 17:53  LeftParen
- 17:54  Int("2")
- 17:55  Comma
- 17:57  StringStart
- 17:58  StringText(" ")
- 17:59  StringEnd
- 17:60  RightParen
- 17:61  Newline { blank_line_after: false }
+ 17:7   LowerIdent("name")
+ 17:12  Equals
+ 17:14  LowerIdent("row")
+ 17:17  Dot
+ 17:18  LowerIdent("second")
+ 17:24  Dot
+ 17:25  LowerIdent("first")
+ 17:30  Dot
+ 17:31  LowerIdent("padEnd")
+ 17:37  LeftParen
+ 17:38  Int("8")
+ 17:39  Comma
+ 17:41  StringStart
+ 17:42  StringText(".")
+ 17:43  StringEnd
+ 17:44  RightParen
+ 17:45  Newline { blank_line_after: false }
  18:3   Let
- 18:7   LowerIdent("name")
- 18:12  Equals
- 18:14  LowerIdent("row")
- 18:17  Dot
- 18:18  LowerIdent("second")
- 18:24  Dot
- 18:25  LowerIdent("first")
- 18:30  Dot
- 18:31  LowerIdent("padEnd")
- 18:37  LeftParen
- 18:38  Int("8")
- 18:39  Comma
- 18:41  StringStart
- 18:42  StringText(".")
- 18:43  StringEnd
- 18:44  RightParen
- 18:45  Newline { blank_line_after: false }
- 19:3   Let
- 19:7   LowerIdent("score")
- 19:13  Equals
- 19:15  LowerIdent("row")
- 19:18  Dot
- 19:19  LowerIdent("second")
- 19:25  Dot
- 19:26  LowerIdent("second")
- 19:32  Dot
- 19:33  LowerIdent("toString")
- 19:41  LeftParen
- 19:42  RightParen
- 19:43  Dot
- 19:44  LowerIdent("padStart")
- 19:52  LeftParen
- 19:53  Int("6")
- 19:54  Comma
- 19:56  StringStart
- 19:57  StringText(" ")
- 19:58  StringEnd
- 19:59  RightParen
- 19:60  Newline { blank_line_after: false }
- 20:3   LowerIdent("console")
- 20:10  Dot
- 20:11  LowerIdent("print")
- 20:16  LeftParen
- 20:17  StringStart
- 20:18  InterpolationStart
- 20:19  LowerIdent("position")
- 20:27  InterpolationEnd
- 20:28  StringText(". ")
- 20:30  InterpolationStart
- 20:31  LowerIdent("name")
- 20:35  InterpolationEnd
- 20:36  InterpolationStart
- 20:37  LowerIdent("score")
- 20:42  InterpolationEnd
- 20:43  StringEnd
- 20:44  RightParen
- 20:45  Newline { blank_line_after: false }
- 21:1   RightBrace
- 21:2   Newline { blank_line_after: true }
- 23:1   Comment("The ranking goes from best to worst, so it splits at the first score below the minimum.")
- 23:91  Newline { blank_line_after: false }
- 24:1   Fn
- 24:4   LowerIdent("cut")
- 24:7   LeftParen
- 24:8   LowerIdent("ranking")
- 24:15  Colon
- 24:17  UpperIdent("List")
- 24:21  LeftParen
- 24:22  UpperIdent("Pair")
- 24:26  LeftParen
- 24:27  UpperIdent("String")
- 24:33  Comma
- 24:35  UpperIdent("Int")
- 24:38  RightParen
- 24:39  RightParen
- 24:40  Comma
- 24:42  LowerIdent("minimum")
- 24:49  Colon
- 24:51  UpperIdent("Int")
- 24:54  RightParen
- 24:56  Arrow
- 24:59  UpperIdent("Pair")
- 24:63  LeftParen
- 24:64  UpperIdent("List")
- 24:68  LeftParen
- 24:69  UpperIdent("String")
- 24:75  RightParen
- 24:76  Comma
- 24:78  UpperIdent("List")
- 24:82  LeftParen
- 24:83  UpperIdent("String")
- 24:89  RightParen
- 24:90  RightParen
- 24:92  LeftBrace
- 24:93  Newline { blank_line_after: false }
+ 18:7   LowerIdent("score")
+ 18:13  Equals
+ 18:15  LowerIdent("row")
+ 18:18  Dot
+ 18:19  LowerIdent("second")
+ 18:25  Dot
+ 18:26  LowerIdent("second")
+ 18:32  Dot
+ 18:33  LowerIdent("toString")
+ 18:41  LeftParen
+ 18:42  RightParen
+ 18:43  Dot
+ 18:44  LowerIdent("padStart")
+ 18:52  LeftParen
+ 18:53  Int("6")
+ 18:54  Comma
+ 18:56  StringStart
+ 18:57  StringText(" ")
+ 18:58  StringEnd
+ 18:59  RightParen
+ 18:60  Newline { blank_line_after: false }
+ 19:3   LowerIdent("console")
+ 19:10  Dot
+ 19:11  LowerIdent("print")
+ 19:16  LeftParen
+ 19:17  StringStart
+ 19:18  InterpolationStart
+ 19:19  LowerIdent("position")
+ 19:27  InterpolationEnd
+ 19:28  StringText(". ")
+ 19:30  InterpolationStart
+ 19:31  LowerIdent("name")
+ 19:35  InterpolationEnd
+ 19:36  InterpolationStart
+ 19:37  LowerIdent("score")
+ 19:42  InterpolationEnd
+ 19:43  StringEnd
+ 19:44  RightParen
+ 19:45  Newline { blank_line_after: false }
+ 20:1   RightBrace
+ 20:2   Newline { blank_line_after: true }
+ 22:1   Comment("The ranking goes from best to worst, so it splits at the first score below the minimum.")
+ 22:91  Newline { blank_line_after: false }
+ 23:1   Fn
+ 23:4   LowerIdent("cut")
+ 23:7   LeftParen
+ 23:8   LowerIdent("ranking")
+ 23:15  Colon
+ 23:17  UpperIdent("List")
+ 23:21  LeftParen
+ 23:22  UpperIdent("Pair")
+ 23:26  LeftParen
+ 23:27  UpperIdent("String")
+ 23:33  Comma
+ 23:35  UpperIdent("Int")
+ 23:38  RightParen
+ 23:39  RightParen
+ 23:40  Comma
+ 23:42  LowerIdent("minimum")
+ 23:49  Colon
+ 23:51  UpperIdent("Int")
+ 23:54  RightParen
+ 23:56  Arrow
+ 23:59  UpperIdent("Pair")
+ 23:63  LeftParen
+ 23:64  UpperIdent("List")
+ 23:68  LeftParen
+ 23:69  UpperIdent("String")
+ 23:75  RightParen
+ 23:76  Comma
+ 23:78  UpperIdent("List")
+ 23:82  LeftParen
+ 23:83  UpperIdent("String")
+ 23:89  RightParen
+ 23:90  RightParen
+ 23:92  LeftBrace
+ 23:93  Newline { blank_line_after: false }
+ 24:3   Let
+ 24:7   LowerIdent("qualified")
+ 24:17  Equals
+ 24:19  LowerIdent("ranking")
+ 24:26  Dot
+ 24:27  LowerIdent("takeWhile")
+ 24:36  LeftParen
+ 24:37  Fn
+ 24:39  LeftParen
+ 24:40  LowerIdent("entry")
+ 24:45  RightParen
+ 24:47  LeftBrace
+ 24:49  LowerIdent("entry")
+ 24:54  Dot
+ 24:55  LowerIdent("second")
+ 24:62  GreaterEqual
+ 24:65  LowerIdent("minimum")
+ 24:73  RightBrace
+ 24:74  RightParen
+ 24:75  Newline { blank_line_after: false }
  25:3   Let
- 25:7   LowerIdent("qualified")
- 25:17  Equals
- 25:19  LowerIdent("ranking")
- 25:26  Dot
- 25:27  LowerIdent("takeWhile")
- 25:36  LeftParen
- 25:37  Fn
- 25:39  LeftParen
- 25:40  LowerIdent("entry")
- 25:45  RightParen
- 25:47  LeftBrace
- 25:49  LowerIdent("entry")
- 25:54  Dot
- 25:55  LowerIdent("second")
- 25:62  GreaterEqual
- 25:65  LowerIdent("minimum")
- 25:73  RightBrace
- 25:74  RightParen
- 25:75  Newline { blank_line_after: false }
- 26:3   Let
- 26:7   LowerIdent("out")
- 26:11  Equals
- 26:13  LowerIdent("ranking")
- 26:20  Dot
- 26:21  LowerIdent("dropWhile")
- 26:30  LeftParen
- 26:31  Fn
- 26:33  LeftParen
- 26:34  LowerIdent("entry")
- 26:39  RightParen
- 26:41  LeftBrace
- 26:43  LowerIdent("entry")
- 26:48  Dot
- 26:49  LowerIdent("second")
- 26:56  GreaterEqual
- 26:59  LowerIdent("minimum")
- 26:67  RightBrace
- 26:68  RightParen
- 26:69  Newline { blank_line_after: false }
- 27:3   LowerIdent("pair")
- 27:7   ColonColon
- 27:9   LowerIdent("new")
- 27:12  LeftParen
- 27:13  LowerIdent("qualified")
- 27:22  Dot
- 27:23  LowerIdent("map")
- 27:26  LeftParen
- 27:27  Fn
- 27:29  LeftParen
- 27:30  LowerIdent("entry")
- 27:35  RightParen
- 27:37  LeftBrace
- 27:39  LowerIdent("entry")
- 27:44  Dot
- 27:45  LowerIdent("first")
- 27:51  RightBrace
- 27:52  RightParen
- 27:53  Comma
- 27:55  LowerIdent("out")
- 27:58  Dot
- 27:59  LowerIdent("map")
- 27:62  LeftParen
- 27:63  Fn
- 27:65  LeftParen
- 27:66  LowerIdent("entry")
- 27:71  RightParen
- 27:73  LeftBrace
- 27:75  LowerIdent("entry")
- 27:80  Dot
- 27:81  LowerIdent("first")
- 27:87  RightBrace
- 27:88  RightParen
- 27:89  RightParen
- 27:90  Newline { blank_line_after: false }
- 28:1   RightBrace
- 28:2   Newline { blank_line_after: false }
- 29:1   Eof
+ 25:7   LowerIdent("out")
+ 25:11  Equals
+ 25:13  LowerIdent("ranking")
+ 25:20  Dot
+ 25:21  LowerIdent("dropWhile")
+ 25:30  LeftParen
+ 25:31  Fn
+ 25:33  LeftParen
+ 25:34  LowerIdent("entry")
+ 25:39  RightParen
+ 25:41  LeftBrace
+ 25:43  LowerIdent("entry")
+ 25:48  Dot
+ 25:49  LowerIdent("second")
+ 25:56  GreaterEqual
+ 25:59  LowerIdent("minimum")
+ 25:67  RightBrace
+ 25:68  RightParen
+ 25:69  Newline { blank_line_after: false }
+ 26:3   LowerIdent("pair")
+ 26:7   ColonColon
+ 26:9   UpperIdent("Pair")
+ 26:13  LeftParen
+ 27:5   LowerIdent("first")
+ 27:10  Colon
+ 27:12  LowerIdent("qualified")
+ 27:21  Dot
+ 27:22  LowerIdent("map")
+ 27:25  LeftParen
+ 27:26  Fn
+ 27:28  LeftParen
+ 27:29  LowerIdent("entry")
+ 27:34  RightParen
+ 27:36  LeftBrace
+ 27:38  LowerIdent("entry")
+ 27:43  Dot
+ 27:44  LowerIdent("first")
+ 27:50  RightBrace
+ 27:51  RightParen
+ 27:52  Comma
+ 28:5   LowerIdent("second")
+ 28:11  Colon
+ 28:13  LowerIdent("out")
+ 28:16  Dot
+ 28:17  LowerIdent("map")
+ 28:20  LeftParen
+ 28:21  Fn
+ 28:23  LeftParen
+ 28:24  LowerIdent("entry")
+ 28:29  RightParen
+ 28:31  LeftBrace
+ 28:33  LowerIdent("entry")
+ 28:38  Dot
+ 28:39  LowerIdent("first")
+ 28:45  RightBrace
+ 28:46  RightParen
+ 28:47  Comma
+ 29:3   RightParen
+ 29:4   Newline { blank_line_after: false }
+ 30:1   RightBrace
+ 30:2   Newline { blank_line_after: false }
+ 31:1   Eof

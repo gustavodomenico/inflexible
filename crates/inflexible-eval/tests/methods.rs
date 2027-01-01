@@ -63,15 +63,11 @@ fn string(text: &str) -> Value {
 
 const CIRCLE: &str = "\
 pub type Circle {
-  Circle(radius: Int)
-}
-
-pub fn new(radius: Int) -> Circle {
-  Circle(radius: radius)
+  pub Circle(radius: Int)
 }
 
 pub fn describe(c: Circle) -> String {
-  \"circle {c.radius.toString()}\"
+  \"circle {c.radius}\"
 }
 
 pub fn scaled(c: Circle, factor: Int) -> Circle {
@@ -83,19 +79,15 @@ const SQUARE: &str = "\
 import circle
 
 pub type Square {
-  Square(side: Int)
-}
-
-pub fn new(side: Int) -> Square {
-  Square(side: side)
+  pub Square(side: Int)
 }
 
 pub fn describe(s: Square) -> String {
-  \"square {s.side.toString()}\"
+  \"square {s.side}\"
 }
 
 pub fn inscribed(s: Square) -> Circle {
-  circle::new(s.side / 2)
+  circle::Circle(radius: s.side / 2)
 }
 ";
 
@@ -106,7 +98,8 @@ import circle
 import square
 
 pub fn names() -> List(String) {
-  [circle::new(1).describe(), square::new(2).describe(), circle::new(1).scaled(3).describe()]
+  let one = circle::Circle(radius: 1)
+  [one.describe(), square::Square(side: 2).describe(), one.scaled(3).describe()]
 }
 ";
     let files = [
@@ -129,7 +122,7 @@ fn method_calls_need_no_import() {
 import square
 
 pub fn name() -> String {
-  square::new(8).inscribed().describe()
+  square::Square(side: 8).inscribed().describe()
 }
 
 pub fn parsed() -> Result(Int, String) {
@@ -160,7 +153,7 @@ pub fn texts() -> List(String) {
 }
 
 pub fn checks() -> List(Bool) {
-  [Err(\"no\").isOk(), set::fromList([1, 2]).has(2), [].isEmpty()]
+  [Err(\"no\").toOption() != None, set::fromList([1, 2]).has(2), [].isEmpty()]
 }
 ";
     let expected = Value::List(
@@ -188,18 +181,14 @@ pub fn checks() -> List(Bool) {
 fn a_function_in_a_field_is_called_like_a_method() {
     let counter = "\
 pub type Counter {
-  Counter(step: fn(Int) -> Int, start: Int)
-}
-
-pub fn new(step: fn(Int) -> Int, start: Int) -> Counter {
-  Counter(step: step, start: start)
+  pub Counter(step: fn(Int) -> Int, start: Int)
 }
 ";
     let main = "\
 import counter
 
 pub fn next() -> Int {
-  let c = counter::new(fn(n) { n + 2 }, 1)
+  let c = counter::Counter(step: fn(n) { n + 2 }, start: 1)
   c.step(c.start)
 }
 ";
@@ -214,11 +203,11 @@ fn methods_cannot_be_called_as_functions() {
     let main = "\
 import circle
 
-pub fn main(system: System) -> Unit {
+pub fn main(console: Console) -> Unit {
   let a = list::length([1, 2])
-  let b = circle::describe(circle::new(1))
+  let b = circle::describe(circle::Circle(radius: 1))
   let c = list::map([1], fn(x) { x })
-  system.console().print(\"\")
+  console.print(\"\")
 }
 ";
     let errors = errors(&[("main.ifx", main), ("circle.ifx", CIRCLE)]);
@@ -228,7 +217,7 @@ pub fn main(system: System) -> Unit {
     );
     assert_error(
         &errors,
-        "`circle::describe` is a method: call it on its first argument | write `circle::new(1).describe()`",
+        "`circle::describe` is a method: call it on its first argument | write `circle::Circle(radius: 1).describe()`",
     );
     assert_error(&errors, "| write `[1].map(fn(x) { x })`");
 }
@@ -269,11 +258,11 @@ pub fn texts() -> List(String) {
 #[test]
 fn unknown_methods_are_compile_errors() {
     let main = "\
-pub fn main(system: System) -> Unit {
+pub fn main(console: Console) -> Unit {
   let a = [1].lenght()
   let b = \"x\".print()
   let c = \"x\".range()
-  system.console().print(\"\")
+  console.print(\"\")
 }
 ";
     let errors = errors(&[("main.ifx", main)]);
@@ -295,11 +284,7 @@ pub fn main(system: System) -> Unit {
 fn private_methods_are_visible_only_in_their_module() {
     let circle = "\
 pub type Circle {
-  Circle(radius: Int)
-}
-
-pub fn new(radius: Int) -> Circle {
-  Circle(radius: radius)
+  pub Circle(radius: Int)
 }
 
 fn secret(c: Circle) -> Int {
@@ -309,8 +294,8 @@ fn secret(c: Circle) -> Int {
     let main = "\
 import circle
 
-pub fn main(system: System) -> Unit {
-  system.console().print(circle::new(1).secret().toString())
+pub fn main(console: Console) -> Unit {
+  console.print(circle::Circle(radius: 1).secret().toString())
 }
 ";
     let errors = errors(&[("main.ifx", main), ("circle.ifx", circle)]);

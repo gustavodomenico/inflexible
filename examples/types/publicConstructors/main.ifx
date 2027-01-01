@@ -1,0 +1,41 @@
+import lineError
+import task
+
+pub fn main(console: Console) -> Unit {
+  let lines = ["- write the report", "x buy milk", "? water the plants", "- call Ana", "x"]
+  let results = lines.indexed().map(fn(row) { parse(row.first + 1, row.second) })
+  let tasks = results.fold([], keep).sort(task::compare)
+  tasks.each(fn(t) { console.print("  {t}") })
+  results.each(fn(result) { warn(console, result) })
+  // A copy with one field changed works outside `task.ifx` too, since the constructor is `pub`.
+  let call = task::Task(title: "call Ana", done: False)
+  let called = task::Task(..call, done: True)
+  console.print("{call} became {called}")
+}
+
+// A line is a mark, `x` for done or `-` for pending, then the title.
+fn parse(number: Int, line: String) -> Result(Task, LineError) {
+  let mark = line.slice(0, 1)
+  let title = line.slice(1, line.length()).trim()
+  match mark, title.isEmpty() {
+    _, True -> Err(lineError::NoTitle(line: number))
+    "x", False -> Ok(task::Task(title: title, done: True))
+    "-", False -> Ok(task::Task(title: title, done: False))
+    _, False -> Err(lineError::UnknownMark(line: number, mark: mark))
+  }
+}
+
+// Keeps the task of a line that was read, and skips a line that was not.
+fn keep(tasks: List(Task), result: Result(Task, LineError)) -> List(Task) {
+  match result {
+    Ok(t) -> [t, ..tasks]
+    Err(_) -> tasks
+  }
+}
+
+fn warn(console: Console, result: Result(Task, LineError)) -> Unit {
+  match result {
+    Ok(_) -> Unit
+    Err(error) -> console.print("skipped {error}")
+  }
+}

@@ -6,110 +6,101 @@ description: repetition/fizzBuzz/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
-  2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   LowerIdent("list")
-  3:7   ColonColon
-  3:9   LowerIdent("range")
-  3:14  LeftParen
-  3:15  Int("1")
-  3:16  Comma
-  3:18  Int("16")
-  3:20  RightParen
-  3:21  Dot
-  3:22  LowerIdent("each")
-  3:26  LeftParen
-  3:27  Fn
-  3:29  LeftParen
-  3:30  LowerIdent("n")
-  3:31  RightParen
-  3:33  LeftBrace
-  3:35  LowerIdent("console")
-  3:42  Dot
-  3:43  LowerIdent("print")
-  3:48  LeftParen
-  3:49  LowerIdent("fizzBuzz")
-  3:57  LeftParen
-  3:58  LowerIdent("n")
-  3:59  RightParen
-  3:60  RightParen
-  3:62  RightBrace
-  3:63  RightParen
-  3:64  Newline { blank_line_after: false }
-  4:1   RightBrace
-  4:2   Newline { blank_line_after: true }
-  6:1   Fn
-  6:4   LowerIdent("fizzBuzz")
-  6:12  LeftParen
-  6:13  LowerIdent("n")
-  6:14  Colon
-  6:16  UpperIdent("Int")
-  6:19  RightParen
-  6:21  Arrow
-  6:24  UpperIdent("String")
-  6:31  LeftBrace
-  6:32  Newline { blank_line_after: false }
-  7:3   Match
-  7:9   LowerIdent("n")
-  7:11  Percent
-  7:13  Int("3")
-  7:14  Comma
-  7:16  LowerIdent("n")
-  7:18  Percent
-  7:20  Int("5")
-  7:22  LeftBrace
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   LowerIdent("list")
+  2:7   ColonColon
+  2:9   LowerIdent("range")
+  2:14  LeftParen
+  2:15  Int("1")
+  2:16  Comma
+  2:18  Int("16")
+  2:20  RightParen
+  2:21  Dot
+  2:22  LowerIdent("each")
+  2:26  LeftParen
+  2:27  Fn
+  2:29  LeftParen
+  2:30  LowerIdent("n")
+  2:31  RightParen
+  2:33  LeftBrace
+  2:35  LowerIdent("console")
+  2:42  Dot
+  2:43  LowerIdent("print")
+  2:48  LeftParen
+  2:49  LowerIdent("fizzBuzz")
+  2:57  LeftParen
+  2:58  LowerIdent("n")
+  2:59  RightParen
+  2:60  RightParen
+  2:62  RightBrace
+  2:63  RightParen
+  2:64  Newline { blank_line_after: false }
+  3:1   RightBrace
+  3:2   Newline { blank_line_after: true }
+  5:1   Fn
+  5:4   LowerIdent("fizzBuzz")
+  5:12  LeftParen
+  5:13  LowerIdent("n")
+  5:14  Colon
+  5:16  UpperIdent("Int")
+  5:19  RightParen
+  5:21  Arrow
+  5:24  UpperIdent("String")
+  5:31  LeftBrace
+  5:32  Newline { blank_line_after: false }
+  6:3   Match
+  6:9   LowerIdent("n")
+  6:11  Percent
+  6:13  Int("3")
+  6:14  Comma
+  6:16  LowerIdent("n")
+  6:18  Percent
+  6:20  Int("5")
+  6:22  LeftBrace
+  6:23  Newline { blank_line_after: false }
+  7:5   Int("0")
+  7:6   Comma
+  7:8   Int("0")
+  7:10  Arrow
+  7:13  StringStart
+  7:14  StringText("FizzBuzz")
+  7:22  StringEnd
   7:23  Newline { blank_line_after: false }
   8:5   Int("0")
   8:6   Comma
-  8:8   Int("0")
+  8:8   Underscore
   8:10  Arrow
   8:13  StringStart
-  8:14  StringText("FizzBuzz")
-  8:22  StringEnd
-  8:23  Newline { blank_line_after: false }
-  9:5   Int("0")
+  8:14  StringText("Fizz")
+  8:18  StringEnd
+  8:19  Newline { blank_line_after: false }
+  9:5   Underscore
   9:6   Comma
-  9:8   Underscore
+  9:8   Int("0")
   9:10  Arrow
   9:13  StringStart
-  9:14  StringText("Fizz")
+  9:14  StringText("Buzz")
   9:18  StringEnd
   9:19  Newline { blank_line_after: false }
  10:5   Underscore
  10:6   Comma
- 10:8   Int("0")
+ 10:8   Underscore
  10:10  Arrow
- 10:13  StringStart
- 10:14  StringText("Buzz")
- 10:18  StringEnd
- 10:19  Newline { blank_line_after: false }
- 11:5   Underscore
- 11:6   Comma
- 11:8   Underscore
- 11:10  Arrow
- 11:13  LowerIdent("n")
- 11:14  Dot
- 11:15  LowerIdent("toString")
- 11:23  LeftParen
- 11:24  RightParen
- 11:25  Newline { blank_line_after: false }
- 12:3   RightBrace
- 12:4   Newline { blank_line_after: false }
- 13:1   RightBrace
- 13:2   Newline { blank_line_after: false }
- 14:1   Eof
+ 10:13  LowerIdent("n")
+ 10:14  Dot
+ 10:15  LowerIdent("toString")
+ 10:23  LeftParen
+ 10:24  RightParen
+ 10:25  Newline { blank_line_after: false }
+ 11:3   RightBrace
+ 11:4   Newline { blank_line_after: false }
+ 12:1   RightBrace
+ 12:2   Newline { blank_line_after: false }
+ 13:1   Eof

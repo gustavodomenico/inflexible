@@ -2,11 +2,11 @@
 source: crates/inflexible-types/tests/types.rs
 description: fieldOrder
 ---
-main.ifx:7:17: field `x` is out of order
+main.ifx:6:17: field `x` is out of order
    |     Point(y: b, x: a, z: _) -> console.print((a + b).toString())
    |                 ^^^^ declared before `y`
    = help: write `Point(x: a, y: b, z: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)
-main.ifx:13:21: field `first` is out of order
+main.ifx:12:21: field `first` is out of order
    |     Pair(second: _, first: f) -> f
    |                     ^^^^^^^^ declared before `second`
    = help: write `Pair(first: f, second: _)`: a pattern lists its fields in the order of the declaration (SPEC 5.4)

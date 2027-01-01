@@ -1,9 +1,5 @@
 pub type Circle {
-  Circle(radius: Int)
-}
-
-pub fn new(radius: Int) -> Circle {
-  Circle(radius: radius)
+  pub Circle(radius: Int)
 }
 
 fn secret(c: Circle) -> Int {

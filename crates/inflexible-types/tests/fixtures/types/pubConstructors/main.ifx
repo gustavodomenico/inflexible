@@ -1,0 +1,15 @@
+import point
+import shape
+
+pub fn main(console: Console) -> Unit {
+  let p = point::Point(x: 1, y: 2)
+  let moved = point::Point(..p, x: 3)
+  let circle = shape::Circle(radius: 1.0)
+  let square = shape::Square(side: 2.0)
+  let bare = Point(x: 0, y: 0)
+  let order = [order::Less, order::Greater]
+  let pair = pair::Pair(first: 1, second: entry::Entry(key: "a", value: weekday::Monday))
+  let day = date::Date(year: 2026, month: 1, day: 1)
+  let shapes = [circle, square]
+  console.print("{moved.x} {shapes.length()} {bare.x} {order.length()} {pair.first} {day}")
+}

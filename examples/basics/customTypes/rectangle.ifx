@@ -2,11 +2,7 @@ import point
 
 // A rectangle whose top-left corner is a `Point`: one custom type nested in another.
 pub type Rectangle {
-  Rectangle(corner: Point, width: Int, height: Int)
-}
-
-pub fn new(corner: Point, width: Int, height: Int) -> Rectangle {
-  Rectangle(corner: corner, width: width, height: height)
+  pub Rectangle(corner: Point, width: Int, height: Int)
 }
 
 pub fn area(r: Rectangle) -> Int {

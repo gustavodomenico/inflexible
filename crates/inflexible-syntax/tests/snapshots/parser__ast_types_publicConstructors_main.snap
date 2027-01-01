@@ -1,0 +1,160 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: types/publicConstructors/main.ifx
+---
+import lineError @1:1-1:17
+import task @2:1-2:12
+pub fn main(console: Console) -> Unit @4:1-14:2
+  block @4:39-14:2
+    let lines @5:3-5:92
+      list @5:15-5:92
+        string @5:16-5:36
+          text "- write the report"
+        string @5:38-5:50
+          text "x buy milk"
+        string @5:52-5:72
+          text "? water the plants"
+        string @5:74-5:86
+          text "- call Ana"
+        string @5:88-5:91
+          text "x"
+    let results @6:3-6:82
+      call @6:17-6:82
+        field .map @6:17-6:36
+          call @6:17-6:32
+            field .indexed @6:17-6:30
+              name lines @6:17-6:22
+        lambda(row) @6:37-6:81
+          block @6:45-6:81
+            call @6:47-6:79
+              name parse @6:47-6:52
+              binary + @6:53-6:66
+                field .first @6:53-6:62
+                  name row @6:53-6:56
+                int 1 @6:65-6:66
+              field .second @6:68-6:78
+                name row @6:68-6:71
+    let tasks @7:3-7:57
+      call @7:15-7:57
+        field .sort @7:15-7:42
+          call @7:15-7:37
+            field .fold @7:15-7:27
+              name results @7:15-7:22
+            list @7:28-7:30
+            name keep @7:32-7:36
+        name task::compare @7:43-7:56
+    call @8:3-8:47
+      field .each @8:3-8:13
+        name tasks @8:3-8:8
+      lambda(t) @8:14-8:46
+        block @8:20-8:46
+          call @8:22-8:44
+            field .print @8:22-8:35
+              name console @8:22-8:29
+            string @8:36-8:43
+              text "  "
+              name t @8:40-8:41
+    call @9:3-9:53
+      field .each @9:3-9:15
+        name results @9:3-9:10
+      lambda(result) @9:16-9:52
+        block @9:27-9:52
+          call @9:29-9:50
+            name warn @9:29-9:33
+            name console @9:34-9:41
+            name result @9:43-9:49
+    let call @11:3-11:56
+      constructor task::Task @11:14-11:56
+        field title @11:25-11:42
+          string @11:32-11:42
+            text "call Ana"
+        field done @11:44-11:55
+          constructor False @11:50-11:55
+    let called @12:3-12:46
+      constructor task::Task @12:16-12:46
+        copy of
+          name call @12:29-12:33
+        field done @12:35-12:45
+          constructor True @12:41-12:45
+    call @13:3-13:42
+      field .print @13:3-13:16
+        name console @13:3-13:10
+      string @13:17-13:41
+        name call @13:19-13:23
+        text " became "
+        name called @13:33-13:39
+fn parse(number: Int, line: String) -> Result(Task, LineError) @17:1-26:2
+  doc "A line is a mark, `x` for done or `-` for pending, then the title."
+  block @17:64-26:2
+    let mark @18:3-18:30
+      call @18:14-18:30
+        field .slice @18:14-18:24
+          name line @18:14-18:18
+        int 0 @18:25-18:26
+        int 1 @18:28-18:29
+    let title @19:3-19:50
+      call @19:15-19:50
+        field .trim @19:15-19:48
+          call @19:15-19:43
+            field .slice @19:15-19:25
+              name line @19:15-19:19
+            int 1 @19:26-19:27
+            call @19:29-19:42
+              field .length @19:29-19:40
+                name line @19:29-19:33
+    match @20:3-25:4
+      name mark @20:9-20:13
+      call @20:15-20:30
+        field .isEmpty @20:15-20:28
+          name title @20:15-20:20
+      arm _, True -> @21:5-21:53
+        constructor Err @21:16-21:53
+          constructor lineError::NoTitle @21:20-21:52
+            field line @21:39-21:51
+              name number @21:45-21:51
+      arm "x", False -> @22:5-22:59
+        constructor Ok @22:19-22:59
+          constructor task::Task @22:22-22:58
+            field title @22:33-22:45
+              name title @22:40-22:45
+            field done @22:47-22:57
+              constructor True @22:53-22:57
+      arm "-", False -> @23:5-23:60
+        constructor Ok @23:19-23:60
+          constructor task::Task @23:22-23:59
+            field title @23:33-23:45
+              name title @23:40-23:45
+            field done @23:47-23:58
+              constructor False @23:53-23:58
+      arm _, False -> @24:5-24:70
+        constructor Err @24:17-24:70
+          constructor lineError::UnknownMark @24:21-24:69
+            field line @24:44-24:56
+              name number @24:50-24:56
+            field mark @24:58-24:68
+              name mark @24:64-24:68
+fn keep(tasks: List(Task), result: Result(Task, LineError)) -> List(Task) @29:1-34:2
+  doc "Keeps the task of a line that was read, and skips a line that was not."
+  block @29:75-34:2
+    match @30:3-33:4
+      name result @30:9-30:15
+      arm Ok(t) -> @31:5-31:26
+        list @31:14-31:26
+          name t @31:15-31:16
+          rest
+            name tasks @31:20-31:25
+      arm Err(_) -> @32:5-32:20
+        name tasks @32:15-32:20
+fn warn(console: Console, result: Result(Task, LineError)) -> Unit @36:1-41:2
+  block @36:68-41:2
+    match @37:3-40:4
+      name result @37:9-37:15
+      arm Ok(_) -> @38:5-38:18
+        constructor Unit @38:14-38:18
+      arm Err(error) -> @39:5-39:51
+        call @39:19-39:51
+          field .print @39:19-39:32
+            name console @39:19-39:26
+          string @39:33-39:50
+            text "skipped "
+            name error @39:43-39:48

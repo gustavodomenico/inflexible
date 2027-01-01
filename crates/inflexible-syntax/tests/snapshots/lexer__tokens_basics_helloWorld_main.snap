@@ -6,65 +6,52 @@ description: basics/helloWorld/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("name")
+  2:12  Equals
+  2:14  StringStart
+  2:15  StringText("world")
+  2:20  StringEnd
+  2:21  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("name")
+  3:7   LowerIdent("year")
   3:12  Equals
-  3:14  StringStart
-  3:15  StringText("world")
-  3:20  StringEnd
-  3:21  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("year")
-  4:12  Equals
-  4:14  Int("2026")
-  4:18  Newline { blank_line_after: false }
+  3:14  Int("2026")
+  3:18  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("Hello, ")
+  4:25  InterpolationStart
+  4:26  LowerIdent("name")
+  4:30  InterpolationEnd
+  4:31  StringText("!")
+  4:32  StringEnd
+  4:33  RightParen
+  4:34  Newline { blank_line_after: false }
   5:3   LowerIdent("console")
   5:10  Dot
   5:11  LowerIdent("print")
   5:16  LeftParen
   5:17  StringStart
-  5:18  StringText("Hello, ")
-  5:25  InterpolationStart
-  5:26  LowerIdent("name")
-  5:30  InterpolationEnd
-  5:31  StringText("!")
-  5:32  StringEnd
-  5:33  RightParen
-  5:34  Newline { blank_line_after: false }
-  6:3   LowerIdent("console")
-  6:10  Dot
-  6:11  LowerIdent("print")
-  6:16  LeftParen
-  6:17  StringStart
-  6:18  StringText("Welcome to inflexible in ")
-  6:43  InterpolationStart
-  6:44  LowerIdent("year")
-  6:48  Dot
-  6:49  LowerIdent("toString")
-  6:57  LeftParen
-  6:58  RightParen
-  6:59  InterpolationEnd
-  6:60  StringText(".")
-  6:61  StringEnd
-  6:62  RightParen
-  6:63  Newline { blank_line_after: false }
-  7:1   RightBrace
-  7:2   Newline { blank_line_after: false }
-  8:1   Eof
+  5:18  StringText("Welcome to inflexible in ")
+  5:43  InterpolationStart
+  5:44  LowerIdent("year")
+  5:48  InterpolationEnd
+  5:49  StringText(".")
+  5:50  StringEnd
+  5:51  RightParen
+  5:52  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: false }
+  7:1   Eof

@@ -1,7 +1,8 @@
 # 0018. The static type checker
 
 - Status: accepted; the signature of `main` (`() -> Unit`) was replaced by
-  [0027](0027-effects-and-resources.md) (`pub fn main(system: System) -> Unit`); replaced in part
+  [0027](0027-effects-and-resources.md) (`pub fn main(system: System) -> Unit`) and then by
+  [0029](0029-leaner-syntax.md) (`main` takes the capabilities it uses); replaced in part
   by [0028](0028-stdlib-without-imports.md) (stdlib types need no import; constructors in
   patterns are found from the type matched)
 - Date: 2026-12-30

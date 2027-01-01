@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: privateMethod
 ---
-main.ifx:4:18: method `secret` is private to module `circle`
-   |   circle::new(2).secret()
-   |                  ^^^^^^ not `pub`
+main.ifx:4:29: method `secret` is private to module `circle`
+   |   circle::Circle(radius: 2).secret()
+   |                             ^^^^^^ not `pub`
    = help: mark it `pub` in `circle.ifx` to call it here

@@ -1,13 +1,12 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let price = 19.99
   let quantity = 3
   let total = price * quantity.toFloat()
-  console.print("total: {total.toString()}")
-  console.print("total.round(): {total.round().toString()}")
-  console.print("total.floor(): {total.floor().toString()}")
-  console.print("(-2.7).truncate(): {(-2.7).truncate().toString()}")
-  console.print("(-2.7).floor(): {(-2.7).floor().toString()}")
+  console.print("total: {total}")
+  console.print("total.round(): {total.round()}")
+  console.print("total.floor(): {total.floor()}")
+  console.print("(-2.7).truncate(): {(-2.7).truncate()}")
+  console.print("(-2.7).floor(): {(-2.7).floor()}")
   console.print("sqrt of 2: {describe(2.0.squareRoot())}")
   console.print("sqrt of -1: {describe((-1.0).squareRoot())}")
 }

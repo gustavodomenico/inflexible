@@ -1,8 +1,7 @@
 // A lambda that calls a method of a captured capability is not a forwarding lambda: a method
 // has no value of its own to pass instead (decision 0015), so the lambda is the one way to write
 // it. Only the last lambda, which forwards to a plain function, is reported.
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let names = ["a", "b"]
   names.each(fn(name) { console.print(name) })
   [console].each(fn(c) { c.print("x") })

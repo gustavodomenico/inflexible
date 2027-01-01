@@ -2,47 +2,39 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/accumulator/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-8:2
-  block @1:37-8:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    let prices @3:3-3:30
-      list @3:16-3:30
-        int 12 @3:17-3:19
-        int 5 @3:21-3:22
-        int 30 @3:24-3:26
-        int 8 @3:28-3:29
-    let total @4:3-4:61
-      call @4:15-4:61
-        field .fold @4:15-4:26
-          name prices @4:15-4:21
-        int 0 @4:27-4:28
-        lambda(sum, price) @4:30-4:60
-          block @4:45-4:60
-            binary + @4:47-4:58
-              name sum @4:47-4:50
-              name price @4:53-4:58
-    let highest @5:3-5:41
-      call @5:17-5:41
-        field .fold @5:17-5:28
-          name prices @5:17-5:23
-        int 0 @5:29-5:30
-        name int::max @5:32-5:40
-    call @6:3-6:45
+pub fn main(console: Console) -> Unit @1:1-7:2
+  block @1:39-7:2
+    let prices @2:3-2:30
+      list @2:16-2:30
+        int 12 @2:17-2:19
+        int 5 @2:21-2:22
+        int 30 @2:24-2:26
+        int 8 @2:28-2:29
+    let total @3:3-3:61
+      call @3:15-3:61
+        field .fold @3:15-3:26
+          name prices @3:15-3:21
+        int 0 @3:27-3:28
+        lambda(sum, price) @3:30-3:60
+          block @3:45-3:60
+            binary + @3:47-3:58
+              name sum @3:47-3:50
+              name price @3:53-3:58
+    let highest @4:3-4:41
+      call @4:17-4:41
+        field .fold @4:17-4:28
+          name prices @4:17-4:23
+        int 0 @4:29-4:30
+        name int::max @4:32-4:40
+    call @5:3-5:34
+      field .print @5:3-5:16
+        name console @5:3-5:10
+      string @5:17-5:33
+        text "total: "
+        name total @5:26-5:31
+    call @6:3-6:38
       field .print @6:3-6:16
         name console @6:3-6:10
-      string @6:17-6:44
-        text "total: "
-        call @6:26-6:42
-          field .toString @6:26-6:40
-            name total @6:26-6:31
-    call @7:3-7:49
-      field .print @7:3-7:16
-        name console @7:3-7:10
-      string @7:17-7:48
+      string @6:17-6:37
         text "highest: "
-        call @7:28-7:46
-          field .toString @7:28-7:44
-            name highest @7:28-7:35
+        name highest @6:28-6:35

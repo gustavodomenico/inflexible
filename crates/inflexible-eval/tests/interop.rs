@@ -26,15 +26,14 @@ fn run(source: &str, options: &RunOptions) -> (String, Result<(), Fatal>) {
 #[test]
 fn natives_call_closures_and_function_values() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let offset = 10
   let shifted = [1, 2, 3].map(fn(x) { x + offset })
   shifted.map(int::toString).each(fn(line) { console.print(line) })
   let sorted = [3, 1, 2].sort(int::compare)
   console.print(sorted.fold(0, fn(acc, x) { acc * 10 + x }).toString())
   console.print(describe(1.compare(2)))
-  console.print(key(entry::new(\"k\", 1)))
+  console.print(key(entry::Entry(key: \"k\", value: 1)))
 }
 
 fn describe(o: Order) -> String {
@@ -59,8 +58,7 @@ fn key(e: Entry(String, Int)) -> String {
 #[test]
 fn errors_inside_callbacks_point_at_the_lambda() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let xs = [1, 0].map(fn(x) { 10 / x })
   console.print(xs.length().toString())
 }
@@ -76,8 +74,7 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn native_errors_point_at_the_call() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   match date::new(9999, 12, 31) {
     Ok(last) -> {
       let next = last.addDays(1)
@@ -102,8 +99,7 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn recursion_through_natives_counts_depth() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   console.print(depth(1000).toString())
 }
 
@@ -138,8 +134,7 @@ fn on_small_stack<T: Send + 'static>(task: impl FnOnce() -> T + Send + 'static) 
 #[test]
 fn recursion_through_list_functions_uses_no_native_stack() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   console.print(viaMap(200_000, [1]).toString())
   console.print(viaFold(10_000).toString())
   console.print(viaFilter(10_000).length().toString())
@@ -230,8 +225,7 @@ fn list_functions_run_by_the_interpreter_behave_as_the_natives() {
     let programs = [
         // Results, including empty lists and the early exit of `find`.
         "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let xs = [3, 1, 4, 1, 5]
   console.print(xs.map(fn(x) { x * 2 }).map(int::toString).join(\" \"))
   console.print(xs.map(twice).filter(isEven).length().toString())
@@ -269,8 +263,7 @@ fn errorOf(r: Result(Int, Int)) -> Int {
 ",
         // `?` inside a callback returns from the callback.
         "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let found = [1, 2, 3].map(half)
   console.print(found.map(fn(o) { o.withDefault(-1).toString() }).join(\",\"))
 }
@@ -289,8 +282,7 @@ fn check(x: Int) -> Option(Int) {
 ",
         // A fatal error inside a callback, after some output.
         "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   [2, 1, 0].each(fn(x) { console.print((10 / x).toString()) })
 }
 ",
@@ -325,8 +317,7 @@ pub fn main(system: System) -> Unit {
 fn nested_native_callbacks_are_limited() {
     // `sort` calls its comparison natively: sorting inside the comparison nests callbacks.
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   console.print(depth(150).toString())
   console.print(depth(300).toString())
 }
@@ -358,19 +349,18 @@ fn depth(n: Int) -> Int {
 #[test]
 fn pairs_zip_indexed_take_while_drop_while_and_padding() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let names = [\"Ana\", \"Bruno\", \"Carla\"]
   let scores = [7, 12, 103, 99]
   names.zip(scores).map(row).each(fn(line) { console.print(line) })
-  names.indexed().each(fn(p) { console.print(\"{p.first.toString()}: {p.second}\") })
+  names.indexed().each(fn(p) { console.print(\"{p.first}: {p.second}\") })
   let limit = 50
   console.print(show(scores.takeWhile(fn(n) { n < limit })))
   console.print(show(scores.dropWhile(fn(n) { n < limit })))
   console.print(show(scores.takeWhile(fn(n) { n > limit })))
   console.print(show(scores.dropWhile(fn(n) { n > 0 })))
-  console.print(\"{names.zip([]).length().toString()} {[].indexed().length().toString()}\")
-  console.print(describe(pair::new(\"x\", 1)))
+  console.print(\"{names.zip([]).length()} {[].indexed().length()}\")
+  console.print(describe(pair::Pair(first: \"x\", second: 1)))
   console.print(\"[{\"ab\".padStart(7, \"-=\")}] [{\"ab\".padEnd(1, \"-\")}] [{\"ab\".padEnd(4, \"\")}]\")
   match date::new(2026, 12, 31) {
     Ok(d) -> console.print(d.weekday().toString())
@@ -388,7 +378,7 @@ fn row(p: Pair(String, Int)) -> String {
 
 fn describe(p: Pair(String, Int)) -> String {
   match p {
-    Pair(first: f, second: s) -> \"{f} and {s.toString()}\"
+    Pair(first: f, second: s) -> \"{f} and {s}\"
   }
 }
 ";
@@ -418,8 +408,7 @@ Thursday
 #[test]
 fn errors_inside_take_while_point_at_the_lambda() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let xs = [1, 0].takeWhile(fn(x) { 10 / x > 0 })
   console.print(xs.length().toString())
 }

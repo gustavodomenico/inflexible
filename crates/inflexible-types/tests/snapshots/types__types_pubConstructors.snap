@@ -1,0 +1,16 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: pubConstructors
+---
+main.ifx:8:16: values of type `Shape` can only be constructed inside module `shape`
+   |   let square = shape::Square(side: 2.0)
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^ the constructor is not `pub`
+   = help: call a function of `shape` that creates the value, or mark the constructor `pub` in `shape.ifx` (`pub Square`) to use it here (SPEC 4.6)
+main.ifx:9:14: unknown constructor `Point`
+   |   let bare = Point(x: 0, y: 0)
+   |              ^^^^^ not defined
+   = help: `Point` belongs to module `point`: write `point::Point`
+main.ifx:12:13: values of type `Date` can only be constructed inside module `date`
+   |   let day = date::Date(year: 2026, month: 1, day: 1)
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the constructor is not `pub`
+   = help: call a function of `date` that creates the value: `Date` checks its values (SPEC 4.6)

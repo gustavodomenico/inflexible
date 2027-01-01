@@ -1,0 +1,16 @@
+pub type Tree {
+  Leaf
+  Node(left: Tree, value: Int, right: Tree)
+}
+
+pub fn empty() -> Tree {
+  Leaf
+}
+
+pub fn node(left: Tree, value: Int, right: Tree) -> Tree {
+  Node(left: left, value: value, right: right)
+}
+
+pub fn single(value: Int) -> Tree {
+  Node(left: Leaf, value: value, right: Leaf)
+}

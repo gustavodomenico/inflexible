@@ -6,15 +6,23 @@ main.ifx:3:24: a string that is only an interpolation of a `String` is that `Str
    | pub let copy: String = "{name}"
    |                        ^^^^^^^^ only an interpolation
    = help: write `name`
-main.ifx:8:3: a string that is only an interpolation of a `String` is that `String`
+main.ifx:15:3: a string that is only an interpolation of a `String` is that `String`
    |   "{n.toString()}"
    |   ^^^^^^^^^^^^^^^^ only an interpolation
    = help: write `n.toString()`
-main.ifx:12:3: a string that is only an interpolation of a `String` is that `String`
+main.ifx:19:3: a string that is only an interpolation of `Int` is its `toString()`
+   |   "{n}"
+   |   ^^^^^ only an interpolation
+   = help: write `n.toString()`
+main.ifx:23:3: a string that is only an interpolation of `Int` is its `toString()`
+   |   "{a + b}"
+   |   ^^^^^^^^^ only an interpolation
+   = help: write `(a + b).toString()`
+main.ifx:27:3: a string that is only an interpolation of a `String` is that `String`
    |   "{text}"
    |   ^^^^^^^^ only an interpolation
    = help: write `text`
-main.ifx:32:18: a string that is only an interpolation of a `String` is that `String`
+main.ifx:47:18: a string that is only an interpolation of a `String` is that `String`
    |   xs.map(fn(x) { "{x}" })
    |                  ^^^^^ only an interpolation
    = help: write `x`

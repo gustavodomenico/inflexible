@@ -2,11 +2,11 @@
 source: crates/inflexible-types/tests/types.rs
 description: mapReturningUnit
 ---
-main.ifx:3:28: `map` with a function that returns `Unit`
+main.ifx:2:28: `map` with a function that returns `Unit`
    |   let printed = ["a", "b"].map(fn(x) { console.print("{x}!") })
    |                            ^^^ the function returns `Unit`
    = help: to run an effect for each element, use `each`: `xs.each(f)`
-main.ifx:4:25: `map` with a function that returns `Unit`
+main.ifx:3:25: `map` with a function that returns `Unit`
    |   let maybe = Some("c").map(fn(c) { console.print(c) })
    |                         ^^^ the function returns `Unit`
    = help: `map` builds a new value; to run an effect, use `match`

@@ -6,243 +6,226 @@ description: basics/strings/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("word")
+  2:12  Equals
+  2:14  StringStart
+  2:15  StringText("café👍🏽")
+  2:21  StringEnd
+  2:22  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("word")
-  3:12  Equals
-  3:14  StringStart
-  3:15  StringText("café👍🏽")
-  3:21  StringEnd
-  3:22  Newline { blank_line_after: false }
+  3:7   LowerIdent("csv")
+  3:11  Equals
+  3:13  StringStart
+  3:14  StringText("  red, green ,blue  ")
+  3:34  StringEnd
+  3:35  Newline { blank_line_after: false }
   4:3   Let
-  4:7   LowerIdent("csv")
-  4:11  Equals
-  4:13  StringStart
-  4:14  StringText("  red, green ,blue  ")
-  4:34  StringEnd
-  4:35  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("colors")
-  5:14  Equals
-  5:16  LowerIdent("csv")
-  5:19  Dot
-  5:20  LowerIdent("split")
-  5:25  LeftParen
-  5:26  StringStart
-  5:27  StringText(",")
-  5:28  StringEnd
-  5:29  RightParen
-  5:30  Dot
-  5:31  LowerIdent("map")
-  5:34  LeftParen
-  5:35  LowerIdent("string")
-  5:41  ColonColon
-  5:43  LowerIdent("trim")
-  5:47  RightParen
-  5:48  Newline { blank_line_after: false }
+  4:7   LowerIdent("colors")
+  4:14  Equals
+  4:16  LowerIdent("csv")
+  4:19  Dot
+  4:20  LowerIdent("split")
+  4:25  LeftParen
+  4:26  StringStart
+  4:27  StringText(",")
+  4:28  StringEnd
+  4:29  RightParen
+  4:30  Dot
+  4:31  LowerIdent("map")
+  4:34  LeftParen
+  4:35  LowerIdent("string")
+  4:41  ColonColon
+  4:43  LowerIdent("trim")
+  4:47  RightParen
+  4:48  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  InterpolationStart
+  5:19  LowerIdent("word")
+  5:23  InterpolationEnd
+  5:24  StringText(" has ")
+  5:29  InterpolationStart
+  5:30  LowerIdent("word")
+  5:34  Dot
+  5:35  LowerIdent("length")
+  5:41  LeftParen
+  5:42  RightParen
+  5:43  InterpolationEnd
+  5:44  StringText(" graphemes")
+  5:54  StringEnd
+  5:55  RightParen
+  5:56  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  InterpolationStart
-  6:19  LowerIdent("word")
-  6:23  InterpolationEnd
-  6:24  StringText(" has ")
+  6:18  StringText("graphemes: ")
   6:29  InterpolationStart
   6:30  LowerIdent("word")
   6:34  Dot
-  6:35  LowerIdent("length")
-  6:41  LeftParen
-  6:42  RightParen
-  6:43  Dot
-  6:44  LowerIdent("toString")
-  6:52  LeftParen
-  6:53  RightParen
-  6:54  InterpolationEnd
-  6:55  StringText(" graphemes")
-  6:65  StringEnd
-  6:66  RightParen
-  6:67  Newline { blank_line_after: false }
+  6:35  LowerIdent("graphemes")
+  6:44  LeftParen
+  6:45  RightParen
+  6:46  Dot
+  6:47  LowerIdent("join")
+  6:51  LeftParen
+  6:52  StringStart
+  6:53  StringText(" | ")
+  6:56  StringEnd
+  6:57  RightParen
+  6:58  InterpolationEnd
+  6:59  StringEnd
+  6:60  RightParen
+  6:61  Newline { blank_line_after: false }
   7:3   LowerIdent("console")
   7:10  Dot
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  StringStart
-  7:18  StringText("graphemes: ")
-  7:29  InterpolationStart
-  7:30  LowerIdent("word")
-  7:34  Dot
-  7:35  LowerIdent("graphemes")
-  7:44  LeftParen
-  7:45  RightParen
-  7:46  Dot
-  7:47  LowerIdent("join")
-  7:51  LeftParen
-  7:52  StringStart
-  7:53  StringText(" | ")
-  7:56  StringEnd
-  7:57  RightParen
-  7:58  InterpolationEnd
-  7:59  StringEnd
-  7:60  RightParen
-  7:61  Newline { blank_line_after: false }
+  7:18  StringText("colors: ")
+  7:26  InterpolationStart
+  7:27  LowerIdent("colors")
+  7:33  Dot
+  7:34  LowerIdent("join")
+  7:38  LeftParen
+  7:39  StringStart
+  7:40  StringText(", ")
+  7:42  StringEnd
+  7:43  RightParen
+  7:44  InterpolationEnd
+  7:45  StringEnd
+  7:46  RightParen
+  7:47  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
   8:17  StringStart
-  8:18  StringText("colors: ")
-  8:26  InterpolationStart
-  8:27  LowerIdent("colors")
-  8:33  Dot
-  8:34  LowerIdent("join")
-  8:38  LeftParen
-  8:39  StringStart
-  8:40  StringText(", ")
-  8:42  StringEnd
-  8:43  RightParen
-  8:44  InterpolationEnd
-  8:45  StringEnd
-  8:46  RightParen
-  8:47  Newline { blank_line_after: false }
+  8:18  StringText("shout: ")
+  8:25  InterpolationStart
+  8:26  LowerIdent("colors")
+  8:32  Dot
+  8:33  LowerIdent("join")
+  8:37  LeftParen
+  8:38  StringStart
+  8:39  StringText(" ")
+  8:40  StringEnd
+  8:41  RightParen
+  8:42  Dot
+  8:43  LowerIdent("uppercase")
+  8:52  LeftParen
+  8:53  RightParen
+  8:54  InterpolationEnd
+  8:55  StringEnd
+  8:56  RightParen
+  8:57  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
   9:17  StringStart
-  9:18  StringText("shout: ")
-  9:25  InterpolationStart
-  9:26  LowerIdent("colors")
-  9:32  Dot
-  9:33  LowerIdent("join")
+  9:18  StringText("\"42\" -> ")
+  9:28  InterpolationStart
+  9:29  LowerIdent("describe")
   9:37  LeftParen
   9:38  StringStart
-  9:39  StringText(" ")
-  9:40  StringEnd
-  9:41  RightParen
+  9:39  StringText("42")
+  9:41  StringEnd
   9:42  Dot
-  9:43  LowerIdent("uppercase")
-  9:52  LeftParen
+  9:43  LowerIdent("toInt")
+  9:48  LeftParen
+  9:49  RightParen
+  9:50  RightParen
+  9:51  InterpolationEnd
+  9:52  StringEnd
   9:53  RightParen
-  9:54  InterpolationEnd
-  9:55  StringEnd
-  9:56  RightParen
-  9:57  Newline { blank_line_after: false }
+  9:54  Newline { blank_line_after: false }
  10:3   LowerIdent("console")
  10:10  Dot
  10:11  LowerIdent("print")
  10:16  LeftParen
  10:17  StringStart
- 10:18  StringText("\"42\" -> ")
- 10:28  InterpolationStart
- 10:29  LowerIdent("describe")
- 10:37  LeftParen
- 10:38  StringStart
- 10:39  StringText("42")
- 10:41  StringEnd
- 10:42  Dot
- 10:43  LowerIdent("toInt")
- 10:48  LeftParen
- 10:49  RightParen
- 10:50  RightParen
- 10:51  InterpolationEnd
- 10:52  StringEnd
- 10:53  RightParen
- 10:54  Newline { blank_line_after: false }
- 11:3   LowerIdent("console")
- 11:10  Dot
- 11:11  LowerIdent("print")
- 11:16  LeftParen
- 11:17  StringStart
- 11:18  StringText("\"4x2\" -> ")
- 11:29  InterpolationStart
- 11:30  LowerIdent("describe")
- 11:38  LeftParen
- 11:39  StringStart
- 11:40  StringText("4x2")
- 11:43  StringEnd
- 11:44  Dot
- 11:45  LowerIdent("toInt")
- 11:50  LeftParen
- 11:51  RightParen
- 11:52  RightParen
- 11:53  InterpolationEnd
- 11:54  StringEnd
- 11:55  RightParen
- 11:56  Newline { blank_line_after: false }
- 12:1   RightBrace
- 12:2   Newline { blank_line_after: true }
- 14:1   Comment("toInt can fail, so it returns a Result instead of a number.")
- 14:63  Newline { blank_line_after: false }
- 15:1   Fn
- 15:4   LowerIdent("describe")
- 15:12  LeftParen
- 15:13  LowerIdent("parsed")
- 15:19  Colon
- 15:21  UpperIdent("Result")
- 15:27  LeftParen
- 15:28  UpperIdent("Int")
- 15:31  Comma
- 15:33  UpperIdent("String")
- 15:39  RightParen
- 15:40  RightParen
- 15:42  Arrow
- 15:45  UpperIdent("String")
- 15:52  LeftBrace
- 15:53  Newline { blank_line_after: false }
- 16:3   Match
- 16:9   LowerIdent("parsed")
- 16:16  LeftBrace
- 16:17  Newline { blank_line_after: false }
- 17:5   UpperIdent("Ok")
- 17:7   LeftParen
- 17:8   LowerIdent("n")
- 17:9   RightParen
- 17:11  Arrow
- 17:14  StringStart
- 17:15  StringText("Ok(")
- 17:18  InterpolationStart
- 17:19  LowerIdent("n")
- 17:20  Dot
- 17:21  LowerIdent("toString")
- 17:29  LeftParen
- 17:30  RightParen
- 17:31  InterpolationEnd
- 17:32  StringText(")")
- 17:33  StringEnd
- 17:34  Newline { blank_line_after: false }
- 18:5   UpperIdent("Err")
- 18:8   LeftParen
- 18:9   LowerIdent("reason")
- 18:15  RightParen
- 18:17  Arrow
- 18:20  StringStart
- 18:21  StringText("Err(")
- 18:25  InterpolationStart
- 18:26  LowerIdent("reason")
- 18:32  InterpolationEnd
- 18:33  StringText(")")
- 18:34  StringEnd
- 18:35  Newline { blank_line_after: false }
- 19:3   RightBrace
- 19:4   Newline { blank_line_after: false }
- 20:1   RightBrace
- 20:2   Newline { blank_line_after: false }
- 21:1   Eof
+ 10:18  StringText("\"4x2\" -> ")
+ 10:29  InterpolationStart
+ 10:30  LowerIdent("describe")
+ 10:38  LeftParen
+ 10:39  StringStart
+ 10:40  StringText("4x2")
+ 10:43  StringEnd
+ 10:44  Dot
+ 10:45  LowerIdent("toInt")
+ 10:50  LeftParen
+ 10:51  RightParen
+ 10:52  RightParen
+ 10:53  InterpolationEnd
+ 10:54  StringEnd
+ 10:55  RightParen
+ 10:56  Newline { blank_line_after: false }
+ 11:1   RightBrace
+ 11:2   Newline { blank_line_after: true }
+ 13:1   Comment("toInt can fail, so it returns a Result instead of a number.")
+ 13:63  Newline { blank_line_after: false }
+ 14:1   Fn
+ 14:4   LowerIdent("describe")
+ 14:12  LeftParen
+ 14:13  LowerIdent("parsed")
+ 14:19  Colon
+ 14:21  UpperIdent("Result")
+ 14:27  LeftParen
+ 14:28  UpperIdent("Int")
+ 14:31  Comma
+ 14:33  UpperIdent("String")
+ 14:39  RightParen
+ 14:40  RightParen
+ 14:42  Arrow
+ 14:45  UpperIdent("String")
+ 14:52  LeftBrace
+ 14:53  Newline { blank_line_after: false }
+ 15:3   Match
+ 15:9   LowerIdent("parsed")
+ 15:16  LeftBrace
+ 15:17  Newline { blank_line_after: false }
+ 16:5   UpperIdent("Ok")
+ 16:7   LeftParen
+ 16:8   LowerIdent("n")
+ 16:9   RightParen
+ 16:11  Arrow
+ 16:14  StringStart
+ 16:15  StringText("Ok(")
+ 16:18  InterpolationStart
+ 16:19  LowerIdent("n")
+ 16:20  InterpolationEnd
+ 16:21  StringText(")")
+ 16:22  StringEnd
+ 16:23  Newline { blank_line_after: false }
+ 17:5   UpperIdent("Err")
+ 17:8   LeftParen
+ 17:9   LowerIdent("reason")
+ 17:15  RightParen
+ 17:17  Arrow
+ 17:20  StringStart
+ 17:21  StringText("Err(")
+ 17:25  InterpolationStart
+ 17:26  LowerIdent("reason")
+ 17:32  InterpolationEnd
+ 17:33  StringText(")")
+ 17:34  StringEnd
+ 17:35  Newline { blank_line_after: false }
+ 18:3   RightBrace
+ 18:4   Newline { blank_line_after: false }
+ 19:1   RightBrace
+ 19:2   Newline { blank_line_after: false }
+ 20:1   Eof

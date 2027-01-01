@@ -1,7 +1,6 @@
 import sizeError
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let inputs = ["3x4", "7", "ax4", "3x-2"]
   inputs.each(fn(text) { report(console, text) })
 }
@@ -9,9 +8,9 @@ pub fn main(system: System) -> Unit {
 // The caller decides what to do with each kind of error; the rest get the general message.
 fn report(console: Console, text: String) -> Unit {
   match area(text) {
-    Ok(n) -> console.print("{text}: area {n.toString()}")
+    Ok(n) -> console.print("{text}: area {n}")
     Err(MissingSide(label: _)) -> console.print("{text}: write two sides, like 3x4")
-    Err(error) -> console.print("{text}: {error.toString()}")
+    Err(error) -> console.print("{text}: {error}")
   }
 }
 
@@ -24,10 +23,10 @@ fn area(text: String) -> Result(Int, SizeError) {
 
 // mapError turns the String error of toInt into a SizeError, so ? can return it.
 fn side(sides: List(String), index: Int, label: String) -> Result(Int, SizeError) {
-  let digits = sides.at(index).toResult(sizeError::missingSide(label))?
-  let n = digits.toInt().mapError(fn(_) { sizeError::badNumber(label, digits) })?
+  let digits = sides.at(index).toResult(sizeError::MissingSide(label: label))?
+  let n = digits.toInt().mapError(fn(_) { sizeError::BadNumber(label: label, text: digits) })?
   match n < 0 {
-    True -> Err(sizeError::negative(label, n))
+    True -> Err(sizeError::Negative(label: label, value: n))
     False -> Ok(n)
   }
 }

@@ -1,0 +1,4 @@
+pub fn main(console: Console) -> Int {
+  console.print("hi")
+  1
+}

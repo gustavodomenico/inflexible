@@ -1,0 +1,20 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: forwardingConstructor
+---
+point.ifx:6:8: `new` only passes its parameters on to the constructor `Point`
+   | pub fn new(x: Int, y: Int) -> Point {
+   |        ^^^ the same as `Point`
+   = help: call `point::Point(x: ..., y: ...)` (SPEC 4.6)
+point.ifx:23:4: `make` only passes its parameters on to the constructor `Point`
+   | fn make(x: Int, y: Int) -> Point {
+   |    ^^^^ the same as `Point`
+   = help: call the constructor directly: `Point(x: ..., y: ...)` (SPEC 4.6)
+tree.ifx:6:8: `empty` only passes its parameters on to the constructor `Leaf`
+   | pub fn empty() -> Tree {
+   |        ^^^^^ the same as `Leaf`
+   = help: mark the constructor `pub` and call `tree::Leaf` (SPEC 4.6)
+tree.ifx:10:8: `node` only passes its parameters on to the constructor `Node`
+   | pub fn node(left: Tree, value: Int, right: Tree) -> Tree {
+   |        ^^^^ the same as `Node`
+   = help: mark the constructor `pub` and call `tree::Node(left: ..., value: ..., right: ...)` (SPEC 4.6)

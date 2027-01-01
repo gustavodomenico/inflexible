@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: mainSignature
 ---
-main.ifx:1:8: `main` must have the signature `(System) -> Unit`
+main.ifx:1:19: `main` takes only capabilities, but `args` is `List(String)`
    | pub fn main(args: List(String)) -> Int {
-   |        ^^^^ the entry point
-   = help: write `pub fn main(system: System) -> Unit`; command line arguments come from `system.env().args()`
+   |                   ^^^^^^^^^^^^ not a capability
+   = help: the parameters of `main` are the capabilities it uses, in the order `Console`, `Files`, `Env`, `Clock`: write `pub fn main() -> Unit` (SPEC 4.10)

@@ -11,6 +11,6 @@ main.ifx:21:12: `list::has` compares its `T` values, but here `T` is `fn(Int) ->
    |            ^^^ functions cannot be compared
    = help: `list::has` uses `==` on values of type `T` (directly or through the functions it calls), so `T` cannot be a type that holds functions (SPEC 3.5)
 main.ifx:25:11: `dict::fromList` compares its `K` values, but here `K` is `fn(Int) -> Int`
-   |   let d = dict::fromList([entry::new(double, 1)])
+   |   let d = dict::fromList([entry::Entry(key: double, value: 1)])
    |           ^^^^^^^^^^^^^^ functions cannot be compared
    = help: `dict::fromList` uses `==` on values of type `K` (directly or through the functions it calls), so `K` cannot be a type that holds functions (SPEC 3.5)

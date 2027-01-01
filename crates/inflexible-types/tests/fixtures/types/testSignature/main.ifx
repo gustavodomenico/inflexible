@@ -1,3 +1,3 @@
-pub fn main(system: System) -> Unit {
-  system.console().print("hi")
+pub fn main(console: Console) -> Unit {
+  console.print("hi")
 }

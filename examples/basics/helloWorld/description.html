@@ -1,7 +1,7 @@
 <p>Print a greeting built with string interpolation.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>A program starts at <code>pub fn main(system: System) -&gt; Unit</code>. The <code>System</code> is the only way to reach the world outside the program.</li>
-  <li><code>system.console()</code> gives the <code>Console</code>, and <code>console.print</code> is the way to show output. A function that is not given a <code>Console</code> cannot print.</li>
-  <li><code>{name}</code> inside a string inserts a value, which must be a <code>String</code>: an <code>Int</code> is converted with <code>year.toString()</code>.</li>
+  <li>A program starts at <code>pub fn main</code>, which asks for what it uses from the world outside the program as parameters. This one only prints, so it takes a <code>Console</code>: <code>pub fn main(console: Console) -&gt; Unit</code>.</li>
+  <li><code>console.print</code> is the way to show output. A function that is not given a <code>Console</code> cannot print.</li>
+  <li><code>{name}</code> inside a string inserts a value. A <code>String</code> goes in as it is; any other value goes in through the <code>toString</code> of its module, so <code>{year}</code> writes <code>2026</code> without calling <code>year.toString()</code>.</li>
 </ul>

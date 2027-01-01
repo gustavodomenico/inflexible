@@ -1,5 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  list::range(0, 5).each(fn(i) { console.print("{i.toString()} squared is {(i * i).toString()}") })
-  list::range(1, 4).reverse().each(fn(i) { console.print("{i.toString()}...") })
+pub fn main(console: Console) -> Unit {
+  list::range(0, 5).each(fn(i) { console.print("{i} squared is {i * i}") })
+  list::range(1, 4).reverse().each(fn(i) { console.print("{i}...") })
 }

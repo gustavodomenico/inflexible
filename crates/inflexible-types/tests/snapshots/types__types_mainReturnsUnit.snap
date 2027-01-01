@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: mainReturnsUnit
+---
+main.ifx:1:34: `main` must return `Unit`
+   | pub fn main(console: Console) -> Int {
+   |                                  ^^^ not `Unit`
+   = help: write `pub fn main(console: Console) -> Unit` (SPEC 4.10)

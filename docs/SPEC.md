@@ -111,18 +111,37 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 
 - Double quotes only. There are no single quotes and no multi-line strings.
 - Valid escapes, and only these: `\n`, `\t`, `\"`, `\\`, `\{`.
-- **Interpolation:** `{expression}` inside a string inserts the value of the expression, which
-  must have type `String` (there is no implicit conversion).
+- **Interpolation:** `{expression}` inside a string inserts the text of the value of the
+  expression (decision 0029). A `String` is inserted as it is. A value of any other type is
+  inserted through the `toString` of its type's module, which the interpolation calls: `{age}`
+  is `age.toString()`, `{p}` with `p: Point` calls `point::toString`. The call is decided at
+  compile time from the type, like a method call (4.3); there is no generic `toString` at run
+  time.
 
 ```
 "hello, {name}"
-"{name} is {age.toString()} years old"
+"{name} is {age} years old"
+"at {p}, {distance.round()} meters away"
 "literal brace: \{"
 ```
 
-- A string that is only one interpolation is an error: `"{name}"` is a second spelling of
-  `name`, so the compiler says to write `name` (and `"{n.toString()}"` is `n.toString()`). A
+- The value's module must have a function `toString(x: T) -> String`, visible where the string
+  is written (`pub` when the string is in another module). A type without one cannot be
+  interpolated, and the error says how to turn it into text: `Bool` and `Order` with a `match`,
+  a `List(String)` with `join`, an `Option` with `match` or `withDefault`, a type variable by
+  taking the conversion as a parameter (`show: fn(T) -> String`), a project type by adding
+  `pub fn toString(value: Point) -> String` to its module. A `toString` that does not return
+  `String` is not called: `json::toString` and `resource::toString` return a `Result` (13.2),
+  so a `Json` or `Resource` is turned into text first, with `?` or `json::serialize`.
+- Calling `toString()` as the last step of an interpolation is an error, since the
+  interpolation calls it already: `"{n.toString()} items"` is written `"{n} items"`. A
+  `toString()` followed by another call is not the last step and stays:
+  `"{x.toString().padStart(2, " ")}"`.
+- A string that is only one interpolation is an error, whatever the type: `"{name}"` is a second
+  spelling of `name`, so the compiler says to write `name`, and `"{n}"` is `n.toString()`. A
   string with text around the interpolation, or with several (`"{a}{b}"`, `"x{a}"`), is valid.
+  In a constant, which cannot call a function (4.9), `"{limit}"` is the one way to write another
+  constant as text.
 
 - A line that exceeds 100 columns because of a string literal is an error: split the text into
   `let`s. Long texts belong in resource files (section 13, module `resource`).
@@ -145,18 +164,17 @@ Negative numbers are the unary `-` operator applied to a literal (`-5`, `-0.5`).
 | `Unit` | `type Unit { Unit }`: the "nothing useful" value |
 | `Dict(K, V)` | immutable dictionary; built with the `dict` module (13.2) |
 | `Set(T)` | immutable set; built with the `set` module (13.2) |
-| `System` | the program's way into the world outside it; only `main` receives one (4.10) |
-| `Console` | standard output and input; `system.console()` (13.2) |
-| `Files` | reading and writing text files; `system.files()` (13.2) |
-| `Env` | command line arguments and environment variables; `system.env()` (13.2) |
-| `Clock` | the current instant and time zone; `system.clock()` (13.2) |
+| `Console` | standard output and input; `main` and tests ask for it (4.10, 13.2) |
+| `Files` | reading and writing text files; `main` and tests ask for it (4.10, 13.2) |
+| `Env` | command line arguments and environment variables; `main` and tests ask for it (4.10, 13.2) |
+| `Clock` | the current instant and time zone; `main` and tests ask for it (4.10, 13.2) |
 
 Built-in types and their constructors are always available, without `import` and without a
 prefix: a built-in type name in a type position (`Dict(String, Int)`, `Set(Int)`, `Console`)
 needs no import. The functions of their modules follow 4.2 like any other: a function written
 with its prefix needs the import (`import dict` for `dict::fromList(entries)`, `import list` for
 `list::range(1, 4)`), and a method call needs none (`d.get(key)`, `xs.length()`). `Dict` and
-`Set` have no constructors: their values come from `dict` and `set` functions. The last five
+`Set` have no constructors: their values come from `dict` and `set` functions. The last four
 are *capabilities* (4.10): they have no constructors either, no program can build one, and their
 methods need no import.
 
@@ -218,6 +236,8 @@ Written with the same shape as a declaration, without names: `fn(Int) -> Bool`,
   `pub fn fromJson(j: Json) -> Result(User, String)` is the only way to build a `User` from a
   document, and it may call `json::decode` (4.6). They follow the same rule as `fromX`: the
   source module is not yours.
+- `toString` is also the conversion that interpolation calls (2.6), so it only takes part in
+  interpolation when it returns `String`.
 - Rounding functions are operations, not conversions: `float::truncate`, `float::round`,
   `float::floor`, `float::ceiling` return `Int`. There is no `float::toInt`.
 
@@ -279,6 +299,7 @@ import user
 |---|---|---|
 | inside the owning module | `validateAge(x)`, `User(...)`, `maxAge` | `user::validateAge(x)` |
 | in any other module | `user::new(...)`, `list::range(1, 4)` | `new(...)` |
+| a `pub` constructor in an expression, in another module | `point::Point(x: 1, y: 2)` | `Point(x: 1, y: 2)` |
 | a method, anywhere | `u.contact()`, `xs.map(f)` | `user::contact(u)`, `contact(u)` |
 | a constructor in a pattern, anywhere | `User(name: n, age: _)`, `Less` | `user::User(...)`, `order::Less` |
 | type position, anywhere | `User` | `user::User` |
@@ -288,7 +309,8 @@ import user
 - **Constructors in patterns** (decision 0028) never take a prefix either, in any module: the
   constructor is found from the type of the value the pattern matches, as a method is found from
   its receiver (5.4). In an expression, building a value, a constructor keeps the rule of the
-  first two rows, and outside its module only its module's functions build values (4.6).
+  first two rows: outside its module it takes the prefix, and it can only be used there when it
+  is `pub` (4.6).
 - **Methods** (decision 0015): a function whose first parameter has the module's own type is
   called on that value, and only that way: `text.trim()`, `xs.filter(isEven).length()`,
   `u.contact()`. This also holds inside its own module. The receiver's type determines the
@@ -319,24 +341,35 @@ The compiler requires this order:
 
 ```
 pub type Shape {
-  Circle(radius: Float)
-  Rect(width: Float, height: Float)
+  pub Circle(radius: Float)
+  pub Rect(width: Float, height: Float)
 }
 
-pub type Box(T) {
-  Box(value: T)
+pub type User {
+  User(name: String, age: Int, email: Option(String))
 }
 ```
 
 - A type has one or more constructors, one per line. Records are types with a single
   constructor, and that constructor must have the type's name.
 - Fields always have names.
-- **Values of a type can only be constructed and copied inside its own module.** Outside it,
-  fields can be read (`u.age`) and patterns matched, but creating or "changing" a value requires
-  a function of the module. This guarantees the type's invariants hold forever.
+- **A constructor is private to its module unless it is marked `pub`** (decision 0029). Outside
+  the module, fields can be read (`u.age`) and patterns matched, but only a `pub` constructor
+  builds or copies a value, with the module prefix: `shape::Circle(radius: 1.0)`,
+  `point::Point(..p, x: 3)`. A private constructor is used only inside its module, and the
+  other modules get values from the module's functions, such as `user::new`, which validates.
+  This guarantees the type's invariants hold forever. `pub` goes on each constructor: a type
+  may have some `pub` constructors and some private ones.
+- Mark a constructor `pub` when every combination of its fields is a valid value; keep it
+  private when the values have invariants to check. Because of this choice, a function whose
+  whole body is a constructor of the module's type applied to exactly its parameters, in order
+  (`pub fn new(x: Int, y: Int) -> Point { Point(x: x, y: y) }`, or `fn empty() -> Tree { Leaf }`),
+  is an error: it is a second way to write the constructor. The help says to mark the
+  constructor `pub` and call `point::Point(x: ..., y: ...)` (inside the module: to call the
+  constructor directly). A function that checks, converts or fills in a field is not covered.
 - Reading a field (`s.radius`) needs every constructor of the type to have it; otherwise the
   value is read in a `match` arm.
-- A type with no constructor at all can never be built by a program. The capabilities `System`,
+- A type with no constructor at all can never be built by a program. The capabilities
   `Console`, `Files`, `Env` and `Clock` (3.1) are such types: only the host makes them, and
   having one is the permission to use it. Writing `Console()` is an error that says so.
 
@@ -349,7 +382,7 @@ User(name: "Ana", age: 30, email: None)
 Writing the fields in another order (`User(age: 30, name: "Ana", email: None)`) is an error
 whose help shows them in order. The same holds for a copy with changes and for patterns (5.4).
 
-A third way to build a value inside its module is decoding a document: `json::decode(j)` and
+Another way to build a value inside its module is decoding a document: `json::decode(j)` and
 `resource::decode(r)` build a value of any data type (13.2) from a `Json` or `Resource`, and are
 only allowed inside the module that defines the target type (the top-level type, after peeling
 `List`, `Option`, `Dict`, `Pair` and `Entry`). Types of other modules found inside it are read
@@ -413,32 +446,41 @@ A top-level `let`, with a mandatory type and a value made only of literals, cons
 operators over other constants. Literals include lists and strings that interpolate constants;
 the other constants may belong to the module, to another module or to the stdlib
 (`float::pi`). A call (a method call included), a lambda, a `match`, a field read or a function
-used as a value is an error: to compute a value, write a function.
+used as a value is an error: to compute a value, write a function. The `toString` that
+interpolation calls (2.6) is the one call a constant makes, and it is not written:
+`pub let limitText: String = "at most {limit}"`.
 
 ### 4.10 Entry point
 
-A program starts at `pub fn main(system: System) -> Unit`, in the file passed to `inflexible run`
-(decision 0027). There is no other form: `main()` without the parameter is an error, and so is a
-`main` that never uses its `system`: a program that touches nothing outside itself has nothing
-observable to do, so the error says to take a capability from it (and does not suggest removing
-the parameter, as it would for any other unused parameter, section 1).
+A program starts at `pub fn main`, in the file passed to `inflexible run` (decisions 0027 and
+0029). `main` returns `Unit`, and its parameters are the capabilities it uses, and only those:
 
-`System` is the only way to reach anything outside the program: the terminal, files, environment
-variables and arguments, the clock. It has four methods that hand over narrower capabilities:
-
-| Method | Gives |
+| Capability | Gives |
 |---|---|
-| `system.console()` | the `Console`: `print`, `readLine` |
-| `system.files()` | the `Files`: `read`, `write` |
-| `system.env()` | the `Env`: `args`, `variable` |
-| `system.clock()` | the `Clock`: `now`, `zone` |
+| `console: Console` | `print`, `readLine` |
+| `files: Files` | `read`, `write` |
+| `env: Env` | `args`, `variable` |
+| `clock: Clock` | `now`, `zone` |
 
-A capability is an ordinary value of a type with no constructor (4.6). It is passed down as an
-ordinary argument, and a lambda captures it like any other variable:
+- The capabilities are taken in this order, `Console`, `Files`, `Env`, `Clock`, each at most
+  once. A program that prints and reads the clock is `pub fn main(console: Console, clock:
+  Clock) -> Unit`; one that only computes is `pub fn main() -> Unit`.
+- A parameter that is not a capability, a capability taken twice, capabilities out of order and
+  a return type other than `Unit` are errors, and the help writes the signature with the right
+  parameters. A capability that `main` never uses is an unused parameter (section 1), like any
+  other.
+- The host gives `main` the capabilities it asks for: in the CLI the real terminal, file system,
+  environment and clock; in the playground a console that writes to the output panel and has no
+  input, files kept in memory for the run (empty at the start), no arguments or environment
+  variables, and the browser's clock.
+
+A capability is the only way to reach anything outside the program: the terminal, files,
+environment variables and arguments, the clock. It is an ordinary value of a type with no
+constructor (4.6). It is passed down as an ordinary argument, and a lambda captures it like any
+other variable:
 
 ```
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let names = ["Ana", "Bia"]
   names.each(fn(name) { console.print(greeting(name)) })
 }
@@ -772,9 +814,9 @@ let long = [
   "a rather long third element",
 ]
 let capitals = dict::fromList([
-  entry::new("France", "Paris"),
-  entry::new("Japan", "Tokyo"),
-  entry::new("Brazil", "Brasília"),
+  entry::Entry(key: "France", value: "Paris"),
+  entry::Entry(key: "Japan", value: "Tokyo"),
+  entry::Entry(key: "Brazil", value: "Brasília"),
 ])
 orders.each(fn(order) {
   let line = describe(order)
@@ -831,7 +873,10 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | type annotations on lambdas | inference |
 | a lambda that only forwards its arguments | the function itself |
 | a `match` arm that only propagates a failure (`Err(e) -> Err(e)`, `None -> None`) | `?` |
-| constructing or copying a type outside its module | the module's functions |
+| constructing or copying a type outside its module with a private constructor | the module's functions |
+| a function that only passes its parameters on to a constructor (`point::new(x, y)`) | a `pub` constructor: `point::Point(x: x, y: y)` (4.6) |
+| `System`, `system.console()`, `test::system()` | `main` and tests ask for each capability as a parameter: `main(console: Console)` (4.10) |
+| `result::isOk`, `pair::new`, `entry::new` | `r.toOption() != None`, `pair::Pair(first: a, second: b)`, `entry::Entry(key: k, value: v)` |
 | macros, custom operators, FFI | functions, stdlib modules |
 | `import ... as`, importing individual names, own-module prefix | `import module` and rule 4.3 |
 | importing a stdlib module, `import a::{b, c}` | stdlib modules are always there; one `import` per project module (4.2) |
@@ -843,7 +888,8 @@ Comments are kept, each on its own line, at the indentation of the code that fol
 | hexadecimal, binary, scientific notation, `1.`, `.5` | canonical decimal |
 | `true`/`false`, `()` | `True`/`False`, `Unit` |
 | `snake_case`, uppercase acronyms | camelCase, PascalCase |
-| generic `toString` | `int::toString`, `user::toString`... |
+| generic `toString` | `int::toString`, `user::toString`...; interpolation calls the one of the value's module (2.6) |
+| `"{n.toString()}"`, `"{x.toString()} items"` | `n.toString()`, `"{x} items"` (2.6) |
 | traits, interfaces, type classes | passing functions as arguments |
 | tabs, unformatted code | `inflexible fmt` |
 
@@ -890,7 +936,7 @@ import       = "import" lowerIdent { "::" lowerIdent } NL ;
 
 typeDecl     = [ "pub" ] "type" upperIdent [ typeParams ] "{" NL constructor { constructor } "}" NL ;
 typeParams   = "(" upperIdent { "," upperIdent } ")" ;
-constructor  = upperIdent [ "(" fieldDecl { "," fieldDecl } [ "," ] ")" ] NL ;
+constructor  = [ "pub" ] upperIdent [ "(" fieldDecl { "," fieldDecl } [ "," ] ")" ] NL ;
 fieldDecl    = lowerIdent ":" type ;
 
 constDecl    = [ "pub" ] "let" lowerIdent ":" type "=" expr NL ;
@@ -966,8 +1012,8 @@ fieldPattern = lowerIdent ":" pattern ;
 
 ```
 // fib.ifx
-pub fn main(system: System) -> Unit {
-  system.console().print(fib(10).toString())
+pub fn main(console: Console) -> Unit {
+  console.print(fib(10).toString())
 }
 
 // Computes the n-th Fibonacci number.
@@ -987,8 +1033,7 @@ fn fibStep(n: Int, a: Int, b: Int) -> Int {
 
 ```
 // fizzBuzz.ifx
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   list::range(1, 16).each(fn(n) { console.print(fizzBuzz(n)) })
 }
 
@@ -1061,8 +1106,7 @@ fn validateAge(age: Int) -> Result(Int, String) {
 // main.ifx
 import user
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let inputs = ["Ana;30;ana@email.com", "Bia;25", "Caio;abc", ";40"]
   inputs.each(fn(line) { handle(console, line) })
 }
@@ -1088,17 +1132,10 @@ error: empty name
 
 ```
 // shape.ifx
+// Any radius or size makes a shape, so the constructors are `pub`.
 pub type Shape {
-  Circle(radius: Float)
-  Rect(width: Float, height: Float)
-}
-
-pub fn circle(radius: Float) -> Shape {
-  Circle(radius: radius)
-}
-
-pub fn rect(width: Float, height: Float) -> Shape {
-  Rect(width: width, height: height)
+  pub Circle(radius: Float)
+  pub Rect(width: Float, height: Float)
 }
 
 pub fn area(s: Shape) -> Float {
@@ -1113,12 +1150,11 @@ pub fn area(s: Shape) -> Float {
 // shapes.ifx
 import shape
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let shapes = [shape::circle(1.0), shape::rect(2.0, 3.0)]
+pub fn main(console: Console) -> Unit {
+  let shapes = [shape::Circle(radius: 1.0), shape::Rect(width: 2.0, height: 3.0)]
   let total = shapes.fold(0.0, fn(acc, s) { acc + s.area() })
   shapes.each(fn(s) { console.print(name(s)) })
-  console.print("total area: {total.toString()}")
+  console.print("total area: {total}")
 }
 
 fn name(s: Shape) -> String {
@@ -1162,23 +1198,40 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 
 - They live in `tests/`, mirroring the project: the test for `geometry/shape.ifx` is
   `tests/geometry/shapeTest.ifx`.
-- Every `pub fn` in a test file is a test and has exactly the signature
-  `() -> Result(Unit, String)`. Functions without `pub` are helpers.
+- Every `pub fn` in a test file is a test and returns `Result(Unit, String)`. Its parameters
+  are the capabilities it uses, with the rules of `main` (4.10): `Console`, `Files`, `Env`,
+  `Clock`, in this order, each at most once, and nothing else. Functions without `pub` are
+  helpers.
 - The only assertion is `test::equal(actual, expected) -> Result(Unit, String)`. Like every
   stdlib module, `test` needs no import, and only the files inside `tests/` can use it.
-- Tests only see the public API of modules, and rule 4.6 applies: they do not construct values
-  of other modules directly.
+- Tests only see the public API of modules, and rule 4.6 applies: they construct values of
+  other modules only through `pub` constructors and the modules' functions.
 - `inflexible test` runs tests in alphabetical order of file and function, isolated from each
   other. Only the runner can display values of any type, to show "expected" and "actual".
-- A test that needs the world asks the runner for a `System` with `test::system()` (13.2), and
-  derives the capabilities it needs from it: `test::system().clock()`. There is no second test
-  signature: a test never receives a parameter. The `System` of a test reads the same clock in
-  every test: `clock.now()` is 2000-01-01T00:00:00Z and `clock.zone()` is UTC, so no test depends
-  on when or where it runs (decisions 0017 and 0027). It has no input (`readLine` gives `None`),
-  no arguments, and a console whose output is captured and shown only when the test fails;
-  files and environment variables are the real ones.
-- A function that takes a capability is tested by passing it one from `test::system()`, and a
-  pure function is tested without any (decision 0027).
+- The runner gives a test the capabilities it asks for, in their test versions (decisions
+  0017, 0027 and 0029). The `Clock` is the same in every test: `clock.now()` is
+  2000-01-01T00:00:00Z and `clock.zone()` is UTC, so no test depends on when or where it runs.
+  The `Console` has no input (`readLine` gives `None`) and its output is captured and shown only
+  when the test fails. The `Env` has no arguments. In the CLI, `Files` and environment variables
+  are the real ones; in the playground, files are kept in memory and there are no environment
+  variables.
+
+```
+// tests/reportTest.ifx
+import report
+
+pub fn printsTheTotal(console: Console) -> Result(Unit, String) {
+  report::printTotal(console, [1, 2])
+  Ok(Unit)
+}
+
+pub fn datesComeFromTheClock(clock: Clock) -> Result(Unit, String) {
+  test::equal(clock.now().toString(), "2000-01-01T00:00:00Z")
+}
+```
+
+- A function that takes a capability is tested by asking for it in the test and passing it on,
+  and a pure function is tested with no parameter at all (decision 0027).
 
 ---
 
@@ -1196,8 +1249,12 @@ pub fn rejectsNegativeAge() -> Result(Unit, String) {
 5. Normal absence returns `Option`; failure with a reason returns `Result`.
 6. Conversions follow rule 3.4.
 7. No function that is merely a simple combination of others (there is no `list::first`,
-   `list::sum`, `list::any`, `option::isNone` or `option::isSome`, which is `o != None`, and no
-   `result::withDefault`, which is `r.toOption().withDefault(d)`).
+   `list::sum`, `list::any`, `option::isNone` or `option::isSome`, which is `o != None`, no
+   `result::isOk`, which is `r.toOption() != None`, and no `result::withDefault`, which is
+   `r.toOption().withDefault(d)`).
+8. No function that only passes its parameters on to a constructor (4.6): a type whose values
+   need no checking has `pub` constructors (`Order`, `Weekday`, `Pair`, `Entry`), and one whose
+   values do keeps them private and offers functions that check (`Date`, `Time`, `Zone`...).
 
 ### 13.2 Modules
 
@@ -1285,18 +1342,18 @@ String)`, written `s.split(",")`. The others take the prefix: `list::range(1, 4)
 
 | Function | Signature |
 |---|---|
-| `isOk` | `(r: Result(T, E)) -> Bool` |
 | `map` | `(r: Result(T, E), f: fn(T) -> U) -> Result(U, E)` |
 | `mapError` | `(r: Result(T, E), f: fn(E) -> F) -> Result(T, F)` |
 | `toOption` | `(r: Result(T, E)) -> Option(T)` |
 
-**`order`**: defines `type Order { Less Equal Greater }`, used by `compare` and `list::sort`.
+**`order`**: defines `type Order { pub Less pub Equal pub Greater }`, used by `compare` and
+`list::sort`. The constructors are `pub`: a compare function of your own returns `order::Less`.
 
-**`entry`**: defines `type Entry(K, V) { Entry(key: K, value: V) }` and
-`new(key: K, value: V) -> Entry(K, V)`, used by `dict`.
+**`entry`**: defines `type Entry(K, V) { pub Entry(key: K, value: V) }`, used by `dict`, and
+built as `entry::Entry(key: k, value: v)`.
 
-**`pair`**: defines `type Pair(A, B) { Pair(first: A, second: B) }` and
-`new(first: A, second: B) -> Pair(A, B)`, used by `list::zip` and `list::indexed`.
+**`pair`**: defines `type Pair(A, B) { pub Pair(first: A, second: B) }`, used by `list::zip` and
+`list::indexed`, and built as `pair::Pair(first: a, second: b)`.
 
 **`dict`**
 
@@ -1381,27 +1438,19 @@ to 12.
 | `utc` | `Zone` constant |
 | `fromString` | `(name: String) -> Result(Zone, String)` (a name of the IANA time zone database, such as `America/Sao_Paulo`, written exactly as the database does: `america/sao_paulo` is an `Err` that names the right spelling) |
 
-**`weekday`**: defines `type Weekday { Monday Tuesday Wednesday Thursday Friday Saturday Sunday }`,
-returned by `date::weekday`.
+**`weekday`**: defines `type Weekday { pub Monday pub Tuesday ... pub Sunday }` (the seven days,
+from Monday), returned by `date::weekday`; the constructors are `pub`, so `weekday::Monday` is
+written in any module.
 
 | Function | Signature |
 |---|---|
 | `toString` | `(w: Weekday) -> String` (the name of the constructor: `Monday`) |
 
-**The capabilities** (decision 0027): `System`, `Console`, `Files`, `Env` and `Clock` are prelude
-types (3.1) with no constructors. Their methods need no import and are called on a value
+**The capabilities** (decisions 0027 and 0029): `Console`, `Files`, `Env` and `Clock` are prelude
+types (3.1) with no constructors, which `main` and tests ask for as parameters (4.10, 12.2). Their methods need no import and are called on a value
 (`console.print(text)`); each table below is the module that holds them, and its name is reserved
 like any stdlib module. They go through the host, which is the real terminal and file system in
 the CLI, and, in the playground, an in-memory one with the browser's clock (below).
-
-**`system`**: the methods of `System`; `main` receives the value (4.10).
-
-| Function | Signature |
-|---|---|
-| `console` | `(s: System) -> Console` |
-| `files` | `(s: System) -> Files` |
-| `env` | `(s: System) -> Env` |
-| `clock` | `(s: System) -> Clock` |
 
 **`console`**: the methods of `Console`.
 
@@ -1425,7 +1474,7 @@ the CLI, and, in the playground, an in-memory one with the browser's clock (belo
 | `variable` | `(e: Env, name: String) -> Option(String)` |
 
 **`clock`**: the methods of `Clock`: reading the clock, through the host. `inflexible test` gives
-every test the same clock: 2000-01-01T00:00:00Z in UTC.
+every test that asks for a `Clock` the same one: 2000-01-01T00:00:00Z in UTC.
 
 | Function | Signature |
 |---|---|
@@ -1492,7 +1541,7 @@ other scalar is a string, so `no`, `yes`, `0755`, `1e3` and `~` stay text.
 **Data types.** `serialize` and `decode` work on data types: `Bool`, `Int`, `Float`, `String`,
 `List`, `Option`, `Dict` with `String` keys, `Pair`, `Entry`, `Date`, `Time`, `Instant`, `Zone`
 (as text), `Json`, `Resource`, `Order`, `Weekday`, and project types made only of data types.
-Functions, capabilities (`System`, `Console`, `Files`, `Env`, `Clock`), `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
+Functions, capabilities (`Console`, `Files`, `Env`, `Clock`), `Set`, `Duration`, `Unit`, `Result` and type variables are not data. Mapping to
 JSON: a record is an object; a sum case without fields is a string (`"Red"`); a case with fields
 is an object with a `"type"` key (`{"type": "Circle", "radius": 2.0}`); `None` is `null`; dict
 keys are sorted. When decoding, a missing key or `null` gives `None` for an `Option` field, and
@@ -1503,7 +1552,6 @@ unknown keys are ignored.
 | Function | Signature |
 |---|---|
 | `equal` | `(actual: T, expected: T) -> Result(Unit, String)` |
-| `system` | `() -> System` (the `System` of a test, 12.2; decision 0027) |
 
 ### 13.3 Implementation
 

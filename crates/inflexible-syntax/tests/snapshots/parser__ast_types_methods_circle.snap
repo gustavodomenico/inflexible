@@ -33,9 +33,7 @@ pub fn scale(c: Circle, factor: Float) -> Circle @16:1-18:2
         name factor @17:18-17:24
 pub fn describe(c: Circle) -> String @20:1-22:2
   block @20:38-22:2
-    string @21:3-21:43
+    string @21:3-21:32
       text "circle of radius "
-      call @21:22-21:41
-        field .toString @21:22-21:39
-          field .radius @21:22-21:30
-            name c @21:22-21:23
+      field .radius @21:22-21:30
+        name c @21:22-21:23

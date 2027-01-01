@@ -6,32 +6,28 @@ description: repetition/fibonacci/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
-  2:3   LowerIdent("system")
-  2:9   Dot
-  2:10  LowerIdent("console")
-  2:17  LeftParen
-  2:18  RightParen
-  2:19  Dot
-  2:20  LowerIdent("print")
-  2:25  LeftParen
-  2:26  LowerIdent("fib")
-  2:29  LeftParen
-  2:30  Int("10")
-  2:32  RightParen
-  2:33  Dot
-  2:34  LowerIdent("toString")
-  2:42  LeftParen
-  2:43  RightParen
-  2:44  RightParen
-  2:45  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   LowerIdent("console")
+  2:10  Dot
+  2:11  LowerIdent("print")
+  2:16  LeftParen
+  2:17  LowerIdent("fib")
+  2:20  LeftParen
+  2:21  Int("10")
+  2:23  RightParen
+  2:24  Dot
+  2:25  LowerIdent("toString")
+  2:33  LeftParen
+  2:34  RightParen
+  2:35  RightParen
+  2:36  Newline { blank_line_after: false }
   3:1   RightBrace
   3:2   Newline { blank_line_after: true }
   5:1   Comment("Computes the n-th Fibonacci number.")

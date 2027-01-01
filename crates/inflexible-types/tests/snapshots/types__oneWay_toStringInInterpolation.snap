@@ -1,0 +1,20 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: toStringInInterpolation
+---
+item.ifx:6:16: interpolation already calls `toString`
+   |   "{item.count.toString()} x {item.name}"
+   |                ^^^^^^^^ called by the interpolation too
+   = help: write `{item.count}` (SPEC 2.6)
+item.ifx:12:10: interpolation already calls `toString`
+   |   "{item.toString()}: {(a + b).toString()} for {price.toString()} {padded}"
+   |          ^^^^^^^^ called by the interpolation too
+   = help: write `{item}` (SPEC 2.6)
+item.ifx:12:32: interpolation already calls `toString`
+   |   "{item.toString()}: {(a + b).toString()} for {price.toString()} {padded}"
+   |                                ^^^^^^^^ called by the interpolation too
+   = help: write `{a + b}` (SPEC 2.6)
+item.ifx:12:55: interpolation already calls `toString`
+   |   "{item.toString()}: {(a + b).toString()} for {price.toString()} {padded}"
+   |                                                       ^^^^^^^^ called by the interpolation too
+   = help: write `{price}` (SPEC 2.6)

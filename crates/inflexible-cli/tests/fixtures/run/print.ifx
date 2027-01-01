@@ -1,5 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   console.print("hello")
   console.print("")
   console.print("tab\there")

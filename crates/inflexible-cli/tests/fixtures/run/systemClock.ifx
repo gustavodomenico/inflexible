@@ -1,6 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let clock = system.clock()
+pub fn main(console: Console, clock: Clock) -> Unit {
   let year = clock.now().toDate(zone::utc).year
   match year >= 2026 {
     True -> console.print("the clock is the system's")

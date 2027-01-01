@@ -22,13 +22,11 @@ pub fn letter(score: Int) -> Result(String, String) @2:1-10:2
       binary >= @3:61-3:72
         name score @3:61-3:66
         int 50 @3:70-3:72
-      arm True, _, _, _ -> @4:5-4:67
-        constructor Err @4:22-4:67
-          string @4:26-4:66
+      arm True, _, _, _ -> @4:5-4:56
+        constructor Err @4:22-4:56
+          string @4:26-4:55
             text "score out of range: "
-            call @4:48-4:64
-              field .toString @4:48-4:62
-                name score @4:48-4:53
+            name score @4:48-4:53
       arm False, True, _, _ -> @5:5-5:33
         constructor Ok @5:26-5:33
           string @5:29-5:32

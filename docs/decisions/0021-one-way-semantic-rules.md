@@ -1,7 +1,9 @@
 # 0021. The "one way" semantic rules
 
 - Status: accepted; replaced in part by [0028](0028-stdlib-without-imports.md) (stdlib modules
-  are never imported, and a constructor in a pattern uses no import)
+  are never imported, and a constructor in a pattern uses no import); [0029](0029-leaner-syntax.md)
+  adds two rules: `toString()` as the last step of an interpolation, and a function that only
+  forwards its parameters to a constructor
 - Date: 2026-12-31
 
 ## Context

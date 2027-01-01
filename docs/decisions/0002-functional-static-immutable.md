@@ -1,6 +1,7 @@
 # 0002. Functional, statically typed and fully immutable
 
-- Status: accepted
+- Status: accepted; replaced in part by [0029](0029-leaner-syntax.md) (a constructor marked `pub`
+  builds and copies values outside its module)
 - Date: 2026-12-30
 
 ## Context

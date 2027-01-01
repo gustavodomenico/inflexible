@@ -274,9 +274,9 @@ fn build(text: String) -> Result(String, String) {
     json::serialize(day),
     json::serialize(time::new(9, 30, 0)?),
     json::serialize(zone::utc),
-    json::serialize(dict::fromList([entry::new(\"b\", 1), entry::new(\"a\", 2)])),
-    json::serialize(pair::new(1, \"x\")),
-    json::serialize(entry::new(\"k\", True)),
+    json::serialize(dict::fromList([entry::Entry(key: \"b\", value: 1), entry::Entry(key: \"a\", value: 2)])),
+    json::serialize(pair::Pair(first: 1, second: \"x\")),
+    json::serialize(entry::Entry(key: \"k\", value: True)),
     json::serialize(2.0),
     json::serialize(big),
     json::serialize(day.weekday()),
@@ -681,7 +681,7 @@ import tree
 
 pub fn run(text: String) -> Result(String, String) {
   let t = tree::fromJson(json::parse(text)?)?
-  Ok(\"{json::serialize(t)} {t.sum().toString()}\")
+  Ok(\"{json::serialize(t)} {t.sum()}\")
 }
 ";
     let read = |json: &str| outcome(&[("main.ifx", main), ("tree.ifx", tree)], json);

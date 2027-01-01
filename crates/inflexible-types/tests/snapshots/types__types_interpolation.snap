@@ -1,0 +1,52 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: interpolation
+---
+main.ifx:7:5: `Bool` has no `toString`, so it cannot be interpolated
+   |   "{flag} {ns} {words} {o} {j}"
+   |     ^^^^ `Bool`
+   = help: say what each value means with a `match`: `match flag { True -> "yes" False -> "no" }`
+main.ifx:7:12: `List(Int)` has no `toString`, so it cannot be interpolated
+   |   "{flag} {ns} {words} {o} {j}"
+   |            ^^ `List(Int)`
+   = help: turn each element into a `String` and join them: `ns.map(int::toString).join(", ")`
+main.ifx:7:17: `List(String)` has no `toString`, so it cannot be interpolated
+   |   "{flag} {ns} {words} {o} {j}"
+   |                 ^^^^^ `List(String)`
+   = help: join the elements into one `String`: `words.join(", ")`
+main.ifx:7:25: `Option(Int)` has no `toString`, so it cannot be interpolated
+   |   "{flag} {ns} {words} {o} {j}"
+   |                         ^ `Option(Int)`
+   = help: say what to show for `None`: `match` on it, or give a default with `withDefault`
+main.ifx:7:29: `json::toString` returns `Result(String, String)`, not `String`, so interpolation cannot call it
+   |   "{flag} {ns} {words} {o} {j}"
+   |                             ^ `Json`
+   = help: `toString` reads the text of a JSON string, and fails on any other value: take the text out first with `?` (`let text = j.toString()?`), or write the whole document as JSON text with `json::serialize`
+main.ifx:11:12: `T` has no `toString`, so it cannot be interpolated
+   |   "value: {x}"
+   |            ^ `T`
+   = help: `T` is a type variable: the function works for every type, so its values have no `toString`; take the conversion as a parameter, such as `show: fn(T) -> String`, and interpolate `show(x)`
+main.ifx:15:8: `point::toString` returns `Option(String)`, not `String`, so interpolation cannot call it
+   |   "at {p}, {m} away"
+   |        ^ `Point`
+   = help: interpolation calls a `toString` that returns `String`: call this one yourself and handle what it returns first
+main.ifx:15:13: `meters::toString` is private, so a `Meters` cannot be interpolated here
+   |   "at {p}, {m} away"
+   |             ^ `Meters`
+   = help: interpolation calls the `toString` of the value's module: mark it `pub` in `meters.ifx`
+main.ifx:19:5: `Zone` has no `toString`, so it cannot be interpolated
+   |   "{zone} {order} {f}"
+   |     ^^^^ `Zone`
+   = help: interpolate its fields, such as `{zone.name}`
+main.ifx:19:12: `Order` has no `toString`, so it cannot be interpolated
+   |   "{zone} {order} {f}"
+   |            ^^^^^ `Order`
+   = help: say what each value means with a `match`: `match order { Less -> ... Equal -> ... Greater -> ... }`
+main.ifx:19:20: `fn(Int) -> Int` has no `toString`, so it cannot be interpolated
+   |   "{zone} {order} {f}"
+   |                    ^ `fn(Int) -> Int`
+   = help: a function has no text: call it, and interpolate what it returns
+meters.ifx:6:3: a string that is only an interpolation of `Meters` is its `toString()`
+   |   "{Meters(value: m.value / 2.0)}"
+   |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ only an interpolation
+   = help: write `Meters(value: m.value / 2.0).toString()`

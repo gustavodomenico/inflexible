@@ -1,0 +1,13 @@
+// Why a line of the list is not a task. The cases only carry what went wrong, so the
+// constructors are `pub`, and `main` builds the errors itself: `lineError::NoTitle(line: 5)`.
+pub type LineError {
+  pub NoTitle(line: Int)
+  pub UnknownMark(line: Int, mark: String)
+}
+
+pub fn toString(error: LineError) -> String {
+  match error {
+    NoTitle(line: line) -> "line {line}: the task has no title"
+    UnknownMark(line: line, mark: mark) -> "line {line}: `{mark}` is not `x` or `-`"
+  }
+}

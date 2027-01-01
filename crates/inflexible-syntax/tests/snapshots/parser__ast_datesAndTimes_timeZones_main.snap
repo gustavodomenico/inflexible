@@ -2,128 +2,116 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: datesAndTimes/timeZones/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-11:2
-  block @1:37-11:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    match @3:3-6:4
-      call @3:9-3:22
-        name tour @3:9-3:13
-        name console @3:14-3:21
-      arm Ok(_) -> @4:5-4:18
-        constructor Unit @4:14-4:18
-      arm Err(reason) -> @5:5-5:41
-        call @5:20-5:41
-          field .print @5:20-5:33
-            name console @5:20-5:27
-          name reason @5:34-5:40
-    match @7:3-10:4
-      call @7:9-7:41
-        name zone::fromString @7:9-7:25
-        string @7:26-7:40
+pub fn main(console: Console) -> Unit @1:1-10:2
+  block @1:39-10:2
+    match @2:3-5:4
+      call @2:9-2:22
+        name tour @2:9-2:13
+        name console @2:14-2:21
+      arm Ok(_) -> @3:5-3:18
+        constructor Unit @3:14-3:18
+      arm Err(reason) -> @4:5-4:41
+        call @4:20-4:41
+          field .print @4:20-4:33
+            name console @4:20-4:27
+          name reason @4:34-4:40
+    match @6:3-9:4
+      call @6:9-6:41
+        name zone::fromString @6:9-6:25
+        string @6:26-6:40
           text "Mars/Olympus"
-      arm Ok(place) -> @8:5-8:43
-        call @8:18-8:43
-          field .print @8:18-8:31
-            name console @8:18-8:25
-          field .name @8:32-8:42
-            name place @8:32-8:37
-      arm Err(reason) -> @9:5-9:41
-        call @9:20-9:41
-          field .print @9:20-9:33
-            name console @9:20-9:27
-          name reason @9:34-9:40
-fn tour(console: Console) -> Result(Unit, String) @14:1-23:2
+      arm Ok(place) -> @7:5-7:43
+        call @7:18-7:43
+          field .print @7:18-7:31
+            name console @7:18-7:25
+          field .name @7:32-7:42
+            name place @7:32-7:37
+      arm Err(reason) -> @8:5-8:41
+        call @8:20-8:41
+          field .print @8:20-8:33
+            name console @8:20-8:27
+          name reason @8:34-8:40
+fn tour(console: Console) -> Result(Unit, String) @13:1-22:2
   doc "The same instant falls on a different date and time in each zone."
-  block @14:51-23:2
-    let launch @15:3-15:60
-      try ? @15:16-15:60
-        call @15:16-15:59
-          name instant::fromString @15:16-15:35
-          string @15:36-15:58
+  block @13:51-22:2
+    let launch @14:3-14:60
+      try ? @14:16-14:60
+        call @14:16-14:59
+          name instant::fromString @14:16-14:35
+          string @14:36-14:58
             text "2026-12-30T15:00:00Z"
-    let saoPaulo @16:3-16:56
-      try ? @16:18-16:56
-        call @16:18-16:55
-          name zone::fromString @16:18-16:34
-          string @16:35-16:54
+    let saoPaulo @15:3-15:56
+      try ? @15:18-15:56
+        call @15:18-15:55
+          name zone::fromString @15:18-15:34
+          string @15:35-15:54
             text "America/Sao_Paulo"
-    let tokyo @17:3-17:46
-      try ? @17:15-17:46
-        call @17:15-17:45
-          name zone::fromString @17:15-17:31
-          string @17:32-17:44
+    let tokyo @16:3-16:46
+      try ? @16:15-16:46
+        call @16:15-16:45
+          name zone::fromString @16:15-16:31
+          string @16:32-16:44
             text "Asia/Tokyo"
-    call @18:3-18:47
-      field .print @18:3-18:16
-        name console @18:3-18:10
-      string @18:17-18:46
+    call @17:3-17:36
+      field .print @17:3-17:16
+        name console @17:3-17:10
+      string @17:17-17:35
         text "launch: "
-        call @18:27-18:44
-          field .toString @18:27-18:42
-            name launch @18:27-18:33
-    call @19:3-19:87
-      field .each @19:3-19:36
-        list @19:3-19:31
-          name zone::utc @19:4-19:13
-          name saoPaulo @19:15-19:23
-          name tokyo @19:25-19:30
-      lambda(place) @19:37-19:86
-        block @19:47-19:86
-          call @19:49-19:84
-            field .print @19:49-19:62
-              name console @19:49-19:56
-            call @19:63-19:83
-              name local @19:63-19:68
-              name launch @19:69-19:75
-              name place @19:77-19:82
-    let call @20:3-20:72
-      call @20:14-20:72
-        field .at @20:14-20:40
-          call @20:14-20:37
-            field .toDate @20:14-20:27
-              name launch @20:14-20:20
-            name saoPaulo @20:28-20:36
-        try ? @20:41-20:61
-          call @20:41-20:60
-            name time::new @20:41-20:50
-            int 18 @20:51-20:53
-            int 0 @20:55-20:56
-            int 0 @20:58-20:59
-        name saoPaulo @20:63-20:71
-    call @21:3-21:81
-      field .print @21:3-21:16
-        name console @21:3-21:10
-      string @21:17-21:80
+        name launch @17:27-17:33
+    call @18:3-18:87
+      field .each @18:3-18:36
+        list @18:3-18:31
+          name zone::utc @18:4-18:13
+          name saoPaulo @18:15-18:23
+          name tokyo @18:25-18:30
+      lambda(place) @18:37-18:86
+        block @18:47-18:86
+          call @18:49-18:84
+            field .print @18:49-18:62
+              name console @18:49-18:56
+            call @18:63-18:83
+              name local @18:63-18:68
+              name launch @18:69-18:75
+              name place @18:77-18:82
+    let call @19:3-19:72
+      call @19:14-19:72
+        field .at @19:14-19:40
+          call @19:14-19:37
+            field .toDate @19:14-19:27
+              name launch @19:14-19:20
+            name saoPaulo @19:28-19:36
+        try ? @19:41-19:61
+          call @19:41-19:60
+            name time::new @19:41-19:50
+            int 18 @19:51-19:53
+            int 0 @19:55-19:56
+            int 0 @19:58-19:59
+        name saoPaulo @19:63-19:71
+    call @20:3-20:70
+      field .print @20:3-20:16
+        name console @20:3-20:10
+      string @20:17-20:69
         text "18:00 in Sao Paulo is "
-        call @21:41-21:56
-          field .toString @21:41-21:54
-            name call @21:41-21:45
+        name call @20:41-20:45
         text ", "
-        call @21:60-21:78
-          name local @21:60-21:65
-          name call @21:66-21:70
-          name tokyo @21:72-21:77
-    constructor Ok @22:3-22:11
-      constructor Unit @22:6-22:10
-fn local(moment: Instant, place: Zone) -> String @25:1-27:2
-  block @25:50-27:2
-    string @26:3-26:88
-      call @26:5-26:36
-        field .toString @26:5-26:34
-          call @26:5-26:25
-            field .toDate @26:5-26:18
-              name moment @26:5-26:11
-            name place @26:19-26:24
+        call @20:49-20:67
+          name local @20:49-20:54
+          name call @20:55-20:59
+          name tokyo @20:61-20:66
+    constructor Ok @21:3-21:11
+      constructor Unit @21:6-21:10
+fn local(moment: Instant, place: Zone) -> String @24:1-26:2
+  block @24:50-26:2
+    string @25:3-25:66
+      call @25:5-25:25
+        field .toDate @25:5-25:18
+          name moment @25:5-25:11
+        name place @25:19-25:24
       text " "
-      call @26:39-26:70
-        field .toString @26:39-26:68
-          call @26:39-26:59
-            field .toTime @26:39-26:52
-              name moment @26:39-26:45
-            name place @26:53-26:58
+      call @25:28-25:48
+        field .toTime @25:28-25:41
+          name moment @25:28-25:34
+        name place @25:42-25:47
       text " in "
-      field .name @26:76-26:86
-        name place @26:76-26:81
+      field .name @25:54-25:64
+        name place @25:54-25:59

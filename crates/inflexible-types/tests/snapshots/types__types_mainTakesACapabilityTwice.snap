@@ -1,0 +1,9 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: mainTakesACapabilityTwice
+---
+main.ifx:1:53: `main` takes `Console` twice
+   | pub fn main(console: Console, files: Files, output: Console) -> Unit {
+   |                                                     ^^^^^^^ second time
+   = at 1:22: first time
+   = help: each capability is taken at most once: write `pub fn main(console: Console, files: Files) -> Unit` (SPEC 4.10)

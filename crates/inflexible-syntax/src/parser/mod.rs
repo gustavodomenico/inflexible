@@ -214,7 +214,15 @@ fn split_declarations(tokens: &[Token], source: &SourceFile) -> Vec<Chunk> {
             _ => {}
         }
 
+        // `pub` followed by a PascalCase name is a `pub` constructor inside a type (decision
+        // 0029), wherever its line starts.
+        let pub_constructor = token.kind == TokenKind::Pub
+            && matches!(
+                tokens.get(index).map(|next| &next.kind),
+                Some(TokenKind::UpperIdent(_))
+            );
         let starts_declaration = at_line_start
+            && !pub_constructor
             && matches!(
                 token.kind,
                 TokenKind::Import

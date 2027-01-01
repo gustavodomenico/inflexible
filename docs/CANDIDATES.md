@@ -142,7 +142,8 @@ An entry has a **problem** (the real pain, with code if possible), a **proposal*
 ### Mocks for capabilities
 
 - **Problem:** a test cannot ask for a fake file system, environment, console or clock. It
-  gets the real ones, except the clock, which is fixed (decision 0027).
+  gets the real ones, except the clock, which is fixed, and the console, which has no input and
+  captures the output (decisions 0027 and 0029).
 - **Proposal:** a test-only way to substitute capabilities, to be decided in its own ADR
   together with fake databases.
 - **Costs:** capabilities have no public constructor (SPEC 4.6), so fakes need a rule for who may

@@ -6,163 +6,152 @@ description: datesAndTimes/calendarDates/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
-  2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   Match
+  2:9   LowerIdent("date")
+  2:13  ColonColon
+  2:15  LowerIdent("new")
+  2:18  LeftParen
+  2:19  Int("2026")
+  2:23  Comma
+  2:25  Int("2")
+  2:26  Comma
+  2:28  Int("30")
+  2:30  RightParen
+  2:32  LeftBrace
   2:33  Newline { blank_line_after: false }
-  3:3   Match
-  3:9   LowerIdent("date")
-  3:13  ColonColon
-  3:15  LowerIdent("new")
-  3:18  LeftParen
-  3:19  Int("2026")
-  3:23  Comma
-  3:25  Int("2")
-  3:26  Comma
-  3:28  Int("30")
-  3:30  RightParen
-  3:32  LeftBrace
-  3:33  Newline { blank_line_after: false }
-  4:5   UpperIdent("Ok")
-  4:7   LeftParen
-  4:8   LowerIdent("d")
-  4:9   RightParen
-  4:11  Arrow
-  4:14  LowerIdent("describe")
-  4:22  LeftParen
-  4:23  LowerIdent("console")
-  4:30  Comma
-  4:32  LowerIdent("d")
-  4:33  RightParen
-  4:34  Newline { blank_line_after: false }
-  5:5   UpperIdent("Err")
-  5:8   LeftParen
-  5:9   LowerIdent("reason")
-  5:15  RightParen
-  5:17  Arrow
-  5:20  LowerIdent("console")
-  5:27  Dot
-  5:28  LowerIdent("print")
-  5:33  LeftParen
-  5:34  StringStart
-  5:35  StringText("2026-02-30: ")
-  5:47  InterpolationStart
-  5:48  LowerIdent("reason")
-  5:54  InterpolationEnd
-  5:55  StringEnd
-  5:56  RightParen
-  5:57  Newline { blank_line_after: false }
-  6:3   RightBrace
-  6:4   Newline { blank_line_after: false }
-  7:3   Match
-  7:9   LowerIdent("date")
-  7:13  ColonColon
-  7:15  LowerIdent("new")
-  7:18  LeftParen
-  7:19  Int("2026")
-  7:23  Comma
-  7:25  Int("12")
-  7:27  Comma
-  7:29  Int("26")
-  7:31  RightParen
-  7:33  LeftBrace
+  3:5   UpperIdent("Ok")
+  3:7   LeftParen
+  3:8   LowerIdent("d")
+  3:9   RightParen
+  3:11  Arrow
+  3:14  LowerIdent("describe")
+  3:22  LeftParen
+  3:23  LowerIdent("console")
+  3:30  Comma
+  3:32  LowerIdent("d")
+  3:33  RightParen
+  3:34  Newline { blank_line_after: false }
+  4:5   UpperIdent("Err")
+  4:8   LeftParen
+  4:9   LowerIdent("reason")
+  4:15  RightParen
+  4:17  Arrow
+  4:20  LowerIdent("console")
+  4:27  Dot
+  4:28  LowerIdent("print")
+  4:33  LeftParen
+  4:34  StringStart
+  4:35  StringText("2026-02-30: ")
+  4:47  InterpolationStart
+  4:48  LowerIdent("reason")
+  4:54  InterpolationEnd
+  4:55  StringEnd
+  4:56  RightParen
+  4:57  Newline { blank_line_after: false }
+  5:3   RightBrace
+  5:4   Newline { blank_line_after: false }
+  6:3   Match
+  6:9   LowerIdent("date")
+  6:13  ColonColon
+  6:15  LowerIdent("new")
+  6:18  LeftParen
+  6:19  Int("2026")
+  6:23  Comma
+  6:25  Int("12")
+  6:27  Comma
+  6:29  Int("26")
+  6:31  RightParen
+  6:33  LeftBrace
+  6:34  Newline { blank_line_after: false }
+  7:5   UpperIdent("Ok")
+  7:7   LeftParen
+  7:8   LowerIdent("d")
+  7:9   RightParen
+  7:11  Arrow
+  7:14  LowerIdent("describe")
+  7:22  LeftParen
+  7:23  LowerIdent("console")
+  7:30  Comma
+  7:32  LowerIdent("d")
+  7:33  RightParen
   7:34  Newline { blank_line_after: false }
-  8:5   UpperIdent("Ok")
-  8:7   LeftParen
-  8:8   LowerIdent("d")
-  8:9   RightParen
-  8:11  Arrow
-  8:14  LowerIdent("describe")
-  8:22  LeftParen
-  8:23  LowerIdent("console")
-  8:30  Comma
-  8:32  LowerIdent("d")
-  8:33  RightParen
-  8:34  Newline { blank_line_after: false }
-  9:5   UpperIdent("Err")
-  9:8   LeftParen
-  9:9   LowerIdent("reason")
-  9:15  RightParen
-  9:17  Arrow
-  9:20  LowerIdent("console")
-  9:27  Dot
-  9:28  LowerIdent("print")
-  9:33  LeftParen
-  9:34  LowerIdent("reason")
-  9:40  RightParen
-  9:41  Newline { blank_line_after: false }
- 10:3   RightBrace
- 10:4   Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Comment("Fields are read like those of any record; addDays crosses months and years.")
- 13:79  Newline { blank_line_after: false }
- 14:1   Fn
- 14:4   LowerIdent("describe")
- 14:12  LeftParen
- 14:13  LowerIdent("console")
- 14:20  Colon
- 14:22  UpperIdent("Console")
- 14:29  Comma
- 14:31  LowerIdent("d")
- 14:32  Colon
- 14:34  UpperIdent("Date")
- 14:38  RightParen
- 14:40  Arrow
- 14:43  UpperIdent("Unit")
- 14:48  LeftBrace
- 14:49  Newline { blank_line_after: false }
+  8:5   UpperIdent("Err")
+  8:8   LeftParen
+  8:9   LowerIdent("reason")
+  8:15  RightParen
+  8:17  Arrow
+  8:20  LowerIdent("console")
+  8:27  Dot
+  8:28  LowerIdent("print")
+  8:33  LeftParen
+  8:34  LowerIdent("reason")
+  8:40  RightParen
+  8:41  Newline { blank_line_after: false }
+  9:3   RightBrace
+  9:4   Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Comment("Fields are read like those of any record; addDays crosses months and years.")
+ 12:79  Newline { blank_line_after: false }
+ 13:1   Fn
+ 13:4   LowerIdent("describe")
+ 13:12  LeftParen
+ 13:13  LowerIdent("console")
+ 13:20  Colon
+ 13:22  UpperIdent("Console")
+ 13:29  Comma
+ 13:31  LowerIdent("d")
+ 13:32  Colon
+ 13:34  UpperIdent("Date")
+ 13:38  RightParen
+ 13:40  Arrow
+ 13:43  UpperIdent("Unit")
+ 13:48  LeftBrace
+ 13:49  Newline { blank_line_after: false }
+ 14:3   LowerIdent("console")
+ 14:10  Dot
+ 14:11  LowerIdent("print")
+ 14:16  LeftParen
+ 14:17  StringStart
+ 14:18  StringText("day ")
+ 14:22  InterpolationStart
+ 14:23  LowerIdent("d")
+ 14:24  Dot
+ 14:25  LowerIdent("day")
+ 14:28  InterpolationEnd
+ 14:29  StringText(", month ")
+ 14:37  InterpolationStart
+ 14:38  LowerIdent("d")
+ 14:39  Dot
+ 14:40  LowerIdent("month")
+ 14:45  InterpolationEnd
+ 14:46  StringText(", year ")
+ 14:53  InterpolationStart
+ 14:54  LowerIdent("d")
+ 14:55  Dot
+ 14:56  LowerIdent("year")
+ 14:60  InterpolationEnd
+ 14:61  StringEnd
+ 14:62  RightParen
+ 14:63  Newline { blank_line_after: false }
  15:3   LowerIdent("console")
  15:10  Dot
  15:11  LowerIdent("print")
  15:16  LeftParen
- 15:17  StringStart
- 15:18  StringText("day ")
- 15:22  InterpolationStart
+ 15:17  LowerIdent("dayOf")
+ 15:22  LeftParen
  15:23  LowerIdent("d")
- 15:24  Dot
- 15:25  LowerIdent("day")
- 15:28  Dot
- 15:29  LowerIdent("toString")
- 15:37  LeftParen
- 15:38  RightParen
- 15:39  InterpolationEnd
- 15:40  StringText(", month ")
- 15:48  InterpolationStart
- 15:49  LowerIdent("d")
- 15:50  Dot
- 15:51  LowerIdent("month")
- 15:56  Dot
- 15:57  LowerIdent("toString")
- 15:65  LeftParen
- 15:66  RightParen
- 15:67  InterpolationEnd
- 15:68  StringText(", year ")
- 15:75  InterpolationStart
- 15:76  LowerIdent("d")
- 15:77  Dot
- 15:78  LowerIdent("year")
- 15:82  Dot
- 15:83  LowerIdent("toString")
- 15:91  LeftParen
- 15:92  RightParen
- 15:93  InterpolationEnd
- 15:94  StringEnd
- 15:95  RightParen
- 15:96  Newline { blank_line_after: false }
+ 15:24  RightParen
+ 15:25  RightParen
+ 15:26  Newline { blank_line_after: false }
  16:3   LowerIdent("console")
  16:10  Dot
  16:11  LowerIdent("print")
@@ -170,189 +159,163 @@ description: datesAndTimes/calendarDates/main.ifx
  16:17  LowerIdent("dayOf")
  16:22  LeftParen
  16:23  LowerIdent("d")
- 16:24  RightParen
- 16:25  RightParen
- 16:26  Newline { blank_line_after: false }
+ 16:24  Dot
+ 16:25  LowerIdent("addDays")
+ 16:32  LeftParen
+ 16:33  Int("2")
+ 16:34  RightParen
+ 16:35  RightParen
+ 16:36  RightParen
+ 16:37  Newline { blank_line_after: false }
  17:3   LowerIdent("console")
  17:10  Dot
  17:11  LowerIdent("print")
  17:16  LeftParen
- 17:17  LowerIdent("dayOf")
- 17:22  LeftParen
- 17:23  LowerIdent("d")
- 17:24  Dot
- 17:25  LowerIdent("addDays")
- 17:32  LeftParen
- 17:33  Int("2")
- 17:34  RightParen
- 17:35  RightParen
- 17:36  RightParen
- 17:37  Newline { blank_line_after: false }
- 18:3   LowerIdent("console")
- 18:10  Dot
- 18:11  LowerIdent("print")
- 18:16  LeftParen
- 18:17  LowerIdent("countdown")
- 18:26  LeftParen
- 18:27  LowerIdent("d")
- 18:28  RightParen
- 18:29  RightParen
- 18:30  Newline { blank_line_after: false }
- 19:1   RightBrace
- 19:2   Newline { blank_line_after: true }
- 21:1   Comment("toString gives the name of the day; a match decides something from it.")
- 21:74  Newline { blank_line_after: false }
- 22:1   Fn
- 22:4   LowerIdent("dayOf")
- 22:9   LeftParen
- 22:10  LowerIdent("d")
- 22:11  Colon
- 22:13  UpperIdent("Date")
- 22:17  RightParen
- 22:19  Arrow
- 22:22  UpperIdent("String")
- 22:29  LeftBrace
- 22:30  Newline { blank_line_after: false }
- 23:3   Let
- 23:7   LowerIdent("day")
- 23:11  Equals
- 23:13  LowerIdent("d")
- 23:14  Dot
- 23:15  LowerIdent("weekday")
- 23:22  LeftParen
- 23:23  RightParen
- 23:24  Newline { blank_line_after: false }
- 24:3   StringStart
- 24:4   InterpolationStart
- 24:5   LowerIdent("d")
- 24:6   Dot
- 24:7   LowerIdent("toString")
- 24:15  LeftParen
- 24:16  RightParen
- 24:17  InterpolationEnd
- 24:18  StringText(" is a ")
- 24:24  InterpolationStart
- 24:25  LowerIdent("day")
- 24:28  Dot
- 24:29  LowerIdent("toString")
- 24:37  LeftParen
- 24:38  RightParen
- 24:39  InterpolationEnd
- 24:40  StringText(", ")
- 24:42  InterpolationStart
- 24:43  LowerIdent("kind")
- 24:47  LeftParen
- 24:48  LowerIdent("day")
- 24:51  RightParen
- 24:52  InterpolationEnd
- 24:53  StringEnd
- 24:54  Newline { blank_line_after: false }
- 25:1   RightBrace
- 25:2   Newline { blank_line_after: true }
- 27:1   Comment("weekday() returns a Weekday, matched by name like any sum type.")
- 27:67  Newline { blank_line_after: false }
- 28:1   Fn
- 28:4   LowerIdent("kind")
- 28:8   LeftParen
+ 17:17  LowerIdent("countdown")
+ 17:26  LeftParen
+ 17:27  LowerIdent("d")
+ 17:28  RightParen
+ 17:29  RightParen
+ 17:30  Newline { blank_line_after: false }
+ 18:1   RightBrace
+ 18:2   Newline { blank_line_after: true }
+ 20:1   Comment("toString gives the name of the day; a match decides something from it.")
+ 20:74  Newline { blank_line_after: false }
+ 21:1   Fn
+ 21:4   LowerIdent("dayOf")
+ 21:9   LeftParen
+ 21:10  LowerIdent("d")
+ 21:11  Colon
+ 21:13  UpperIdent("Date")
+ 21:17  RightParen
+ 21:19  Arrow
+ 21:22  UpperIdent("String")
+ 21:29  LeftBrace
+ 21:30  Newline { blank_line_after: false }
+ 22:3   Let
+ 22:7   LowerIdent("day")
+ 22:11  Equals
+ 22:13  LowerIdent("d")
+ 22:14  Dot
+ 22:15  LowerIdent("weekday")
+ 22:22  LeftParen
+ 22:23  RightParen
+ 22:24  Newline { blank_line_after: false }
+ 23:3   StringStart
+ 23:4   InterpolationStart
+ 23:5   LowerIdent("d")
+ 23:6   InterpolationEnd
+ 23:7   StringText(" is a ")
+ 23:13  InterpolationStart
+ 23:14  LowerIdent("day")
+ 23:17  InterpolationEnd
+ 23:18  StringText(", ")
+ 23:20  InterpolationStart
+ 23:21  LowerIdent("kind")
+ 23:25  LeftParen
+ 23:26  LowerIdent("day")
+ 23:29  RightParen
+ 23:30  InterpolationEnd
+ 23:31  StringEnd
+ 23:32  Newline { blank_line_after: false }
+ 24:1   RightBrace
+ 24:2   Newline { blank_line_after: true }
+ 26:1   Comment("weekday() returns a Weekday, matched by name like any sum type.")
+ 26:67  Newline { blank_line_after: false }
+ 27:1   Fn
+ 27:4   LowerIdent("kind")
+ 27:8   LeftParen
+ 27:9   LowerIdent("day")
+ 27:12  Colon
+ 27:14  UpperIdent("Weekday")
+ 27:21  RightParen
+ 27:23  Arrow
+ 27:26  UpperIdent("String")
+ 27:33  LeftBrace
+ 27:34  Newline { blank_line_after: false }
+ 28:3   Match
  28:9   LowerIdent("day")
- 28:12  Colon
- 28:14  UpperIdent("Weekday")
- 28:21  RightParen
- 28:23  Arrow
- 28:26  UpperIdent("String")
- 28:33  LeftBrace
- 28:34  Newline { blank_line_after: false }
- 29:3   Match
- 29:9   LowerIdent("day")
- 29:13  LeftBrace
- 29:14  Newline { blank_line_after: false }
- 30:5   UpperIdent("Saturday")
- 30:14  Arrow
- 30:17  StringStart
- 30:18  StringText("on the weekend")
- 30:32  StringEnd
- 30:33  Newline { blank_line_after: false }
- 31:5   UpperIdent("Sunday")
- 31:12  Arrow
- 31:15  StringStart
- 31:16  StringText("on the weekend")
- 31:30  StringEnd
- 31:31  Newline { blank_line_after: false }
- 32:5   Underscore
- 32:7   Arrow
- 32:10  StringStart
- 32:11  StringText("a workday")
- 32:20  StringEnd
- 32:21  Newline { blank_line_after: false }
- 33:3   RightBrace
- 33:4   Newline { blank_line_after: false }
- 34:1   RightBrace
- 34:2   Newline { blank_line_after: true }
- 36:1   Fn
- 36:4   LowerIdent("countdown")
- 36:13  LeftParen
- 36:14  LowerIdent("today")
- 36:19  Colon
- 36:21  UpperIdent("Date")
- 36:25  RightParen
- 36:27  Arrow
- 36:30  UpperIdent("String")
- 36:37  LeftBrace
- 36:38  Newline { blank_line_after: false }
- 37:3   Match
- 37:9   LowerIdent("date")
- 37:13  ColonColon
- 37:15  LowerIdent("new")
- 37:18  LeftParen
- 37:19  LowerIdent("today")
- 37:24  Dot
- 37:25  LowerIdent("year")
- 37:30  Plus
- 37:32  Int("1")
- 37:33  Comma
- 37:35  Int("1")
- 37:36  Comma
- 37:38  Int("1")
- 37:39  RightParen
- 37:41  LeftBrace
- 37:42  Newline { blank_line_after: false }
- 38:5   UpperIdent("Ok")
- 38:7   LeftParen
- 38:8   LowerIdent("newYear")
+ 28:13  LeftBrace
+ 28:14  Newline { blank_line_after: false }
+ 29:5   UpperIdent("Saturday")
+ 29:14  Arrow
+ 29:17  StringStart
+ 29:18  StringText("on the weekend")
+ 29:32  StringEnd
+ 29:33  Newline { blank_line_after: false }
+ 30:5   UpperIdent("Sunday")
+ 30:12  Arrow
+ 30:15  StringStart
+ 30:16  StringText("on the weekend")
+ 30:30  StringEnd
+ 30:31  Newline { blank_line_after: false }
+ 31:5   Underscore
+ 31:7   Arrow
+ 31:10  StringStart
+ 31:11  StringText("a workday")
+ 31:20  StringEnd
+ 31:21  Newline { blank_line_after: false }
+ 32:3   RightBrace
+ 32:4   Newline { blank_line_after: false }
+ 33:1   RightBrace
+ 33:2   Newline { blank_line_after: true }
+ 35:1   Fn
+ 35:4   LowerIdent("countdown")
+ 35:13  LeftParen
+ 35:14  LowerIdent("today")
+ 35:19  Colon
+ 35:21  UpperIdent("Date")
+ 35:25  RightParen
+ 35:27  Arrow
+ 35:30  UpperIdent("String")
+ 35:37  LeftBrace
+ 35:38  Newline { blank_line_after: false }
+ 36:3   Match
+ 36:9   LowerIdent("date")
+ 36:13  ColonColon
+ 36:15  LowerIdent("new")
+ 36:18  LeftParen
+ 36:19  LowerIdent("today")
+ 36:24  Dot
+ 36:25  LowerIdent("year")
+ 36:30  Plus
+ 36:32  Int("1")
+ 36:33  Comma
+ 36:35  Int("1")
+ 36:36  Comma
+ 36:38  Int("1")
+ 36:39  RightParen
+ 36:41  LeftBrace
+ 36:42  Newline { blank_line_after: false }
+ 37:5   UpperIdent("Ok")
+ 37:7   LeftParen
+ 37:8   LowerIdent("newYear")
+ 37:15  RightParen
+ 37:17  Arrow
+ 37:20  StringStart
+ 37:21  InterpolationStart
+ 37:22  LowerIdent("today")
+ 37:27  Dot
+ 37:28  LowerIdent("daysUntil")
+ 37:37  LeftParen
+ 37:38  LowerIdent("newYear")
+ 37:45  RightParen
+ 37:46  InterpolationEnd
+ 37:47  StringText(" days until ")
+ 37:59  InterpolationStart
+ 37:60  LowerIdent("newYear")
+ 37:67  InterpolationEnd
+ 37:68  StringEnd
+ 37:69  Newline { blank_line_after: false }
+ 38:5   UpperIdent("Err")
+ 38:8   LeftParen
+ 38:9   LowerIdent("reason")
  38:15  RightParen
  38:17  Arrow
- 38:20  StringStart
- 38:21  InterpolationStart
- 38:22  LowerIdent("today")
- 38:27  Dot
- 38:28  LowerIdent("daysUntil")
- 38:37  LeftParen
- 38:38  LowerIdent("newYear")
- 38:45  RightParen
- 38:46  Dot
- 38:47  LowerIdent("toString")
- 38:55  LeftParen
- 38:56  RightParen
- 38:57  InterpolationEnd
- 38:58  StringText(" days until ")
- 38:70  InterpolationStart
- 38:71  LowerIdent("newYear")
- 38:78  Dot
- 38:79  LowerIdent("toString")
- 38:87  LeftParen
- 38:88  RightParen
- 38:89  InterpolationEnd
- 38:90  StringEnd
- 38:91  Newline { blank_line_after: false }
- 39:5   UpperIdent("Err")
- 39:8   LeftParen
- 39:9   LowerIdent("reason")
- 39:15  RightParen
- 39:17  Arrow
- 39:20  LowerIdent("reason")
- 39:26  Newline { blank_line_after: false }
- 40:3   RightBrace
- 40:4   Newline { blank_line_after: false }
- 41:1   RightBrace
- 41:2   Newline { blank_line_after: false }
- 42:1   Eof
+ 38:20  LowerIdent("reason")
+ 38:26  Newline { blank_line_after: false }
+ 39:3   RightBrace
+ 39:4   Newline { blank_line_after: false }
+ 40:1   RightBrace
+ 40:2   Newline { blank_line_after: false }
+ 41:1   Eof

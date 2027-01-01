@@ -6,124 +6,135 @@ description: dataStructures/lists/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("scores")
+  2:14  Equals
+  2:16  LeftBracket
+  2:17  Int("42")
+  2:19  Comma
+  2:21  Int("7")
+  2:22  Comma
+  2:24  Int("19")
+  2:26  RightBracket
+  2:27  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("scores")
-  3:14  Equals
-  3:16  LeftBracket
-  3:17  Int("42")
-  3:19  Comma
-  3:21  Int("7")
-  3:22  Comma
-  3:24  Int("19")
-  3:26  RightBracket
-  3:27  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("more")
-  4:12  Equals
-  4:14  LeftBracket
-  4:15  Int("100")
-  4:18  Comma
-  4:20  DotDot
-  4:22  LowerIdent("scores")
-  4:28  RightBracket
-  4:29  Newline { blank_line_after: false }
+  3:7   LowerIdent("more")
+  3:12  Equals
+  3:14  LeftBracket
+  3:15  Int("100")
+  3:18  Comma
+  3:20  DotDot
+  3:22  LowerIdent("scores")
+  3:28  RightBracket
+  3:29  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("scores: ")
+  4:26  InterpolationStart
+  4:27  LowerIdent("show")
+  4:31  LeftParen
+  4:32  LowerIdent("scores")
+  4:38  RightParen
+  4:39  InterpolationEnd
+  4:40  StringEnd
+  4:41  RightParen
+  4:42  Newline { blank_line_after: false }
   5:3   LowerIdent("console")
   5:10  Dot
   5:11  LowerIdent("print")
   5:16  LeftParen
   5:17  StringStart
-  5:18  StringText("scores: ")
-  5:26  InterpolationStart
-  5:27  LowerIdent("show")
-  5:31  LeftParen
-  5:32  LowerIdent("scores")
-  5:38  RightParen
-  5:39  InterpolationEnd
-  5:40  StringEnd
-  5:41  RightParen
-  5:42  Newline { blank_line_after: false }
+  5:18  StringText("more: ")
+  5:24  InterpolationStart
+  5:25  LowerIdent("show")
+  5:29  LeftParen
+  5:30  LowerIdent("more")
+  5:34  RightParen
+  5:35  InterpolationEnd
+  5:36  StringEnd
+  5:37  RightParen
+  5:38  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  StringText("more: ")
-  6:24  InterpolationStart
-  6:25  LowerIdent("show")
-  6:29  LeftParen
-  6:30  LowerIdent("more")
-  6:34  RightParen
-  6:35  InterpolationEnd
-  6:36  StringEnd
-  6:37  RightParen
-  6:38  Newline { blank_line_after: false }
+  6:18  StringText("sorted: ")
+  6:26  InterpolationStart
+  6:27  LowerIdent("show")
+  6:31  LeftParen
+  6:32  LowerIdent("more")
+  6:36  Dot
+  6:37  LowerIdent("sort")
+  6:41  LeftParen
+  6:42  LowerIdent("int")
+  6:45  ColonColon
+  6:47  LowerIdent("compare")
+  6:54  RightParen
+  6:55  RightParen
+  6:56  InterpolationEnd
+  6:57  StringEnd
+  6:58  RightParen
+  6:59  Newline { blank_line_after: false }
   7:3   LowerIdent("console")
   7:10  Dot
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  StringStart
-  7:18  StringText("sorted: ")
-  7:26  InterpolationStart
-  7:27  LowerIdent("show")
-  7:31  LeftParen
-  7:32  LowerIdent("more")
-  7:36  Dot
-  7:37  LowerIdent("sort")
-  7:41  LeftParen
-  7:42  LowerIdent("int")
-  7:45  ColonColon
-  7:47  LowerIdent("compare")
-  7:54  RightParen
-  7:55  RightParen
-  7:56  InterpolationEnd
-  7:57  StringEnd
-  7:58  RightParen
-  7:59  Newline { blank_line_after: false }
+  7:18  StringText("slice(1, 3): ")
+  7:31  InterpolationStart
+  7:32  LowerIdent("show")
+  7:36  LeftParen
+  7:37  LowerIdent("more")
+  7:41  Dot
+  7:42  LowerIdent("slice")
+  7:47  LeftParen
+  7:48  Int("1")
+  7:49  Comma
+  7:51  Int("3")
+  7:52  RightParen
+  7:53  RightParen
+  7:54  InterpolationEnd
+  7:55  StringEnd
+  7:56  RightParen
+  7:57  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
   8:17  StringStart
-  8:18  StringText("slice(1, 3): ")
-  8:31  InterpolationStart
-  8:32  LowerIdent("show")
-  8:36  LeftParen
-  8:37  LowerIdent("more")
-  8:41  Dot
-  8:42  LowerIdent("slice")
-  8:47  LeftParen
-  8:48  Int("1")
-  8:49  Comma
-  8:51  Int("3")
-  8:52  RightParen
-  8:53  RightParen
-  8:54  InterpolationEnd
-  8:55  StringEnd
-  8:56  RightParen
-  8:57  Newline { blank_line_after: false }
+  8:18  StringText("at(0): ")
+  8:25  InterpolationStart
+  8:26  LowerIdent("describe")
+  8:34  LeftParen
+  8:35  LowerIdent("more")
+  8:39  Dot
+  8:40  LowerIdent("at")
+  8:42  LeftParen
+  8:43  Int("0")
+  8:44  RightParen
+  8:45  RightParen
+  8:46  InterpolationEnd
+  8:47  StringEnd
+  8:48  RightParen
+  8:49  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
   9:17  StringStart
-  9:18  StringText("at(0): ")
+  9:18  StringText("at(9): ")
   9:25  InterpolationStart
   9:26  LowerIdent("describe")
   9:34  LeftParen
@@ -131,7 +142,7 @@ description: dataStructures/lists/main.ifx
   9:39  Dot
   9:40  LowerIdent("at")
   9:42  LeftParen
-  9:43  Int("0")
+  9:43  Int("9")
   9:44  RightParen
   9:45  RightParen
   9:46  InterpolationEnd
@@ -143,21 +154,16 @@ description: dataStructures/lists/main.ifx
  10:11  LowerIdent("print")
  10:16  LeftParen
  10:17  StringStart
- 10:18  StringText("at(9): ")
- 10:25  InterpolationStart
- 10:26  LowerIdent("describe")
- 10:34  LeftParen
- 10:35  LowerIdent("more")
- 10:39  Dot
- 10:40  LowerIdent("at")
- 10:42  LeftParen
- 10:43  Int("9")
+ 10:18  StringText("takeApart: ")
+ 10:29  InterpolationStart
+ 10:30  LowerIdent("takeApart")
+ 10:39  LeftParen
+ 10:40  LowerIdent("more")
  10:44  RightParen
- 10:45  RightParen
- 10:46  InterpolationEnd
- 10:47  StringEnd
- 10:48  RightParen
- 10:49  Newline { blank_line_after: false }
+ 10:45  InterpolationEnd
+ 10:46  StringEnd
+ 10:47  RightParen
+ 10:48  Newline { blank_line_after: false }
  11:3   LowerIdent("console")
  11:10  Dot
  11:11  LowerIdent("print")
@@ -167,174 +173,147 @@ description: dataStructures/lists/main.ifx
  11:29  InterpolationStart
  11:30  LowerIdent("takeApart")
  11:39  LeftParen
- 11:40  LowerIdent("more")
- 11:44  RightParen
- 11:45  InterpolationEnd
- 11:46  StringEnd
- 11:47  RightParen
- 11:48  Newline { blank_line_after: false }
- 12:3   LowerIdent("console")
- 12:10  Dot
- 12:11  LowerIdent("print")
- 12:16  LeftParen
- 12:17  StringStart
- 12:18  StringText("takeApart: ")
- 12:29  InterpolationStart
- 12:30  LowerIdent("takeApart")
- 12:39  LeftParen
- 12:40  LeftBracket
- 12:41  RightBracket
- 12:42  RightParen
- 12:43  InterpolationEnd
- 12:44  StringEnd
- 12:45  RightParen
- 12:46  Newline { blank_line_after: false }
- 13:1   RightBrace
- 13:2   Newline { blank_line_after: true }
- 15:1   Fn
- 15:4   LowerIdent("show")
- 15:8   LeftParen
- 15:9   LowerIdent("xs")
- 15:11  Colon
- 15:13  UpperIdent("List")
- 15:17  LeftParen
- 15:18  UpperIdent("Int")
- 15:21  RightParen
- 15:22  RightParen
- 15:24  Arrow
- 15:27  UpperIdent("String")
- 15:34  LeftBrace
- 15:35  Newline { blank_line_after: false }
- 16:3   StringStart
- 16:4   StringText("[")
- 16:5   InterpolationStart
- 16:6   LowerIdent("xs")
- 16:8   Dot
- 16:9   LowerIdent("map")
- 16:12  LeftParen
- 16:13  LowerIdent("int")
- 16:16  ColonColon
- 16:18  LowerIdent("toString")
- 16:26  RightParen
- 16:27  Dot
- 16:28  LowerIdent("join")
- 16:32  LeftParen
- 16:33  StringStart
- 16:34  StringText(", ")
- 16:36  StringEnd
- 16:37  RightParen
- 16:38  InterpolationEnd
- 16:39  StringText("]")
- 16:40  StringEnd
- 16:41  Newline { blank_line_after: false }
- 17:1   RightBrace
- 17:2   Newline { blank_line_after: true }
- 19:1   Comment("A list index may not exist, so at returns an Option.")
- 19:56  Newline { blank_line_after: false }
- 20:1   Fn
- 20:4   LowerIdent("describe")
- 20:12  LeftParen
- 20:13  LowerIdent("found")
- 20:18  Colon
- 20:20  UpperIdent("Option")
- 20:26  LeftParen
- 20:27  UpperIdent("Int")
- 20:30  RightParen
- 20:31  RightParen
- 20:33  Arrow
- 20:36  UpperIdent("String")
- 20:43  LeftBrace
- 20:44  Newline { blank_line_after: false }
- 21:3   Match
- 21:9   LowerIdent("found")
- 21:15  LeftBrace
- 21:16  Newline { blank_line_after: false }
- 22:5   UpperIdent("Some")
- 22:9   LeftParen
- 22:10  LowerIdent("n")
- 22:11  RightParen
- 22:13  Arrow
- 22:16  StringStart
- 22:17  StringText("Some(")
- 22:22  InterpolationStart
- 22:23  LowerIdent("n")
- 22:24  Dot
- 22:25  LowerIdent("toString")
- 22:33  LeftParen
- 22:34  RightParen
- 22:35  InterpolationEnd
- 22:36  StringText(")")
- 22:37  StringEnd
- 22:38  Newline { blank_line_after: false }
- 23:5   UpperIdent("None")
- 23:10  Arrow
- 23:13  StringStart
- 23:14  StringText("None")
- 23:18  StringEnd
- 23:19  Newline { blank_line_after: false }
- 24:3   RightBrace
- 24:4   Newline { blank_line_after: false }
- 25:1   RightBrace
- 25:2   Newline { blank_line_after: true }
- 27:1   Comment("A list pattern takes the list apart: the first element and the rest.")
- 27:72  Newline { blank_line_after: false }
- 28:1   Fn
- 28:4   LowerIdent("takeApart")
- 28:13  LeftParen
- 28:14  LowerIdent("xs")
- 28:16  Colon
- 28:18  UpperIdent("List")
- 28:22  LeftParen
- 28:23  UpperIdent("Int")
- 28:26  RightParen
- 28:27  RightParen
- 28:29  Arrow
- 28:32  UpperIdent("String")
- 28:39  LeftBrace
- 28:40  Newline { blank_line_after: false }
- 29:3   Match
- 29:9   LowerIdent("xs")
- 29:12  LeftBrace
- 29:13  Newline { blank_line_after: false }
+ 11:40  LeftBracket
+ 11:41  RightBracket
+ 11:42  RightParen
+ 11:43  InterpolationEnd
+ 11:44  StringEnd
+ 11:45  RightParen
+ 11:46  Newline { blank_line_after: false }
+ 12:1   RightBrace
+ 12:2   Newline { blank_line_after: true }
+ 14:1   Fn
+ 14:4   LowerIdent("show")
+ 14:8   LeftParen
+ 14:9   LowerIdent("xs")
+ 14:11  Colon
+ 14:13  UpperIdent("List")
+ 14:17  LeftParen
+ 14:18  UpperIdent("Int")
+ 14:21  RightParen
+ 14:22  RightParen
+ 14:24  Arrow
+ 14:27  UpperIdent("String")
+ 14:34  LeftBrace
+ 14:35  Newline { blank_line_after: false }
+ 15:3   StringStart
+ 15:4   StringText("[")
+ 15:5   InterpolationStart
+ 15:6   LowerIdent("xs")
+ 15:8   Dot
+ 15:9   LowerIdent("map")
+ 15:12  LeftParen
+ 15:13  LowerIdent("int")
+ 15:16  ColonColon
+ 15:18  LowerIdent("toString")
+ 15:26  RightParen
+ 15:27  Dot
+ 15:28  LowerIdent("join")
+ 15:32  LeftParen
+ 15:33  StringStart
+ 15:34  StringText(", ")
+ 15:36  StringEnd
+ 15:37  RightParen
+ 15:38  InterpolationEnd
+ 15:39  StringText("]")
+ 15:40  StringEnd
+ 15:41  Newline { blank_line_after: false }
+ 16:1   RightBrace
+ 16:2   Newline { blank_line_after: true }
+ 18:1   Comment("A list index may not exist, so at returns an Option.")
+ 18:56  Newline { blank_line_after: false }
+ 19:1   Fn
+ 19:4   LowerIdent("describe")
+ 19:12  LeftParen
+ 19:13  LowerIdent("found")
+ 19:18  Colon
+ 19:20  UpperIdent("Option")
+ 19:26  LeftParen
+ 19:27  UpperIdent("Int")
+ 19:30  RightParen
+ 19:31  RightParen
+ 19:33  Arrow
+ 19:36  UpperIdent("String")
+ 19:43  LeftBrace
+ 19:44  Newline { blank_line_after: false }
+ 20:3   Match
+ 20:9   LowerIdent("found")
+ 20:15  LeftBrace
+ 20:16  Newline { blank_line_after: false }
+ 21:5   UpperIdent("Some")
+ 21:9   LeftParen
+ 21:10  LowerIdent("n")
+ 21:11  RightParen
+ 21:13  Arrow
+ 21:16  StringStart
+ 21:17  StringText("Some(")
+ 21:22  InterpolationStart
+ 21:23  LowerIdent("n")
+ 21:24  InterpolationEnd
+ 21:25  StringText(")")
+ 21:26  StringEnd
+ 21:27  Newline { blank_line_after: false }
+ 22:5   UpperIdent("None")
+ 22:10  Arrow
+ 22:13  StringStart
+ 22:14  StringText("None")
+ 22:18  StringEnd
+ 22:19  Newline { blank_line_after: false }
+ 23:3   RightBrace
+ 23:4   Newline { blank_line_after: false }
+ 24:1   RightBrace
+ 24:2   Newline { blank_line_after: true }
+ 26:1   Comment("A list pattern takes the list apart: the first element and the rest.")
+ 26:72  Newline { blank_line_after: false }
+ 27:1   Fn
+ 27:4   LowerIdent("takeApart")
+ 27:13  LeftParen
+ 27:14  LowerIdent("xs")
+ 27:16  Colon
+ 27:18  UpperIdent("List")
+ 27:22  LeftParen
+ 27:23  UpperIdent("Int")
+ 27:26  RightParen
+ 27:27  RightParen
+ 27:29  Arrow
+ 27:32  UpperIdent("String")
+ 27:39  LeftBrace
+ 27:40  Newline { blank_line_after: false }
+ 28:3   Match
+ 28:9   LowerIdent("xs")
+ 28:12  LeftBrace
+ 28:13  Newline { blank_line_after: false }
+ 29:5   LeftBracket
+ 29:6   RightBracket
+ 29:8   Arrow
+ 29:11  StringStart
+ 29:12  StringText("the list is empty")
+ 29:29  StringEnd
+ 29:30  Newline { blank_line_after: false }
  30:5   LeftBracket
- 30:6   RightBracket
- 30:8   Arrow
- 30:11  StringStart
- 30:12  StringText("the list is empty")
- 30:29  StringEnd
- 30:30  Newline { blank_line_after: false }
- 31:5   LeftBracket
- 31:6   LowerIdent("head")
- 31:10  Comma
- 31:12  DotDot
- 31:14  LowerIdent("rest")
- 31:18  RightBracket
- 31:20  Arrow
- 31:23  StringStart
- 31:24  InterpolationStart
- 31:25  LowerIdent("head")
- 31:29  Dot
- 31:30  LowerIdent("toString")
- 31:38  LeftParen
- 31:39  RightParen
- 31:40  InterpolationEnd
- 31:41  StringText(", followed by ")
- 31:55  InterpolationStart
- 31:56  LowerIdent("rest")
- 31:60  Dot
- 31:61  LowerIdent("length")
- 31:67  LeftParen
- 31:68  RightParen
- 31:69  Dot
- 31:70  LowerIdent("toString")
- 31:78  LeftParen
- 31:79  RightParen
- 31:80  InterpolationEnd
- 31:81  StringText(" more")
- 31:86  StringEnd
- 31:87  Newline { blank_line_after: false }
- 32:3   RightBrace
- 32:4   Newline { blank_line_after: false }
- 33:1   RightBrace
- 33:2   Newline { blank_line_after: false }
- 34:1   Eof
+ 30:6   LowerIdent("head")
+ 30:10  Comma
+ 30:12  DotDot
+ 30:14  LowerIdent("rest")
+ 30:18  RightBracket
+ 30:20  Arrow
+ 30:23  StringStart
+ 30:24  InterpolationStart
+ 30:25  LowerIdent("head")
+ 30:29  InterpolationEnd
+ 30:30  StringText(", followed by ")
+ 30:44  InterpolationStart
+ 30:45  LowerIdent("rest")
+ 30:49  Dot
+ 30:50  LowerIdent("length")
+ 30:56  LeftParen
+ 30:57  RightParen
+ 30:58  InterpolationEnd
+ 30:59  StringText(" more")
+ 30:64  StringEnd
+ 30:65  Newline { blank_line_after: false }
+ 31:3   RightBrace
+ 31:4   Newline { blank_line_after: false }
+ 32:1   RightBrace
+ 32:2   Newline { blank_line_after: false }
+ 33:1   Eof

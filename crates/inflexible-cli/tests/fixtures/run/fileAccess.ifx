@@ -1,7 +1,6 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  match system.env().args().at(0) {
-    Some(folder) -> roundTrip(console, system.files(), folder)
+pub fn main(console: Console, files: Files, env: Env) -> Unit {
+  match env.args().at(0) {
+    Some(folder) -> roundTrip(console, files, folder)
     None -> console.print("usage: fileAccess <folder>")
   }
 }

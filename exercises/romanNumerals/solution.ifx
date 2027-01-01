@@ -1,7 +1,7 @@
 pub fn numeral(n: Int) -> Result(String, String) {
   match n >= 1 and n <= 3999 {
     True -> Ok(build(n, symbols()))
-    False -> Err("{n.toString()} is not between 1 and 3999")
+    False -> Err("{n} is not between 1 and 3999")
   }
 }
 
@@ -18,18 +18,18 @@ fn build(n: Int, table: List(Pair(Int, String))) -> String {
 
 fn symbols() -> List(Pair(Int, String)) {
   [
-    pair::new(1000, "M"),
-    pair::new(900, "CM"),
-    pair::new(500, "D"),
-    pair::new(400, "CD"),
-    pair::new(100, "C"),
-    pair::new(90, "XC"),
-    pair::new(50, "L"),
-    pair::new(40, "XL"),
-    pair::new(10, "X"),
-    pair::new(9, "IX"),
-    pair::new(5, "V"),
-    pair::new(4, "IV"),
-    pair::new(1, "I"),
+    pair::Pair(first: 1000, second: "M"),
+    pair::Pair(first: 900, second: "CM"),
+    pair::Pair(first: 500, second: "D"),
+    pair::Pair(first: 400, second: "CD"),
+    pair::Pair(first: 100, second: "C"),
+    pair::Pair(first: 90, second: "XC"),
+    pair::Pair(first: 50, second: "L"),
+    pair::Pair(first: 40, second: "XL"),
+    pair::Pair(first: 10, second: "X"),
+    pair::Pair(first: 9, second: "IX"),
+    pair::Pair(first: 5, second: "V"),
+    pair::Pair(first: 4, second: "IV"),
+    pair::Pair(first: 1, second: "I"),
   ]
 }

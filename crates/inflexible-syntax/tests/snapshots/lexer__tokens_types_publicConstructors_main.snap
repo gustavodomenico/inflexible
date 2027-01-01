@@ -1,0 +1,447 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/publicConstructors/main.ifx
+---
+  1:1   Import
+  1:8   LowerIdent("lineError")
+  1:17  Newline { blank_line_after: false }
+  2:1   Import
+  2:8   LowerIdent("task")
+  2:12  Newline { blank_line_after: true }
+  4:1   Pub
+  4:5   Fn
+  4:8   LowerIdent("main")
+  4:12  LeftParen
+  4:13  LowerIdent("console")
+  4:20  Colon
+  4:22  UpperIdent("Console")
+  4:29  RightParen
+  4:31  Arrow
+  4:34  UpperIdent("Unit")
+  4:39  LeftBrace
+  4:40  Newline { blank_line_after: false }
+  5:3   Let
+  5:7   LowerIdent("lines")
+  5:13  Equals
+  5:15  LeftBracket
+  5:16  StringStart
+  5:17  StringText("- write the report")
+  5:35  StringEnd
+  5:36  Comma
+  5:38  StringStart
+  5:39  StringText("x buy milk")
+  5:49  StringEnd
+  5:50  Comma
+  5:52  StringStart
+  5:53  StringText("? water the plants")
+  5:71  StringEnd
+  5:72  Comma
+  5:74  StringStart
+  5:75  StringText("- call Ana")
+  5:85  StringEnd
+  5:86  Comma
+  5:88  StringStart
+  5:89  StringText("x")
+  5:90  StringEnd
+  5:91  RightBracket
+  5:92  Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("results")
+  6:15  Equals
+  6:17  LowerIdent("lines")
+  6:22  Dot
+  6:23  LowerIdent("indexed")
+  6:30  LeftParen
+  6:31  RightParen
+  6:32  Dot
+  6:33  LowerIdent("map")
+  6:36  LeftParen
+  6:37  Fn
+  6:39  LeftParen
+  6:40  LowerIdent("row")
+  6:43  RightParen
+  6:45  LeftBrace
+  6:47  LowerIdent("parse")
+  6:52  LeftParen
+  6:53  LowerIdent("row")
+  6:56  Dot
+  6:57  LowerIdent("first")
+  6:63  Plus
+  6:65  Int("1")
+  6:66  Comma
+  6:68  LowerIdent("row")
+  6:71  Dot
+  6:72  LowerIdent("second")
+  6:78  RightParen
+  6:80  RightBrace
+  6:81  RightParen
+  6:82  Newline { blank_line_after: false }
+  7:3   Let
+  7:7   LowerIdent("tasks")
+  7:13  Equals
+  7:15  LowerIdent("results")
+  7:22  Dot
+  7:23  LowerIdent("fold")
+  7:27  LeftParen
+  7:28  LeftBracket
+  7:29  RightBracket
+  7:30  Comma
+  7:32  LowerIdent("keep")
+  7:36  RightParen
+  7:37  Dot
+  7:38  LowerIdent("sort")
+  7:42  LeftParen
+  7:43  LowerIdent("task")
+  7:47  ColonColon
+  7:49  LowerIdent("compare")
+  7:56  RightParen
+  7:57  Newline { blank_line_after: false }
+  8:3   LowerIdent("tasks")
+  8:8   Dot
+  8:9   LowerIdent("each")
+  8:13  LeftParen
+  8:14  Fn
+  8:16  LeftParen
+  8:17  LowerIdent("t")
+  8:18  RightParen
+  8:20  LeftBrace
+  8:22  LowerIdent("console")
+  8:29  Dot
+  8:30  LowerIdent("print")
+  8:35  LeftParen
+  8:36  StringStart
+  8:37  StringText("  ")
+  8:39  InterpolationStart
+  8:40  LowerIdent("t")
+  8:41  InterpolationEnd
+  8:42  StringEnd
+  8:43  RightParen
+  8:45  RightBrace
+  8:46  RightParen
+  8:47  Newline { blank_line_after: false }
+  9:3   LowerIdent("results")
+  9:10  Dot
+  9:11  LowerIdent("each")
+  9:15  LeftParen
+  9:16  Fn
+  9:18  LeftParen
+  9:19  LowerIdent("result")
+  9:25  RightParen
+  9:27  LeftBrace
+  9:29  LowerIdent("warn")
+  9:33  LeftParen
+  9:34  LowerIdent("console")
+  9:41  Comma
+  9:43  LowerIdent("result")
+  9:49  RightParen
+  9:51  RightBrace
+  9:52  RightParen
+  9:53  Newline { blank_line_after: false }
+ 10:3   Comment("A copy with one field changed works outside `task.ifx` too, since the constructor is `pub`.")
+ 10:97  Newline { blank_line_after: false }
+ 11:3   Let
+ 11:7   LowerIdent("call")
+ 11:12  Equals
+ 11:14  LowerIdent("task")
+ 11:18  ColonColon
+ 11:20  UpperIdent("Task")
+ 11:24  LeftParen
+ 11:25  LowerIdent("title")
+ 11:30  Colon
+ 11:32  StringStart
+ 11:33  StringText("call Ana")
+ 11:41  StringEnd
+ 11:42  Comma
+ 11:44  LowerIdent("done")
+ 11:48  Colon
+ 11:50  UpperIdent("False")
+ 11:55  RightParen
+ 11:56  Newline { blank_line_after: false }
+ 12:3   Let
+ 12:7   LowerIdent("called")
+ 12:14  Equals
+ 12:16  LowerIdent("task")
+ 12:20  ColonColon
+ 12:22  UpperIdent("Task")
+ 12:26  LeftParen
+ 12:27  DotDot
+ 12:29  LowerIdent("call")
+ 12:33  Comma
+ 12:35  LowerIdent("done")
+ 12:39  Colon
+ 12:41  UpperIdent("True")
+ 12:45  RightParen
+ 12:46  Newline { blank_line_after: false }
+ 13:3   LowerIdent("console")
+ 13:10  Dot
+ 13:11  LowerIdent("print")
+ 13:16  LeftParen
+ 13:17  StringStart
+ 13:18  InterpolationStart
+ 13:19  LowerIdent("call")
+ 13:23  InterpolationEnd
+ 13:24  StringText(" became ")
+ 13:32  InterpolationStart
+ 13:33  LowerIdent("called")
+ 13:39  InterpolationEnd
+ 13:40  StringEnd
+ 13:41  RightParen
+ 13:42  Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Comment("A line is a mark, `x` for done or `-` for pending, then the title.")
+ 16:70  Newline { blank_line_after: false }
+ 17:1   Fn
+ 17:4   LowerIdent("parse")
+ 17:9   LeftParen
+ 17:10  LowerIdent("number")
+ 17:16  Colon
+ 17:18  UpperIdent("Int")
+ 17:21  Comma
+ 17:23  LowerIdent("line")
+ 17:27  Colon
+ 17:29  UpperIdent("String")
+ 17:35  RightParen
+ 17:37  Arrow
+ 17:40  UpperIdent("Result")
+ 17:46  LeftParen
+ 17:47  UpperIdent("Task")
+ 17:51  Comma
+ 17:53  UpperIdent("LineError")
+ 17:62  RightParen
+ 17:64  LeftBrace
+ 17:65  Newline { blank_line_after: false }
+ 18:3   Let
+ 18:7   LowerIdent("mark")
+ 18:12  Equals
+ 18:14  LowerIdent("line")
+ 18:18  Dot
+ 18:19  LowerIdent("slice")
+ 18:24  LeftParen
+ 18:25  Int("0")
+ 18:26  Comma
+ 18:28  Int("1")
+ 18:29  RightParen
+ 18:30  Newline { blank_line_after: false }
+ 19:3   Let
+ 19:7   LowerIdent("title")
+ 19:13  Equals
+ 19:15  LowerIdent("line")
+ 19:19  Dot
+ 19:20  LowerIdent("slice")
+ 19:25  LeftParen
+ 19:26  Int("1")
+ 19:27  Comma
+ 19:29  LowerIdent("line")
+ 19:33  Dot
+ 19:34  LowerIdent("length")
+ 19:40  LeftParen
+ 19:41  RightParen
+ 19:42  RightParen
+ 19:43  Dot
+ 19:44  LowerIdent("trim")
+ 19:48  LeftParen
+ 19:49  RightParen
+ 19:50  Newline { blank_line_after: false }
+ 20:3   Match
+ 20:9   LowerIdent("mark")
+ 20:13  Comma
+ 20:15  LowerIdent("title")
+ 20:20  Dot
+ 20:21  LowerIdent("isEmpty")
+ 20:28  LeftParen
+ 20:29  RightParen
+ 20:31  LeftBrace
+ 20:32  Newline { blank_line_after: false }
+ 21:5   Underscore
+ 21:6   Comma
+ 21:8   UpperIdent("True")
+ 21:13  Arrow
+ 21:16  UpperIdent("Err")
+ 21:19  LeftParen
+ 21:20  LowerIdent("lineError")
+ 21:29  ColonColon
+ 21:31  UpperIdent("NoTitle")
+ 21:38  LeftParen
+ 21:39  LowerIdent("line")
+ 21:43  Colon
+ 21:45  LowerIdent("number")
+ 21:51  RightParen
+ 21:52  RightParen
+ 21:53  Newline { blank_line_after: false }
+ 22:5   StringStart
+ 22:6   StringText("x")
+ 22:7   StringEnd
+ 22:8   Comma
+ 22:10  UpperIdent("False")
+ 22:16  Arrow
+ 22:19  UpperIdent("Ok")
+ 22:21  LeftParen
+ 22:22  LowerIdent("task")
+ 22:26  ColonColon
+ 22:28  UpperIdent("Task")
+ 22:32  LeftParen
+ 22:33  LowerIdent("title")
+ 22:38  Colon
+ 22:40  LowerIdent("title")
+ 22:45  Comma
+ 22:47  LowerIdent("done")
+ 22:51  Colon
+ 22:53  UpperIdent("True")
+ 22:57  RightParen
+ 22:58  RightParen
+ 22:59  Newline { blank_line_after: false }
+ 23:5   StringStart
+ 23:6   StringText("-")
+ 23:7   StringEnd
+ 23:8   Comma
+ 23:10  UpperIdent("False")
+ 23:16  Arrow
+ 23:19  UpperIdent("Ok")
+ 23:21  LeftParen
+ 23:22  LowerIdent("task")
+ 23:26  ColonColon
+ 23:28  UpperIdent("Task")
+ 23:32  LeftParen
+ 23:33  LowerIdent("title")
+ 23:38  Colon
+ 23:40  LowerIdent("title")
+ 23:45  Comma
+ 23:47  LowerIdent("done")
+ 23:51  Colon
+ 23:53  UpperIdent("False")
+ 23:58  RightParen
+ 23:59  RightParen
+ 23:60  Newline { blank_line_after: false }
+ 24:5   Underscore
+ 24:6   Comma
+ 24:8   UpperIdent("False")
+ 24:14  Arrow
+ 24:17  UpperIdent("Err")
+ 24:20  LeftParen
+ 24:21  LowerIdent("lineError")
+ 24:30  ColonColon
+ 24:32  UpperIdent("UnknownMark")
+ 24:43  LeftParen
+ 24:44  LowerIdent("line")
+ 24:48  Colon
+ 24:50  LowerIdent("number")
+ 24:56  Comma
+ 24:58  LowerIdent("mark")
+ 24:62  Colon
+ 24:64  LowerIdent("mark")
+ 24:68  RightParen
+ 24:69  RightParen
+ 24:70  Newline { blank_line_after: false }
+ 25:3   RightBrace
+ 25:4   Newline { blank_line_after: false }
+ 26:1   RightBrace
+ 26:2   Newline { blank_line_after: true }
+ 28:1   Comment("Keeps the task of a line that was read, and skips a line that was not.")
+ 28:74  Newline { blank_line_after: false }
+ 29:1   Fn
+ 29:4   LowerIdent("keep")
+ 29:8   LeftParen
+ 29:9   LowerIdent("tasks")
+ 29:14  Colon
+ 29:16  UpperIdent("List")
+ 29:20  LeftParen
+ 29:21  UpperIdent("Task")
+ 29:25  RightParen
+ 29:26  Comma
+ 29:28  LowerIdent("result")
+ 29:34  Colon
+ 29:36  UpperIdent("Result")
+ 29:42  LeftParen
+ 29:43  UpperIdent("Task")
+ 29:47  Comma
+ 29:49  UpperIdent("LineError")
+ 29:58  RightParen
+ 29:59  RightParen
+ 29:61  Arrow
+ 29:64  UpperIdent("List")
+ 29:68  LeftParen
+ 29:69  UpperIdent("Task")
+ 29:73  RightParen
+ 29:75  LeftBrace
+ 29:76  Newline { blank_line_after: false }
+ 30:3   Match
+ 30:9   LowerIdent("result")
+ 30:16  LeftBrace
+ 30:17  Newline { blank_line_after: false }
+ 31:5   UpperIdent("Ok")
+ 31:7   LeftParen
+ 31:8   LowerIdent("t")
+ 31:9   RightParen
+ 31:11  Arrow
+ 31:14  LeftBracket
+ 31:15  LowerIdent("t")
+ 31:16  Comma
+ 31:18  DotDot
+ 31:20  LowerIdent("tasks")
+ 31:25  RightBracket
+ 31:26  Newline { blank_line_after: false }
+ 32:5   UpperIdent("Err")
+ 32:8   LeftParen
+ 32:9   Underscore
+ 32:10  RightParen
+ 32:12  Arrow
+ 32:15  LowerIdent("tasks")
+ 32:20  Newline { blank_line_after: false }
+ 33:3   RightBrace
+ 33:4   Newline { blank_line_after: false }
+ 34:1   RightBrace
+ 34:2   Newline { blank_line_after: true }
+ 36:1   Fn
+ 36:4   LowerIdent("warn")
+ 36:8   LeftParen
+ 36:9   LowerIdent("console")
+ 36:16  Colon
+ 36:18  UpperIdent("Console")
+ 36:25  Comma
+ 36:27  LowerIdent("result")
+ 36:33  Colon
+ 36:35  UpperIdent("Result")
+ 36:41  LeftParen
+ 36:42  UpperIdent("Task")
+ 36:46  Comma
+ 36:48  UpperIdent("LineError")
+ 36:57  RightParen
+ 36:58  RightParen
+ 36:60  Arrow
+ 36:63  UpperIdent("Unit")
+ 36:68  LeftBrace
+ 36:69  Newline { blank_line_after: false }
+ 37:3   Match
+ 37:9   LowerIdent("result")
+ 37:16  LeftBrace
+ 37:17  Newline { blank_line_after: false }
+ 38:5   UpperIdent("Ok")
+ 38:7   LeftParen
+ 38:8   Underscore
+ 38:9   RightParen
+ 38:11  Arrow
+ 38:14  UpperIdent("Unit")
+ 38:18  Newline { blank_line_after: false }
+ 39:5   UpperIdent("Err")
+ 39:8   LeftParen
+ 39:9   LowerIdent("error")
+ 39:14  RightParen
+ 39:16  Arrow
+ 39:19  LowerIdent("console")
+ 39:26  Dot
+ 39:27  LowerIdent("print")
+ 39:32  LeftParen
+ 39:33  StringStart
+ 39:34  StringText("skipped ")
+ 39:42  InterpolationStart
+ 39:43  LowerIdent("error")
+ 39:48  InterpolationEnd
+ 39:49  StringEnd
+ 39:50  RightParen
+ 39:51  Newline { blank_line_after: false }
+ 40:3   RightBrace
+ 40:4   Newline { blank_line_after: false }
+ 41:1   RightBrace
+ 41:2   Newline { blank_line_after: false }
+ 42:1   Eof

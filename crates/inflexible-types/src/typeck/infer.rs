@@ -62,8 +62,6 @@ enum Origin {
     FirstElement(Span),
     /// `..rest` in a list.
     Rest,
-    /// `{value}` in a string.
-    Interpolation,
     /// A line of a block that is not the last one.
     Discarded,
     /// The result of a lambda passed to `callee` (or written elsewhere).
@@ -104,6 +102,14 @@ enum Deferred<'a> {
         result: Type,
         returns: Vec<ReturnCtx>,
     },
+    /// `{value}` in a string, whose type is not known yet: a `String`, or a type with a
+    /// `toString` the interpolation calls (decision 0029).
+    Interpolation {
+        ty: Type,
+        value: &'a Expr,
+        string: &'a Expr,
+        single: bool,
+    },
     /// A constructor pattern matching a value whose type is not known yet: its constructor is
     /// found from that type (decision 0028). Its sub-patterns were checked against `args`, one
     /// fresh type per sub-pattern as written.
@@ -123,6 +129,7 @@ impl Deferred<'_> {
             Deferred::Field { receiver, .. } | Deferred::Method { receiver, .. } => receiver,
             Deferred::Try { operand, .. } => operand,
             Deferred::Pattern { subject, .. } => subject,
+            Deferred::Interpolation { ty, .. } => ty,
         }
     }
 }
@@ -173,10 +180,15 @@ pub(super) struct Checker<'e, 'a> {
     /// The constructor of each pattern found from the type it matches, by the span of the
     /// constructor's name (decision 0028).
     pub pattern_ctors: HashMap<Span, CtorId>,
+    /// The `toString` each interpolation of a value that is not a `String` calls, by the span of
+    /// the interpolated expression (decision 0029).
+    pub interpolations: HashMap<Span, MethodTarget>,
     comparable: &'e mut Comparable,
 
     // State of the top-level declaration being checked.
     current: Option<FunctionId>,
+    /// Whether the value being checked is a constant's, where no call may be written.
+    in_constant: bool,
     rigid: Vec<String>,
     vars: Vec<Var>,
     bindings: HashMap<Span, Type>,
@@ -212,8 +224,10 @@ impl<'e, 'a> Checker<'e, 'a> {
             method_targets: HashMap::new(),
             decodes: HashMap::new(),
             pattern_ctors: HashMap::new(),
+            interpolations: HashMap::new(),
             comparable,
             current: None,
+            in_constant: false,
             rigid: Vec::new(),
             vars: Vec::new(),
             bindings: HashMap::new(),
@@ -274,7 +288,20 @@ impl<'e, 'a> Checker<'e, 'a> {
         let Type::Fn(params, ret) = scheme.ty.instantiate(&rigid) else {
             return;
         };
+        let module = &self.env.input.modules[self.module];
+        let entry = if module.is_test() {
+            decl.public
+        } else {
+            decl.name.name == "main"
+        };
         for (param, ty) in decl.params.iter().zip(params) {
+            // `system: System` in `main` or a test is the form before decision 0029, already
+            // reported with its fix: what the body does with it is not reported as well.
+            let old_system = entry
+                && matches!(ty, Type::Rigid(_))
+                && matches!(&param.ty.kind, ast::TypeExprKind::Named { name, args }
+                    if name.name == "System" && args.is_empty());
+            let ty = if old_system { Type::Error } else { ty };
             self.bindings.insert(param.name.span, ty);
         }
         let annotation = (decl.return_type.span, decl.name.name.clone());
@@ -308,7 +335,9 @@ impl<'e, 'a> Checker<'e, 'a> {
                 span: decl.ty.span,
             },
         );
+        self.in_constant = true;
         self.expr(&decl.value, Some(&expected));
+        self.in_constant = false;
         self.finish();
     }
 
@@ -533,10 +562,6 @@ impl<'e, 'a> Checker<'e, 'a> {
                 format!("this element is `{a}`, but the first element is `{e}`")
             }
             Origin::Rest => format!("the list after `..` must be `{e}`, found `{a}`"),
-            Origin::Interpolation => {
-                origin_help = Some("there is no implicit conversion to `String`".into());
-                format!("interpolated values must be `String`, found `{a}`")
-            }
             Origin::Discarded => {
                 origin_help = Some(
                     "a line before the last must be a `let` or have type `Unit`: bind the value with `let`, or remove the line"
@@ -879,6 +904,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                         Deferred::Field { target, .. }
                         | Deferred::Method { target, .. }
                         | Deferred::Try { target, .. } => *target,
+                        Deferred::Interpolation { value, .. } => *value,
                         Deferred::Pattern { .. } => unreachable!("handled above"),
                     };
                     let what = match self.quote(target) {
@@ -889,6 +915,7 @@ impl<'e, 'a> Checker<'e, 'a> {
                         Deferred::Field { field, .. } => format!("reading `.{}`", field.name),
                         Deferred::Method { name, .. } => format!("calling `.{}(...)`", name.name),
                         Deferred::Try { .. } => "using `?`".to_string(),
+                        Deferred::Interpolation { .. } => "interpolating it".to_string(),
                         Deferred::Pattern { .. } => unreachable!("handled above"),
                     };
                     let diagnostic = Diagnostic::new(
@@ -947,6 +974,17 @@ impl<'e, 'a> Checker<'e, 'a> {
             }
             return;
         }
+        if let Deferred::Interpolation {
+            ty,
+            value,
+            string,
+            single,
+        } = item
+        {
+            let resolved = self.resolve(&ty);
+            self.interpolation_on(&resolved, value, string, single);
+            return;
+        }
         let (ty, result, span) = match item {
             Deferred::Field {
                 receiver,
@@ -984,7 +1022,9 @@ impl<'e, 'a> Checker<'e, 'a> {
                 self.returns = saved;
                 (ty, result, span)
             }
-            Deferred::Pattern { .. } => unreachable!("handled above"),
+            Deferred::Pattern { .. } | Deferred::Interpolation { .. } => {
+                unreachable!("handled above")
+            }
         };
         if !self.unify(&result, &ty) {
             let expected = self.show(&result);
@@ -1061,14 +1101,54 @@ impl<'e, 'a> Checker<'e, 'a> {
         }
     }
 
-    /// `"{name}"`, a string that is only an interpolation of a `String`, is a second spelling
-    /// of `name` (SPEC 2.6).
-    fn only_interpolation(&mut self, string: &Expr, value: &Expr) {
-        let help = match self.quote(value) {
-            Some(text) => format!("write `{text}`"),
-            None => "write the expression without the quotes and braces".to_string(),
+    /// `{value}` in a string whose type is known: a `String` is inserted as it is, and a value of
+    /// any other type through the `toString` method of its module, which must return `String`
+    /// (SPEC 2.6, decision 0029). A string that is only one interpolation is a second spelling
+    /// of the value, or of its `toString()`.
+    fn interpolation_on(&mut self, ty: &Type, value: &'a Expr, string: &'a Expr, single: bool) {
+        if matches!(ty, Type::Error) {
+            return;
+        }
+        if ty.is_con(builtin::STRING) {
+            if single {
+                self.only_interpolation(string, value, None);
+            }
+            return;
+        }
+        match self.interpolated_conversion(ty, value) {
+            Ok(target) => {
+                self.interpolations.insert(value.span, target);
+                // A constant cannot call `toString()` (SPEC 4.9), so there `"{limit}"` is the
+                // one way to write the text of a constant.
+                if single && !self.in_constant {
+                    self.only_interpolation(string, value, Some(ty));
+                }
+            }
+            Err(diagnostic) => self.error(diagnostic),
+        }
+    }
+
+    /// `"{name}"` is `name`, and `"{n}"` is `n.toString()` (SPEC 2.6).
+    fn only_interpolation(&mut self, string: &Expr, value: &Expr, converted: Option<&Type>) {
+        let (message, help) = match converted {
+            None => (
+                "a string that is only an interpolation of a `String` is that `String`".to_string(),
+                match self.quote(value) {
+                    Some(text) => format!("write `{text}`"),
+                    None => "write the expression without the quotes and braces".to_string(),
+                },
+            ),
+            Some(ty) => (
+                format!(
+                    "a string that is only an interpolation of `{}` is its `toString()`",
+                    self.show(ty)
+                ),
+                match self.receiver_quote(value) {
+                    Some(text) => format!("write `{text}.toString()`"),
+                    None => "call `toString()` on the expression instead".to_string(),
+                },
+            ),
         };
-        let message = "a string that is only an interpolation of a `String` is that `String`";
         self.error(
             Diagnostic::new(message, string.span)
                 .with_label("only an interpolation")
@@ -1076,17 +1156,218 @@ impl<'e, 'a> Checker<'e, 'a> {
         );
     }
 
+    /// How an expression is quoted as the receiver of a method call: in parentheses when it is
+    /// an operation (`(a + b).toString()`).
+    fn receiver_quote(&self, expr: &Expr) -> Option<String> {
+        let text = self.quote(expr)?;
+        Some(match &expr.kind {
+            ExprKind::Binary { .. } | ExprKind::Unary { .. } => format!("({text})"),
+            _ => text.to_string(),
+        })
+    }
+
+    /// The `toString` an interpolation of a value of type `ty` calls: a method of the type's
+    /// module that takes the value and returns `String`. Otherwise, the error that explains how
+    /// to turn the value into text.
+    fn interpolated_conversion(
+        &mut self,
+        ty: &Type,
+        value: &Expr,
+    ) -> Result<MethodTarget, Diagnostic> {
+        let env = self.env;
+        let input = env.input;
+        let shown = self.show(ty);
+        let methods = self.info(ty).map_or(Methods::None, |info| info.methods);
+        let (target, callee, signature) = match methods {
+            Methods::Native(m) => match MODULES[m].function("toString") {
+                Some((index, function)) if function.method => {
+                    let id = NativeId {
+                        module: m as u16,
+                        index: index as u16,
+                    };
+                    let callee = native_name(id);
+                    let signature = self.instantiate_native(id, value.span, callee.clone());
+                    (MethodTarget::Native(id), callee, signature)
+                }
+                _ => return Err(self.no_to_string(ty, value)),
+            },
+            Methods::Project(m) => {
+                let module = &input.modules[m];
+                match input.symbols[m].functions.get("toString") {
+                    Some(&(id, public)) if input.functions[id as usize].method => {
+                        let callee = format!("{}::toString", module.name());
+                        if !public && m != self.module {
+                            return Err(Diagnostic::new(
+                                format!(
+                                    "`{callee}` is private, so a `{shown}` cannot be interpolated here"
+                                ),
+                                value.span,
+                            )
+                            .with_label(format!("`{shown}`"))
+                            .with_help(format!(
+                                "interpolation calls the `toString` of the value's module: mark it `pub` in `{}`",
+                                module.source.name()
+                            )));
+                        }
+                        let signature = self.instantiate_function(id, value.span, callee.clone());
+                        (MethodTarget::Function(id), callee, signature)
+                    }
+                    _ => return Err(self.no_to_string(ty, value)),
+                }
+            }
+            Methods::None => return Err(self.no_to_string(ty, value)),
+        };
+        let Type::Fn(params, ret) = signature else {
+            return Err(self.no_to_string(ty, value));
+        };
+        if let Some(first) = params.first() {
+            self.unify(first, ty);
+        }
+        let ret = self.zonk(&ret);
+        if ret.is_con(builtin::STRING) || ret == Type::Error {
+            return Ok(target);
+        }
+        let returns = self.show(&ret);
+        let help = match shown.as_str() {
+            "Json" => format!(
+                "`toString` reads the text of a JSON string, and fails on any other value: take the text out first with `?` (`let text = {}.toString()?`), or write the whole document as JSON text with `json::serialize`",
+                self.receiver_quote(value).unwrap_or_else(|| "value".into())
+            ),
+            "Resource" => format!(
+                "`toString` reads the text of a string in the resource, and fails on any other value: take the text out first with `?` (`let text = {}.toString()?`)",
+                self.receiver_quote(value).unwrap_or_else(|| "value".into())
+            ),
+            _ => "interpolation calls a `toString` that returns `String`: call this one yourself and handle what it returns first".to_string(),
+        };
+        Err(Diagnostic::new(
+            format!(
+                "`{callee}` returns `{returns}`, not `String`, so interpolation cannot call it"
+            ),
+            value.span,
+        )
+        .with_label(format!("`{shown}`"))
+        .with_help(help))
+    }
+
+    /// The error for interpolating a value whose type has no `toString`, with the way to turn
+    /// it into text.
+    fn no_to_string(&self, ty: &Type, value: &Expr) -> Diagnostic {
+        let env = self.env;
+        let shown = self.show(ty);
+        let text = self
+            .receiver_quote(value)
+            .unwrap_or_else(|| "value".to_string());
+        let help = match ty {
+            Type::Fn(..) => {
+                "a function has no text: call it, and interpolate what it returns".to_string()
+            }
+            Type::Rigid(_) => format!(
+                "`{shown}` is a type variable: the function works for every type, so its values have no `toString`; take the conversion as a parameter, such as `show: fn({shown}) -> String`, and interpolate `show({text})`"
+            ),
+            Type::Con(id, args) => {
+                let info = &env.types[*id as usize];
+                match info.name.as_str() {
+                    "Bool" => format!(
+                        "say what each value means with a `match`: `match {text} {{ True -> \"yes\" False -> \"no\" }}`"
+                    ),
+                    "Unit" => "`Unit` holds nothing to show: remove the interpolation".to_string(),
+                    "List" => match args.first().map(|t| self.zonk(t)) {
+                        Some(element) if element.is_con(builtin::STRING) => {
+                            format!("join the elements into one `String`: `{text}.join(\", \")`")
+                        }
+                        Some(element) => match self.conversion_name(&element) {
+                            Some(function) => format!(
+                                "turn each element into a `String` and join them: `{text}.map({function}).join(\", \")`"
+                            ),
+                            None => "turn each element into a `String` with `map`, and join them with `join`".to_string(),
+                        },
+                        None => "turn each element into a `String` with `map`, and join them with `join`".to_string(),
+                    },
+                    "Option" => "say what to show for `None`: `match` on it, or give a default with `withDefault`".to_string(),
+                    "Result" => "say what to show for each case with a `match`, or take the value out with `?` first".to_string(),
+                    "Dict" | "Set" => "turn it into a `List` with `toList`, then each element into a `String` with `map`, and join them with `join`".to_string(),
+                    "Order" => format!(
+                        "say what each value means with a `match`: `match {text} {{ Less -> ... Equal -> ... Greater -> ... }}`"
+                    ),
+                    "Console" | "Files" | "Env" | "Clock" => {
+                        "a capability is a permission to reach the world, not data: it has no text".to_string()
+                    }
+                    name => {
+                        let field = match info.constructors.as_slice() {
+                            [only] => only.fields.first().map(|f| f.name.clone()),
+                            _ => None,
+                        };
+                        let fields = match &field {
+                            Some(field) => format!("interpolate its fields, such as `{{{text}.{field}}}`"),
+                            None => "turn it into text with a `match`".to_string(),
+                        };
+                        match info.module {
+                            Some(m) => format!(
+                                "add `pub fn toString(value: {name}) -> String` to module `{}`, or {fields}",
+                                env.input.modules[m].name()
+                            ),
+                            None => fields,
+                        }
+                    }
+                }
+            }
+            _ => "the type of the value must be known and have a `toString`".to_string(),
+        };
+        Diagnostic::new(
+            format!("`{shown}` has no `toString`, so it cannot be interpolated"),
+            value.span,
+        )
+        .with_label(format!("`{shown}`"))
+        .with_help(help)
+    }
+
+    /// The name of the `toString` of the elements of a list, to pass to `map`, when they have
+    /// one that returns `String`.
+    fn conversion_name(&self, ty: &Type) -> Option<String> {
+        let input = self.env.input;
+        match self.info(ty)?.methods {
+            Methods::Native(m) => {
+                let (index, function) = MODULES[m].function("toString")?;
+                let id = NativeId {
+                    module: m as u16,
+                    index: index as u16,
+                };
+                let returns_string = matches!(
+                    &self.env.natives.functions[m][index].scheme.ty,
+                    Type::Fn(_, ret) if ret.is_con(builtin::STRING)
+                );
+                (function.method && returns_string).then(|| native_name(id))
+            }
+            Methods::Project(m) => {
+                let &(id, public) = input.symbols[m].functions.get("toString")?;
+                (input.functions[id as usize].method && (public || m == self.module)).then(|| {
+                    match m == self.module {
+                        true => "toString".to_string(),
+                        false => format!("{}::toString", input.modules[m].name()),
+                    }
+                })
+            }
+            Methods::None => None,
+        }
+    }
+
     fn infer(&mut self, expr: &'a Expr) -> Type {
         match &expr.kind {
             ExprKind::Int(_) => Type::int(),
             ExprKind::Float(_) => Type::float(),
             ExprKind::String(parts) => {
-                let expected = Expected::new(Type::string(), Origin::Interpolation);
                 for part in parts {
                     if let StringPart::Interpolation(value) = part {
-                        let ty = self.expr(value, Some(&expected));
-                        if parts.len() == 1 && self.zonk(&ty) == Type::string() {
-                            self.only_interpolation(expr, value);
+                        let ty = self.expr(value, None);
+                        let single = parts.len() == 1;
+                        match self.resolve(&ty) {
+                            Type::Var(_) => self.deferred.push(Deferred::Interpolation {
+                                ty,
+                                value,
+                                string: expr,
+                                single,
+                            }),
+                            resolved => self.interpolation_on(&resolved, value, expr, single),
                         }
                     }
                 }

@@ -2,29 +2,25 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/forEach/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-5:2
-  block @1:37-5:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    let names @3:3-3:40
-      list @3:15-3:40
-        string @3:16-3:21
+pub fn main(console: Console) -> Unit @1:1-4:2
+  block @1:39-4:2
+    let names @2:3-2:40
+      list @2:15-2:40
+        string @2:16-2:21
           text "Ana"
-        string @3:23-3:30
+        string @2:23-2:30
           text "Bruno"
-        string @3:32-3:39
+        string @2:32-2:39
           text "Carla"
-    call @4:3-4:59
-      field .each @4:3-4:13
-        name names @4:3-4:8
-      lambda(name) @4:14-4:58
-        block @4:23-4:58
-          call @4:25-4:56
-            field .print @4:25-4:38
-              name console @4:25-4:32
-            string @4:39-4:55
+    call @3:3-3:59
+      field .each @3:3-3:13
+        name names @3:3-3:8
+      lambda(name) @3:14-3:58
+        block @3:23-3:58
+          call @3:25-3:56
+            field .print @3:25-3:38
+              name console @3:25-3:32
+            string @3:39-3:55
               text "Hello, "
-              name name @4:48-4:52
+              name name @3:48-3:52
               text "!"

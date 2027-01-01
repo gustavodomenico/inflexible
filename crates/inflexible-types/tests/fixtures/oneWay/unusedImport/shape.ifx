@@ -5,5 +5,5 @@ pub type Shape {
 }
 
 pub fn square(side: Int) -> Shape {
-  Shape(side: side, color: color::red())
+  Shape(side: side, color: color::Red)
 }

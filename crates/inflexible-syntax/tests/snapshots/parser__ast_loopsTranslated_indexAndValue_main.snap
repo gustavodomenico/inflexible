@@ -2,38 +2,31 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/indexAndValue/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-8:2
-  block @1:37-8:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    let podium @3:3-3:41
-      list @3:16-3:41
-        string @3:17-3:22
+pub fn main(console: Console) -> Unit @1:1-5:2
+  block @1:39-5:2
+    let podium @2:3-2:41
+      list @2:16-2:41
+        string @2:17-2:22
           text "Ana"
-        string @3:24-3:31
+        string @2:24-2:31
           text "Bruno"
-        string @3:33-3:40
+        string @2:33-2:40
           text "Carla"
-    call @5:3-7:5
-      field .each @5:3-5:24
-        call @5:3-5:19
-          field .indexed @5:3-5:17
-            name podium @5:3-5:9
-      lambda(place) @5:25-7:4
-        block @5:35-7:4
-          call @6:5-6:68
-            field .print @6:5-6:18
-              name console @6:5-6:12
-            string @6:19-6:67
-              call @6:21-6:49
-                field .toString @6:21-6:47
-                  group @6:21-6:38
-                    binary + @6:22-6:37
-                      field .first @6:22-6:33
-                        name place @6:22-6:27
-                      int 1 @6:36-6:37
+    call @4:3-4:90
+      field .each @4:3-4:24
+        call @4:3-4:19
+          field .indexed @4:3-4:17
+            name podium @4:3-4:9
+      lambda(place) @4:25-4:89
+        block @4:35-4:89
+          call @4:37-4:87
+            field .print @4:37-4:50
+              name console @4:37-4:44
+            string @4:51-4:86
+              binary + @4:53-4:68
+                field .first @4:53-4:64
+                  name place @4:53-4:58
+                int 1 @4:67-4:68
               text ". "
-              field .second @6:53-6:65
-                name place @6:53-6:58
+              field .second @4:72-4:84
+                name place @4:72-4:77

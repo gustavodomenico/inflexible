@@ -1,6 +1,7 @@
 # 0023. Pairs, `zip`, `indexed`, `takeWhile`/`dropWhile`, padding and weekday names
 
-- Status: accepted
+- Status: accepted; replaced in part by [0029](0029-leaner-syntax.md) (`pair::new` is gone: the
+  constructors of `Pair`, and of `Entry` and `Weekday`, are `pub`)
 - Date: 2026-12-31
 
 ## Context

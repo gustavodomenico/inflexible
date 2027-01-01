@@ -2,65 +2,57 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/whileLoop/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-5:2
-  block @1:37-5:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    call @3:3-3:72
+pub fn main(console: Console) -> Unit @1:1-4:2
+  block @1:39-4:2
+    call @2:3-2:61
+      field .print @2:3-2:16
+        name console @2:3-2:10
+      string @2:17-2:60
+        text "6 reaches 1 in "
+        call @2:34-2:52
+          name collatzSteps @2:34-2:46
+          int 6 @2:47-2:48
+          int 0 @2:50-2:51
+        text " steps"
+    call @3:3-3:63
       field .print @3:3-3:16
         name console @3:3-3:10
-      string @3:17-3:71
-        text "6 reaches 1 in "
-        call @3:34-3:63
-          field .toString @3:34-3:61
-            call @3:34-3:52
-              name collatzSteps @3:34-3:46
-              int 6 @3:47-3:48
-              int 0 @3:50-3:51
-        text " steps"
-    call @4:3-4:74
-      field .print @4:3-4:16
-        name console @4:3-4:10
-      string @4:17-4:73
+      string @3:17-3:62
         text "27 reaches 1 in "
-        call @4:35-4:65
-          field .toString @4:35-4:63
-            call @4:35-4:54
-              name collatzSteps @4:35-4:47
-              int 27 @4:48-4:50
-              int 0 @4:52-4:53
+        call @3:35-3:54
+          name collatzSteps @3:35-3:47
+          int 27 @3:48-3:50
+          int 0 @3:52-3:53
         text " steps"
-fn collatzSteps(n: Int, steps: Int) -> Int @8:1-14:2
+fn collatzSteps(n: Int, steps: Int) -> Int @7:1-13:2
   doc "The parameters are the loop's state: the current number and the steps taken so far."
-  block @8:44-14:2
-    match @9:3-13:4
-      binary == @9:9-9:15
-        name n @9:9-9:10
-        int 1 @9:14-9:15
-      binary % @9:17-9:22
-        name n @9:17-9:18
-        int 2 @9:21-9:22
-      arm True, _ -> @10:5-10:21
-        name steps @10:16-10:21
-      arm False, 0 -> @11:5-11:47
-        call @11:17-11:47
+  block @7:44-13:2
+    match @8:3-12:4
+      binary == @8:9-8:15
+        name n @8:9-8:10
+        int 1 @8:14-8:15
+      binary % @8:17-8:22
+        name n @8:17-8:18
+        int 2 @8:21-8:22
+      arm True, _ -> @9:5-9:21
+        name steps @9:16-9:21
+      arm False, 0 -> @10:5-10:47
+        call @10:17-10:47
+          name collatzSteps @10:17-10:29
+          binary / @10:30-10:35
+            name n @10:30-10:31
+            int 2 @10:34-10:35
+          binary + @10:37-10:46
+            name steps @10:37-10:42
+            int 1 @10:45-10:46
+      arm False, _ -> @11:5-11:51
+        call @11:17-11:51
           name collatzSteps @11:17-11:29
-          binary / @11:30-11:35
-            name n @11:30-11:31
-            int 2 @11:34-11:35
-          binary + @11:37-11:46
-            name steps @11:37-11:42
-            int 1 @11:45-11:46
-      arm False, _ -> @12:5-12:51
-        call @12:17-12:51
-          name collatzSteps @12:17-12:29
-          binary + @12:30-12:39
-            binary * @12:30-12:35
-              int 3 @12:30-12:31
-              name n @12:34-12:35
-            int 1 @12:38-12:39
-          binary + @12:41-12:50
-            name steps @12:41-12:46
-            int 1 @12:49-12:50
+          binary + @11:30-11:39
+            binary * @11:30-11:35
+              int 3 @11:30-11:31
+              name n @11:34-11:35
+            int 1 @11:38-11:39
+          binary + @11:41-11:50
+            name steps @11:41-11:46
+            int 1 @11:49-11:50

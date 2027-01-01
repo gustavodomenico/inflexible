@@ -1,6 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let env = system.env()
+pub fn main(console: Console, env: Env) -> Unit {
   match env.args().at(0) {
     Some(name) -> show(console, env, name)
     None -> console.print("usage: variable <name>")

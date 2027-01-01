@@ -3,59 +3,54 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: types/sumTypes/main.ifx
 ---
 import shape @1:1-1:13
-pub fn main(system: System) -> Unit @3:1-9:2
-  block @3:37-9:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    let shapes @5:3-5:59
-      list @5:16-5:59
-        call @5:17-5:35
-          name shape::circle @5:17-5:30
-          float 1.0 @5:31-5:34
-        call @5:37-5:58
-          name shape::rect @5:37-5:48
-          float 2.0 @5:49-5:52
-          float 3.0 @5:54-5:57
-    let total @6:3-6:62
-      call @6:15-6:62
-        field .fold @6:15-6:26
-          name shapes @6:15-6:21
-        float 0.0 @6:27-6:30
-        lambda(acc, s) @6:32-6:61
-          block @6:43-6:61
-            binary + @6:45-6:59
-              name acc @6:45-6:48
-              call @6:51-6:59
-                field .area @6:51-6:57
-                  name s @6:51-6:52
-    call @7:3-7:48
-      field .each @7:3-7:14
-        name shapes @7:3-7:9
-      lambda(s) @7:15-7:47
-        block @7:21-7:47
-          call @7:23-7:45
-            field .print @7:23-7:36
-              name console @7:23-7:30
-            call @7:37-7:44
-              name name @7:37-7:41
-              name s @7:42-7:43
-    call @8:3-8:50
-      field .print @8:3-8:16
-        name console @8:3-8:10
-      string @8:17-8:49
+pub fn main(console: Console) -> Unit @3:1-8:2
+  block @3:39-8:2
+    let shapes @4:3-4:82
+      list @4:16-4:82
+        constructor shape::Circle @4:17-4:43
+          field radius @4:31-4:42
+            float 1.0 @4:39-4:42
+        constructor shape::Rect @4:45-4:81
+          field width @4:57-4:67
+            float 2.0 @4:64-4:67
+          field height @4:69-4:80
+            float 3.0 @4:77-4:80
+    let total @5:3-5:62
+      call @5:15-5:62
+        field .fold @5:15-5:26
+          name shapes @5:15-5:21
+        float 0.0 @5:27-5:30
+        lambda(acc, s) @5:32-5:61
+          block @5:43-5:61
+            binary + @5:45-5:59
+              name acc @5:45-5:48
+              call @5:51-5:59
+                field .area @5:51-5:57
+                  name s @5:51-5:52
+    call @6:3-6:48
+      field .each @6:3-6:14
+        name shapes @6:3-6:9
+      lambda(s) @6:15-6:47
+        block @6:21-6:47
+          call @6:23-6:45
+            field .print @6:23-6:36
+              name console @6:23-6:30
+            call @6:37-6:44
+              name name @6:37-6:41
+              name s @6:42-6:43
+    call @7:3-7:39
+      field .print @7:3-7:16
+        name console @7:3-7:10
+      string @7:17-7:38
         text "total area: "
-        call @8:31-8:47
-          field .toString @8:31-8:45
-            name total @8:31-8:36
-fn name(s: Shape) -> String @11:1-16:2
-  block @11:29-16:2
-    match @12:3-15:4
-      name s @12:9-12:10
-      arm Circle(radius: _) -> @13:5-13:34
-        string @13:26-13:34
+        name total @7:31-7:36
+fn name(s: Shape) -> String @10:1-15:2
+  block @10:29-15:2
+    match @11:3-14:4
+      name s @11:9-11:10
+      arm Circle(radius: _) -> @12:5-12:34
+        string @12:26-12:34
           text "circle"
-      arm Rect(width: _, height: _) -> @14:5-14:45
-        string @14:34-14:45
+      arm Rect(width: _, height: _) -> @13:5-13:45
+        string @13:34-13:45
           text "rectangle"

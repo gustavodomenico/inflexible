@@ -5,33 +5,24 @@ description: basics/customTypes/rectangle.ifx
 import point @1:1-1:13
 pub type Rectangle @4:1-6:2
   doc "A rectangle whose top-left corner is a `Point`: one custom type nested in another."
-  constructor Rectangle(corner: Point, width: Int, height: Int) @5:3-5:52
-pub fn new(corner: Point, width: Int, height: Int) -> Rectangle @8:1-10:2
-  block @8:65-10:2
-    constructor Rectangle @9:3-9:58
-      field corner @9:13-9:27
-        name corner @9:21-9:27
-      field width @9:29-9:41
-        name width @9:36-9:41
-      field height @9:43-9:57
-        name height @9:51-9:57
-pub fn area(r: Rectangle) -> Int @12:1-14:2
-  block @12:34-14:2
-    binary * @13:3-13:21
-      field .width @13:3-13:10
-        name r @13:3-13:4
-      field .height @13:13-13:21
-        name r @13:13-13:14
-pub fn moved(r: Rectangle, dx: Int, dy: Int) -> Rectangle @17:1-19:2
+  pub constructor Rectangle(corner: Point, width: Int, height: Int) @5:3-5:56
+pub fn area(r: Rectangle) -> Int @8:1-10:2
+  block @8:34-10:2
+    binary * @9:3-9:21
+      field .width @9:3-9:10
+        name r @9:3-9:4
+      field .height @9:13-9:21
+        name r @9:13-9:14
+pub fn moved(r: Rectangle, dx: Int, dy: Int) -> Rectangle @13:1-15:2
   doc "Moving a rectangle moves its corner: the nested value is replaced by a moved copy."
-  block @17:59-19:2
-    constructor Rectangle @18:3-18:49
+  block @13:59-15:2
+    constructor Rectangle @14:3-14:49
       copy of
-        name r @18:15-18:16
-      field corner @18:18-18:48
-        call @18:26-18:48
-          field .moved @18:26-18:40
-            field .corner @18:26-18:34
-              name r @18:26-18:27
-          name dx @18:41-18:43
-          name dy @18:45-18:47
+        name r @14:15-14:16
+      field corner @14:18-14:48
+        call @14:26-14:48
+          field .moved @14:26-14:40
+            field .corner @14:26-14:34
+              name r @14:26-14:27
+          name dx @14:41-14:43
+          name dy @14:45-14:47

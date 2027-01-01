@@ -6,182 +6,161 @@ description: repetition/tailRecursion/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
-  2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   LowerIdent("console")
+  2:10  Dot
+  2:11  LowerIdent("print")
+  2:16  LeftParen
+  2:17  StringStart
+  2:18  StringText("sum from 1 to 10: ")
+  2:36  InterpolationStart
+  2:37  LowerIdent("sumUpTo")
+  2:44  LeftParen
+  2:45  Int("10")
+  2:47  Comma
+  2:49  Int("0")
+  2:50  RightParen
+  2:51  InterpolationEnd
+  2:52  StringEnd
+  2:53  RightParen
+  2:54  Newline { blank_line_after: false }
   3:3   LowerIdent("console")
   3:10  Dot
   3:11  LowerIdent("print")
   3:16  LeftParen
   3:17  StringStart
-  3:18  StringText("sum from 1 to 10: ")
-  3:36  InterpolationStart
-  3:37  LowerIdent("sumUpTo")
-  3:44  LeftParen
-  3:45  Int("10")
-  3:47  Comma
-  3:49  Int("0")
-  3:50  RightParen
-  3:51  Dot
-  3:52  LowerIdent("toString")
-  3:60  LeftParen
-  3:61  RightParen
-  3:62  InterpolationEnd
-  3:63  StringEnd
-  3:64  RightParen
-  3:65  Newline { blank_line_after: false }
+  3:18  StringText("sum from 1 to 1000000: ")
+  3:41  InterpolationStart
+  3:42  LowerIdent("sumUpTo")
+  3:49  LeftParen
+  3:50  Int("1000000")
+  3:59  Comma
+  3:61  Int("0")
+  3:62  RightParen
+  3:63  InterpolationEnd
+  3:64  StringEnd
+  3:65  RightParen
+  3:66  Newline { blank_line_after: false }
   4:3   LowerIdent("console")
   4:10  Dot
   4:11  LowerIdent("print")
   4:16  LeftParen
   4:17  StringStart
-  4:18  StringText("sum from 1 to 1000000: ")
-  4:41  InterpolationStart
-  4:42  LowerIdent("sumUpTo")
-  4:49  LeftParen
-  4:50  Int("1000000")
-  4:59  Comma
-  4:61  Int("0")
-  4:62  RightParen
-  4:63  Dot
-  4:64  LowerIdent("toString")
-  4:72  LeftParen
-  4:73  RightParen
-  4:74  InterpolationEnd
-  4:75  StringEnd
-  4:76  RightParen
-  4:77  Newline { blank_line_after: false }
-  5:3   LowerIdent("console")
-  5:10  Dot
-  5:11  LowerIdent("print")
-  5:16  LeftParen
-  5:17  StringStart
-  5:18  StringText("countdown: ")
-  5:29  InterpolationStart
-  5:30  LowerIdent("countdown")
-  5:39  LeftParen
-  5:40  Int("5")
-  5:41  Comma
-  5:43  StringStart
-  5:44  StringEnd
-  5:45  RightParen
-  5:46  InterpolationEnd
-  5:47  StringEnd
-  5:48  RightParen
-  5:49  Newline { blank_line_after: false }
-  6:1   RightBrace
-  6:2   Newline { blank_line_after: true }
-  8:1   Comment("The recursive call is the last thing the function does, so it uses no stack.")
-  8:80  Newline { blank_line_after: false }
-  9:1   Comment("The running total travels in the accumulator `acc`.")
-  9:55  Newline { blank_line_after: false }
- 10:1   Fn
- 10:4   LowerIdent("sumUpTo")
- 10:11  LeftParen
- 10:12  LowerIdent("n")
- 10:13  Colon
- 10:15  UpperIdent("Int")
- 10:18  Comma
- 10:20  LowerIdent("acc")
- 10:23  Colon
- 10:25  UpperIdent("Int")
- 10:28  RightParen
- 10:30  Arrow
- 10:33  UpperIdent("Int")
- 10:37  LeftBrace
- 10:38  Newline { blank_line_after: false }
- 11:3   Match
- 11:9   LowerIdent("n")
- 11:11  LeftBrace
- 11:12  Newline { blank_line_after: false }
- 12:5   Int("0")
+  4:18  StringText("countdown: ")
+  4:29  InterpolationStart
+  4:30  LowerIdent("countdown")
+  4:39  LeftParen
+  4:40  Int("5")
+  4:41  Comma
+  4:43  StringStart
+  4:44  StringEnd
+  4:45  RightParen
+  4:46  InterpolationEnd
+  4:47  StringEnd
+  4:48  RightParen
+  4:49  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Comment("The recursive call is the last thing the function does, so it uses no stack.")
+  7:80  Newline { blank_line_after: false }
+  8:1   Comment("The running total travels in the accumulator `acc`.")
+  8:55  Newline { blank_line_after: false }
+  9:1   Fn
+  9:4   LowerIdent("sumUpTo")
+  9:11  LeftParen
+  9:12  LowerIdent("n")
+  9:13  Colon
+  9:15  UpperIdent("Int")
+  9:18  Comma
+  9:20  LowerIdent("acc")
+  9:23  Colon
+  9:25  UpperIdent("Int")
+  9:28  RightParen
+  9:30  Arrow
+  9:33  UpperIdent("Int")
+  9:37  LeftBrace
+  9:38  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("n")
+ 10:11  LeftBrace
+ 10:12  Newline { blank_line_after: false }
+ 11:5   Int("0")
+ 11:7   Arrow
+ 11:10  LowerIdent("acc")
+ 11:13  Newline { blank_line_after: false }
+ 12:5   Underscore
  12:7   Arrow
- 12:10  LowerIdent("acc")
- 12:13  Newline { blank_line_after: false }
- 13:5   Underscore
- 13:7   Arrow
- 13:10  LowerIdent("sumUpTo")
- 13:17  LeftParen
- 13:18  LowerIdent("n")
- 13:20  Minus
- 13:22  Int("1")
- 13:23  Comma
- 13:25  LowerIdent("acc")
- 13:29  Plus
- 13:31  LowerIdent("n")
- 13:32  RightParen
- 13:33  Newline { blank_line_after: false }
- 14:3   RightBrace
- 14:4   Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Fn
- 17:4   LowerIdent("countdown")
- 17:13  LeftParen
- 17:14  LowerIdent("n")
- 17:15  Colon
- 17:17  UpperIdent("Int")
- 17:20  Comma
- 17:22  LowerIdent("text")
- 17:26  Colon
- 17:28  UpperIdent("String")
- 17:34  RightParen
- 17:36  Arrow
- 17:39  UpperIdent("String")
- 17:46  LeftBrace
- 17:47  Newline { blank_line_after: false }
- 18:3   Match
- 18:9   LowerIdent("n")
- 18:11  LeftBrace
- 18:12  Newline { blank_line_after: false }
- 19:5   Int("0")
+ 12:10  LowerIdent("sumUpTo")
+ 12:17  LeftParen
+ 12:18  LowerIdent("n")
+ 12:20  Minus
+ 12:22  Int("1")
+ 12:23  Comma
+ 12:25  LowerIdent("acc")
+ 12:29  Plus
+ 12:31  LowerIdent("n")
+ 12:32  RightParen
+ 12:33  Newline { blank_line_after: false }
+ 13:3   RightBrace
+ 13:4   Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Fn
+ 16:4   LowerIdent("countdown")
+ 16:13  LeftParen
+ 16:14  LowerIdent("n")
+ 16:15  Colon
+ 16:17  UpperIdent("Int")
+ 16:20  Comma
+ 16:22  LowerIdent("text")
+ 16:26  Colon
+ 16:28  UpperIdent("String")
+ 16:34  RightParen
+ 16:36  Arrow
+ 16:39  UpperIdent("String")
+ 16:46  LeftBrace
+ 16:47  Newline { blank_line_after: false }
+ 17:3   Match
+ 17:9   LowerIdent("n")
+ 17:11  LeftBrace
+ 17:12  Newline { blank_line_after: false }
+ 18:5   Int("0")
+ 18:7   Arrow
+ 18:10  StringStart
+ 18:11  InterpolationStart
+ 18:12  LowerIdent("text")
+ 18:16  InterpolationEnd
+ 18:17  StringText("liftoff!")
+ 18:25  StringEnd
+ 18:26  Newline { blank_line_after: false }
+ 19:5   Underscore
  19:7   Arrow
- 19:10  StringStart
- 19:11  InterpolationStart
- 19:12  LowerIdent("text")
- 19:16  InterpolationEnd
- 19:17  StringText("liftoff!")
- 19:25  StringEnd
- 19:26  Newline { blank_line_after: false }
- 20:5   Underscore
- 20:7   Arrow
- 20:10  LowerIdent("countdown")
- 20:19  LeftParen
- 20:20  LowerIdent("n")
- 20:22  Minus
- 20:24  Int("1")
- 20:25  Comma
- 20:27  StringStart
- 20:28  InterpolationStart
- 20:29  LowerIdent("text")
- 20:33  InterpolationEnd
- 20:34  InterpolationStart
- 20:35  LowerIdent("n")
- 20:36  Dot
- 20:37  LowerIdent("toString")
- 20:45  LeftParen
- 20:46  RightParen
- 20:47  InterpolationEnd
- 20:48  StringText(" ")
- 20:49  StringEnd
- 20:50  RightParen
- 20:51  Newline { blank_line_after: false }
- 21:3   RightBrace
- 21:4   Newline { blank_line_after: false }
- 22:1   RightBrace
- 22:2   Newline { blank_line_after: false }
- 23:1   Eof
+ 19:10  LowerIdent("countdown")
+ 19:19  LeftParen
+ 19:20  LowerIdent("n")
+ 19:22  Minus
+ 19:24  Int("1")
+ 19:25  Comma
+ 19:27  StringStart
+ 19:28  InterpolationStart
+ 19:29  LowerIdent("text")
+ 19:33  InterpolationEnd
+ 19:34  InterpolationStart
+ 19:35  LowerIdent("n")
+ 19:36  InterpolationEnd
+ 19:37  StringText(" ")
+ 19:38  StringEnd
+ 19:39  RightParen
+ 19:40  Newline { blank_line_after: false }
+ 20:3   RightBrace
+ 20:4   Newline { blank_line_after: false }
+ 21:1   RightBrace
+ 21:2   Newline { blank_line_after: false }
+ 22:1   Eof

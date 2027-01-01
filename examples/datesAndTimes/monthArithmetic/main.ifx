@@ -1,5 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   show(console, afterJanuary31(2026))
   show(console, afterJanuary31(2028))
   show(console, invoiceStatus(2026, 12, 30))
@@ -19,7 +18,7 @@ fn afterJanuary31(year: Int) -> Result(String, String) {
   let start = date::new(year, 1, 31)?
   let oneMonth = start.addMonths(1).toString()
   let twoMonths = start.addMonths(2).toString()
-  Ok("{start.toString()} + 1 month = {oneMonth}, + 2 months = {twoMonths}")
+  Ok("{start} + 1 month = {oneMonth}, + 2 months = {twoMonths}")
 }
 
 // An invoice issued on November 30 is due three months later.
@@ -28,9 +27,9 @@ fn invoiceStatus(year: Int, month: Int, day: Int) -> Result(String, String) {
   let due = issued.addMonths(3)
   let today = date::new(year, month, day)?
   let status = match today.compare(due) {
-    Less -> "due in {today.daysUntil(due).toString()} days"
+    Less -> "due in {today.daysUntil(due)} days"
     Equal -> "due today"
-    Greater -> "overdue by {due.daysUntil(today).toString()} days"
+    Greater -> "overdue by {due.daysUntil(today)} days"
   }
-  Ok("{today.toString()}: invoice due {due.toString()}, {status}")
+  Ok("{today}: invoice due {due}, {status}")
 }

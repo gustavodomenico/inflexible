@@ -136,8 +136,7 @@
           <div class="pair">
             <figure>
               <figcaption>main.ifx</figcaption>
-              <pre><code><span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
-  <span class="k">let</span> console = system.console()
+              <pre><code><span class="k">pub</span> <span class="k">fn</span> main(console: <span class="t">Console</span>) -&gt; <span class="t">Unit</span> {
   list::range(<span class="n">1</span>, <span class="n">16</span>).each(<span class="k">fn</span>(n) { console.print(fizzBuzz(n)) })
 }
 
@@ -189,10 +188,10 @@ FizzBuzz</code></pre>
               </p>
               <figure>
                 <figcaption>main.ifx</figcaption>
-                <pre><code><span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
+                <pre><code><span class="k">pub</span> <span class="k">fn</span> main(console: <span class="t">Console</span>) -&gt; <span class="t">Unit</span> {
   <span class="k">let</span> n = <span class="n">4</span>
   if n &gt; <span class="n">3</span> {
-    system.console().print(<span class="s">"big"</span>)
+    console.print(<span class="s">"big"</span>)
   }
 }</code></pre>
               </figure>
@@ -217,9 +216,9 @@ FizzBuzz</code></pre>
               </p>
               <figure>
                 <figcaption>main.ifx</figcaption>
-                <pre><code><span class="k">pub</span> <span class="k">fn</span> main(system: <span class="t">System</span>) -&gt; <span class="t">Unit</span> {
+                <pre><code><span class="k">pub</span> <span class="k">fn</span> main(console: <span class="t">Console</span>) -&gt; <span class="t">Unit</span> {
   <span class="k">let</span> age = <span class="s">"42"</span>
-  system.console().print(double(age).toString())
+  console.print(double(age).toString())
 }
 
 <span class="k">fn</span> double(n: <span class="t">Int</span>) -&gt; <span class="t">Int</span> {
@@ -229,10 +228,10 @@ FizzBuzz</code></pre>
               <figure>
                 <figcaption>$ inflexible check main.ifx</figcaption>
                 <pre><code><span class="err">error:</span> argument 1 of `double` must be `Int`, found `String`
-  ┌─ main.ifx:3:33
+  ┌─ main.ifx:3:24
   │
-3 │   system.console().print(double(age).toString())
-  │                                 ^^^ `String`
+3 │   console.print(double(age).toString())
+  │                        ^^^ `String`
   ·
 6 │ fn double(n: Int) -&gt; Int {
   │           - parameter `n`</code></pre>

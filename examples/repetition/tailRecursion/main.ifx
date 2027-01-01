@@ -1,7 +1,6 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  console.print("sum from 1 to 10: {sumUpTo(10, 0).toString()}")
-  console.print("sum from 1 to 1000000: {sumUpTo(1_000_000, 0).toString()}")
+pub fn main(console: Console) -> Unit {
+  console.print("sum from 1 to 10: {sumUpTo(10, 0)}")
+  console.print("sum from 1 to 1000000: {sumUpTo(1_000_000, 0)}")
   console.print("countdown: {countdown(5, "")}")
 }
 
@@ -17,6 +16,6 @@ fn sumUpTo(n: Int, acc: Int) -> Int {
 fn countdown(n: Int, text: String) -> String {
   match n {
     0 -> "{text}liftoff!"
-    _ -> countdown(n - 1, "{text}{n.toString()} ")
+    _ -> countdown(n - 1, "{text}{n} ")
   }
 }

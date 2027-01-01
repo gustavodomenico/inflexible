@@ -8,8 +8,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use inflexible_eval::{
-    BufferedHost, Program, RunOptions, SourceProvider, Value, call_function, entry_module, load,
-    public_functions, run_main,
+    BufferedHost, Program, RunOptions, SourceProvider, Value, call_function, capabilities,
+    entry_module, load, public_functions, run_main,
 };
 
 fn examples_root() -> PathBuf {
@@ -176,7 +176,7 @@ fn every_example_test_passes() {
                     &program,
                     &module,
                     &name,
-                    Vec::new(),
+                    capabilities(&program, &module, &name),
                     &mut host,
                     &RunOptions::default(),
                 );

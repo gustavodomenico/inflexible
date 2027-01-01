@@ -2,14 +2,22 @@
 source: crates/inflexible-types/tests/types.rs
 description: testSignature
 ---
-tests/mainTest.ifx:5:8: a test must have the signature `() -> Result(Unit, String)`
+tests/mainTest.ifx:5:25: the test `returnsBool` must return `Result(Unit, String)`
    | pub fn returnsBool() -> Bool {
-   |        ^^^^^^^^^^^ `returnsBool` is a test because it is `pub`
-   = help: write `pub fn returnsBool() -> Result(Unit, String)`, or remove `pub` if it is a helper
-tests/mainTest.ifx:9:8: a test must have the signature `() -> Result(Unit, String)`
+   |                         ^^^^ not `Result(Unit, String)`
+   = help: write `pub fn returnsBool() -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper
+tests/mainTest.ifx:9:22: the test `takesInput` takes only capabilities, but `n` is `Int`
    | pub fn takesInput(n: Int) -> Result(Unit, String) {
-   |        ^^^^^^^^^^ `takesInput` is a test because it is `pub`
-   = help: write `pub fn takesInput() -> Result(Unit, String)`, or remove `pub` if it is a helper
+   |                      ^^^ not a capability
+   = help: the parameters of the test `takesInput` are the capabilities it uses, in the order `Console`, `Files`, `Env`, `Clock`: write `pub fn takesInput() -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper
 tests/mainTest.ifx:14:18: argument 2 of `test::equal` must be `Int`, found `String`
    |   test::equal(1, "1")
    |                  ^^^ `String`
+tests/mainTest.ifx:22:38: `Env` comes before `Clock` in the parameters of the test `outOfOrder`
+   | pub fn outOfOrder(clock: Clock, env: Env) -> Result(Unit, String) {
+   |                                      ^^^ out of order
+   = at 22:26: `Clock` is here
+   = help: capabilities are taken in the order `Console`, `Files`, `Env`, `Clock`: write `pub fn outOfOrder(env: Env, clock: Clock) -> Result(Unit, String)` (SPEC 12.2), or remove `pub` if it is a helper
+tests/mainTest.ifx:27:21: module `test` has no function or constant `system`
+   |   test::equal(test::system(), Unit)
+   |                     ^^^^^^ not found

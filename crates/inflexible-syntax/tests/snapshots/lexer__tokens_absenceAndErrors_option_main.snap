@@ -6,40 +6,59 @@ description: absenceAndErrors/option/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   Let
-  3:7   LowerIdent("names")
-  3:13  Equals
-  3:15  LeftBracket
-  3:16  StringStart
-  3:17  StringText("Ana")
-  3:20  StringEnd
-  3:21  Comma
-  3:23  StringStart
-  3:24  StringText("Bia")
-  3:27  StringEnd
-  3:28  Comma
-  3:30  StringStart
-  3:31  StringText("Caio")
-  3:35  StringEnd
-  3:36  RightBracket
-  3:37  Newline { blank_line_after: false }
+  2:7   LowerIdent("names")
+  2:13  Equals
+  2:15  LeftBracket
+  2:16  StringStart
+  2:17  StringText("Ana")
+  2:20  StringEnd
+  2:21  Comma
+  2:23  StringStart
+  2:24  StringText("Bia")
+  2:27  StringEnd
+  2:28  Comma
+  2:30  StringStart
+  2:31  StringText("Caio")
+  2:35  StringEnd
+  2:36  RightBracket
+  2:37  Newline { blank_line_after: false }
+  3:3   LowerIdent("console")
+  3:10  Dot
+  3:11  LowerIdent("print")
+  3:16  LeftParen
+  3:17  LowerIdent("greet")
+  3:22  LeftParen
+  3:23  LowerIdent("names")
+  3:28  Dot
+  3:29  LowerIdent("find")
+  3:33  LeftParen
+  3:34  Fn
+  3:36  LeftParen
+  3:37  LowerIdent("name")
+  3:41  RightParen
+  3:43  LeftBrace
+  3:45  LowerIdent("name")
+  3:49  Dot
+  3:50  LowerIdent("hasPrefix")
+  3:59  LeftParen
+  3:60  StringStart
+  3:61  StringText("B")
+  3:62  StringEnd
+  3:63  RightParen
+  3:65  RightBrace
+  3:66  RightParen
+  3:67  RightParen
+  3:68  RightParen
+  3:69  Newline { blank_line_after: false }
   4:3   LowerIdent("console")
   4:10  Dot
   4:11  LowerIdent("print")
@@ -52,62 +71,58 @@ description: absenceAndErrors/option/main.ifx
   4:33  LeftParen
   4:34  Fn
   4:36  LeftParen
-  4:37  LowerIdent("name")
-  4:41  RightParen
-  4:43  LeftBrace
-  4:45  LowerIdent("name")
-  4:49  Dot
-  4:50  LowerIdent("hasPrefix")
-  4:59  LeftParen
-  4:60  StringStart
-  4:61  StringText("B")
-  4:62  StringEnd
-  4:63  RightParen
-  4:65  RightBrace
-  4:66  RightParen
-  4:67  RightParen
-  4:68  RightParen
-  4:69  Newline { blank_line_after: false }
+  4:37  LowerIdent("candidate")
+  4:46  RightParen
+  4:48  LeftBrace
+  4:50  LowerIdent("candidate")
+  4:59  Dot
+  4:60  LowerIdent("hasPrefix")
+  4:69  LeftParen
+  4:70  StringStart
+  4:71  StringText("Z")
+  4:72  StringEnd
+  4:73  RightParen
+  4:75  RightBrace
+  4:76  RightParen
+  4:77  RightParen
+  4:78  RightParen
+  4:79  Newline { blank_line_after: false }
   5:3   LowerIdent("console")
   5:10  Dot
   5:11  LowerIdent("print")
   5:16  LeftParen
-  5:17  LowerIdent("greet")
-  5:22  LeftParen
-  5:23  LowerIdent("names")
-  5:28  Dot
-  5:29  LowerIdent("find")
-  5:33  LeftParen
-  5:34  Fn
-  5:36  LeftParen
-  5:37  LowerIdent("candidate")
-  5:46  RightParen
-  5:48  LeftBrace
-  5:50  LowerIdent("candidate")
-  5:59  Dot
-  5:60  LowerIdent("hasPrefix")
-  5:69  LeftParen
-  5:70  StringStart
-  5:71  StringText("Z")
-  5:72  StringEnd
-  5:73  RightParen
-  5:75  RightBrace
-  5:76  RightParen
-  5:77  RightParen
-  5:78  RightParen
-  5:79  Newline { blank_line_after: false }
+  5:17  StringStart
+  5:18  StringText("third: ")
+  5:25  InterpolationStart
+  5:26  LowerIdent("names")
+  5:31  Dot
+  5:32  LowerIdent("at")
+  5:34  LeftParen
+  5:35  Int("2")
+  5:36  RightParen
+  5:37  Dot
+  5:38  LowerIdent("withDefault")
+  5:49  LeftParen
+  5:50  StringStart
+  5:51  StringText("nobody")
+  5:57  StringEnd
+  5:58  RightParen
+  5:59  InterpolationEnd
+  5:60  StringEnd
+  5:61  RightParen
+  5:62  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  StringText("third: ")
+  6:18  StringText("tenth: ")
   6:25  InterpolationStart
   6:26  LowerIdent("names")
   6:31  Dot
   6:32  LowerIdent("at")
   6:34  LeftParen
-  6:35  Int("2")
+  6:35  Int("9")
   6:36  RightParen
   6:37  Dot
   6:38  LowerIdent("withDefault")
@@ -125,25 +140,16 @@ description: absenceAndErrors/option/main.ifx
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  StringStart
-  7:18  StringText("tenth: ")
-  7:25  InterpolationStart
-  7:26  LowerIdent("names")
-  7:31  Dot
-  7:32  LowerIdent("at")
-  7:34  LeftParen
-  7:35  Int("9")
-  7:36  RightParen
-  7:37  Dot
-  7:38  LowerIdent("withDefault")
-  7:49  LeftParen
-  7:50  StringStart
-  7:51  StringText("nobody")
-  7:57  StringEnd
-  7:58  RightParen
-  7:59  InterpolationEnd
-  7:60  StringEnd
-  7:61  RightParen
-  7:62  Newline { blank_line_after: false }
+  7:18  StringText("length of the first: ")
+  7:39  InterpolationStart
+  7:40  LowerIdent("lengthOfFirst")
+  7:53  LeftParen
+  7:54  LowerIdent("names")
+  7:59  RightParen
+  7:60  InterpolationEnd
+  7:61  StringEnd
+  7:62  RightParen
+  7:63  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
@@ -153,121 +159,106 @@ description: absenceAndErrors/option/main.ifx
   8:39  InterpolationStart
   8:40  LowerIdent("lengthOfFirst")
   8:53  LeftParen
-  8:54  LowerIdent("names")
+  8:54  LeftBracket
+  8:55  RightBracket
+  8:56  RightParen
+  8:57  InterpolationEnd
+  8:58  StringEnd
   8:59  RightParen
-  8:60  InterpolationEnd
-  8:61  StringEnd
-  8:62  RightParen
-  8:63  Newline { blank_line_after: false }
-  9:3   LowerIdent("console")
-  9:10  Dot
-  9:11  LowerIdent("print")
-  9:16  LeftParen
-  9:17  StringStart
-  9:18  StringText("length of the first: ")
-  9:39  InterpolationStart
-  9:40  LowerIdent("lengthOfFirst")
-  9:53  LeftParen
-  9:54  LeftBracket
-  9:55  RightBracket
-  9:56  RightParen
-  9:57  InterpolationEnd
-  9:58  StringEnd
-  9:59  RightParen
-  9:60  Newline { blank_line_after: false }
- 10:1   RightBrace
- 10:2   Newline { blank_line_after: true }
- 12:1   Comment("There is no null: a value that may be missing is an Option, and match covers both cases.")
- 12:92  Newline { blank_line_after: false }
- 13:1   Fn
- 13:4   LowerIdent("greet")
- 13:9   LeftParen
- 13:10  LowerIdent("found")
- 13:15  Colon
- 13:17  UpperIdent("Option")
- 13:23  LeftParen
- 13:24  UpperIdent("String")
- 13:30  RightParen
- 13:31  RightParen
- 13:33  Arrow
- 13:36  UpperIdent("String")
- 13:43  LeftBrace
- 13:44  Newline { blank_line_after: false }
- 14:3   Match
- 14:9   LowerIdent("found")
- 14:15  LeftBrace
- 14:16  Newline { blank_line_after: false }
- 15:5   UpperIdent("Some")
- 15:9   LeftParen
- 15:10  LowerIdent("name")
- 15:14  RightParen
- 15:16  Arrow
- 15:19  StringStart
- 15:20  StringText("found ")
- 15:26  InterpolationStart
- 15:27  LowerIdent("name")
- 15:31  InterpolationEnd
- 15:32  StringEnd
- 15:33  Newline { blank_line_after: false }
- 16:5   UpperIdent("None")
- 16:10  Arrow
- 16:13  StringStart
- 16:14  StringText("nobody found")
- 16:26  StringEnd
- 16:27  Newline { blank_line_after: false }
- 17:3   RightBrace
- 17:4   Newline { blank_line_after: false }
- 18:1   RightBrace
- 18:2   Newline { blank_line_after: true }
- 20:1   Comment("map transforms the value inside a Some and leaves None untouched.")
- 20:69  Newline { blank_line_after: false }
- 21:1   Fn
- 21:4   LowerIdent("lengthOfFirst")
- 21:17  LeftParen
- 21:18  LowerIdent("names")
- 21:23  Colon
- 21:25  UpperIdent("List")
- 21:29  LeftParen
- 21:30  UpperIdent("String")
- 21:36  RightParen
- 21:37  RightParen
- 21:39  Arrow
- 21:42  UpperIdent("String")
- 21:49  LeftBrace
- 21:50  Newline { blank_line_after: false }
- 22:3   LowerIdent("names")
- 22:8   Dot
- 22:9   LowerIdent("at")
- 22:11  LeftParen
- 22:12  Int("0")
- 22:13  RightParen
- 22:14  Dot
- 22:15  LowerIdent("map")
- 22:18  LeftParen
- 22:19  Fn
- 22:21  LeftParen
- 22:22  LowerIdent("first")
- 22:27  RightParen
- 22:29  LeftBrace
- 22:31  LowerIdent("first")
- 22:36  Dot
- 22:37  LowerIdent("length")
- 22:43  LeftParen
- 22:44  RightParen
- 22:45  Dot
- 22:46  LowerIdent("toString")
- 22:54  LeftParen
- 22:55  RightParen
- 22:57  RightBrace
- 22:58  RightParen
- 22:59  Dot
- 22:60  LowerIdent("withDefault")
- 22:71  LeftParen
- 22:72  StringStart
- 22:73  StringText("none")
- 22:77  StringEnd
- 22:78  RightParen
- 22:79  Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: false }
- 24:1   Eof
+  8:60  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Comment("There is no null: a value that may be missing is an Option, and match covers both cases.")
+ 11:92  Newline { blank_line_after: false }
+ 12:1   Fn
+ 12:4   LowerIdent("greet")
+ 12:9   LeftParen
+ 12:10  LowerIdent("found")
+ 12:15  Colon
+ 12:17  UpperIdent("Option")
+ 12:23  LeftParen
+ 12:24  UpperIdent("String")
+ 12:30  RightParen
+ 12:31  RightParen
+ 12:33  Arrow
+ 12:36  UpperIdent("String")
+ 12:43  LeftBrace
+ 12:44  Newline { blank_line_after: false }
+ 13:3   Match
+ 13:9   LowerIdent("found")
+ 13:15  LeftBrace
+ 13:16  Newline { blank_line_after: false }
+ 14:5   UpperIdent("Some")
+ 14:9   LeftParen
+ 14:10  LowerIdent("name")
+ 14:14  RightParen
+ 14:16  Arrow
+ 14:19  StringStart
+ 14:20  StringText("found ")
+ 14:26  InterpolationStart
+ 14:27  LowerIdent("name")
+ 14:31  InterpolationEnd
+ 14:32  StringEnd
+ 14:33  Newline { blank_line_after: false }
+ 15:5   UpperIdent("None")
+ 15:10  Arrow
+ 15:13  StringStart
+ 15:14  StringText("nobody found")
+ 15:26  StringEnd
+ 15:27  Newline { blank_line_after: false }
+ 16:3   RightBrace
+ 16:4   Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: true }
+ 19:1   Comment("map transforms the value inside a Some and leaves None untouched.")
+ 19:69  Newline { blank_line_after: false }
+ 20:1   Fn
+ 20:4   LowerIdent("lengthOfFirst")
+ 20:17  LeftParen
+ 20:18  LowerIdent("names")
+ 20:23  Colon
+ 20:25  UpperIdent("List")
+ 20:29  LeftParen
+ 20:30  UpperIdent("String")
+ 20:36  RightParen
+ 20:37  RightParen
+ 20:39  Arrow
+ 20:42  UpperIdent("String")
+ 20:49  LeftBrace
+ 20:50  Newline { blank_line_after: false }
+ 21:3   LowerIdent("names")
+ 21:8   Dot
+ 21:9   LowerIdent("at")
+ 21:11  LeftParen
+ 21:12  Int("0")
+ 21:13  RightParen
+ 21:14  Dot
+ 21:15  LowerIdent("map")
+ 21:18  LeftParen
+ 21:19  Fn
+ 21:21  LeftParen
+ 21:22  LowerIdent("first")
+ 21:27  RightParen
+ 21:29  LeftBrace
+ 21:31  LowerIdent("first")
+ 21:36  Dot
+ 21:37  LowerIdent("length")
+ 21:43  LeftParen
+ 21:44  RightParen
+ 21:45  Dot
+ 21:46  LowerIdent("toString")
+ 21:54  LeftParen
+ 21:55  RightParen
+ 21:57  RightBrace
+ 21:58  RightParen
+ 21:59  Dot
+ 21:60  LowerIdent("withDefault")
+ 21:71  LeftParen
+ 21:72  StringStart
+ 21:73  StringText("none")
+ 21:77  StringEnd
+ 21:78  RightParen
+ 21:79  Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

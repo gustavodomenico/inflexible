@@ -117,7 +117,6 @@ pub(crate) fn resolve(
             used: HashSet::new(),
             excused: HashSet::new(),
             unresolved: false,
-            main_system: None,
         };
         lowerer.lower_module();
         let diagnostics = lowerer.diagnostics;
@@ -142,6 +141,7 @@ pub(crate) fn resolve(
         symbols: &symbols,
         names: &names,
         method_targets: &checked.method_targets,
+        interpolations: &checked.interpolations,
         functions: &builder.functions,
         constants: &builder.constants,
         prelude: &prelude,
@@ -157,8 +157,10 @@ pub(crate) fn resolve(
         module.diagnostics.extend(rules);
     }
 
-    // Pass 5: the constructor patterns the type checker resolved from the types they match.
+    // Pass 5: the constructor patterns the type checker resolved from the types they match, and
+    // the `toString` each interpolation calls.
     finish_patterns(&mut builder, pending, &checked.pattern_ctors, &mut modules);
+    call_to_string(&mut builder, &checked.interpolations);
 
     let mut errors: Vec<FileErrors> = Vec::new();
     for module in &mut modules {
@@ -199,10 +201,12 @@ pub(crate) fn resolve(
             }
             functions.insert(name, id);
         }
+        let capabilities = entry_capabilities(&module);
         program.modules.push(ir::Module {
             path: module.path.clone(),
             functions,
             public,
+            capabilities,
         });
         program.sources.insert(module.path, module.source);
     }
@@ -316,6 +320,9 @@ pub(crate) struct TypeSymbols {
     pub name: String,
     pub public: bool,
     pub constructors: HashMap<String, CtorId>,
+    /// The constructors marked `pub`, which other modules may use with the module prefix to
+    /// build and copy values (decision 0029).
+    pub public_constructors: HashSet<String>,
 }
 
 /// The top-level names of a project module.
@@ -352,6 +359,12 @@ fn native_type_symbols(builder: &mut Builder, native: &NativeModule) -> TypeSymb
             .unwrap_or_default(),
         public: true,
         constructors: register_types(builder, native.types),
+        public_constructors: native
+            .types
+            .iter()
+            .filter(|ty| ty.public_constructors)
+            .flat_map(|ty| ty.constructors.iter().map(|(name, _)| name.to_string()))
+            .collect(),
     }
 }
 
@@ -404,9 +417,13 @@ fn declare_module(
             );
         }
         let mut constructors = HashMap::new();
+        let mut public_constructors = HashSet::new();
         let mut constructor_spans: HashMap<&str, Span> = HashMap::new();
         for constructor in &decl.constructors {
             let name = &constructor.name;
+            if constructor.public {
+                public_constructors.insert(name.name.clone());
+            }
             if prelude.contains_key(&name.name) {
                 errors.push(
                     Diagnostic::new(
@@ -453,6 +470,7 @@ fn declare_module(
             name: decl.name.name.clone(),
             public: decl.public,
             constructors,
+            public_constructors,
         });
     }
 
@@ -518,6 +536,31 @@ fn declare_module(
     }
 
     (symbols, errors)
+}
+
+/// The capabilities each `pub` function of `module` takes, when every parameter is one: what
+/// the host passes to `main` and to tests (SPEC 4.10, 12.2). The type checker has already
+/// checked their order, so the names written are enough.
+fn entry_capabilities(module: &ParsedModule) -> BTreeMap<String, Vec<String>> {
+    let mut capabilities = BTreeMap::new();
+    for function in module.ast.functions.iter().filter(|f| f.public) {
+        let names: Option<Vec<String>> = function
+            .params
+            .iter()
+            .map(|param| match &param.ty.kind {
+                ast::TypeExprKind::Named { name, args }
+                    if args.is_empty() && stdlib::CAPABILITIES.contains(&name.name.as_str()) =>
+                {
+                    Some(name.name.clone())
+                }
+                _ => None,
+            })
+            .collect();
+        if let Some(names) = names {
+            capabilities.insert(function.name.name.clone(), names);
+        }
+    }
+    capabilities
 }
 
 /// The name of the type of a module: its name in PascalCase (`user` defines `User`).
@@ -634,8 +677,6 @@ struct Lowerer<'a> {
     /// The declaration being lowered has an unknown name, which may be a misspelled local: its
     /// unused bindings are not reported.
     unresolved: bool,
-    /// The `system` parameter of the `main` being lowered, which has its own unused message.
-    main_system: Option<Span>,
 }
 
 /// What introduced a local name, which decides how an unused one is fixed.
@@ -707,19 +748,6 @@ impl Lowerer<'_> {
                 continue;
             }
             self.function_name = decl.name.name.clone();
-            self.main_system = match decl.params.as_slice() {
-                [param]
-                    if decl.name.name == "main"
-                        && matches!(
-                            &param.ty.kind,
-                            ast::TypeExprKind::Named { name, args }
-                                if name.name == "System" && args.is_empty()
-                        ) =>
-                {
-                    Some(param.name.span)
-                }
-                _ => None,
-            };
             self.scopes.push(FnScope::default());
             let mut params: HashMap<&str, Span> = HashMap::new();
             for param in &decl.params {
@@ -756,12 +784,7 @@ impl Lowerer<'_> {
         if !std::mem::take(&mut self.unresolved) {
             for (ident, kind) in &bindings {
                 if !self.used.contains(&ident.span) && !self.excused.contains(&ident.span) {
-                    let diagnostic = if self.main_system == Some(ident.span) {
-                        unused_main_system(ident)
-                    } else {
-                        unused_binding(ident, *kind)
-                    };
-                    self.diagnostics.push(diagnostic);
+                    self.diagnostics.push(unused_binding(ident, *kind));
                 }
             }
         }
@@ -1647,14 +1670,21 @@ impl Lowerer<'_> {
                     .with_label("not defined");
             if stdlib::CAPABILITIES.contains(&name.name.as_str()) {
                 diagnostic = diagnostic.with_help(format!(
-                    "`{}` is a capability, and no program can build one: the host gives `main` a `System`, and every other capability comes from it (SPEC 4.6)",
+                    "`{}` is a capability, and no program can build one: `main` and tests ask for it as a parameter, and the host gives it (SPEC 4.10)",
                     name.name
                 ));
-            } else if let Some(owner) = self.module_with_constructor(&name.name) {
-                diagnostic = diagnostic.with_help(format!(
-                    "`{}` belongs to module `{owner}`: values of its type are created by functions of `{owner}`",
-                    name.name
-                ));
+            } else if let Some((owner, public)) = self.module_with_constructor(&name.name) {
+                diagnostic = diagnostic.with_help(if public {
+                    format!(
+                        "`{}` belongs to module `{owner}`: write `{owner}::{}`",
+                        name.name, name.name
+                    )
+                } else {
+                    format!(
+                        "`{}` belongs to module `{owner}`: values of its type are created by functions of `{owner}`",
+                        name.name
+                    )
+                });
             }
             self.error(diagnostic);
             return None;
@@ -1740,27 +1770,33 @@ impl Lowerer<'_> {
         }
     }
 
-    /// An imported module, or else a stdlib module, whose type has a constructor called `name`.
-    fn module_with_constructor(&self, name: &str) -> Option<String> {
-        let imported = self.current().imports.iter().find_map(|import| {
-            let found = match import.target {
+    /// An imported module, or else a stdlib module, whose type has a constructor called `name`,
+    /// and whether that constructor is `pub`.
+    fn module_with_constructor(&self, name: &str) -> Option<(String, bool)> {
+        let imported = self
+            .current()
+            .imports
+            .iter()
+            .find_map(|import| match import.target {
                 ImportTarget::Project(index) => self.symbols[index]
                     .ty
                     .as_ref()
-                    .is_some_and(|ty| ty.constructors.contains_key(name)),
-                ImportTarget::Invalid => false,
-            };
-            found.then(|| import.name.clone())
-        });
+                    .filter(|ty| ty.constructors.contains_key(name))
+                    .map(|ty| (import.name.clone(), ty.public_constructors.contains(name))),
+                ImportTarget::Invalid => None,
+            });
         imported.or_else(|| {
-            stdlib::MODULES
-                .iter()
-                .find(|native| {
-                    self.natives
-                        .get(native.name)
-                        .is_some_and(|ty| ty.constructors.contains_key(name))
-                })
-                .map(|native| native.name.to_string())
+            stdlib::MODULES.iter().find_map(|native| {
+                self.natives
+                    .get(native.name)
+                    .filter(|ty| ty.constructors.contains_key(name))
+                    .map(|ty| {
+                        (
+                            native.name.to_string(),
+                            ty.public_constructors.contains(name),
+                        )
+                    })
+            })
         })
     }
 
@@ -1790,12 +1826,33 @@ impl Lowerer<'_> {
             return self.placeholder();
         };
 
-        if let Owner::Native(_) | Owner::Project(_) = owner
-            && owner != Owner::Project(self.module)
-        {
+        // Outside its module, only a `pub` constructor builds or copies a value (decision 0029).
+        let outside = match owner {
+            Owner::Native(native) => self
+                .natives
+                .get(native)
+                .map(|ty| (ty.public_constructors.contains(&name.name), None)),
+            Owner::Project(index) if index != self.module => {
+                self.symbols[index].ty.as_ref().map(|ty| {
+                    let file = self.modules[index].source.name().to_string();
+                    (ty.public_constructors.contains(&name.name), Some(file))
+                })
+            }
+            _ => None,
+        };
+        if let Some((false, file)) = outside {
             let ty = &self.builder.constructors[id as usize].type_name;
             let owner_name = module.map_or(String::new(), |m| m.name.clone());
             let copy = matches!(lowered, LoweredArgs::Fields { base: Some(_), .. });
+            let help = match file {
+                Some(file) => format!(
+                    "call a function of `{owner_name}` that creates the value, or mark the constructor `pub` in `{file}` (`pub {}`) to use it here (SPEC 4.6)",
+                    name.name
+                ),
+                None => format!(
+                    "call a function of `{owner_name}` that creates the value: `{ty}` checks its values (SPEC 4.6)"
+                ),
+            };
             self.error(
                 Diagnostic::new(
                     format!(
@@ -1804,10 +1861,8 @@ impl Lowerer<'_> {
                     ),
                     span,
                 )
-                .with_label("outside its module")
-                .with_help(format!(
-                    "call a function of `{owner_name}` that creates the value (SPEC 4.6)"
-                )),
+                .with_label("the constructor is not `pub`")
+                .with_help(help),
             );
             return self.placeholder();
         }
@@ -2616,6 +2671,97 @@ impl Finisher<'_> {
     }
 }
 
+/// Replaces every interpolated value that is not a `String` with a call to the `toString` the
+/// type checker found for it (decision 0029), so the interpreter only joins strings.
+fn call_to_string(builder: &mut Builder, interpolations: &[crate::typeck::MethodTargets]) {
+    if interpolations.iter().all(HashMap::is_empty) {
+        return;
+    }
+    for function in &mut builder.functions {
+        let found = &interpolations[function.module as usize];
+        to_string_calls(&mut function.body, found);
+    }
+    for constant in &mut builder.constants {
+        let found = &interpolations[constant.module as usize];
+        to_string_calls(&mut constant.body, found);
+    }
+}
+
+fn to_string_calls(expr: &mut Expr, found: &crate::typeck::MethodTargets) {
+    use crate::typeck::MethodTarget;
+    let mut each = |expr: &mut Expr| to_string_calls(expr, found);
+    match expr {
+        Expr::Literal(_)
+        | Expr::Local(_)
+        | Expr::Function(_)
+        | Expr::Native(_)
+        | Expr::Constant(..)
+        | Expr::NativeConstant(_)
+        | Expr::Lambda(_) => {}
+        Expr::Construct(construct) => construct.fields.iter_mut().for_each(each),
+        Expr::Update(update) => {
+            each(&mut update.base);
+            for (_, value) in &mut update.updates {
+                each(value);
+            }
+        }
+        Expr::List(list) => {
+            list.items.iter_mut().for_each(&mut each);
+            if let Some(rest) = &mut list.rest {
+                each(rest);
+            }
+        }
+        Expr::Match(m) => {
+            m.subjects.iter_mut().for_each(&mut each);
+            for arm in &mut m.arms {
+                each(&mut arm.body);
+            }
+        }
+        Expr::Call(call) => {
+            if let Callee::Value(callee) = &mut call.callee {
+                each(callee);
+            }
+            call.args.iter_mut().for_each(each);
+        }
+        Expr::Field(field) => each(&mut field.target),
+        Expr::Try(unary) | Expr::Not(unary) | Expr::Negate(unary) => each(&mut unary.operand),
+        Expr::Binary(binary) | Expr::And(binary) | Expr::Or(binary) => {
+            each(&mut binary.left);
+            each(&mut binary.right);
+        }
+        Expr::Interpolation(interpolation) => {
+            for part in &mut interpolation.parts {
+                let Part::Expr(value, span) = part else {
+                    continue;
+                };
+                each(value);
+                let callee = match found.get(span) {
+                    Some(&MethodTarget::Native(id)) => Callee::Native(id),
+                    Some(&MethodTarget::Function(id)) => Callee::Function(id),
+                    Some(MethodTarget::Field) | None => continue,
+                };
+                let value = std::mem::replace(value, Expr::Local(0));
+                *part = Part::Expr(
+                    Expr::Call(Box::new(Call {
+                        callee,
+                        args: vec![value],
+                        span: *span,
+                    })),
+                    *span,
+                );
+            }
+        }
+        Expr::Block(block) => {
+            for line in &mut block.lines {
+                match line {
+                    Line::Let(_, value) | Line::Expr(value) => each(value),
+                }
+            }
+            each(&mut block.result);
+        }
+    }
+}
+
 enum LoweredArgs<'a> {
     None,
     Positional(Expr),
@@ -2721,19 +2867,6 @@ fn unknown_field(ctor: &str, field: &str, span: Span, fields: &[String]) -> Diag
 fn field_list(fields: &[String], suffix: &str) -> String {
     let parts: Vec<String> = fields.iter().map(|f| format!("{f}{suffix}")).collect();
     parts.join(", ")
-}
-
-/// `main` takes a `System` because it must, so "remove the parameter" is not the fix.
-fn unused_main_system(ident: &Ident) -> Diagnostic {
-    let name = &ident.name;
-    Diagnostic::new(
-        format!("`main` receives a `System` but never uses `{name}`"),
-        ident.span,
-    )
-    .with_label("never used")
-    .with_help(format!(
-        "a program that touches nothing outside itself has nothing observable to do: take a capability from `{name}`, as in `let console = {name}.console()` and then `console.print(\"hello\")` (SPEC 4.10)"
-    ))
 }
 
 /// An unused local name, with the fix that fits what introduced it.

@@ -99,7 +99,7 @@ fn check_reports_resolution_errors_across_files() {
     );
     assert!(errors.contains("help: write `u.contact()`"), "{errors}");
     assert!(
-        errors.contains("tests/fixtures/check/broken/main.ifx:6:17"),
+        errors.contains("tests/fixtures/check/broken/main.ifx:5:17"),
         "{errors}"
     );
     assert!(
@@ -107,7 +107,7 @@ fn check_reports_resolution_errors_across_files() {
         "{errors}"
     );
     assert!(
-        errors.contains("tests/fixtures/check/broken/main.ifx:7:17"),
+        errors.contains("tests/fixtures/check/broken/main.ifx:6:17"),
         "{errors}"
     );
     // `report.ifx` is not imported by any other file: a check covers it anyway.
@@ -205,7 +205,7 @@ fn debug_ast_prints_the_tree() {
     ]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
     let tree = stdout(&output);
-    assert!(tree.starts_with("pub fn main(system: System) -> Unit @1:1-3:2\n"));
+    assert!(tree.starts_with("pub fn main(console: Console) -> Unit @1:1-3:2\n"));
     assert!(tree.contains("  doc \"Computes the n-th Fibonacci number.\""));
     assert!(tree.contains("arm _ -> @13:5-13:34"));
 }
@@ -255,7 +255,7 @@ fn run_reports_fatal_errors_with_exit_code_2() {
         "{errors}"
     );
     assert!(
-        errors.contains("tests/fixtures/run/divisionByZero.ifx:8:3"),
+        errors.contains("tests/fixtures/run/divisionByZero.ifx:7:3"),
         "{errors}"
     );
     assert!(errors.contains("a / b"), "{errors}");
@@ -269,7 +269,7 @@ fn run_reports_compile_errors_with_exit_code_1() {
     let errors = stderr(&output);
     assert!(errors.contains("greeting"), "{errors}");
     assert!(
-        errors.contains("tests/fixtures/run/unknownName.ifx:2:26"),
+        errors.contains("tests/fixtures/run/unknownName.ifx:2:17"),
         "{errors}"
     );
     assert!(errors.contains("found 1 error in 1 file"), "{errors}");
@@ -405,7 +405,7 @@ fn run_refuses_a_program_with_type_errors() {
         errors.contains("error: argument 1 of `console::print` must be `String`, found `Int`"),
         "{errors}"
     );
-    assert!(errors.contains("typeError.ifx:2:26"), "{errors}");
+    assert!(errors.contains("typeError.ifx:2:17"), "{errors}");
     assert!(stdout(&output).is_empty(), "nothing runs");
 }
 
@@ -471,7 +471,7 @@ fn fmt_rewrites_files_in_place() {
     assert!(stdout(&output).ends_with("2 files checked, 2 rewritten\n"));
     assert_eq!(
         std::fs::read_to_string(folder.join("main.ifx")).expect("main.ifx"),
-        "import greeting\n\npub fn main(system: System) -> Unit {\n  system.console().print(greeting::hello(\"world\"))\n}\n"
+        "import greeting\n\npub fn main(console: Console) -> Unit {\n  console.print(greeting::hello(\"world\"))\n}\n"
     );
     let output = inflexible(&["check", &path]);
     assert!(output.status.success(), "stderr:\n{}", stderr(&output));
@@ -664,19 +664,20 @@ fn run_reads_environment_variables() {
     assert_eq!(stdout(&output), "INFLEXIBLE_TEST_VARIABLE is not set\n");
 }
 
-// ----- the System of a test (decision 0027) --------------------------------------------------
+// ----- the capabilities of a test (decisions 0027 and 0029) ----------------------------------
 
 #[test]
-fn test_gives_each_test_a_system_with_no_input_and_captured_output() {
-    let output = inflexible(&["test", "tests/fixtures/testSystem"]);
+fn test_gives_each_test_the_capabilities_it_asks_for() {
+    let output = inflexible(&["test", "tests/fixtures/testCapabilities"]);
     assert!(output.status.success(), "stdout:\n{}", stdout(&output));
     assert_eq!(
         stdout(&output),
-        "PASS tests/systemTest.ifx argumentsAreEmpty\n\
-         PASS tests/systemTest.ifx consoleHasNoInput\n\
-         PASS tests/systemTest.ifx filesAreTheRealOnes\n\
-         PASS tests/systemTest.ifx printingDoesNotReachTheTerminal\n\
-         4 passed, 0 failed\n"
+        "PASS tests/capabilitiesTest.ifx argumentsAreEmpty\n\
+         PASS tests/capabilitiesTest.ifx consoleHasNoInput\n\
+         PASS tests/capabilitiesTest.ifx filesAreTheRealOnes\n\
+         PASS tests/capabilitiesTest.ifx printingDoesNotReachTheTerminal\n\
+         PASS tests/capabilitiesTest.ifx severalInTheirOrder\n\
+         5 passed, 0 failed\n"
     );
 }
 
@@ -700,22 +701,22 @@ fn run_explains_the_old_entry_point_and_the_removed_modules() {
     let folder = scratch_copy("tests/fixtures/run", "old-main");
     std::fs::write(
         folder.join("old.ifx"),
-        "import io\n\npub fn main() -> Unit {\n  io::print(\"hi\")\n}\n",
+        "import io\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"hi\")\n}\n",
     )
     .expect("write");
     let output = inflexible(&["run", &folder.join("old.ifx").to_string_lossy()]);
     assert_eq!(exit_code(&output), Some(1), "stderr:\n{}", stderr(&output));
     let errors = stderr(&output);
     assert!(
-        errors.contains("error: `main` must have the signature `(System) -> Unit`"),
+        errors.contains("error: there is no `System` any more"),
         "{errors}"
     );
     assert!(
-        errors.contains("write `pub fn main(system: System) -> Unit`"),
+        errors.contains("write `pub fn main(console: Console) -> Unit`"),
         "{errors}"
     );
     assert!(errors.contains("error: unknown module `io`"), "{errors}");
-    assert!(errors.contains("`system.console()` prints"), "{errors}");
+    assert!(errors.contains("`console: Console` prints"), "{errors}");
     let _ = std::fs::remove_dir_all(&folder);
 }
 
@@ -737,7 +738,7 @@ fn check_and_fmt_survive_deeply_nested_source() {
     // `run` (on a bigger stack) reported the long line as it should.
     let depth = 5_000;
     let source = format!(
-        "pub fn main(system: System) -> Unit {{\n  let x = {}1{}\n  system.console().print(x.toString())\n}}\n",
+        "pub fn main(console: Console) -> Unit {{\n  let x = {}1{}\n  console.print(x.toString())\n}}\n",
         "(".repeat(depth),
         ")".repeat(depth)
     );

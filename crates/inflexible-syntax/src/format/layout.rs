@@ -213,7 +213,8 @@ impl<'a> Layout<'a> {
     }
 
     fn constructor(&mut self, constructor: &Constructor) -> D {
-        let name = text(constructor.name.name.clone());
+        let visibility = if constructor.public { "pub " } else { "" };
+        let name = text(format!("{visibility}{}", constructor.name.name));
         if constructor.fields.is_empty() {
             return name;
         }

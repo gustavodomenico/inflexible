@@ -71,9 +71,14 @@ pub struct Type {
     /// Constructors with their field names, such as `("Entry", &["key", "value"])`.
     pub constructors: &'static [(&'static str, &'static [&'static str])],
     /// The declaration of the type in the language's syntax, with the types of the fields:
-    /// `type Entry(K, V) {\n  Entry(key: K, value: V)\n}\n`. A test checks that it declares
-    /// the same constructors and fields as [`Type::constructors`].
+    /// `type Entry(K, V) {\n  pub Entry(key: K, value: V)\n}\n`. A test checks that it
+    /// declares the same constructors and fields as [`Type::constructors`], and marks them `pub`
+    /// exactly when [`Type::public_constructors`] says so.
     pub definition: &'static str,
+    /// Whether the constructors are `pub` (decision 0029): other modules build values with them,
+    /// with the module prefix (`order::Less`, `pair::Pair(first: 1, second: 2)`). A type with
+    /// invariants (`Date`, `Json`...) keeps them private, and its values come from its functions.
+    pub public_constructors: bool,
 }
 
 #[derive(Debug)]
@@ -109,8 +114,8 @@ impl Module {
 /// Every stdlib module, in alphabetical order.
 pub static MODULES: &[&Module] = &[
     &CLOCK, &CONSOLE, &DATE, &DICT, &DURATION, &ENTRY, &ENV, &FILES, &FLOAT, &INSTANT, &INT, &JSON,
-    &LIST, &OPTION, &ORDER, &PAIR, &RESOURCE, &RESULT, &SET, &STRING, &SYSTEM, &TEST, &TIME,
-    &WEEKDAY, &ZONE,
+    &LIST, &OPTION, &ORDER, &PAIR, &RESOURCE, &RESULT, &SET, &STRING, &TEST, &TIME, &WEEKDAY,
+    &ZONE,
 ];
 
 /// The stdlib module imported as `name` and its index in [`MODULES`], if any.
@@ -149,28 +154,33 @@ pub const PRELUDE_TYPES: &[Type] = &[
         name: "Bool",
         constructors: &[("True", &[]), ("False", &[])],
         definition: "type Bool {\n  True\n  False\n}\n",
+        public_constructors: false,
     },
     Type {
         name: "Unit",
         constructors: &[("Unit", &[])],
         definition: "type Unit {\n  Unit\n}\n",
+        public_constructors: false,
     },
     Type {
         name: "Option",
         constructors: &[("Some", &["value"]), ("None", &[])],
         definition: "type Option(T) {\n  Some(value: T)\n  None\n}\n",
+        public_constructors: false,
     },
     Type {
         name: "Result",
         constructors: &[("Ok", &["value"]), ("Err", &["error"])],
         definition: "type Result(T, E) {\n  Ok(value: T)\n  Err(error: E)\n}\n",
+        public_constructors: false,
     },
 ];
 
-/// The capabilities (decision 0027): prelude types without constructors, so no program can build
-/// one; only the host (through `main`, or `test::system()` in tests) makes them. Each has a
-/// stdlib module of the same name, in lowercase, that holds its methods.
-pub const CAPABILITIES: &[&str] = &["System", "Console", "Files", "Env", "Clock"];
+/// The capabilities (decisions 0027 and 0029): prelude types without constructors, so no program
+/// can build one; only the host makes them, and hands them to `main` and to tests as parameters.
+/// Each has a stdlib module of the same name, in lowercase, that holds its methods. This is also
+/// the one order in which `main` and a test list the ones they take (SPEC 4.10).
+pub const CAPABILITIES: &[&str] = &["Console", "Files", "Env", "Clock"];
 
 /// A function called as `module::name(...)`.
 const fn function(name: &'static str, arity: usize, signature: &'static str) -> Function {
@@ -239,6 +249,7 @@ pub static DATE: Module = Module {
         name: "Date",
         constructors: &[("Date", &["year", "month", "day"])],
         definition: "type Date {\n  Date(year: Int, month: Int, day: Int)\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };
@@ -279,18 +290,20 @@ pub static DURATION: Module = Module {
         name: "Duration",
         constructors: &[("Duration", &["nanoseconds"])],
         definition: "type Duration {\n  Duration(nanoseconds: Int)\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };
 
 pub static ENTRY: Module = Module {
     name: "entry",
-    functions: &[function("new", 2, "fn(K, V) -> Entry(K, V)")],
+    functions: &[],
     constants: &[],
     types: &[Type {
         name: "Entry",
         constructors: &[("Entry", &["key", "value"])],
-        definition: "type Entry(K, V) {\n  Entry(key: K, value: V)\n}\n",
+        definition: "type Entry(K, V) {\n  pub Entry(key: K, value: V)\n}\n",
+        public_constructors: true,
     }],
     tests_only: false,
 };
@@ -361,6 +374,7 @@ pub static INSTANT: Module = Module {
         name: "Instant",
         constructors: &[("Instant", &["nanoseconds"])],
         definition: "type Instant {\n  Instant(nanoseconds: Int)\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };
@@ -409,6 +423,7 @@ pub static JSON: Module = Module {
             ("Object", &["fields"]),
         ],
         definition: "type Json {\n  Null\n  Bool(value: Bool)\n  Int(value: Int)\n  Float(value: Float)\n  String(value: String)\n  List(items: List(Json))\n  Object(fields: List(Entry(String, Json)))\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };
@@ -462,19 +477,21 @@ pub static ORDER: Module = Module {
     types: &[Type {
         name: "Order",
         constructors: &[("Less", &[]), ("Equal", &[]), ("Greater", &[])],
-        definition: "type Order {\n  Less\n  Equal\n  Greater\n}\n",
+        definition: "type Order {\n  pub Less\n  pub Equal\n  pub Greater\n}\n",
+        public_constructors: true,
     }],
     tests_only: false,
 };
 
 pub static PAIR: Module = Module {
     name: "pair",
-    functions: &[function("new", 2, "fn(A, B) -> Pair(A, B)")],
+    functions: &[],
     constants: &[],
     types: &[Type {
         name: "Pair",
         constructors: &[("Pair", &["first", "second"])],
-        definition: "type Pair(A, B) {\n  Pair(first: A, second: B)\n}\n",
+        definition: "type Pair(A, B) {\n  pub Pair(first: A, second: B)\n}\n",
+        public_constructors: true,
     }],
     tests_only: false,
 };
@@ -514,6 +531,7 @@ pub static RESOURCE: Module = Module {
             ("Object", &["fields"]),
         ],
         definition: "type Resource {\n  Null\n  Bool(value: Bool)\n  Int(value: Int)\n  Float(value: Float)\n  String(value: String)\n  List(items: List(Resource))\n  Object(fields: List(Entry(String, Resource)))\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };
@@ -521,7 +539,6 @@ pub static RESOURCE: Module = Module {
 pub static RESULT: Module = Module {
     name: "result",
     functions: &[
-        method("isOk", 1, "fn(Result(T, E)) -> Bool"),
         method("map", 2, "fn(Result(T, E), fn(T) -> U) -> Result(U, E)"),
         method(
             "mapError",
@@ -582,27 +599,9 @@ pub static STRING: Module = Module {
     tests_only: false,
 };
 
-/// The methods of `System`, the capability `main` receives (decision 0027). Each one hands over
-/// a narrower capability.
-pub static SYSTEM: Module = Module {
-    name: "system",
-    functions: &[
-        method("console", 1, "fn(System) -> Console"),
-        method("files", 1, "fn(System) -> Files"),
-        method("env", 1, "fn(System) -> Env"),
-        method("clock", 1, "fn(System) -> Clock"),
-    ],
-    constants: &[],
-    types: &[],
-    tests_only: false,
-};
-
 pub static TEST: Module = Module {
     name: "test",
-    functions: &[
-        function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"]),
-        function("system", 0, "fn() -> System"),
-    ],
+    functions: &[function("equal", 2, "fn(T, T) -> Result(Unit, String)").comparable(&["T"])],
     constants: &[],
     types: &[],
     tests_only: true,
@@ -621,6 +620,7 @@ pub static TIME: Module = Module {
         name: "Time",
         constructors: &[("Time", &["hour", "minute", "second", "nanosecond"])],
         definition: "type Time {\n  Time(hour: Int, minute: Int, second: Int, nanosecond: Int)\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };
@@ -640,7 +640,8 @@ pub static WEEKDAY: Module = Module {
             ("Saturday", &[]),
             ("Sunday", &[]),
         ],
-        definition: "type Weekday {\n  Monday\n  Tuesday\n  Wednesday\n  Thursday\n  Friday\n  Saturday\n  Sunday\n}\n",
+        definition: "type Weekday {\n  pub Monday\n  pub Tuesday\n  pub Wednesday\n  pub Thursday\n  pub Friday\n  pub Saturday\n  pub Sunday\n}\n",
+        public_constructors: true,
     }],
     tests_only: false,
 };
@@ -660,6 +661,7 @@ pub static ZONE: Module = Module {
         name: "Zone",
         constructors: &[("Zone", &["name"])],
         definition: "type Zone {\n  Zone(name: String)\n}\n",
+        public_constructors: false,
     }],
     tests_only: false,
 };

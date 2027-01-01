@@ -1,0 +1,4 @@
+pub fn main(console: Console, files: Files, output: Console) -> Unit {
+  console.print("a")
+  output.print(files.read("a.txt").toOption().withDefault(""))
+}

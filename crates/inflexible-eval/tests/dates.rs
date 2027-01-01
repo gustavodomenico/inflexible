@@ -45,8 +45,7 @@ fn errors(source: &str) -> Vec<String> {
 #[test]
 fn dates_use_the_method_form() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   match date::new(2026, 1, 31) {
     Ok(d) -> show(console, d)
     Err(reason) -> console.print(reason)
@@ -61,7 +60,7 @@ fn show(console: Console, d: Date) -> Unit {
   let next = d.addMonths(1)
   console.print(next.toString())
   console.print(d.daysUntil(next).toString())
-  console.print(\"{next.year.toString()}/{next.month.toString()}/{next.day.toString()}\")
+  console.print(\"{next.year}/{next.month}/{next.day}\")
   console.print(d.addDays(-31).toString())
 }
 ";
@@ -74,8 +73,7 @@ fn show(console: Console, d: Date) -> Unit {
 #[test]
 fn weekdays_are_matched_by_name() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   match date::fromString(\"2026-12-30\") {
     Ok(d) -> console.print(name(d.weekday()))
     Err(reason) -> console.print(reason)
@@ -97,8 +95,7 @@ fn name(day: Weekday) -> String {
 #[test]
 fn instants_convert_to_local_dates_and_times_with_a_zone() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   match parts() {
     Ok(text) -> console.print(text)
     Err(reason) -> console.print(reason)
@@ -118,7 +115,7 @@ fn parts() -> Result(String, String) {
     Greater -> \"after\"
   }
   let elapsed = placed.until(later).toString()
-  let moments = \"{placed.toString()} {day.toString()} {wall.toString()} {back.toString()}\"
+  let moments = \"{placed} {day} {wall} {back}\"
   Ok(\"{moments} {relation} {elapsed}\")
 }
 ";
@@ -131,8 +128,7 @@ fn parts() -> Result(String, String) {
 #[test]
 fn validation_errors_quote_the_input() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   report(console, date::fromString(\"2026-02-30\"))
   report(console, time::fromString(\"9:30\"))
   report(console, instant::fromString(\"2026-12-30T10:05:00\"))
@@ -159,9 +155,7 @@ fn report(console: Console, r: Result(T, String)) -> Unit {
 #[test]
 fn the_buffered_host_has_a_fixed_clock() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let clock = system.clock()
+pub fn main(console: Console, clock: Clock) -> Unit {
   let now = clock.now()
   let here = clock.zone()
   console.print(now.toString())
@@ -175,8 +169,7 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn arithmetic_out_of_range_is_fatal_at_the_call() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   match date::new(9999, 12, 31) {
     Ok(d) -> console.print(d.addDays(1).toString())
     Err(reason) -> console.print(reason)
@@ -196,8 +189,7 @@ pub fn main(system: System) -> Unit {
 #[test]
 fn methods_cannot_be_called_with_the_prefix_and_values_cannot_be_built() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let d = date::Date(year: 2026, month: 2, day: 30)
   console.print(date::toString(d))
 }

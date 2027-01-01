@@ -3,31 +3,19 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: types/sumTypes/shape.ifx
 ---
 pub type Shape @1:1-4:2
-  constructor Circle(radius: Float) @2:3-2:24
-  constructor Rect(width: Float, height: Float) @3:3-3:36
-pub fn circle(radius: Float) -> Shape @6:1-8:2
-  block @6:39-8:2
-    constructor Circle @7:3-7:25
-      field radius @7:10-7:24
-        name radius @7:18-7:24
-pub fn rect(width: Float, height: Float) -> Shape @10:1-12:2
-  block @10:51-12:2
-    constructor Rect @11:3-11:37
-      field width @11:8-11:20
-        name width @11:15-11:20
-      field height @11:22-11:36
-        name height @11:30-11:36
-pub fn area(s: Shape) -> Float @14:1-19:2
-  block @14:32-19:2
-    match @15:3-18:4
-      name s @15:9-15:10
-      arm Circle(radius: r) -> @16:5-16:43
-        binary * @16:26-16:43
-          binary * @16:26-16:39
-            name float::pi @16:26-16:35
-            name r @16:38-16:39
-          name r @16:42-16:43
-      arm Rect(width: w, height: h) -> @17:5-17:39
-        binary * @17:34-17:39
-          name w @17:34-17:35
-          name h @17:38-17:39
+  pub constructor Circle(radius: Float) @2:3-2:28
+  pub constructor Rect(width: Float, height: Float) @3:3-3:40
+pub fn area(s: Shape) -> Float @6:1-11:2
+  block @6:32-11:2
+    match @7:3-10:4
+      name s @7:9-7:10
+      arm Circle(radius: r) -> @8:5-8:43
+        binary * @8:26-8:43
+          binary * @8:26-8:39
+            name float::pi @8:26-8:35
+            name r @8:38-8:39
+          name r @8:42-8:43
+      arm Rect(width: w, height: h) -> @9:5-9:39
+        binary * @9:34-9:39
+          name w @9:34-9:35
+          name h @9:38-9:39

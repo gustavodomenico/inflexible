@@ -2,7 +2,7 @@
 <h2>What to notice</h2>
 <ul>
   <li><code>zip</code> pairs two lists element by element and stops at the shorter one, so the sixth score, which has no name, is left out.</li>
-  <li><code>indexed</code> pairs each element with its index, counted from 0. Both return <code>Pair</code> values, read with <code>first</code> and <code>second</code>; outside the <code>pair</code> module a pair is built with <code>pair::new</code>.</li>
+  <li><code>indexed</code> pairs each element with its index, counted from 0. Both return <code>Pair</code> values, read with <code>first</code> and <code>second</code>; a pair is built with its <code>pub</code> constructor, <code>pair::Pair(first: ..., second: ...)</code>.</li>
   <li><code>takeWhile</code> keeps the elements before the first one that fails the test, and <code>dropWhile</code> keeps the rest. Unlike <code>filter</code>, they stop looking at the first failure, which is what a sorted list needs.</li>
   <li><code>padStart</code> and <code>padEnd</code> align the columns, counting graphemes. The fill repeats and is cut to the length, a text that is already long enough is left as it is, and an empty fill adds nothing.</li>
 </ul>

@@ -12,123 +12,87 @@ description: basics/customTypes/rectangle.ifx
   4:10  UpperIdent("Rectangle")
   4:20  LeftBrace
   4:21  Newline { blank_line_after: false }
-  5:3   UpperIdent("Rectangle")
-  5:12  LeftParen
-  5:13  LowerIdent("corner")
-  5:19  Colon
-  5:21  UpperIdent("Point")
-  5:26  Comma
-  5:28  LowerIdent("width")
-  5:33  Colon
-  5:35  UpperIdent("Int")
-  5:38  Comma
-  5:40  LowerIdent("height")
-  5:46  Colon
-  5:48  UpperIdent("Int")
-  5:51  RightParen
-  5:52  Newline { blank_line_after: false }
+  5:3   Pub
+  5:7   UpperIdent("Rectangle")
+  5:16  LeftParen
+  5:17  LowerIdent("corner")
+  5:23  Colon
+  5:25  UpperIdent("Point")
+  5:30  Comma
+  5:32  LowerIdent("width")
+  5:37  Colon
+  5:39  UpperIdent("Int")
+  5:42  Comma
+  5:44  LowerIdent("height")
+  5:50  Colon
+  5:52  UpperIdent("Int")
+  5:55  RightParen
+  5:56  Newline { blank_line_after: false }
   6:1   RightBrace
   6:2   Newline { blank_line_after: true }
   8:1   Pub
   8:5   Fn
-  8:8   LowerIdent("new")
-  8:11  LeftParen
-  8:12  LowerIdent("corner")
-  8:18  Colon
-  8:20  UpperIdent("Point")
-  8:25  Comma
-  8:27  LowerIdent("width")
-  8:32  Colon
-  8:34  UpperIdent("Int")
-  8:37  Comma
-  8:39  LowerIdent("height")
-  8:45  Colon
-  8:47  UpperIdent("Int")
-  8:50  RightParen
-  8:52  Arrow
-  8:55  UpperIdent("Rectangle")
-  8:65  LeftBrace
-  8:66  Newline { blank_line_after: false }
-  9:3   UpperIdent("Rectangle")
-  9:12  LeftParen
-  9:13  LowerIdent("corner")
-  9:19  Colon
-  9:21  LowerIdent("corner")
-  9:27  Comma
-  9:29  LowerIdent("width")
-  9:34  Colon
-  9:36  LowerIdent("width")
-  9:41  Comma
-  9:43  LowerIdent("height")
-  9:49  Colon
-  9:51  LowerIdent("height")
-  9:57  RightParen
-  9:58  Newline { blank_line_after: false }
+  8:8   LowerIdent("area")
+  8:12  LeftParen
+  8:13  LowerIdent("r")
+  8:14  Colon
+  8:16  UpperIdent("Rectangle")
+  8:25  RightParen
+  8:27  Arrow
+  8:30  UpperIdent("Int")
+  8:34  LeftBrace
+  8:35  Newline { blank_line_after: false }
+  9:3   LowerIdent("r")
+  9:4   Dot
+  9:5   LowerIdent("width")
+  9:11  Star
+  9:13  LowerIdent("r")
+  9:14  Dot
+  9:15  LowerIdent("height")
+  9:21  Newline { blank_line_after: false }
  10:1   RightBrace
  10:2   Newline { blank_line_after: true }
- 12:1   Pub
- 12:5   Fn
- 12:8   LowerIdent("area")
- 12:12  LeftParen
- 12:13  LowerIdent("r")
- 12:14  Colon
- 12:16  UpperIdent("Rectangle")
- 12:25  RightParen
- 12:27  Arrow
- 12:30  UpperIdent("Int")
- 12:34  LeftBrace
- 12:35  Newline { blank_line_after: false }
- 13:3   LowerIdent("r")
- 13:4   Dot
- 13:5   LowerIdent("width")
- 13:11  Star
- 13:13  LowerIdent("r")
- 13:14  Dot
- 13:15  LowerIdent("height")
- 13:21  Newline { blank_line_after: false }
- 14:1   RightBrace
- 14:2   Newline { blank_line_after: true }
- 16:1   Comment("Moving a rectangle moves its corner: the nested value is replaced by a moved copy.")
- 16:86  Newline { blank_line_after: false }
- 17:1   Pub
- 17:5   Fn
- 17:8   LowerIdent("moved")
- 17:13  LeftParen
- 17:14  LowerIdent("r")
- 17:15  Colon
- 17:17  UpperIdent("Rectangle")
- 17:26  Comma
- 17:28  LowerIdent("dx")
- 17:30  Colon
- 17:32  UpperIdent("Int")
- 17:35  Comma
- 17:37  LowerIdent("dy")
- 17:39  Colon
- 17:41  UpperIdent("Int")
- 17:44  RightParen
- 17:46  Arrow
- 17:49  UpperIdent("Rectangle")
- 17:59  LeftBrace
- 17:60  Newline { blank_line_after: false }
- 18:3   UpperIdent("Rectangle")
- 18:12  LeftParen
- 18:13  DotDot
- 18:15  LowerIdent("r")
- 18:16  Comma
- 18:18  LowerIdent("corner")
- 18:24  Colon
- 18:26  LowerIdent("r")
- 18:27  Dot
- 18:28  LowerIdent("corner")
- 18:34  Dot
- 18:35  LowerIdent("moved")
- 18:40  LeftParen
- 18:41  LowerIdent("dx")
- 18:43  Comma
- 18:45  LowerIdent("dy")
- 18:47  RightParen
- 18:48  RightParen
- 18:49  Newline { blank_line_after: false }
- 19:1   RightBrace
- 19:2   Newline { blank_line_after: false }
- 20:1   Eof
+ 12:1   Comment("Moving a rectangle moves its corner: the nested value is replaced by a moved copy.")
+ 12:86  Newline { blank_line_after: false }
+ 13:1   Pub
+ 13:5   Fn
+ 13:8   LowerIdent("moved")
+ 13:13  LeftParen
+ 13:14  LowerIdent("r")
+ 13:15  Colon
+ 13:17  UpperIdent("Rectangle")
+ 13:26  Comma
+ 13:28  LowerIdent("dx")
+ 13:30  Colon
+ 13:32  UpperIdent("Int")
+ 13:35  Comma
+ 13:37  LowerIdent("dy")
+ 13:39  Colon
+ 13:41  UpperIdent("Int")
+ 13:44  RightParen
+ 13:46  Arrow
+ 13:49  UpperIdent("Rectangle")
+ 13:59  LeftBrace
+ 13:60  Newline { blank_line_after: false }
+ 14:3   UpperIdent("Rectangle")
+ 14:12  LeftParen
+ 14:13  DotDot
+ 14:15  LowerIdent("r")
+ 14:16  Comma
+ 14:18  LowerIdent("corner")
+ 14:24  Colon
+ 14:26  LowerIdent("r")
+ 14:27  Dot
+ 14:28  LowerIdent("corner")
+ 14:34  Dot
+ 14:35  LowerIdent("moved")
+ 14:40  LeftParen
+ 14:41  LowerIdent("dx")
+ 14:43  Comma
+ 14:45  LowerIdent("dy")
+ 14:47  RightParen
+ 14:48  RightParen
+ 14:49  Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: false }
+ 16:1   Eof

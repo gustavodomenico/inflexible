@@ -3,72 +3,66 @@ source: crates/inflexible-syntax/tests/parser.rs
 description: data/configuration/main.ifx
 ---
 import config @1:1-1:14
-pub fn main(system: System) -> Unit @3:1-9:2
-  block @3:37-9:2
-    let console @4:3-4:33
-      call @4:17-4:33
-        field .console @4:17-4:31
-          name system @4:17-4:23
-    match @5:3-8:4
-      call @5:9-5:60
-        name config::fromResource @5:9-5:29
-        call @5:30-5:59
-          name resource::load @5:30-5:44
-          string @5:45-5:58
+pub fn main(console: Console) -> Unit @3:1-8:2
+  block @3:39-8:2
+    match @4:3-7:4
+      call @4:9-4:60
+        name config::fromResource @4:9-4:29
+        call @4:30-4:59
+          name resource::load @4:30-4:44
+          string @4:45-4:58
             text "config.yaml"
-      arm Ok(c) -> @6:5-6:30
-        call @6:14-6:30
-          name show @6:14-6:18
-          name console @6:19-6:26
-          name c @6:28-6:29
-      arm Err(reason) -> @7:5-7:52
-        call @7:20-7:52
-          field .print @7:20-7:33
-            name console @7:20-7:27
-          string @7:34-7:51
+      arm Ok(c) -> @5:5-5:30
+        call @5:14-5:30
+          name show @5:14-5:18
+          name console @5:19-5:26
+          name c @5:28-5:29
+      arm Err(reason) -> @6:5-6:52
+        call @6:20-6:52
+          field .print @6:20-6:33
+            name console @6:20-6:27
+          string @6:34-6:51
             text "error: "
-            name reason @7:43-7:49
-fn show(console: Console, c: Config) -> Unit @11:1-19:2
-  block @11:46-19:2
-    call @12:3-12:64
+            name reason @6:43-6:49
+fn show(console: Console, c: Config) -> Unit @10:1-18:2
+  block @10:46-18:2
+    call @11:3-11:53
+      field .print @11:3-11:16
+        name console @11:3-11:10
+      string @11:17-11:52
+        field .name @11:19-11:25
+          name c @11:19-11:20
+        text " listens on port "
+        field .port @11:44-11:50
+          name c @11:44-11:45
+    call @12:3-12:45
       field .print @12:3-12:16
         name console @12:3-12:10
-      string @12:17-12:63
-        field .name @12:19-12:25
-          name c @12:19-12:20
-        text " listens on port "
-        call @12:44-12:61
-          field .toString @12:44-12:59
-            field .port @12:44-12:50
-              name c @12:44-12:45
-    call @13:3-13:45
-      field .print @13:3-13:16
-        name console @13:3-13:10
-      string @13:17-13:44
+      string @12:17-12:44
         text "tags: "
-        call @13:25-13:42
-          field .join @13:25-13:36
-            field .tags @13:25-13:31
-              name c @13:25-13:26
-          string @13:37-13:41
+        call @12:25-12:42
+          field .join @12:25-12:36
+            field .tags @12:25-12:31
+              name c @12:25-12:26
+          string @12:37-12:41
             text ", "
-    match @14:3-17:4
-      field .debug @14:9-14:16
-        name c @14:9-14:10
-      arm True -> @15:5-15:46
-        call @15:13-15:46
-          field .print @15:13-15:26
-            name console @15:13-15:20
-          string @15:27-15:45
+    match @13:3-16:4
+      field .debug @13:9-13:16
+        name c @13:9-13:10
+      arm True -> @14:5-14:46
+        call @14:13-14:46
+          field .print @14:13-14:26
+            name console @14:13-14:20
+          string @14:27-14:45
             text "debug mode is on"
-      arm False -> @16:5-16:48
-        call @16:14-16:48
-          field .print @16:14-16:27
-            name console @16:14-16:21
-          string @16:28-16:47
+      arm False -> @15:5-15:48
+        call @15:14-15:48
+          field .print @15:14-15:27
+            name console @15:14-15:21
+          string @15:28-15:47
             text "debug mode is off"
-    call @18:3-18:27
-      field .print @18:3-18:16
-        name console @18:3-18:10
-      field .welcome @18:17-18:26
-        name c @18:17-18:18
+    call @17:3-17:27
+      field .print @17:3-17:16
+        name console @17:3-17:10
+      field .welcome @17:17-17:26
+        name c @17:17-17:18

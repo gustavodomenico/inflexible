@@ -799,8 +799,8 @@ fn f(x: Int) -> Int {
 #[test]
 fn run_main_and_program_queries() {
     let source = "\
-pub fn main(system: System) -> Unit {
-  system.console().print(\"main\")
+pub fn main(console: Console) -> Unit {
+  console.print(\"main\")
 }
 
 pub fn b() -> Unit {
@@ -840,12 +840,12 @@ fn running_a_file_without_main_is_not_an_internal_error() {
 
     // A private `main` used by a public function compiles too.
     let source = "\
-pub fn start(system: System) -> Unit {
-  main(system)
+pub fn start(console: Console) -> Unit {
+  main(console)
 }
 
-fn main(system: System) -> Unit {
-  system.console().print(\"hi\")
+fn main(console: Console) -> Unit {
+  console.print(\"hi\")
 }
 ";
     let program = load_one(source);
@@ -884,7 +884,7 @@ fn modules_call_each_other() {
 import geometry::shape
 
 pub fn total() -> Int {
-  let s = shape::square(3)
+  let s = shape::Square(side: 3)
   let size = match s {
     Square(side: side) -> side
   }
@@ -896,14 +896,10 @@ pub fn total() -> Int {
             "geometry/shape.ifx",
             "\
 pub type Shape {
-  Square(side: Int)
+  pub Square(side: Int)
 }
 
 pub let unit: Int = 1
-
-pub fn square(side: Int) -> Shape {
-  Square(side: side)
-}
 
 pub fn area(s: Shape) -> Int {
   s.side * s.side
@@ -939,12 +935,12 @@ import factory
 pub fn describe() -> String {
   let shapes = factory::shapes()
   let first = match shapes.at(0) {
-    Some(Circle(radius: r)) -> \"circle {r.toString()}\"
+    Some(Circle(radius: r)) -> \"circle {r}\"
     Some(Square(side: _)) -> \"square\"
     None -> \"none\"
   }
   let rest = match shapes {
-    [_, Square(side: s), .._] -> \"then a square {s.toString()}\"
+    [_, Square(side: s), .._] -> \"then a square {s}\"
     _ -> \"then something else\"
   }
   let sized = match factory::sized(2) {
@@ -958,7 +954,7 @@ pub fn describe() -> String {
       Square(side: s) -> s
     }
   }
-  \"{first}, {rest}, {sized.toString()}, {later(factory::circle(7)).toString()}, {text()}\"
+  \"{first}, {rest}, {sized}, {later(factory::circle(7))}, {text()}\"
 }
 
 fn text() -> String {
@@ -980,15 +976,15 @@ fn text() -> String {
 import shape
 
 pub fn shapes() -> List(Shape) {
-  [shape::circle(1), shape::square(3)]
+  [shape::Circle(radius: 1), shape::Square(side: 3)]
 }
 
 pub fn sized(side: Int) -> Result(Shape, String) {
-  Ok(shape::square(side))
+  Ok(shape::Square(side: side))
 }
 
 pub fn circle(radius: Int) -> Shape {
-  shape::circle(radius)
+  shape::Circle(radius: radius)
 }
 ",
         ),
@@ -996,16 +992,8 @@ pub fn circle(radius: Int) -> Shape {
             "shape.ifx",
             "\
 pub type Shape {
-  Circle(radius: Int)
-  Square(side: Int)
-}
-
-pub fn circle(radius: Int) -> Shape {
-  Circle(radius: radius)
-}
-
-pub fn square(side: Int) -> Shape {
-  Square(side: side)
+  pub Circle(radius: Int)
+  pub Square(side: Int)
 }
 ",
         ),
@@ -1034,7 +1022,7 @@ fn unknown_names_are_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "pub fn main(system: System) -> Unit {\n  system.console().print(missing(1))\n}\n",
+            "pub fn main(console: Console) -> Unit {\n  console.print(missing(1))\n}\n",
         )],
         "main.ifx",
     );
@@ -1046,7 +1034,7 @@ fn unknown_modules_are_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "import nowhere\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
+            "import nowhere\n\npub fn main(console: Console) -> Unit {\n  console.print(\"\")\n}\n",
         )],
         "main.ifx",
     );
@@ -1055,7 +1043,7 @@ fn unknown_modules_are_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "pub fn main(system: System) -> Unit {\n  system.console().print(user::new())\n}\n",
+            "pub fn main(console: Console) -> Unit {\n  console.print(user::new())\n}\n",
         )],
         "main.ifx",
     );
@@ -1068,7 +1056,7 @@ fn private_members_are_not_visible() {
         &[
             (
                 "main.ifx",
-                "import user\n\npub fn main(system: System) -> Unit {\n  system.console().print(user::secret())\n}\n",
+                "import user\n\npub fn main(console: Console) -> Unit {\n  console.print(user::secret())\n}\n",
             ),
             ("user.ifx", "fn secret() -> Unit {\n  Unit\n}\n"),
         ],
@@ -1087,7 +1075,7 @@ fn constructing_outside_the_module_is_an_error() {
         &[
             (
                 "main.ifx",
-                "import user\n\npub fn main(system: System) -> Unit {\n  let u = user::User(name: \"a\")\n  system.console().print(u.name)\n}\n",
+                "import user\n\npub fn main(console: Console) -> Unit {\n  let u = user::User(name: \"a\")\n  console.print(u.name)\n}\n",
             ),
             ("user.ifx", user),
         ],
@@ -1132,7 +1120,7 @@ fn import_graph_errors() {
         &[
             (
                 "main.ifx",
-                "import a\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
+                "import a\n\npub fn main(console: Console) -> Unit {\n  console.print(\"\")\n}\n",
             ),
             ("a.ifx", "import b\n"),
             ("b.ifx", "import a\n"),
@@ -1145,7 +1133,7 @@ fn import_graph_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "import list\n\npub fn main(system: System) -> Unit {\n  system.console().print(list::range(0, 2).length().toString())\n}\n",
+            "import list\n\npub fn main(console: Console) -> Unit {\n  console.print(list::range(0, 2).length().toString())\n}\n",
         )],
         "main.ifx",
     );
@@ -1157,7 +1145,7 @@ fn import_graph_errors() {
     let errors = load_errors(
         &[(
             "main.ifx",
-            "pub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n  test::equal(1, 1)\n}\n",
+            "pub fn main(console: Console) -> Unit {\n  console.print(\"\")\n  test::equal(1, 1)\n}\n",
         )],
         "main.ifx",
     );
@@ -1170,7 +1158,7 @@ fn import_graph_errors() {
         &[
             (
                 "main.ifx",
-                "import list\n\npub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
+                "import list\n\npub fn main(console: Console) -> Unit {\n  console.print(\"\")\n}\n",
             ),
             ("list.ifx", "pub fn x() -> Unit {\n  Unit\n}\n"),
         ],
@@ -1188,7 +1176,7 @@ fn syntax_errors_are_reported_per_file() {
         &[
             (
                 "main.ifx",
-                "import user\n\npub fn main(system: System) -> Unit {\n  system.console().print(user::broken())\n}\n",
+                "import user\n\npub fn main(console: Console) -> Unit {\n  console.print(user::broken())\n}\n",
             ),
             ("user.ifx", "pub fn broken( -> Unit {\n  Unit\n}\n"),
         ],

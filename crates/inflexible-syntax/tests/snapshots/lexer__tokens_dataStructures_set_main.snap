@@ -6,258 +6,245 @@ description: dataStructures/set/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("alice")
+  2:13  Equals
+  2:15  LowerIdent("set")
+  2:18  ColonColon
+  2:20  LowerIdent("fromList")
+  2:28  LeftParen
+  2:29  LeftBracket
+  2:30  StringStart
+  2:31  StringText("rust")
+  2:35  StringEnd
+  2:36  Comma
+  2:38  StringStart
+  2:39  StringText("go")
+  2:41  StringEnd
+  2:42  Comma
+  2:44  StringStart
+  2:45  StringText("elm")
+  2:48  StringEnd
+  2:49  Comma
+  2:51  StringStart
+  2:52  StringText("go")
+  2:54  StringEnd
+  2:55  RightBracket
+  2:56  RightParen
+  2:57  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("alice")
-  3:13  Equals
-  3:15  LowerIdent("set")
-  3:18  ColonColon
-  3:20  LowerIdent("fromList")
-  3:28  LeftParen
-  3:29  LeftBracket
-  3:30  StringStart
-  3:31  StringText("rust")
-  3:35  StringEnd
-  3:36  Comma
-  3:38  StringStart
-  3:39  StringText("go")
-  3:41  StringEnd
-  3:42  Comma
-  3:44  StringStart
-  3:45  StringText("elm")
-  3:48  StringEnd
-  3:49  Comma
-  3:51  StringStart
-  3:52  StringText("go")
-  3:54  StringEnd
-  3:55  RightBracket
-  3:56  RightParen
-  3:57  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("bob")
-  4:11  Equals
-  4:13  LowerIdent("set")
-  4:16  ColonColon
-  4:18  LowerIdent("fromList")
-  4:26  LeftParen
-  4:27  LeftBracket
-  4:28  StringStart
-  4:29  StringText("elm")
-  4:32  StringEnd
-  4:33  Comma
-  4:35  StringStart
-  4:36  StringText("haskell")
-  4:43  StringEnd
-  4:44  Comma
-  4:46  StringStart
-  4:47  StringText("rust")
-  4:51  StringEnd
-  4:52  RightBracket
-  4:53  RightParen
-  4:54  Newline { blank_line_after: false }
+  3:7   LowerIdent("bob")
+  3:11  Equals
+  3:13  LowerIdent("set")
+  3:16  ColonColon
+  3:18  LowerIdent("fromList")
+  3:26  LeftParen
+  3:27  LeftBracket
+  3:28  StringStart
+  3:29  StringText("elm")
+  3:32  StringEnd
+  3:33  Comma
+  3:35  StringStart
+  3:36  StringText("haskell")
+  3:43  StringEnd
+  3:44  Comma
+  3:46  StringStart
+  3:47  StringText("rust")
+  3:51  StringEnd
+  3:52  RightBracket
+  3:53  RightParen
+  3:54  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("alice knows ")
+  4:30  InterpolationStart
+  4:31  LowerIdent("alice")
+  4:36  Dot
+  4:37  LowerIdent("length")
+  4:43  LeftParen
+  4:44  RightParen
+  4:45  InterpolationEnd
+  4:46  StringText(" languages")
+  4:56  StringEnd
+  4:57  RightParen
+  4:58  Newline { blank_line_after: false }
   5:3   LowerIdent("console")
   5:10  Dot
   5:11  LowerIdent("print")
   5:16  LeftParen
   5:17  StringStart
-  5:18  StringText("alice knows ")
-  5:30  InterpolationStart
-  5:31  LowerIdent("alice")
-  5:36  Dot
-  5:37  LowerIdent("length")
-  5:43  LeftParen
-  5:44  RightParen
-  5:45  Dot
-  5:46  LowerIdent("toString")
-  5:54  LeftParen
-  5:55  RightParen
-  5:56  InterpolationEnd
-  5:57  StringText(" languages")
-  5:67  StringEnd
-  5:68  RightParen
-  5:69  Newline { blank_line_after: false }
+  5:18  StringText("alice knows elm: ")
+  5:35  InterpolationStart
+  5:36  LowerIdent("yesNo")
+  5:41  LeftParen
+  5:42  LowerIdent("alice")
+  5:47  Dot
+  5:48  LowerIdent("has")
+  5:51  LeftParen
+  5:52  StringStart
+  5:53  StringText("elm")
+  5:56  StringEnd
+  5:57  RightParen
+  5:58  RightParen
+  5:59  InterpolationEnd
+  5:60  StringEnd
+  5:61  RightParen
+  5:62  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  StringText("alice knows elm: ")
-  6:35  InterpolationStart
-  6:36  LowerIdent("yesNo")
-  6:41  LeftParen
-  6:42  LowerIdent("alice")
-  6:47  Dot
-  6:48  LowerIdent("has")
-  6:51  LeftParen
-  6:52  StringStart
-  6:53  StringText("elm")
-  6:56  StringEnd
-  6:57  RightParen
-  6:58  RightParen
-  6:59  InterpolationEnd
-  6:60  StringEnd
-  6:61  RightParen
-  6:62  Newline { blank_line_after: false }
+  6:18  StringText("alice knows haskell: ")
+  6:39  InterpolationStart
+  6:40  LowerIdent("yesNo")
+  6:45  LeftParen
+  6:46  LowerIdent("alice")
+  6:51  Dot
+  6:52  LowerIdent("has")
+  6:55  LeftParen
+  6:56  StringStart
+  6:57  StringText("haskell")
+  6:64  StringEnd
+  6:65  RightParen
+  6:66  RightParen
+  6:67  InterpolationEnd
+  6:68  StringEnd
+  6:69  RightParen
+  6:70  Newline { blank_line_after: false }
   7:3   LowerIdent("console")
   7:10  Dot
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  StringStart
-  7:18  StringText("alice knows haskell: ")
-  7:39  InterpolationStart
-  7:40  LowerIdent("yesNo")
+  7:18  StringText("together: ")
+  7:28  InterpolationStart
+  7:29  LowerIdent("show")
+  7:33  LeftParen
+  7:34  LowerIdent("alice")
+  7:39  Dot
+  7:40  LowerIdent("union")
   7:45  LeftParen
-  7:46  LowerIdent("alice")
-  7:51  Dot
-  7:52  LowerIdent("has")
-  7:55  LeftParen
-  7:56  StringStart
-  7:57  StringText("haskell")
-  7:64  StringEnd
-  7:65  RightParen
-  7:66  RightParen
-  7:67  InterpolationEnd
-  7:68  StringEnd
-  7:69  RightParen
-  7:70  Newline { blank_line_after: false }
+  7:46  LowerIdent("bob")
+  7:49  RightParen
+  7:50  RightParen
+  7:51  InterpolationEnd
+  7:52  StringEnd
+  7:53  RightParen
+  7:54  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
   8:17  StringStart
-  8:18  StringText("together: ")
-  8:28  InterpolationStart
-  8:29  LowerIdent("show")
-  8:33  LeftParen
-  8:34  LowerIdent("alice")
-  8:39  Dot
-  8:40  LowerIdent("union")
-  8:45  LeftParen
-  8:46  LowerIdent("bob")
-  8:49  RightParen
-  8:50  RightParen
-  8:51  InterpolationEnd
-  8:52  StringEnd
+  8:18  StringText("both: ")
+  8:24  InterpolationStart
+  8:25  LowerIdent("show")
+  8:29  LeftParen
+  8:30  LowerIdent("alice")
+  8:35  Dot
+  8:36  LowerIdent("intersection")
+  8:48  LeftParen
+  8:49  LowerIdent("bob")
+  8:52  RightParen
   8:53  RightParen
-  8:54  Newline { blank_line_after: false }
+  8:54  InterpolationEnd
+  8:55  StringEnd
+  8:56  RightParen
+  8:57  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
   9:17  StringStart
-  9:18  StringText("both: ")
-  9:24  InterpolationStart
-  9:25  LowerIdent("show")
-  9:29  LeftParen
-  9:30  LowerIdent("alice")
-  9:35  Dot
-  9:36  LowerIdent("intersection")
-  9:48  LeftParen
-  9:49  LowerIdent("bob")
-  9:52  RightParen
-  9:53  RightParen
-  9:54  InterpolationEnd
-  9:55  StringEnd
+  9:18  StringText("only alice: ")
+  9:30  InterpolationStart
+  9:31  LowerIdent("show")
+  9:35  LeftParen
+  9:36  LowerIdent("alice")
+  9:41  Dot
+  9:42  LowerIdent("difference")
+  9:52  LeftParen
+  9:53  LowerIdent("bob")
   9:56  RightParen
-  9:57  Newline { blank_line_after: false }
- 10:3   LowerIdent("console")
- 10:10  Dot
- 10:11  LowerIdent("print")
- 10:16  LeftParen
- 10:17  StringStart
- 10:18  StringText("only alice: ")
- 10:30  InterpolationStart
- 10:31  LowerIdent("show")
- 10:35  LeftParen
- 10:36  LowerIdent("alice")
- 10:41  Dot
- 10:42  LowerIdent("difference")
- 10:52  LeftParen
- 10:53  LowerIdent("bob")
- 10:56  RightParen
- 10:57  RightParen
- 10:58  InterpolationEnd
- 10:59  StringEnd
- 10:60  RightParen
- 10:61  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Fn
- 13:4   LowerIdent("show")
- 13:8   LeftParen
- 13:9   LowerIdent("languages")
- 13:18  Colon
- 13:20  UpperIdent("Set")
- 13:23  LeftParen
- 13:24  UpperIdent("String")
- 13:30  RightParen
+  9:57  RightParen
+  9:58  InterpolationEnd
+  9:59  StringEnd
+  9:60  RightParen
+  9:61  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Fn
+ 12:4   LowerIdent("show")
+ 12:8   LeftParen
+ 12:9   LowerIdent("languages")
+ 12:18  Colon
+ 12:20  UpperIdent("Set")
+ 12:23  LeftParen
+ 12:24  UpperIdent("String")
+ 12:30  RightParen
+ 12:31  RightParen
+ 12:33  Arrow
+ 12:36  UpperIdent("String")
+ 12:43  LeftBrace
+ 12:44  Newline { blank_line_after: false }
+ 13:3   LowerIdent("languages")
+ 13:12  Dot
+ 13:13  LowerIdent("toList")
+ 13:19  LeftParen
+ 13:20  RightParen
+ 13:21  Dot
+ 13:22  LowerIdent("join")
+ 13:26  LeftParen
+ 13:27  StringStart
+ 13:28  StringText(", ")
+ 13:30  StringEnd
  13:31  RightParen
- 13:33  Arrow
- 13:36  UpperIdent("String")
- 13:43  LeftBrace
- 13:44  Newline { blank_line_after: false }
- 14:3   LowerIdent("languages")
- 14:12  Dot
- 14:13  LowerIdent("toList")
- 14:19  LeftParen
- 14:20  RightParen
- 14:21  Dot
- 14:22  LowerIdent("join")
- 14:26  LeftParen
- 14:27  StringStart
- 14:28  StringText(", ")
- 14:30  StringEnd
- 14:31  RightParen
- 14:32  Newline { blank_line_after: false }
- 15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Comment("Bool has no methods, so it becomes a String through match.")
- 17:62  Newline { blank_line_after: false }
- 18:1   Fn
- 18:4   LowerIdent("yesNo")
- 18:9   LeftParen
- 18:10  LowerIdent("answer")
- 18:16  Colon
- 18:18  UpperIdent("Bool")
- 18:22  RightParen
- 18:24  Arrow
- 18:27  UpperIdent("String")
- 18:34  LeftBrace
- 18:35  Newline { blank_line_after: false }
- 19:3   Match
- 19:9   LowerIdent("answer")
- 19:16  LeftBrace
- 19:17  Newline { blank_line_after: false }
- 20:5   UpperIdent("True")
- 20:10  Arrow
- 20:13  StringStart
- 20:14  StringText("yes")
+ 13:32  Newline { blank_line_after: false }
+ 14:1   RightBrace
+ 14:2   Newline { blank_line_after: true }
+ 16:1   Comment("Bool has no methods, so it becomes a String through match.")
+ 16:62  Newline { blank_line_after: false }
+ 17:1   Fn
+ 17:4   LowerIdent("yesNo")
+ 17:9   LeftParen
+ 17:10  LowerIdent("answer")
+ 17:16  Colon
+ 17:18  UpperIdent("Bool")
+ 17:22  RightParen
+ 17:24  Arrow
+ 17:27  UpperIdent("String")
+ 17:34  LeftBrace
+ 17:35  Newline { blank_line_after: false }
+ 18:3   Match
+ 18:9   LowerIdent("answer")
+ 18:16  LeftBrace
+ 18:17  Newline { blank_line_after: false }
+ 19:5   UpperIdent("True")
+ 19:10  Arrow
+ 19:13  StringStart
+ 19:14  StringText("yes")
+ 19:17  StringEnd
+ 19:18  Newline { blank_line_after: false }
+ 20:5   UpperIdent("False")
+ 20:11  Arrow
+ 20:14  StringStart
+ 20:15  StringText("no")
  20:17  StringEnd
  20:18  Newline { blank_line_after: false }
- 21:5   UpperIdent("False")
- 21:11  Arrow
- 21:14  StringStart
- 21:15  StringText("no")
- 21:17  StringEnd
- 21:18  Newline { blank_line_after: false }
- 22:3   RightBrace
- 22:4   Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: false }
- 24:1   Eof
+ 21:3   RightBrace
+ 21:4   Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

@@ -6,242 +6,234 @@ description: dataStructures/dict/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   Let
-  3:7   LowerIdent("capitals")
-  3:16  Equals
-  3:18  LowerIdent("dict")
-  3:22  ColonColon
-  3:24  LowerIdent("fromList")
-  3:32  LeftParen
-  3:33  LeftBracket
-  3:34  LowerIdent("entry")
-  3:39  ColonColon
-  3:41  LowerIdent("new")
-  3:44  LeftParen
-  3:45  StringStart
-  3:46  StringText("France")
-  3:52  StringEnd
-  3:53  Comma
-  3:55  StringStart
-  3:56  StringText("Paris")
-  3:61  StringEnd
-  3:62  RightParen
-  3:63  Comma
-  3:65  LowerIdent("entry")
-  3:70  ColonColon
-  3:72  LowerIdent("new")
-  3:75  LeftParen
-  3:76  StringStart
-  3:77  StringText("Japan")
-  3:82  StringEnd
-  3:83  Comma
-  3:85  StringStart
-  3:86  StringText("Tokyo")
-  3:91  StringEnd
-  3:92  RightParen
-  3:93  RightBracket
-  3:94  RightParen
-  3:95  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("more")
-  4:12  Equals
-  4:14  LowerIdent("capitals")
-  4:22  Dot
-  4:23  LowerIdent("insert")
-  4:29  LeftParen
-  4:30  StringStart
-  4:31  StringText("Brazil")
-  4:37  StringEnd
-  4:38  Comma
-  4:40  StringStart
-  4:41  StringText("Brasília")
-  4:49  StringEnd
-  4:50  RightParen
-  4:51  Newline { blank_line_after: false }
-  5:3   LowerIdent("console")
-  5:10  Dot
-  5:11  LowerIdent("print")
-  5:16  LeftParen
-  5:17  LowerIdent("capitalOf")
-  5:26  LeftParen
-  5:27  LowerIdent("more")
-  5:31  Comma
-  5:33  StringStart
-  5:34  StringText("Japan")
-  5:39  StringEnd
-  5:40  RightParen
-  5:41  RightParen
-  5:42  Newline { blank_line_after: false }
-  6:3   LowerIdent("console")
-  6:10  Dot
-  6:11  LowerIdent("print")
-  6:16  LeftParen
-  6:17  LowerIdent("capitalOf")
-  6:26  LeftParen
-  6:27  LowerIdent("more")
-  6:31  Comma
-  6:33  StringStart
-  6:34  StringText("Brazil")
-  6:40  StringEnd
-  6:41  RightParen
-  6:42  RightParen
-  6:43  Newline { blank_line_after: false }
+  2:7   LowerIdent("capitals")
+  2:16  Equals
+  2:18  LowerIdent("dict")
+  2:22  ColonColon
+  2:24  LowerIdent("fromList")
+  2:32  LeftParen
+  2:33  LeftBracket
+  3:5   LowerIdent("entry")
+  3:10  ColonColon
+  3:12  UpperIdent("Entry")
+  3:17  LeftParen
+  3:18  LowerIdent("key")
+  3:21  Colon
+  3:23  StringStart
+  3:24  StringText("France")
+  3:30  StringEnd
+  3:31  Comma
+  3:33  LowerIdent("value")
+  3:38  Colon
+  3:40  StringStart
+  3:41  StringText("Paris")
+  3:46  StringEnd
+  3:47  RightParen
+  3:48  Comma
+  4:5   LowerIdent("entry")
+  4:10  ColonColon
+  4:12  UpperIdent("Entry")
+  4:17  LeftParen
+  4:18  LowerIdent("key")
+  4:21  Colon
+  4:23  StringStart
+  4:24  StringText("Japan")
+  4:29  StringEnd
+  4:30  Comma
+  4:32  LowerIdent("value")
+  4:37  Colon
+  4:39  StringStart
+  4:40  StringText("Tokyo")
+  4:45  StringEnd
+  4:46  RightParen
+  4:47  Comma
+  5:3   RightBracket
+  5:4   RightParen
+  5:5   Newline { blank_line_after: false }
+  6:3   Let
+  6:7   LowerIdent("more")
+  6:12  Equals
+  6:14  LowerIdent("capitals")
+  6:22  Dot
+  6:23  LowerIdent("insert")
+  6:29  LeftParen
+  6:30  StringStart
+  6:31  StringText("Brazil")
+  6:37  StringEnd
+  6:38  Comma
+  6:40  StringStart
+  6:41  StringText("Brasília")
+  6:49  StringEnd
+  6:50  RightParen
+  6:51  Newline { blank_line_after: false }
   7:3   LowerIdent("console")
   7:10  Dot
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  LowerIdent("capitalOf")
   7:26  LeftParen
-  7:27  LowerIdent("capitals")
-  7:35  Comma
-  7:37  StringStart
-  7:38  StringText("Brazil")
-  7:44  StringEnd
-  7:45  RightParen
-  7:46  RightParen
-  7:47  Newline { blank_line_after: false }
+  7:27  LowerIdent("more")
+  7:31  Comma
+  7:33  StringStart
+  7:34  StringText("Japan")
+  7:39  StringEnd
+  7:40  RightParen
+  7:41  RightParen
+  7:42  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
-  8:17  StringStart
-  8:18  StringText("before insert: ")
-  8:33  InterpolationStart
-  8:34  LowerIdent("capitals")
-  8:42  Dot
-  8:43  LowerIdent("length")
-  8:49  LeftParen
-  8:50  RightParen
-  8:51  Dot
-  8:52  LowerIdent("toString")
-  8:60  LeftParen
-  8:61  RightParen
-  8:62  InterpolationEnd
-  8:63  StringText(" countries")
-  8:73  StringEnd
-  8:74  RightParen
-  8:75  Newline { blank_line_after: false }
+  8:17  LowerIdent("capitalOf")
+  8:26  LeftParen
+  8:27  LowerIdent("more")
+  8:31  Comma
+  8:33  StringStart
+  8:34  StringText("Brazil")
+  8:40  StringEnd
+  8:41  RightParen
+  8:42  RightParen
+  8:43  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
-  9:17  StringStart
-  9:18  StringText("after insert: ")
-  9:32  InterpolationStart
-  9:33  LowerIdent("more")
-  9:37  Dot
-  9:38  LowerIdent("length")
-  9:44  LeftParen
+  9:17  LowerIdent("capitalOf")
+  9:26  LeftParen
+  9:27  LowerIdent("capitals")
+  9:35  Comma
+  9:37  StringStart
+  9:38  StringText("Brazil")
+  9:44  StringEnd
   9:45  RightParen
-  9:46  Dot
-  9:47  LowerIdent("toString")
-  9:55  LeftParen
-  9:56  RightParen
-  9:57  InterpolationEnd
-  9:58  StringText(" countries")
-  9:68  StringEnd
-  9:69  RightParen
-  9:70  Newline { blank_line_after: false }
+  9:46  RightParen
+  9:47  Newline { blank_line_after: false }
  10:3   LowerIdent("console")
  10:10  Dot
  10:11  LowerIdent("print")
  10:16  LeftParen
  10:17  StringStart
- 10:18  StringText("keys: ")
- 10:24  InterpolationStart
- 10:25  LowerIdent("more")
- 10:29  Dot
- 10:30  LowerIdent("keys")
- 10:34  LeftParen
- 10:35  RightParen
- 10:36  Dot
- 10:37  LowerIdent("join")
- 10:41  LeftParen
- 10:42  StringStart
- 10:43  StringText(", ")
- 10:45  StringEnd
- 10:46  RightParen
- 10:47  InterpolationEnd
- 10:48  StringEnd
- 10:49  RightParen
- 10:50  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Comment("get returns an Option: the key may be missing.")
- 13:50  Newline { blank_line_after: false }
- 14:1   Fn
- 14:4   LowerIdent("capitalOf")
- 14:13  LeftParen
- 14:14  LowerIdent("capitals")
- 14:22  Colon
- 14:24  UpperIdent("Dict")
- 14:28  LeftParen
- 14:29  UpperIdent("String")
- 14:35  Comma
- 14:37  UpperIdent("String")
- 14:43  RightParen
- 14:44  Comma
- 14:46  LowerIdent("country")
- 14:53  Colon
- 14:55  UpperIdent("String")
- 14:61  RightParen
- 14:63  Arrow
- 14:66  UpperIdent("String")
- 14:73  LeftBrace
- 14:74  Newline { blank_line_after: false }
- 15:3   Match
- 15:9   LowerIdent("capitals")
- 15:17  Dot
- 15:18  LowerIdent("get")
- 15:21  LeftParen
- 15:22  LowerIdent("country")
- 15:29  RightParen
- 15:31  LeftBrace
- 15:32  Newline { blank_line_after: false }
- 16:5   UpperIdent("Some")
- 16:9   LeftParen
- 16:10  LowerIdent("city")
- 16:14  RightParen
- 16:16  Arrow
- 16:19  StringStart
- 16:20  StringText("the capital of ")
- 16:35  InterpolationStart
- 16:36  LowerIdent("country")
- 16:43  InterpolationEnd
- 16:44  StringText(" is ")
- 16:48  InterpolationStart
- 16:49  LowerIdent("city")
- 16:53  InterpolationEnd
- 16:54  StringEnd
- 16:55  Newline { blank_line_after: false }
- 17:5   UpperIdent("None")
- 17:10  Arrow
- 17:13  StringStart
- 17:14  StringText("no capital known for ")
- 17:35  InterpolationStart
- 17:36  LowerIdent("country")
- 17:43  InterpolationEnd
- 17:44  StringEnd
- 17:45  Newline { blank_line_after: false }
- 18:3   RightBrace
- 18:4   Newline { blank_line_after: false }
- 19:1   RightBrace
- 19:2   Newline { blank_line_after: false }
- 20:1   Eof
+ 10:18  StringText("before insert: ")
+ 10:33  InterpolationStart
+ 10:34  LowerIdent("capitals")
+ 10:42  Dot
+ 10:43  LowerIdent("length")
+ 10:49  LeftParen
+ 10:50  RightParen
+ 10:51  InterpolationEnd
+ 10:52  StringText(" countries")
+ 10:62  StringEnd
+ 10:63  RightParen
+ 10:64  Newline { blank_line_after: false }
+ 11:3   LowerIdent("console")
+ 11:10  Dot
+ 11:11  LowerIdent("print")
+ 11:16  LeftParen
+ 11:17  StringStart
+ 11:18  StringText("after insert: ")
+ 11:32  InterpolationStart
+ 11:33  LowerIdent("more")
+ 11:37  Dot
+ 11:38  LowerIdent("length")
+ 11:44  LeftParen
+ 11:45  RightParen
+ 11:46  InterpolationEnd
+ 11:47  StringText(" countries")
+ 11:57  StringEnd
+ 11:58  RightParen
+ 11:59  Newline { blank_line_after: false }
+ 12:3   LowerIdent("console")
+ 12:10  Dot
+ 12:11  LowerIdent("print")
+ 12:16  LeftParen
+ 12:17  StringStart
+ 12:18  StringText("keys: ")
+ 12:24  InterpolationStart
+ 12:25  LowerIdent("more")
+ 12:29  Dot
+ 12:30  LowerIdent("keys")
+ 12:34  LeftParen
+ 12:35  RightParen
+ 12:36  Dot
+ 12:37  LowerIdent("join")
+ 12:41  LeftParen
+ 12:42  StringStart
+ 12:43  StringText(", ")
+ 12:45  StringEnd
+ 12:46  RightParen
+ 12:47  InterpolationEnd
+ 12:48  StringEnd
+ 12:49  RightParen
+ 12:50  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Comment("get returns an Option: the key may be missing.")
+ 15:50  Newline { blank_line_after: false }
+ 16:1   Fn
+ 16:4   LowerIdent("capitalOf")
+ 16:13  LeftParen
+ 16:14  LowerIdent("capitals")
+ 16:22  Colon
+ 16:24  UpperIdent("Dict")
+ 16:28  LeftParen
+ 16:29  UpperIdent("String")
+ 16:35  Comma
+ 16:37  UpperIdent("String")
+ 16:43  RightParen
+ 16:44  Comma
+ 16:46  LowerIdent("country")
+ 16:53  Colon
+ 16:55  UpperIdent("String")
+ 16:61  RightParen
+ 16:63  Arrow
+ 16:66  UpperIdent("String")
+ 16:73  LeftBrace
+ 16:74  Newline { blank_line_after: false }
+ 17:3   Match
+ 17:9   LowerIdent("capitals")
+ 17:17  Dot
+ 17:18  LowerIdent("get")
+ 17:21  LeftParen
+ 17:22  LowerIdent("country")
+ 17:29  RightParen
+ 17:31  LeftBrace
+ 17:32  Newline { blank_line_after: false }
+ 18:5   UpperIdent("Some")
+ 18:9   LeftParen
+ 18:10  LowerIdent("city")
+ 18:14  RightParen
+ 18:16  Arrow
+ 18:19  StringStart
+ 18:20  StringText("the capital of ")
+ 18:35  InterpolationStart
+ 18:36  LowerIdent("country")
+ 18:43  InterpolationEnd
+ 18:44  StringText(" is ")
+ 18:48  InterpolationStart
+ 18:49  LowerIdent("city")
+ 18:53  InterpolationEnd
+ 18:54  StringEnd
+ 18:55  Newline { blank_line_after: false }
+ 19:5   UpperIdent("None")
+ 19:10  Arrow
+ 19:13  StringStart
+ 19:14  StringText("no capital known for ")
+ 19:35  InterpolationStart
+ 19:36  LowerIdent("country")
+ 19:43  InterpolationEnd
+ 19:44  StringEnd
+ 19:45  Newline { blank_line_after: false }
+ 20:3   RightBrace
+ 20:4   Newline { blank_line_after: false }
+ 21:1   RightBrace
+ 21:2   Newline { blank_line_after: false }
+ 22:1   Eof

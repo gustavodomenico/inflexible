@@ -2,7 +2,8 @@
 
 - Status: accepted; replaced in part by [0015](0015-method-calls.md) (method calls) and
   [0028](0028-stdlib-without-imports.md) (stdlib modules need no import; constructors in
-  patterns take no prefix)
+  patterns take no prefix) and [0029](0029-leaner-syntax.md) (a `pub` constructor builds and
+  copies values outside its module)
 - Date: 2026-12-30
 
 ## Context

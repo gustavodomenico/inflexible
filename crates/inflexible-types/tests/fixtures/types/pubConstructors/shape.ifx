@@ -1,0 +1,12 @@
+// `Circle` is `pub`: other modules build circles with it. `Square` is not.
+pub type Shape {
+  pub Circle(radius: Float)
+  Square(side: Float)
+}
+
+pub fn square(side: Float) -> Result(Shape, String) {
+  match side < 0.0 {
+    True -> Err("negative side")
+    False -> Ok(Square(side: side))
+  }
+}

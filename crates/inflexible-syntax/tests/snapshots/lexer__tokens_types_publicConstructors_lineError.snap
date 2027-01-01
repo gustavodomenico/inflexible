@@ -1,0 +1,94 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/publicConstructors/lineError.ifx
+---
+  1:1   Comment("Why a line of the list is not a task. The cases only carry what went wrong, so the")
+  1:86  Newline { blank_line_after: false }
+  2:1   Comment("constructors are `pub`, and `main` builds the errors itself: `lineError::NoTitle(line: 5)`.")
+  2:95  Newline { blank_line_after: false }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("LineError")
+  3:20  LeftBrace
+  3:21  Newline { blank_line_after: false }
+  4:3   Pub
+  4:7   UpperIdent("NoTitle")
+  4:14  LeftParen
+  4:15  LowerIdent("line")
+  4:19  Colon
+  4:21  UpperIdent("Int")
+  4:24  RightParen
+  4:25  Newline { blank_line_after: false }
+  5:3   Pub
+  5:7   UpperIdent("UnknownMark")
+  5:18  LeftParen
+  5:19  LowerIdent("line")
+  5:23  Colon
+  5:25  UpperIdent("Int")
+  5:28  Comma
+  5:30  LowerIdent("mark")
+  5:34  Colon
+  5:36  UpperIdent("String")
+  5:42  RightParen
+  5:43  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Pub
+  8:5   Fn
+  8:8   LowerIdent("toString")
+  8:16  LeftParen
+  8:17  LowerIdent("error")
+  8:22  Colon
+  8:24  UpperIdent("LineError")
+  8:33  RightParen
+  8:35  Arrow
+  8:38  UpperIdent("String")
+  8:45  LeftBrace
+  8:46  Newline { blank_line_after: false }
+  9:3   Match
+  9:9   LowerIdent("error")
+  9:15  LeftBrace
+  9:16  Newline { blank_line_after: false }
+ 10:5   UpperIdent("NoTitle")
+ 10:12  LeftParen
+ 10:13  LowerIdent("line")
+ 10:17  Colon
+ 10:19  LowerIdent("line")
+ 10:23  RightParen
+ 10:25  Arrow
+ 10:28  StringStart
+ 10:29  StringText("line ")
+ 10:34  InterpolationStart
+ 10:35  LowerIdent("line")
+ 10:39  InterpolationEnd
+ 10:40  StringText(": the task has no title")
+ 10:63  StringEnd
+ 10:64  Newline { blank_line_after: false }
+ 11:5   UpperIdent("UnknownMark")
+ 11:16  LeftParen
+ 11:17  LowerIdent("line")
+ 11:21  Colon
+ 11:23  LowerIdent("line")
+ 11:27  Comma
+ 11:29  LowerIdent("mark")
+ 11:33  Colon
+ 11:35  LowerIdent("mark")
+ 11:39  RightParen
+ 11:41  Arrow
+ 11:44  StringStart
+ 11:45  StringText("line ")
+ 11:50  InterpolationStart
+ 11:51  LowerIdent("line")
+ 11:55  InterpolationEnd
+ 11:56  StringText(": `")
+ 11:59  InterpolationStart
+ 11:60  LowerIdent("mark")
+ 11:64  InterpolationEnd
+ 11:65  StringText("` is not `x` or `-`")
+ 11:84  StringEnd
+ 11:85  Newline { blank_line_after: false }
+ 12:3   RightBrace
+ 12:4   Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

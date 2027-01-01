@@ -1,7 +1,7 @@
 <p>Compute the total area of a list of shapes and print the name of each one.</p>
 <h2>What to notice</h2>
 <ul>
-  <li>A sum type with two constructors, each with named fields.</li>
+  <li>A sum type with two constructors, each with named fields. Both are marked <code>pub</code>, so <code>main</code> builds shapes with the module prefix: <code>shape::Circle(radius: 1.0)</code>.</li>
   <li>A pattern names the constructor without a prefix, inside the module and outside it: <code>Circle(radius: _)</code>. The type of the value matched says which <code>Circle</code> it is.</li>
   <li>Patterns list every field by name; <code>_</code> ignores one.</li>
   <li><code>fold</code> accumulates with an explicit initial value; <code>s.area()</code> calls the function of <code>shape.ifx</code>.</li>

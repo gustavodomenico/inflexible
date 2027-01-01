@@ -1,8 +1,8 @@
 import tree
 
-// inOrder(empty())
+// inOrder(empty)
 pub fn emptyTree() -> Result(Unit, String) {
-  test::equal(tree::empty().inOrder(), [])
+  test::equal(tree::empty.inOrder(), [])
 }
 
 // inOrder(insert 5, 3, 8)
@@ -44,5 +44,5 @@ pub fn hiddenManyInOrder() -> Result(Unit, String) {
 }
 
 fn treeOf(numbers: List(Int)) -> Tree {
-  numbers.fold(tree::empty(), tree::insert)
+  numbers.fold(tree::empty, tree::insert)
 }

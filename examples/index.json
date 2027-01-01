@@ -18,7 +18,8 @@
       "examples": [
         { "id": "records", "title": "Records and invariants" },
         { "id": "sumTypes", "title": "Sum types" },
-        { "id": "methods", "title": "Methods" }
+        { "id": "methods", "title": "Methods" },
+        { "id": "publicConstructors", "title": "Public constructors" }
       ]
     },
     {

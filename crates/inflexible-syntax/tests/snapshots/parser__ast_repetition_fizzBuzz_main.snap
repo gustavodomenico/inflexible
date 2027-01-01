@@ -2,45 +2,41 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: repetition/fizzBuzz/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-4:2
-  block @1:37-4:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    call @3:3-3:64
-      field .each @3:3-3:26
-        call @3:3-3:21
-          name list::range @3:3-3:14
-          int 1 @3:15-3:16
-          int 16 @3:18-3:20
-      lambda(n) @3:27-3:63
-        block @3:33-3:63
-          call @3:35-3:61
-            field .print @3:35-3:48
-              name console @3:35-3:42
-            call @3:49-3:60
-              name fizzBuzz @3:49-3:57
-              name n @3:58-3:59
-fn fizzBuzz(n: Int) -> String @6:1-13:2
-  block @6:31-13:2
-    match @7:3-12:4
-      binary % @7:9-7:14
-        name n @7:9-7:10
-        int 3 @7:13-7:14
-      binary % @7:16-7:21
-        name n @7:16-7:17
-        int 5 @7:20-7:21
-      arm 0, 0 -> @8:5-8:23
-        string @8:13-8:23
+pub fn main(console: Console) -> Unit @1:1-3:2
+  block @1:39-3:2
+    call @2:3-2:64
+      field .each @2:3-2:26
+        call @2:3-2:21
+          name list::range @2:3-2:14
+          int 1 @2:15-2:16
+          int 16 @2:18-2:20
+      lambda(n) @2:27-2:63
+        block @2:33-2:63
+          call @2:35-2:61
+            field .print @2:35-2:48
+              name console @2:35-2:42
+            call @2:49-2:60
+              name fizzBuzz @2:49-2:57
+              name n @2:58-2:59
+fn fizzBuzz(n: Int) -> String @5:1-12:2
+  block @5:31-12:2
+    match @6:3-11:4
+      binary % @6:9-6:14
+        name n @6:9-6:10
+        int 3 @6:13-6:14
+      binary % @6:16-6:21
+        name n @6:16-6:17
+        int 5 @6:20-6:21
+      arm 0, 0 -> @7:5-7:23
+        string @7:13-7:23
           text "FizzBuzz"
-      arm 0, _ -> @9:5-9:19
-        string @9:13-9:19
+      arm 0, _ -> @8:5-8:19
+        string @8:13-8:19
           text "Fizz"
-      arm _, 0 -> @10:5-10:19
-        string @10:13-10:19
+      arm _, 0 -> @9:5-9:19
+        string @9:13-9:19
           text "Buzz"
-      arm _, _ -> @11:5-11:25
-        call @11:13-11:25
-          field .toString @11:13-11:23
-            name n @11:13-11:14
+      arm _, _ -> @10:5-10:25
+        call @10:13-10:25
+          field .toString @10:13-10:23
+            name n @10:13-10:14

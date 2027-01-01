@@ -52,9 +52,11 @@ pub struct TypeDecl {
     pub span: Span,
 }
 
-/// One constructor of a type, such as `Rect(width: Float, height: Float)`.
+/// One constructor of a type, such as `Rect(width: Float, height: Float)`, or
+/// `pub MissingSide(label: String)` for one that other modules may use (decision 0029).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Constructor {
+    pub public: bool,
     pub name: Ident,
     pub fields: Vec<FieldDecl>,
     pub span: Span,

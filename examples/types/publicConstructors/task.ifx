@@ -1,0 +1,23 @@
+// An item of a to-do list. Any title and state make a valid task, so the constructor is `pub`:
+// other modules build tasks with `task::Task(title: "buy milk", done: False)`.
+pub type Task {
+  pub Task(title: String, done: Bool)
+}
+
+// Pending tasks come before done ones, and tasks in the same state go in title order. `list::sort`
+// takes a function like this one, which returns an `Order` built with the `pub` constructors of
+// the stdlib: `order::Less`.
+pub fn compare(a: Task, b: Task) -> Order {
+  match a.done, b.done {
+    False, True -> order::Less
+    True, False -> order::Greater
+    _, _ -> a.title.compare(b.title)
+  }
+}
+
+pub fn toString(t: Task) -> String {
+  match t.done {
+    True -> "[x] {t.title}"
+    False -> "[ ] {t.title}"
+  }
+}

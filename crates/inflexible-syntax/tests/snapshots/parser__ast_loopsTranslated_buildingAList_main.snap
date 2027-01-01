@@ -2,53 +2,47 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: loopsTranslated/buildingAList/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-8:2
-  block @1:37-8:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    let words @3:3-3:41
-      list @3:15-3:41
-        string @3:16-3:21
+pub fn main(console: Console) -> Unit @1:1-7:2
+  block @1:39-7:2
+    let words @2:3-2:41
+      list @2:15-2:41
+        string @2:16-2:21
           text "map"
-        string @3:23-3:31
+        string @2:23-2:31
           text "builds"
-        string @3:33-3:40
+        string @2:33-2:40
           text "lists"
-    let shouted @4:3-4:45
-      call @4:17-4:45
-        field .map @4:17-4:26
-          name words @4:17-4:22
-        name string::uppercase @4:27-4:44
-    let sizes @5:3-5:86
-      call @5:15-5:86
-        field .map @5:15-5:24
-          name words @5:15-5:20
-        lambda(word) @5:25-5:85
-          block @5:34-5:85
-            string @5:36-5:83
-              name word @5:38-5:42
+    let shouted @3:3-3:45
+      call @3:17-3:45
+        field .map @3:17-3:26
+          name words @3:17-3:22
+        name string::uppercase @3:27-3:44
+    let sizes @4:3-4:75
+      call @4:15-4:75
+        field .map @4:15-4:24
+          name words @4:15-4:20
+        lambda(word) @4:25-4:74
+          block @4:34-4:74
+            string @4:36-4:72
+              name word @4:38-4:42
               text " has "
-              call @5:49-5:73
-                field .toString @5:49-5:71
-                  call @5:49-5:62
-                    field .length @5:49-5:60
-                      name word @5:49-5:53
+              call @4:49-4:62
+                field .length @4:49-4:60
+                  name word @4:49-4:53
               text " letters"
-    call @6:3-6:36
+    call @5:3-5:36
+      field .print @5:3-5:16
+        name console @5:3-5:10
+      call @5:17-5:35
+        field .join @5:17-5:29
+          name shouted @5:17-5:24
+        string @5:30-5:34
+          text ", "
+    call @6:3-6:34
       field .print @6:3-6:16
         name console @6:3-6:10
-      call @6:17-6:35
-        field .join @6:17-6:29
-          name shouted @6:17-6:24
-        string @6:30-6:34
-          text ", "
-    call @7:3-7:34
-      field .print @7:3-7:16
-        name console @7:3-7:10
-      call @7:17-7:33
-        field .join @7:17-7:27
-          name sizes @7:17-7:22
-        string @7:28-7:32
+      call @6:17-6:33
+        field .join @6:17-6:27
+          name sizes @6:17-6:22
+        string @6:28-6:32
           text ", "

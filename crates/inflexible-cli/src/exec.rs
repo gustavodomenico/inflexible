@@ -283,8 +283,10 @@ fn run_tests(project: &Project, entries: &[String]) -> u8 {
         let module = eval::entry_module(&program);
         for name in eval::public_functions(&program, &module) {
             let mut host = TestHost::default();
+            // A test takes the capabilities it asks for, as `main` does (SPEC 12.2).
+            let capabilities = eval::capabilities(&program, &module, &name);
             let result =
-                eval::call_function(&program, &module, &name, Vec::new(), &mut host, &options);
+                eval::call_function(&program, &module, &name, capabilities, &mut host, &options);
             match outcome(result, |fatal| describe_fatal(project, &program, fatal)) {
                 Outcome::Pass => {
                     passed += 1;

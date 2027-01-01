@@ -18,5 +18,5 @@ pub fn scale(c: Circle, factor: Float) -> Circle {
 }
 
 pub fn describe(c: Circle) -> String {
-  "circle of radius {c.radius.toString()}"
+  "circle of radius {c.radius}"
 }

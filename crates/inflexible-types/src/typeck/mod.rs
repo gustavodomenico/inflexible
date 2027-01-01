@@ -29,7 +29,7 @@ mod ty;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 
-use inflexible_syntax::ast::FnDecl;
+use inflexible_syntax::ast::{FnDecl, TypeExpr, TypeExprKind};
 use inflexible_syntax::{Diagnostic, Span};
 
 use crate::ir::{ConstantDef, CtorId, Decoder, FunctionDef, FunctionId, NativeId};
@@ -109,6 +109,9 @@ pub(crate) struct Checked {
     /// The constructor of each pattern found from the type it matches, by module index and the
     /// span of the constructor's name (decision 0028).
     pub pattern_ctors: Vec<HashMap<Span, CtorId>>,
+    /// The `toString` each interpolation of a value that is not a `String` calls, by module
+    /// index and the span of the interpolated expression (decision 0029).
+    pub interpolations: Vec<MethodTargets>,
 }
 
 /// Checks the types of every module without syntax errors.
@@ -351,6 +354,7 @@ pub(crate) fn check(input: &Input) -> Checked {
     let mut method_targets = vec![MethodTargets::new(); modules.len()];
     let mut decodes: Vec<HashMap<Span, Decoder>> = vec![HashMap::new(); modules.len()];
     let mut pattern_ctors: Vec<HashMap<Span, CtorId>> = vec![HashMap::new(); modules.len()];
+    let mut interpolations = vec![MethodTargets::new(); modules.len()];
     for (m, module) in modules.iter().enumerate() {
         if module.has_syntax_errors {
             continue;
@@ -361,6 +365,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         method_targets[m] = checker.method_targets;
         decodes[m] = checker.decodes;
         pattern_ctors[m] = checker.pattern_ctors;
+        interpolations[m] = checker.interpolations;
     }
 
     // Which variables are compared, through any chain of generic calls.
@@ -392,6 +397,7 @@ pub(crate) fn check(input: &Input) -> Checked {
         method_targets,
         decodes,
         pattern_ctors,
+        interpolations,
     }
 }
 
@@ -528,43 +534,197 @@ fn signature_rules(env: &Env, m: usize, errors: &mut Vec<Diagnostic>) {
         let Type::Fn(params, ret) = &scheme.ty else {
             continue;
         };
-        if module.is_test() {
-            if decl.public && !(params.is_empty() && is_test_result(ret)) {
-                errors.push(
-                    Diagnostic::new(
-                        "a test must have the signature `() -> Result(Unit, String)`",
-                        decl.name.span,
-                    )
-                    .with_label(format!(
-                        "`{}` is a test because it is `pub`",
-                        decl.name.name
-                    ))
-                    .with_help(format!(
-                        "write `pub fn {}() -> Result(Unit, String)`, or remove `pub` if it is a helper",
-                        decl.name.name
-                    )),
-                );
-            }
-        } else if decl.name.name == "main"
-            && !(params.len() == 1
-                && params[0].is_con(builtin::SYSTEM)
-                && ret.is_con(builtin::UNIT))
+        let entry = if module.is_test() {
+            decl.public.then_some(Entry::Test)
+        } else {
+            (decl.name.name == "main").then_some(Entry::Main)
+        };
+        if let Some(entry) = entry
+            && let Some(diagnostic) = entry_signature(env, module, decl, params, ret, entry)
         {
-            let old_form = params.is_empty();
-            errors.push(
-                Diagnostic::new(
-                    "`main` must have the signature `(System) -> Unit`",
-                    decl.name.span,
-                )
-                .with_label("the entry point")
-                .with_help(if old_form {
-                    "`main` receives the `System`, the way to reach the world (decision 0027): write `pub fn main(system: System) -> Unit`, and use `system.console()` to print, `system.files()`, `system.env()` for the arguments and `system.clock()` for the time"
-                } else {
-                    "write `pub fn main(system: System) -> Unit`; command line arguments come from `system.env().args()`"
-                }),
-            );
+            errors.push(diagnostic);
         }
         conversion_rule(env, m, decl, params, ret, errors);
+    }
+}
+
+/// A function the host calls: `main`, or a test (a `pub fn` of a file inside `tests/`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Entry {
+    Main,
+    Test,
+}
+
+/// `main` and tests take the capabilities they use, each at most once, in the order `Console`,
+/// `Files`, `Env`, `Clock`, and nothing else; `main` returns `Unit` and a test `Result(Unit,
+/// String)` (SPEC 4.10, 12.2; decision 0029). The first problem is reported, with the signature
+/// that fixes every problem of the declaration.
+fn entry_signature(
+    env: &Env,
+    module: &ParsedModule,
+    decl: &FnDecl,
+    params: &[Type],
+    ret: &Type,
+    entry: Entry,
+) -> Option<Diagnostic> {
+    if params.iter().chain([ret]).any(|t| *t == Type::Error) {
+        return None;
+    }
+    let order = |ty: &Type| {
+        builtin::CAPABILITIES
+            .iter()
+            .position(|&id| matches!(ty, Type::Con(found, args) if *found == id && args.is_empty()))
+    };
+    let names = stdlib::CAPABILITIES;
+    let order_text = "`Console`, `Files`, `Env`, `Clock`";
+    let subject = match entry {
+        Entry::Main => "`main`".to_string(),
+        Entry::Test => format!("the test `{}`", decl.name.name),
+    };
+    let returns = match entry {
+        Entry::Main => "Unit",
+        Entry::Test => "Result(Unit, String)",
+    };
+    let returns_right = match entry {
+        Entry::Main => ret.is_con(builtin::UNIT),
+        Entry::Test => is_test_result(ret),
+    };
+
+    // The signature that fixes everything: the capabilities written, once each, in order. A
+    // parameter written `System` (before decision 0029) becomes the capabilities the body takes
+    // from it.
+    let body = module
+        .source
+        .text()
+        .get(decl.body.span.range())
+        .unwrap_or("");
+    let mut wanted: Vec<(usize, String)> = Vec::new();
+    for (param, ty) in decl.params.iter().zip(params) {
+        if let Some(index) = order(ty) {
+            wanted.push((index, param.name.name.clone()));
+        } else if old_system(&param.ty, ty) {
+            for (index, method) in ["console", "files", "env", "clock"].iter().enumerate() {
+                if body.contains(&format!("{}.{method}()", param.name.name)) {
+                    wanted.push((index, (*method).to_string()));
+                }
+            }
+        }
+    }
+    wanted.sort_by_key(|(index, _)| *index);
+    wanted.dedup_by_key(|(index, _)| *index);
+    let written: Vec<String> = wanted
+        .iter()
+        .map(|(index, name)| format!("{name}: {}", names[*index]))
+        .collect();
+    let signature = format!(
+        "pub fn {}({}) -> {returns}",
+        decl.name.name,
+        written.join(", ")
+    );
+    let spec = match entry {
+        Entry::Main => "SPEC 4.10",
+        Entry::Test => "SPEC 12.2",
+    };
+    let mut help = format!("write `{signature}` ({spec})");
+    if entry == Entry::Test {
+        help.push_str(", or remove `pub` if it is a helper");
+    }
+
+    let mut seen: Vec<(usize, Span)> = Vec::new();
+    for (param, ty) in decl.params.iter().zip(params) {
+        let problem = match order(ty) {
+            None if old_system(&param.ty, ty) => Some((
+                "there is no `System` any more".to_string(),
+                "not a type".to_string(),
+                format!(
+                    "{subject} asks for the capabilities it uses as parameters, in the order {order_text} (decision 0029): {help}, and use them directly (`console.print(...)`, not `system.console().print(...)`)"
+                ),
+                None,
+            )),
+            None => Some((
+                format!(
+                    "{subject} takes only capabilities, but `{}` is `{}`",
+                    param.name.name,
+                    show_type(&env.types, ty, &|_| type_text(&param.ty))
+                ),
+                "not a capability".to_string(),
+                format!(
+                    "the parameters of {subject} are the capabilities it uses, in the order {order_text}: {help}"
+                ),
+                None,
+            )),
+            Some(index) => {
+                if let Some((_, first)) = seen.iter().find(|(i, _)| *i == index) {
+                    Some((
+                        format!("{subject} takes `{}` twice", names[index]),
+                        "second time".to_string(),
+                        format!("each capability is taken at most once: {help}"),
+                        Some((*first, "first time".to_string())),
+                    ))
+                } else if let Some((later, span)) = seen.iter().find(|(i, _)| *i > index) {
+                    Some((
+                        format!(
+                            "`{}` comes before `{}` in the parameters of {subject}",
+                            names[index], names[*later]
+                        ),
+                        "out of order".to_string(),
+                        format!("capabilities are taken in the order {order_text}: {help}"),
+                        Some((*span, format!("`{}` is here", names[*later]))),
+                    ))
+                } else {
+                    seen.push((index, param.ty.span));
+                    None
+                }
+            }
+        };
+        if let Some((message, label, help, secondary)) = problem {
+            let mut diagnostic = Diagnostic::new(message, param.ty.span)
+                .with_label(label)
+                .with_help(help);
+            if let Some((span, label)) = secondary {
+                diagnostic = diagnostic.with_secondary(span, label);
+            }
+            return Some(diagnostic);
+        }
+    }
+    if !returns_right {
+        return Some(
+            Diagnostic::new(
+                format!("{subject} must return `{returns}`"),
+                decl.return_type.span,
+            )
+            .with_label(format!("not `{returns}`"))
+            .with_help(help),
+        );
+    }
+    None
+}
+
+/// Whether a type is written as the single name `name`, with no arguments.
+/// A parameter written `System`, the type `main` and tests took before decision 0029, when no
+/// type of the project has that name (so it is read as a type variable, or is an error when the
+/// file has other problems).
+fn old_system(written: &TypeExpr, ty: &Type) -> bool {
+    matches!(ty, Type::Gen(_) | Type::Rigid(_) | Type::Error) && is_named(written, "System")
+}
+
+fn is_named(ty: &TypeExpr, name: &str) -> bool {
+    matches!(&ty.kind, TypeExprKind::Named { name: found, args } if found.name == name && args.is_empty())
+}
+
+/// A type as written, for a message.
+fn type_text(ty: &TypeExpr) -> String {
+    match &ty.kind {
+        TypeExprKind::Named { name, args } if args.is_empty() => name.name.clone(),
+        TypeExprKind::Named { name, args } => {
+            let args: Vec<String> = args.iter().map(type_text).collect();
+            format!("{}({})", name.name, args.join(", "))
+        }
+        TypeExprKind::Function { params, ret } => {
+            let params: Vec<String> = params.iter().map(type_text).collect();
+            format!("fn({}) -> {}", params.join(", "), type_text(ret))
+        }
+        TypeExprKind::Error => "_".to_string(),
     }
 }
 

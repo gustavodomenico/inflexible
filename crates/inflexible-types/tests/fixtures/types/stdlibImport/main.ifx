@@ -1,6 +1,5 @@
 import list
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   console.print(list::range(1, 3).length().toString())
 }

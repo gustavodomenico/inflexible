@@ -1,11 +1,7 @@
 pub type Fahrenheit {
-  Fahrenheit(degrees: Float)
-}
-
-pub fn new(degrees: Float) -> Fahrenheit {
-  Fahrenheit(degrees: degrees)
+  pub Fahrenheit(degrees: Float)
 }
 
 pub fn fromCelsius(degrees: Float) -> Fahrenheit {
-  Fahrenheit(degrees: degrees)
+  Fahrenheit(degrees: degrees * 1.8 + 32.0)
 }

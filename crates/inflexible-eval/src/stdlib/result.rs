@@ -8,7 +8,6 @@ use crate::value::Value;
 pub static MODULE: NativeModule = NativeModule {
     name: "result",
     functions: &[
-        method("result", "isOk", 1, is_ok),
         method("result", "map", 2, map),
         method("result", "mapError", 2, map_error),
         method("result", "toOption", 1, to_option),
@@ -17,11 +16,6 @@ pub static MODULE: NativeModule = NativeModule {
     types: &[],
     tests_only: false,
 };
-
-fn is_ok(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [r] = take(args)?;
-    Ok(Value::bool(r.as_result()?.is_ok()))
-}
 
 fn map(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
     let [r, f] = take(args)?;
@@ -52,19 +46,6 @@ mod tests {
 
     fn err(text: &str) -> Value {
         Value::err(string(text))
-    }
-
-    #[test]
-    fn is_ok() {
-        assert_eq!(
-            call(&MODULE, "isOk", vec![Value::ok(int(1))]),
-            Ok(Value::bool(true))
-        );
-        assert_eq!(
-            call(&MODULE, "isOk", vec![err("no")]),
-            Ok(Value::bool(false))
-        );
-        assert!(call(&MODULE, "isOk", vec![Value::none()]).is_err());
     }
 
     #[test]

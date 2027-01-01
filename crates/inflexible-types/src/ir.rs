@@ -160,6 +160,10 @@ pub struct Module {
     pub functions: BTreeMap<String, FunctionId>,
     /// Names of the `pub` functions.
     pub public: BTreeSet<String>,
+    /// The capabilities each `pub` function takes, by type name (`Console`, `Clock`...), for the
+    /// `pub` functions whose parameters are all capabilities: the host passes them to `main` and
+    /// to tests (SPEC 4.10, 12.2; decision 0029).
+    pub capabilities: BTreeMap<String, Vec<String>>,
 }
 
 /// A top-level function or a lambda.

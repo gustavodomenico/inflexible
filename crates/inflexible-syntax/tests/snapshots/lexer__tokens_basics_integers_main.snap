@@ -6,234 +6,185 @@ description: basics/integers/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
+  2:7   LowerIdent("billion")
   2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   Let
-  3:7   LowerIdent("billion")
-  3:15  Equals
-  3:17  Int("1000000000")
-  3:30  Newline { blank_line_after: false }
+  2:17  Int("1000000000")
+  2:30  Newline { blank_line_after: false }
+  3:3   LowerIdent("console")
+  3:10  Dot
+  3:11  LowerIdent("print")
+  3:16  LeftParen
+  3:17  StringStart
+  3:18  StringText("30! = ")
+  3:24  InterpolationStart
+  3:25  LowerIdent("factorial")
+  3:34  LeftParen
+  3:35  Int("30")
+  3:37  RightParen
+  3:38  InterpolationEnd
+  3:39  StringEnd
+  3:40  RightParen
+  3:41  Newline { blank_line_after: false }
   4:3   LowerIdent("console")
   4:10  Dot
   4:11  LowerIdent("print")
   4:16  LeftParen
   4:17  StringStart
-  4:18  StringText("30! = ")
-  4:24  InterpolationStart
-  4:25  LowerIdent("factorial")
-  4:34  LeftParen
-  4:35  Int("30")
-  4:37  RightParen
-  4:38  Dot
-  4:39  LowerIdent("toString")
-  4:47  LeftParen
-  4:48  RightParen
-  4:49  InterpolationEnd
-  4:50  StringEnd
-  4:51  RightParen
-  4:52  Newline { blank_line_after: false }
+  4:18  StringText("billion^3 = ")
+  4:30  InterpolationStart
+  4:31  LowerIdent("billion")
+  4:39  Star
+  4:41  LowerIdent("billion")
+  4:49  Star
+  4:51  LowerIdent("billion")
+  4:58  InterpolationEnd
+  4:59  StringEnd
+  4:60  RightParen
+  4:61  Newline { blank_line_after: false }
   5:3   LowerIdent("console")
   5:10  Dot
   5:11  LowerIdent("print")
   5:16  LeftParen
   5:17  StringStart
-  5:18  StringText("billion^3 = ")
-  5:30  InterpolationStart
-  5:31  LeftParen
-  5:32  LowerIdent("billion")
-  5:40  Star
-  5:42  LowerIdent("billion")
-  5:50  Star
-  5:52  LowerIdent("billion")
-  5:59  RightParen
-  5:60  Dot
-  5:61  LowerIdent("toString")
-  5:69  LeftParen
-  5:70  RightParen
-  5:71  InterpolationEnd
-  5:72  StringEnd
-  5:73  RightParen
-  5:74  Newline { blank_line_after: false }
+  5:18  StringText("7 / 2 = ")
+  5:26  InterpolationStart
+  5:27  Int("7")
+  5:29  Slash
+  5:31  Int("2")
+  5:32  InterpolationEnd
+  5:33  StringEnd
+  5:34  RightParen
+  5:35  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  StringText("7 / 2 = ")
-  6:26  InterpolationStart
-  6:27  LeftParen
-  6:28  Int("7")
-  6:30  Slash
-  6:32  Int("2")
-  6:33  RightParen
-  6:34  Dot
-  6:35  LowerIdent("toString")
-  6:43  LeftParen
-  6:44  RightParen
-  6:45  InterpolationEnd
-  6:46  StringEnd
-  6:47  RightParen
-  6:48  Newline { blank_line_after: false }
+  6:18  StringText("-7 / 2 = ")
+  6:27  InterpolationStart
+  6:28  Minus
+  6:29  Int("7")
+  6:31  Slash
+  6:33  Int("2")
+  6:34  InterpolationEnd
+  6:35  StringEnd
+  6:36  RightParen
+  6:37  Newline { blank_line_after: false }
   7:3   LowerIdent("console")
   7:10  Dot
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  StringStart
-  7:18  StringText("-7 / 2 = ")
-  7:27  InterpolationStart
-  7:28  LeftParen
-  7:29  Minus
-  7:30  Int("7")
-  7:32  Slash
-  7:34  Int("2")
-  7:35  RightParen
-  7:36  Dot
-  7:37  LowerIdent("toString")
-  7:45  LeftParen
-  7:46  RightParen
-  7:47  InterpolationEnd
-  7:48  StringEnd
-  7:49  RightParen
-  7:50  Newline { blank_line_after: false }
+  7:18  StringText("7 % 3 = ")
+  7:26  InterpolationStart
+  7:27  Int("7")
+  7:29  Percent
+  7:31  Int("3")
+  7:32  InterpolationEnd
+  7:33  StringEnd
+  7:34  RightParen
+  7:35  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
   8:17  StringStart
-  8:18  StringText("7 % 3 = ")
-  8:26  InterpolationStart
-  8:27  LeftParen
-  8:28  Int("7")
-  8:30  Percent
-  8:32  Int("3")
-  8:33  RightParen
-  8:34  Dot
-  8:35  LowerIdent("toString")
-  8:43  LeftParen
-  8:44  RightParen
-  8:45  InterpolationEnd
-  8:46  StringEnd
-  8:47  RightParen
-  8:48  Newline { blank_line_after: false }
+  8:18  StringText("-7 % 3 = ")
+  8:27  InterpolationStart
+  8:28  Minus
+  8:29  Int("7")
+  8:31  Percent
+  8:33  Int("3")
+  8:34  InterpolationEnd
+  8:35  StringEnd
+  8:36  RightParen
+  8:37  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
   9:17  StringStart
-  9:18  StringText("-7 % 3 = ")
+  9:18  StringText("7 % -3 = ")
   9:27  InterpolationStart
-  9:28  LeftParen
-  9:29  Minus
-  9:30  Int("7")
-  9:32  Percent
-  9:34  Int("3")
-  9:35  RightParen
-  9:36  Dot
-  9:37  LowerIdent("toString")
-  9:45  LeftParen
-  9:46  RightParen
-  9:47  InterpolationEnd
-  9:48  StringEnd
-  9:49  RightParen
-  9:50  Newline { blank_line_after: false }
- 10:3   LowerIdent("console")
- 10:10  Dot
- 10:11  LowerIdent("print")
- 10:16  LeftParen
- 10:17  StringStart
- 10:18  StringText("7 % -3 = ")
- 10:27  InterpolationStart
- 10:28  LeftParen
- 10:29  Int("7")
- 10:31  Percent
- 10:33  Minus
- 10:34  Int("3")
- 10:35  RightParen
- 10:36  Dot
- 10:37  LowerIdent("toString")
- 10:45  LeftParen
- 10:46  RightParen
- 10:47  InterpolationEnd
- 10:48  StringEnd
- 10:49  RightParen
- 10:50  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Comment("Multiplies 1 * 2 * ... * n. The result never overflows.")
- 13:59  Newline { blank_line_after: false }
- 14:1   Fn
- 14:4   LowerIdent("factorial")
- 14:13  LeftParen
- 14:14  LowerIdent("n")
- 14:15  Colon
- 14:17  UpperIdent("Int")
- 14:20  RightParen
- 14:22  Arrow
- 14:25  UpperIdent("Int")
- 14:29  LeftBrace
- 14:30  Newline { blank_line_after: false }
- 15:3   LowerIdent("factorialStep")
- 15:16  LeftParen
- 15:17  LowerIdent("n")
- 15:18  Comma
- 15:20  Int("1")
- 15:21  RightParen
- 15:22  Newline { blank_line_after: false }
- 16:1   RightBrace
- 16:2   Newline { blank_line_after: true }
- 18:1   Fn
- 18:4   LowerIdent("factorialStep")
- 18:17  LeftParen
- 18:18  LowerIdent("n")
- 18:19  Colon
- 18:21  UpperIdent("Int")
- 18:24  Comma
- 18:26  LowerIdent("acc")
- 18:29  Colon
- 18:31  UpperIdent("Int")
- 18:34  RightParen
- 18:36  Arrow
- 18:39  UpperIdent("Int")
- 18:43  LeftBrace
- 18:44  Newline { blank_line_after: false }
- 19:3   Match
- 19:9   LowerIdent("n")
- 19:11  LeftBrace
- 19:12  Newline { blank_line_after: false }
- 20:5   Int("0")
+  9:28  Int("7")
+  9:30  Percent
+  9:32  Minus
+  9:33  Int("3")
+  9:34  InterpolationEnd
+  9:35  StringEnd
+  9:36  RightParen
+  9:37  Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: true }
+ 12:1   Comment("Multiplies 1 * 2 * ... * n. The result never overflows.")
+ 12:59  Newline { blank_line_after: false }
+ 13:1   Fn
+ 13:4   LowerIdent("factorial")
+ 13:13  LeftParen
+ 13:14  LowerIdent("n")
+ 13:15  Colon
+ 13:17  UpperIdent("Int")
+ 13:20  RightParen
+ 13:22  Arrow
+ 13:25  UpperIdent("Int")
+ 13:29  LeftBrace
+ 13:30  Newline { blank_line_after: false }
+ 14:3   LowerIdent("factorialStep")
+ 14:16  LeftParen
+ 14:17  LowerIdent("n")
+ 14:18  Comma
+ 14:20  Int("1")
+ 14:21  RightParen
+ 14:22  Newline { blank_line_after: false }
+ 15:1   RightBrace
+ 15:2   Newline { blank_line_after: true }
+ 17:1   Fn
+ 17:4   LowerIdent("factorialStep")
+ 17:17  LeftParen
+ 17:18  LowerIdent("n")
+ 17:19  Colon
+ 17:21  UpperIdent("Int")
+ 17:24  Comma
+ 17:26  LowerIdent("acc")
+ 17:29  Colon
+ 17:31  UpperIdent("Int")
+ 17:34  RightParen
+ 17:36  Arrow
+ 17:39  UpperIdent("Int")
+ 17:43  LeftBrace
+ 17:44  Newline { blank_line_after: false }
+ 18:3   Match
+ 18:9   LowerIdent("n")
+ 18:11  LeftBrace
+ 18:12  Newline { blank_line_after: false }
+ 19:5   Int("0")
+ 19:7   Arrow
+ 19:10  LowerIdent("acc")
+ 19:13  Newline { blank_line_after: false }
+ 20:5   Underscore
  20:7   Arrow
- 20:10  LowerIdent("acc")
- 20:13  Newline { blank_line_after: false }
- 21:5   Underscore
- 21:7   Arrow
- 21:10  LowerIdent("factorialStep")
- 21:23  LeftParen
- 21:24  LowerIdent("n")
- 21:26  Minus
- 21:28  Int("1")
- 21:29  Comma
- 21:31  LowerIdent("acc")
- 21:35  Star
- 21:37  LowerIdent("n")
- 21:38  RightParen
- 21:39  Newline { blank_line_after: false }
- 22:3   RightBrace
- 22:4   Newline { blank_line_after: false }
- 23:1   RightBrace
- 23:2   Newline { blank_line_after: false }
- 24:1   Eof
+ 20:10  LowerIdent("factorialStep")
+ 20:23  LeftParen
+ 20:24  LowerIdent("n")
+ 20:26  Minus
+ 20:28  Int("1")
+ 20:29  Comma
+ 20:31  LowerIdent("acc")
+ 20:35  Star
+ 20:37  LowerIdent("n")
+ 20:38  RightParen
+ 20:39  Newline { blank_line_after: false }
+ 21:3   RightBrace
+ 21:4   Newline { blank_line_after: false }
+ 22:1   RightBrace
+ 22:2   Newline { blank_line_after: false }
+ 23:1   Eof

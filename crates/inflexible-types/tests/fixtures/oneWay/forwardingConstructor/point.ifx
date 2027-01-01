@@ -1,0 +1,25 @@
+pub type Point {
+  pub Point(x: Int, y: Int)
+}
+
+// Only passes its parameters on, in order: the constructor is the one way (decision 0029).
+pub fn new(x: Int, y: Int) -> Point {
+  Point(x: x, y: y)
+}
+
+// These do more than that, so they stay.
+pub fn swapped(x: Int, y: Int) -> Point {
+  Point(x: y, y: x)
+}
+
+pub fn diagonal(n: Int) -> Point {
+  Point(x: n, y: n)
+}
+
+pub fn shifted(x: Int, y: Int) -> Point {
+  make(x + 1, y)
+}
+
+fn make(x: Int, y: Int) -> Point {
+  Point(x: x, y: y)
+}

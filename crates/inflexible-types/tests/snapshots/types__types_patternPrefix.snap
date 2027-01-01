@@ -2,19 +2,19 @@
 source: crates/inflexible-types/tests/types.rs
 description: patternPrefix
 ---
-main.ifx:11:10: a constructor in a pattern takes no module prefix
-   |     Some(shape::Rect(width: w, height: _)) -> "rectangle {w.toString()} wide"
+main.ifx:10:10: a constructor in a pattern takes no module prefix
+   |     Some(shape::Rect(width: w, height: _)) -> "rectangle {w} wide"
    |          ^^^^^^^^^^^ remove `shape::`
    = help: write `Rect(width: w, height: _)`: the constructor is found from the type of the value it matches (SPEC 5.4)
-main.ifx:12:5: a constructor in a pattern takes no module prefix
+main.ifx:11:5: a constructor in a pattern takes no module prefix
    |     option::Some(shape::Circle(radius: _)) -> "circle"
    |     ^^^^^^^^^^^^ remove `option::`
    = help: write `Some(Circle(radius: _))`: the constructor is found from the type of the value it matches (SPEC 5.4)
-main.ifx:12:18: a constructor in a pattern takes no module prefix
+main.ifx:11:18: a constructor in a pattern takes no module prefix
    |     option::Some(shape::Circle(radius: _)) -> "circle"
    |                  ^^^^^^^^^^^^^ remove `shape::`
    = help: write `Circle(radius: _)`: the constructor is found from the type of the value it matches (SPEC 5.4)
-main.ifx:19:5: a constructor in a pattern takes no module prefix
+main.ifx:18:5: a constructor in a pattern takes no module prefix
    |     order::Less -> "less"
    |     ^^^^^^^^^^^ remove `order::`
    = help: write `Less`: the constructor is found from the type of the value it matches (SPEC 5.4)

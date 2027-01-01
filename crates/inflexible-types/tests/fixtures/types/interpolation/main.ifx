@@ -1,0 +1,27 @@
+import meters
+import point
+
+// Interpolation calls the `toString` of the value's type (decision 0029). These types have
+// none, or one that does not return `String`, or one that is private.
+pub fn describe(flag: Bool, ns: List(Int), words: List(String), o: Option(Int), j: Json) -> String {
+  "{flag} {ns} {words} {o} {j}"
+}
+
+pub fn generic(x: T) -> String {
+  "value: {x}"
+}
+
+pub fn project(p: Point, m: Meters) -> String {
+  "at {p}, {m} away"
+}
+
+pub fn others(zone: Zone, order: Order, f: fn(Int) -> Int) -> String {
+  "{zone} {order} {f}"
+}
+
+// These are fine: each type has a `toString` that returns `String`, also when the type is only
+// known after the lambda is called.
+pub fn fine(n: Int, x: Float, d: Date, w: Weekday, i: Instant, t: Time, gap: Duration) -> String {
+  let show = fn(value) { "shown: {value}" }
+  "{n} {x} {d} {w} {i} {t} {gap} {n.toString().padStart(3, " ")} {show(1.5)}"
+}

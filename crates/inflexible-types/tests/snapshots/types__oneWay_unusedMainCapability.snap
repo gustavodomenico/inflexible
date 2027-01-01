@@ -1,0 +1,8 @@
+---
+source: crates/inflexible-types/tests/types.rs
+description: unusedMainCapability
+---
+main.ifx:1:31: parameter `clock` is never used
+   | pub fn main(console: Console, clock: Clock) -> Unit {
+   |                               ^^^^^ never used
+   = help: remove it, or use it: a top-level function has no unused parameters (SPEC 1)

@@ -12,102 +12,105 @@ description: basics/customTypes/main.ifx
   4:5   Fn
   4:8   LowerIdent("main")
   4:12  LeftParen
-  4:13  LowerIdent("system")
-  4:19  Colon
-  4:21  UpperIdent("System")
-  4:27  RightParen
-  4:29  Arrow
-  4:32  UpperIdent("Unit")
-  4:37  LeftBrace
-  4:38  Newline { blank_line_after: false }
+  4:13  LowerIdent("console")
+  4:20  Colon
+  4:22  UpperIdent("Console")
+  4:29  RightParen
+  4:31  Arrow
+  4:34  UpperIdent("Unit")
+  4:39  LeftBrace
+  4:40  Newline { blank_line_after: false }
   5:3   Let
-  5:7   LowerIdent("console")
-  5:15  Equals
-  5:17  LowerIdent("system")
-  5:23  Dot
-  5:24  LowerIdent("console")
-  5:31  LeftParen
-  5:32  RightParen
-  5:33  Newline { blank_line_after: false }
+  5:7   LowerIdent("room")
+  5:12  Equals
+  5:14  LowerIdent("rectangle")
+  5:23  ColonColon
+  5:25  UpperIdent("Rectangle")
+  5:34  LeftParen
+  5:35  LowerIdent("corner")
+  5:41  Colon
+  5:43  LowerIdent("point")
+  5:48  ColonColon
+  5:50  UpperIdent("Point")
+  5:55  LeftParen
+  5:56  LowerIdent("x")
+  5:57  Colon
+  5:59  Int("0")
+  5:60  Comma
+  5:62  LowerIdent("y")
+  5:63  Colon
+  5:65  Int("0")
+  5:66  RightParen
+  5:67  Comma
+  5:69  LowerIdent("width")
+  5:74  Colon
+  5:76  Int("4")
+  5:77  Comma
+  5:79  LowerIdent("height")
+  5:85  Colon
+  5:87  Int("3")
+  5:88  RightParen
+  5:89  Newline { blank_line_after: false }
   6:3   Let
-  6:7   LowerIdent("room")
-  6:12  Equals
-  6:14  LowerIdent("rectangle")
-  6:23  ColonColon
-  6:25  LowerIdent("new")
-  6:28  LeftParen
-  6:29  LowerIdent("point")
-  6:34  ColonColon
-  6:36  LowerIdent("new")
-  6:39  LeftParen
-  6:40  Int("0")
-  6:41  Comma
-  6:43  Int("0")
-  6:44  RightParen
-  6:45  Comma
-  6:47  Int("4")
-  6:48  Comma
-  6:50  Int("3")
-  6:51  RightParen
-  6:52  Newline { blank_line_after: false }
-  7:3   Let
-  7:7   LowerIdent("shifted")
-  7:15  Equals
-  7:17  LowerIdent("room")
-  7:21  Dot
-  7:22  LowerIdent("moved")
-  7:27  LeftParen
-  7:28  Int("2")
-  7:29  Comma
-  7:31  Int("5")
-  7:32  RightParen
-  7:33  Newline { blank_line_after: false }
+  6:7   LowerIdent("shifted")
+  6:15  Equals
+  6:17  LowerIdent("room")
+  6:21  Dot
+  6:22  LowerIdent("moved")
+  6:27  LeftParen
+  6:28  Int("2")
+  6:29  Comma
+  6:31  Int("5")
+  6:32  RightParen
+  6:33  Newline { blank_line_after: false }
+  7:3   LowerIdent("console")
+  7:10  Dot
+  7:11  LowerIdent("print")
+  7:16  LeftParen
+  7:17  StringStart
+  7:18  StringText("corner: ")
+  7:26  InterpolationStart
+  7:27  LowerIdent("room")
+  7:31  Dot
+  7:32  LowerIdent("corner")
+  7:38  InterpolationEnd
+  7:39  StringText(", x = ")
+  7:45  InterpolationStart
+  7:46  LowerIdent("room")
+  7:50  Dot
+  7:51  LowerIdent("corner")
+  7:57  Dot
+  7:58  LowerIdent("x")
+  7:59  InterpolationEnd
+  7:60  StringEnd
+  7:61  RightParen
+  7:62  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
   8:17  StringStart
-  8:18  StringText("corner: ")
-  8:26  InterpolationStart
-  8:27  LowerIdent("room")
-  8:31  Dot
-  8:32  LowerIdent("corner")
-  8:38  Dot
-  8:39  LowerIdent("toString")
-  8:47  LeftParen
-  8:48  RightParen
-  8:49  InterpolationEnd
-  8:50  StringText(", x = ")
-  8:56  InterpolationStart
-  8:57  LowerIdent("room")
-  8:61  Dot
-  8:62  LowerIdent("corner")
-  8:68  Dot
-  8:69  LowerIdent("x")
-  8:70  Dot
-  8:71  LowerIdent("toString")
-  8:79  LeftParen
-  8:80  RightParen
-  8:81  InterpolationEnd
-  8:82  StringEnd
-  8:83  RightParen
-  8:84  Newline { blank_line_after: false }
+  8:18  StringText("area: ")
+  8:24  InterpolationStart
+  8:25  LowerIdent("room")
+  8:29  Dot
+  8:30  LowerIdent("area")
+  8:34  LeftParen
+  8:35  RightParen
+  8:36  InterpolationEnd
+  8:37  StringEnd
+  8:38  RightParen
+  8:39  Newline { blank_line_after: false }
   9:3   LowerIdent("console")
   9:10  Dot
   9:11  LowerIdent("print")
   9:16  LeftParen
   9:17  StringStart
-  9:18  StringText("area: ")
-  9:24  InterpolationStart
-  9:25  LowerIdent("room")
-  9:29  Dot
-  9:30  LowerIdent("area")
-  9:34  LeftParen
-  9:35  RightParen
-  9:36  Dot
-  9:37  LowerIdent("toString")
-  9:45  LeftParen
-  9:46  RightParen
+  9:18  StringText("moved corner: ")
+  9:32  InterpolationStart
+  9:33  LowerIdent("shifted")
+  9:40  Dot
+  9:41  LowerIdent("corner")
   9:47  InterpolationEnd
   9:48  StringEnd
   9:49  RightParen
@@ -117,76 +120,82 @@ description: basics/customTypes/main.ifx
  10:11  LowerIdent("print")
  10:16  LeftParen
  10:17  StringStart
- 10:18  StringText("moved corner: ")
- 10:32  InterpolationStart
- 10:33  LowerIdent("shifted")
+ 10:18  StringText("original corner: ")
+ 10:35  InterpolationStart
+ 10:36  LowerIdent("room")
  10:40  Dot
  10:41  LowerIdent("corner")
- 10:47  Dot
- 10:48  LowerIdent("toString")
- 10:56  LeftParen
- 10:57  RightParen
- 10:58  InterpolationEnd
- 10:59  StringEnd
- 10:60  RightParen
- 10:61  Newline { blank_line_after: false }
+ 10:47  InterpolationEnd
+ 10:48  StringEnd
+ 10:49  RightParen
+ 10:50  Newline { blank_line_after: false }
  11:3   LowerIdent("console")
  11:10  Dot
  11:11  LowerIdent("print")
  11:16  LeftParen
- 11:17  StringStart
- 11:18  StringText("original corner: ")
- 11:35  InterpolationStart
- 11:36  LowerIdent("room")
- 11:40  Dot
- 11:41  LowerIdent("corner")
- 11:47  Dot
- 11:48  LowerIdent("toString")
- 11:56  LeftParen
- 11:57  RightParen
- 11:58  InterpolationEnd
- 11:59  StringEnd
- 11:60  RightParen
- 11:61  Newline { blank_line_after: false }
+ 11:17  LowerIdent("describe")
+ 11:25  LeftParen
+ 11:26  LowerIdent("room")
+ 11:30  RightParen
+ 11:31  RightParen
+ 11:32  Newline { blank_line_after: false }
  12:3   LowerIdent("console")
  12:10  Dot
  12:11  LowerIdent("print")
  12:16  LeftParen
  12:17  LowerIdent("describe")
  12:25  LeftParen
- 12:26  LowerIdent("room")
- 12:30  RightParen
- 12:31  RightParen
- 12:32  Newline { blank_line_after: false }
- 13:3   LowerIdent("console")
- 13:10  Dot
- 13:11  LowerIdent("print")
- 13:16  LeftParen
- 13:17  LowerIdent("describe")
- 13:25  LeftParen
- 13:26  LowerIdent("shifted")
- 13:33  RightParen
- 13:34  RightParen
- 13:35  Newline { blank_line_after: false }
- 14:1   RightBrace
- 14:2   Newline { blank_line_after: true }
- 16:1   Comment("Patterns go inside nested values too.")
- 16:41  Newline { blank_line_after: false }
- 17:1   Fn
- 17:4   LowerIdent("describe")
- 17:12  LeftParen
- 17:13  LowerIdent("r")
- 17:14  Colon
- 17:16  UpperIdent("Rectangle")
- 17:25  RightParen
- 17:27  Arrow
- 17:30  UpperIdent("String")
- 17:37  LeftBrace
- 17:38  Newline { blank_line_after: false }
- 18:3   Match
- 18:9   LowerIdent("r")
- 18:11  LeftBrace
- 18:12  Newline { blank_line_after: false }
+ 12:26  LowerIdent("shifted")
+ 12:33  RightParen
+ 12:34  RightParen
+ 12:35  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Comment("Patterns go inside nested values too.")
+ 15:41  Newline { blank_line_after: false }
+ 16:1   Fn
+ 16:4   LowerIdent("describe")
+ 16:12  LeftParen
+ 16:13  LowerIdent("r")
+ 16:14  Colon
+ 16:16  UpperIdent("Rectangle")
+ 16:25  RightParen
+ 16:27  Arrow
+ 16:30  UpperIdent("String")
+ 16:37  LeftBrace
+ 16:38  Newline { blank_line_after: false }
+ 17:3   Match
+ 17:9   LowerIdent("r")
+ 17:11  LeftBrace
+ 17:12  Newline { blank_line_after: false }
+ 18:5   UpperIdent("Rectangle")
+ 18:14  LeftParen
+ 18:15  LowerIdent("corner")
+ 18:21  Colon
+ 18:23  UpperIdent("Point")
+ 18:28  LeftParen
+ 18:29  LowerIdent("x")
+ 18:30  Colon
+ 18:32  Int("0")
+ 18:33  Comma
+ 18:35  LowerIdent("y")
+ 18:36  Colon
+ 18:38  Int("0")
+ 18:39  RightParen
+ 18:40  Comma
+ 18:42  LowerIdent("width")
+ 18:47  Colon
+ 18:49  Underscore
+ 18:50  Comma
+ 18:52  LowerIdent("height")
+ 18:58  Colon
+ 18:60  Underscore
+ 18:61  RightParen
+ 18:63  Arrow
+ 18:66  StringStart
+ 18:67  StringText("at the origin")
+ 18:80  StringEnd
+ 18:81  Newline { blank_line_after: false }
  19:5   UpperIdent("Rectangle")
  19:14  LeftParen
  19:15  LowerIdent("corner")
@@ -195,82 +204,46 @@ description: basics/customTypes/main.ifx
  19:28  LeftParen
  19:29  LowerIdent("x")
  19:30  Colon
- 19:32  Int("0")
+ 19:32  LowerIdent("x")
  19:33  Comma
  19:35  LowerIdent("y")
  19:36  Colon
- 19:38  Int("0")
+ 19:38  Underscore
  19:39  RightParen
  19:40  Comma
  19:42  LowerIdent("width")
  19:47  Colon
- 19:49  Underscore
+ 19:49  LowerIdent("w")
  19:50  Comma
  19:52  LowerIdent("height")
  19:58  Colon
  19:60  Underscore
  19:61  RightParen
  19:63  Arrow
- 19:66  StringStart
- 19:67  StringText("at the origin")
- 19:80  StringEnd
- 19:81  Newline { blank_line_after: false }
- 20:5   UpperIdent("Rectangle")
- 20:14  LeftParen
- 20:15  LowerIdent("corner")
- 20:21  Colon
- 20:23  UpperIdent("Point")
- 20:28  LeftParen
- 20:29  LowerIdent("x")
- 20:30  Colon
- 20:32  LowerIdent("x")
- 20:33  Comma
- 20:35  LowerIdent("y")
- 20:36  Colon
- 20:38  Underscore
- 20:39  RightParen
- 20:40  Comma
- 20:42  LowerIdent("width")
- 20:47  Colon
- 20:49  LowerIdent("w")
- 20:50  Comma
- 20:52  LowerIdent("height")
- 20:58  Colon
- 20:60  Underscore
- 20:61  RightParen
- 20:63  Arrow
- 20:66  LeftBrace
- 20:67  Newline { blank_line_after: false }
- 21:7   Let
- 21:11  LowerIdent("right")
- 21:17  Equals
- 21:19  LowerIdent("x")
- 21:21  Plus
- 21:23  LowerIdent("w")
- 21:24  Newline { blank_line_after: false }
- 22:7   StringStart
- 22:8   StringText("spans x from ")
- 22:21  InterpolationStart
- 22:22  LowerIdent("x")
- 22:23  Dot
- 22:24  LowerIdent("toString")
- 22:32  LeftParen
- 22:33  RightParen
- 22:34  InterpolationEnd
- 22:35  StringText(" to ")
- 22:39  InterpolationStart
- 22:40  LowerIdent("right")
- 22:45  Dot
- 22:46  LowerIdent("toString")
- 22:54  LeftParen
- 22:55  RightParen
- 22:56  InterpolationEnd
- 22:57  StringEnd
- 22:58  Newline { blank_line_after: false }
- 23:5   RightBrace
- 23:6   Newline { blank_line_after: false }
- 24:3   RightBrace
- 24:4   Newline { blank_line_after: false }
- 25:1   RightBrace
- 25:2   Newline { blank_line_after: false }
- 26:1   Eof
+ 19:66  LeftBrace
+ 19:67  Newline { blank_line_after: false }
+ 20:7   Let
+ 20:11  LowerIdent("right")
+ 20:17  Equals
+ 20:19  LowerIdent("x")
+ 20:21  Plus
+ 20:23  LowerIdent("w")
+ 20:24  Newline { blank_line_after: false }
+ 21:7   StringStart
+ 21:8   StringText("spans x from ")
+ 21:21  InterpolationStart
+ 21:22  LowerIdent("x")
+ 21:23  InterpolationEnd
+ 21:24  StringText(" to ")
+ 21:28  InterpolationStart
+ 21:29  LowerIdent("right")
+ 21:34  InterpolationEnd
+ 21:35  StringEnd
+ 21:36  Newline { blank_line_after: false }
+ 22:5   RightBrace
+ 22:6   Newline { blank_line_after: false }
+ 23:3   RightBrace
+ 23:4   Newline { blank_line_after: false }
+ 24:1   RightBrace
+ 24:2   Newline { blank_line_after: false }
+ 25:1   Eof

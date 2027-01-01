@@ -1,12 +1,11 @@
 import circle
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let small = circle::new(1.0)
   let big = small.scale(3.0)
   console.print(small.describe())
   console.print(big.describe())
-  console.print("big area: {big.area().round().toString()}")
+  console.print("big area: {big.area().round()}")
   let areas = [small, big].map(circle::area)
   console.print("areas: {areas.map(float::toString).join(", ")}")
 }

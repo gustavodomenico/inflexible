@@ -127,7 +127,11 @@ impl Printer<'_> {
                     format!("({})", fields.join(", "))
                 };
                 p.line(
-                    format!("constructor {}{fields}", constructor.name.name),
+                    format!(
+                        "{}constructor {}{fields}",
+                        visibility(constructor.public),
+                        constructor.name.name
+                    ),
                     constructor.span,
                 );
             }

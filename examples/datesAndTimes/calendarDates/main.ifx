@@ -1,5 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   match date::new(2026, 2, 30) {
     Ok(d) -> describe(console, d)
     Err(reason) -> console.print("2026-02-30: {reason}")
@@ -12,7 +11,7 @@ pub fn main(system: System) -> Unit {
 
 // Fields are read like those of any record; addDays crosses months and years.
 fn describe(console: Console, d: Date) -> Unit {
-  console.print("day {d.day.toString()}, month {d.month.toString()}, year {d.year.toString()}")
+  console.print("day {d.day}, month {d.month}, year {d.year}")
   console.print(dayOf(d))
   console.print(dayOf(d.addDays(2)))
   console.print(countdown(d))
@@ -21,7 +20,7 @@ fn describe(console: Console, d: Date) -> Unit {
 // toString gives the name of the day; a match decides something from it.
 fn dayOf(d: Date) -> String {
   let day = d.weekday()
-  "{d.toString()} is a {day.toString()}, {kind(day)}"
+  "{d} is a {day}, {kind(day)}"
 }
 
 // weekday() returns a Weekday, matched by name like any sum type.
@@ -35,7 +34,7 @@ fn kind(day: Weekday) -> String {
 
 fn countdown(today: Date) -> String {
   match date::new(today.year + 1, 1, 1) {
-    Ok(newYear) -> "{today.daysUntil(newYear).toString()} days until {newYear.toString()}"
+    Ok(newYear) -> "{today.daysUntil(newYear)} days until {newYear}"
     Err(reason) -> reason
   }
 }

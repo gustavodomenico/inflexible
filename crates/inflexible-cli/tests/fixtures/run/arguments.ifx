@@ -1,4 +1,3 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  system.env().args().each(fn(argument) { console.print(argument) })
+pub fn main(console: Console, env: Env) -> Unit {
+  env.args().each(fn(argument) { console.print(argument) })
 }

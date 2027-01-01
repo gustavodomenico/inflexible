@@ -1,14 +1,14 @@
 <p>Build a collection of whole numbers that is always kept in order, shaped as a binary search tree: every node holds a number, the numbers in its left branch are smaller and the ones in its right branch are larger. A number that is already there is not inserted again.</p>
-<p>The module has a type, <code>Tree</code>, and three functions you complete:</p>
+<p>The module has a type, <code>Tree</code>, a constant and two functions you complete:</p>
 <ul>
-  <li><code>empty()</code> returns a tree with no numbers;</li>
+  <li><code>empty</code> is the tree with no numbers;</li>
   <li><code>insert(t, n)</code> returns a new tree with <code>n</code> added; the old tree does not change;</li>
   <li><code>inOrder(t)</code> returns all the numbers of the tree as a list, from the smallest to the largest.</li>
 </ul>
-<p>The starter keeps a plain list inside <code>Tree</code>. Change the type and the functions as you need; only the three functions are tested.</p>
+<p>The starter keeps a plain list inside <code>Tree</code>. Change the type and the functions as you need; only <code>empty</code>, <code>insert</code> and <code>inOrder</code> are tested.</p>
 <h2>Examples</h2>
 <ul>
   <li>inserting <code>5</code>, <code>3</code> and <code>8</code> in an empty tree, then calling <code>inOrder</code>, returns <code>[3, 5, 8]</code></li>
-  <li><code>inOrder(empty())</code> returns <code>[]</code></li>
+  <li><code>inOrder(empty)</code> returns <code>[]</code></li>
   <li>inserting <code>4</code>, <code>4</code> and <code>2</code> returns <code>[2, 4]</code></li>
 </ul>

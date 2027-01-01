@@ -1,0 +1,24 @@
+---
+source: crates/inflexible-syntax/tests/parser.rs
+description: types/publicConstructors/lineError.ifx
+---
+pub type LineError @3:1-6:2
+  doc "Why a line of the list is not a task. The cases only carry what went wrong, so the\nconstructors are `pub`, and `main` builds the errors itself: `lineError::NoTitle(line: 5)`."
+  pub constructor NoTitle(line: Int) @4:3-4:25
+  pub constructor UnknownMark(line: Int, mark: String) @5:3-5:43
+pub fn toString(error: LineError) -> String @8:1-13:2
+  block @8:45-13:2
+    match @9:3-12:4
+      name error @9:9-9:14
+      arm NoTitle(line: line) -> @10:5-10:64
+        string @10:28-10:64
+          text "line "
+          name line @10:35-10:39
+          text ": the task has no title"
+      arm UnknownMark(line: line, mark: mark) -> @11:5-11:85
+        string @11:44-11:85
+          text "line "
+          name line @11:51-11:55
+          text ": `"
+          name mark @11:60-11:64
+          text "` is not `x` or `-`"

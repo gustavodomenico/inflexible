@@ -2,7 +2,7 @@
 source: crates/inflexible-types/tests/types.rs
 description: forwardingCapabilities
 ---
-main.ifx:10:13: this lambda only passes its parameters on to `shout`
+main.ifx:9:13: this lambda only passes its parameters on to `shout`
    |   names.map(fn(name) { shout(name) }).each(fn(name) { greet(console, name) })
    |             ^^^^^^^^^^^^^^^^^^^^^^^^ the same as `shout`
    = help: pass `shout` directly (SPEC 4.8)

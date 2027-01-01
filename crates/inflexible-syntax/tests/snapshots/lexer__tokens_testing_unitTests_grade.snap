@@ -57,14 +57,10 @@ description: testing/unitTests/grade.ifx
   4:27  StringText("score out of range: ")
   4:47  InterpolationStart
   4:48  LowerIdent("score")
-  4:53  Dot
-  4:54  LowerIdent("toString")
-  4:62  LeftParen
-  4:63  RightParen
-  4:64  InterpolationEnd
-  4:65  StringEnd
-  4:66  RightParen
-  4:67  Newline { blank_line_after: false }
+  4:53  InterpolationEnd
+  4:54  StringEnd
+  4:55  RightParen
+  4:56  Newline { blank_line_after: false }
   5:5   UpperIdent("False")
   5:10  Comma
   5:12  UpperIdent("True")

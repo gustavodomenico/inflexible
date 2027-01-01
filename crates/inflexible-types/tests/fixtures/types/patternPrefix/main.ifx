@@ -1,14 +1,13 @@
 import shape
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  console.print(name(Some(shape::circle(1))))
+pub fn main(console: Console) -> Unit {
+  console.print(name(Some(shape::unit())))
   console.print(compared(1, 2))
 }
 
 fn name(s: Option(Shape)) -> String {
   match s {
-    Some(shape::Rect(width: w, height: _)) -> "rectangle {w.toString()} wide"
+    Some(shape::Rect(width: w, height: _)) -> "rectangle {w} wide"
     option::Some(shape::Circle(radius: _)) -> "circle"
     None -> "nothing"
   }

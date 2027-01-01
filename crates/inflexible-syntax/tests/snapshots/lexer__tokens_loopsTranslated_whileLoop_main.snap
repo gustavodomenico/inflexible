@@ -6,136 +6,119 @@ description: loopsTranslated/whileLoop/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
-  2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
+  2:3   LowerIdent("console")
+  2:10  Dot
+  2:11  LowerIdent("print")
+  2:16  LeftParen
+  2:17  StringStart
+  2:18  StringText("6 reaches 1 in ")
+  2:33  InterpolationStart
+  2:34  LowerIdent("collatzSteps")
+  2:46  LeftParen
+  2:47  Int("6")
+  2:48  Comma
+  2:50  Int("0")
+  2:51  RightParen
+  2:52  InterpolationEnd
+  2:53  StringText(" steps")
+  2:59  StringEnd
+  2:60  RightParen
+  2:61  Newline { blank_line_after: false }
   3:3   LowerIdent("console")
   3:10  Dot
   3:11  LowerIdent("print")
   3:16  LeftParen
   3:17  StringStart
-  3:18  StringText("6 reaches 1 in ")
-  3:33  InterpolationStart
-  3:34  LowerIdent("collatzSteps")
-  3:46  LeftParen
-  3:47  Int("6")
-  3:48  Comma
-  3:50  Int("0")
-  3:51  RightParen
-  3:52  Dot
-  3:53  LowerIdent("toString")
-  3:61  LeftParen
+  3:18  StringText("27 reaches 1 in ")
+  3:34  InterpolationStart
+  3:35  LowerIdent("collatzSteps")
+  3:47  LeftParen
+  3:48  Int("27")
+  3:50  Comma
+  3:52  Int("0")
+  3:53  RightParen
+  3:54  InterpolationEnd
+  3:55  StringText(" steps")
+  3:61  StringEnd
   3:62  RightParen
-  3:63  InterpolationEnd
-  3:64  StringText(" steps")
-  3:70  StringEnd
-  3:71  RightParen
-  3:72  Newline { blank_line_after: false }
-  4:3   LowerIdent("console")
-  4:10  Dot
-  4:11  LowerIdent("print")
-  4:16  LeftParen
-  4:17  StringStart
-  4:18  StringText("27 reaches 1 in ")
-  4:34  InterpolationStart
-  4:35  LowerIdent("collatzSteps")
-  4:47  LeftParen
-  4:48  Int("27")
-  4:50  Comma
-  4:52  Int("0")
-  4:53  RightParen
-  4:54  Dot
-  4:55  LowerIdent("toString")
-  4:63  LeftParen
-  4:64  RightParen
-  4:65  InterpolationEnd
-  4:66  StringText(" steps")
-  4:72  StringEnd
-  4:73  RightParen
-  4:74  Newline { blank_line_after: false }
-  5:1   RightBrace
-  5:2   Newline { blank_line_after: true }
-  7:1   Comment("The parameters are the loop's state: the current number and the steps taken so far.")
-  7:87  Newline { blank_line_after: false }
-  8:1   Fn
-  8:4   LowerIdent("collatzSteps")
-  8:16  LeftParen
+  3:63  Newline { blank_line_after: false }
+  4:1   RightBrace
+  4:2   Newline { blank_line_after: true }
+  6:1   Comment("The parameters are the loop's state: the current number and the steps taken so far.")
+  6:87  Newline { blank_line_after: false }
+  7:1   Fn
+  7:4   LowerIdent("collatzSteps")
+  7:16  LeftParen
+  7:17  LowerIdent("n")
+  7:18  Colon
+  7:20  UpperIdent("Int")
+  7:23  Comma
+  7:25  LowerIdent("steps")
+  7:30  Colon
+  7:32  UpperIdent("Int")
+  7:35  RightParen
+  7:37  Arrow
+  7:40  UpperIdent("Int")
+  7:44  LeftBrace
+  7:45  Newline { blank_line_after: false }
+  8:3   Match
+  8:9   LowerIdent("n")
+  8:11  EqualEqual
+  8:14  Int("1")
+  8:15  Comma
   8:17  LowerIdent("n")
-  8:18  Colon
-  8:20  UpperIdent("Int")
-  8:23  Comma
-  8:25  LowerIdent("steps")
-  8:30  Colon
-  8:32  UpperIdent("Int")
-  8:35  RightParen
-  8:37  Arrow
-  8:40  UpperIdent("Int")
-  8:44  LeftBrace
-  8:45  Newline { blank_line_after: false }
-  9:3   Match
-  9:9   LowerIdent("n")
-  9:11  EqualEqual
-  9:14  Int("1")
-  9:15  Comma
-  9:17  LowerIdent("n")
-  9:19  Percent
-  9:21  Int("2")
-  9:23  LeftBrace
-  9:24  Newline { blank_line_after: false }
- 10:5   UpperIdent("True")
- 10:9   Comma
- 10:11  Underscore
- 10:13  Arrow
- 10:16  LowerIdent("steps")
- 10:21  Newline { blank_line_after: false }
+  8:19  Percent
+  8:21  Int("2")
+  8:23  LeftBrace
+  8:24  Newline { blank_line_after: false }
+  9:5   UpperIdent("True")
+  9:9   Comma
+  9:11  Underscore
+  9:13  Arrow
+  9:16  LowerIdent("steps")
+  9:21  Newline { blank_line_after: false }
+ 10:5   UpperIdent("False")
+ 10:10  Comma
+ 10:12  Int("0")
+ 10:14  Arrow
+ 10:17  LowerIdent("collatzSteps")
+ 10:29  LeftParen
+ 10:30  LowerIdent("n")
+ 10:32  Slash
+ 10:34  Int("2")
+ 10:35  Comma
+ 10:37  LowerIdent("steps")
+ 10:43  Plus
+ 10:45  Int("1")
+ 10:46  RightParen
+ 10:47  Newline { blank_line_after: false }
  11:5   UpperIdent("False")
  11:10  Comma
- 11:12  Int("0")
+ 11:12  Underscore
  11:14  Arrow
  11:17  LowerIdent("collatzSteps")
  11:29  LeftParen
- 11:30  LowerIdent("n")
- 11:32  Slash
- 11:34  Int("2")
- 11:35  Comma
- 11:37  LowerIdent("steps")
- 11:43  Plus
- 11:45  Int("1")
- 11:46  RightParen
- 11:47  Newline { blank_line_after: false }
- 12:5   UpperIdent("False")
- 12:10  Comma
- 12:12  Underscore
- 12:14  Arrow
- 12:17  LowerIdent("collatzSteps")
- 12:29  LeftParen
- 12:30  Int("3")
- 12:32  Star
- 12:34  LowerIdent("n")
- 12:36  Plus
- 12:38  Int("1")
- 12:39  Comma
- 12:41  LowerIdent("steps")
- 12:47  Plus
- 12:49  Int("1")
- 12:50  RightParen
- 12:51  Newline { blank_line_after: false }
- 13:3   RightBrace
- 13:4   Newline { blank_line_after: false }
- 14:1   RightBrace
- 14:2   Newline { blank_line_after: false }
- 15:1   Eof
+ 11:30  Int("3")
+ 11:32  Star
+ 11:34  LowerIdent("n")
+ 11:36  Plus
+ 11:38  Int("1")
+ 11:39  Comma
+ 11:41  LowerIdent("steps")
+ 11:47  Plus
+ 11:49  Int("1")
+ 11:50  RightParen
+ 11:51  Newline { blank_line_after: false }
+ 12:3   RightBrace
+ 12:4   Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: false }
+ 14:1   Eof

@@ -80,6 +80,13 @@ fn build() -> Natives {
         let decl = module
             .type_decl
             .unwrap_or_else(|| panic!("stdlib type {} has a declaration", ty.name));
+        assert!(
+            decl.constructors
+                .iter()
+                .all(|c| c.public == ty.public_constructors),
+            "stdlib type {}: `pub` on its constructors must agree with `public_constructors`",
+            ty.name
+        );
         types.push(TypeInfo {
             name: ty.name.to_string(),
             params: decl.params.iter().map(|p| p.name.clone()).collect(),
@@ -90,7 +97,9 @@ fn build() -> Natives {
         });
         decls.push(decl);
     }
-    assert_eq!(types[builtin::SYSTEM as usize].name, "System");
+    for (id, name) in builtin::CAPABILITIES.iter().zip(stdlib::CAPABILITIES) {
+        assert_eq!(types[*id as usize].name, *name);
+    }
     assert_eq!(types[builtin::BOOL as usize].name, "Bool");
     assert_eq!(types[builtin::UNIT as usize].name, "Unit");
     assert_eq!(types[builtin::OPTION as usize].name, "Option");
@@ -262,7 +271,6 @@ mod tests {
                     "set" => Some(builtin::SET),
                     "option" => Some(builtin::OPTION),
                     "result" => Some(builtin::RESULT),
-                    "system" => Some(natives.by_name["System"]),
                     "console" => Some(natives.by_name["Console"]),
                     "files" => Some(natives.by_name["Files"]),
                     "env" => Some(natives.by_name["Env"]),

@@ -1,7 +1,6 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let readings = [4, -1, 7, 0, -3, 2]
-  readings.filter(isPositive).each(fn(n) { console.print("reading: {n.toString()}") })
+  readings.filter(isPositive).each(fn(n) { console.print("reading: {n}") })
   let squares = readings.filter(isPositive).map(fn(n) { n * n })
   console.print("squares: {squares.map(int::toString).join(", ")}")
 }

@@ -285,7 +285,7 @@ impl Loader<'_> {
                         .with_label("not found")
                         .with_help(match text.as_str() {
                             "io" | "file" => format!(
-                                "there is no module `{text}` any more: the world is reached through the `System` that `main` receives (decision 0027): `system.console()` prints and reads lines, `system.files()` reads and writes files"
+                                "there is no module `{text}` any more: the world is reached through the capabilities `main` asks for as parameters (decision 0029): `console: Console` prints and reads lines, `files: Files` reads and writes files"
                             ),
                             _ => format!(
                                 "there is no stdlib module `{text}` and no file `{file}` in the project"
@@ -300,6 +300,6 @@ impl Loader<'_> {
 /// Why a project file cannot be called `name`, and what to do about it.
 fn reserved_help(name: &str, file: &str) -> String {
     format!(
-        "`{name}` is the name of a module of the standard library (`system`, `console`, `files`, `env`, `clock`, `list`, ...): choose another name for `{file}`"
+        "`{name}` is the name of a module of the standard library (`console`, `files`, `env`, `clock`, `list`, ...): choose another name for `{file}`"
     )
 }

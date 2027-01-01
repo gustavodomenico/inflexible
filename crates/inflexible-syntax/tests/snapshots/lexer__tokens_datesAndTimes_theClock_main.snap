@@ -6,148 +6,118 @@ description: datesAndTimes/theClock/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  Comma
+  1:31  LowerIdent("clock")
+  1:36  Colon
+  1:38  UpperIdent("Clock")
+  1:43  RightParen
+  1:45  Arrow
+  1:48  UpperIdent("Unit")
+  1:53  LeftBrace
+  1:54  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("now")
+  2:11  Equals
+  2:13  LowerIdent("clock")
+  2:18  Dot
+  2:19  LowerIdent("now")
+  2:22  LeftParen
+  2:23  RightParen
+  2:24  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("clock")
-  3:13  Equals
-  3:15  LowerIdent("system")
-  3:21  Dot
-  3:22  LowerIdent("clock")
-  3:27  LeftParen
-  3:28  RightParen
-  3:29  Newline { blank_line_after: false }
-  4:3   Let
-  4:7   LowerIdent("now")
-  4:11  Equals
-  4:13  LowerIdent("clock")
-  4:18  Dot
-  4:19  LowerIdent("now")
-  4:22  LeftParen
-  4:23  RightParen
-  4:24  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("here")
-  5:12  Equals
-  5:14  LowerIdent("clock")
-  5:19  Dot
-  5:20  LowerIdent("zone")
-  5:24  LeftParen
-  5:25  RightParen
-  5:26  Newline { blank_line_after: false }
+  3:7   LowerIdent("here")
+  3:12  Equals
+  3:14  LowerIdent("clock")
+  3:19  Dot
+  3:20  LowerIdent("zone")
+  3:24  LeftParen
+  3:25  RightParen
+  3:26  Newline { blank_line_after: false }
+  4:3   LowerIdent("console")
+  4:10  Dot
+  4:11  LowerIdent("print")
+  4:16  LeftParen
+  4:17  StringStart
+  4:18  StringText("now: ")
+  4:23  InterpolationStart
+  4:24  LowerIdent("now")
+  4:27  InterpolationEnd
+  4:28  StringEnd
+  4:29  RightParen
+  4:30  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  StringText("zone: ")
+  5:24  InterpolationStart
+  5:25  LowerIdent("here")
+  5:29  Dot
+  5:30  LowerIdent("name")
+  5:34  InterpolationEnd
+  5:35  StringEnd
+  5:36  RightParen
+  5:37  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  StringText("now: ")
-  6:23  InterpolationStart
-  6:24  LowerIdent("now")
-  6:27  Dot
-  6:28  LowerIdent("toString")
+  6:18  StringText("today: ")
+  6:25  InterpolationStart
+  6:26  LowerIdent("now")
+  6:29  Dot
+  6:30  LowerIdent("toDate")
   6:36  LeftParen
-  6:37  RightParen
-  6:38  InterpolationEnd
-  6:39  StringEnd
-  6:40  RightParen
-  6:41  Newline { blank_line_after: false }
+  6:37  LowerIdent("here")
+  6:41  RightParen
+  6:42  InterpolationEnd
+  6:43  StringEnd
+  6:44  RightParen
+  6:45  Newline { blank_line_after: false }
   7:3   LowerIdent("console")
   7:10  Dot
   7:11  LowerIdent("print")
   7:16  LeftParen
   7:17  StringStart
-  7:18  StringText("zone: ")
-  7:24  InterpolationStart
-  7:25  LowerIdent("here")
-  7:29  Dot
-  7:30  LowerIdent("name")
-  7:34  InterpolationEnd
-  7:35  StringEnd
-  7:36  RightParen
-  7:37  Newline { blank_line_after: false }
+  7:18  StringText("local time: ")
+  7:30  InterpolationStart
+  7:31  LowerIdent("now")
+  7:34  Dot
+  7:35  LowerIdent("toTime")
+  7:41  LeftParen
+  7:42  LowerIdent("here")
+  7:46  RightParen
+  7:47  InterpolationEnd
+  7:48  StringEnd
+  7:49  RightParen
+  7:50  Newline { blank_line_after: false }
   8:3   LowerIdent("console")
   8:10  Dot
   8:11  LowerIdent("print")
   8:16  LeftParen
   8:17  StringStart
-  8:18  StringText("today: ")
-  8:25  InterpolationStart
-  8:26  LowerIdent("now")
-  8:29  Dot
-  8:30  LowerIdent("toDate")
-  8:36  LeftParen
-  8:37  LowerIdent("here")
-  8:41  RightParen
-  8:42  Dot
-  8:43  LowerIdent("toString")
-  8:51  LeftParen
-  8:52  RightParen
-  8:53  InterpolationEnd
-  8:54  StringEnd
-  8:55  RightParen
-  8:56  Newline { blank_line_after: false }
-  9:3   LowerIdent("console")
-  9:10  Dot
-  9:11  LowerIdent("print")
-  9:16  LeftParen
-  9:17  StringStart
-  9:18  StringText("local time: ")
-  9:30  InterpolationStart
-  9:31  LowerIdent("now")
-  9:34  Dot
-  9:35  LowerIdent("toTime")
-  9:41  LeftParen
-  9:42  LowerIdent("here")
-  9:46  RightParen
-  9:47  Dot
-  9:48  LowerIdent("toString")
-  9:56  LeftParen
-  9:57  RightParen
-  9:58  InterpolationEnd
-  9:59  StringEnd
-  9:60  RightParen
-  9:61  Newline { blank_line_after: false }
- 10:3   LowerIdent("console")
- 10:10  Dot
- 10:11  LowerIdent("print")
- 10:16  LeftParen
- 10:17  StringStart
- 10:18  StringText("in one hour: ")
- 10:31  InterpolationStart
- 10:32  LowerIdent("now")
- 10:35  Dot
- 10:36  LowerIdent("add")
- 10:39  LeftParen
- 10:40  LowerIdent("duration")
- 10:48  ColonColon
- 10:50  LowerIdent("hours")
- 10:55  LeftParen
- 10:56  Int("1")
- 10:57  RightParen
- 10:58  RightParen
- 10:59  Dot
- 10:60  LowerIdent("toString")
- 10:68  LeftParen
- 10:69  RightParen
- 10:70  InterpolationEnd
- 10:71  StringEnd
- 10:72  RightParen
- 10:73  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: false }
- 12:1   Eof
+  8:18  StringText("in one hour: ")
+  8:31  InterpolationStart
+  8:32  LowerIdent("now")
+  8:35  Dot
+  8:36  LowerIdent("add")
+  8:39  LeftParen
+  8:40  LowerIdent("duration")
+  8:48  ColonColon
+  8:50  LowerIdent("hours")
+  8:55  LeftParen
+  8:56  Int("1")
+  8:57  RightParen
+  8:58  RightParen
+  8:59  InterpolationEnd
+  8:60  StringEnd
+  8:61  RightParen
+  8:62  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: false }
+ 10:1   Eof

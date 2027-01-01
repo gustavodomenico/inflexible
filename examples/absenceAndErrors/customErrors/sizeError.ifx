@@ -1,27 +1,15 @@
-// Why a size is invalid. Each case carries what the caller may need to react to it.
+// Why a size is invalid. Each case carries what the caller may need to react to it. The
+// constructors are `pub`, so other modules build the errors with them: `sizeError::Negative(...)`.
 pub type SizeError {
-  MissingSide(label: String)
-  BadNumber(label: String, text: String)
-  Negative(label: String, value: Int)
-}
-
-// Values of a type are built only inside its module, so it offers a function for each case.
-pub fn missingSide(label: String) -> SizeError {
-  MissingSide(label: label)
-}
-
-pub fn badNumber(label: String, text: String) -> SizeError {
-  BadNumber(label: label, text: text)
-}
-
-pub fn negative(label: String, value: Int) -> SizeError {
-  Negative(label: label, value: value)
+  pub MissingSide(label: String)
+  pub BadNumber(label: String, text: String)
+  pub Negative(label: String, value: Int)
 }
 
 pub fn toString(error: SizeError) -> String {
   match error {
     MissingSide(label: label) -> "the {label} is missing"
     BadNumber(label: label, text: text) -> "the {label} `{text}` is not a number"
-    Negative(label: label, value: value) -> "the {label} cannot be {value.toString()}"
+    Negative(label: label, value: value) -> "the {label} cannot be {value}"
   }
 }

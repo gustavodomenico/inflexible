@@ -1,0 +1,11 @@
+pub type Meters {
+  pub Meters(value: Float)
+}
+
+pub fn half(m: Meters) -> String {
+  "{Meters(value: m.value / 2.0)}"
+}
+
+fn toString(m: Meters) -> String {
+  "{m.value} m"
+}

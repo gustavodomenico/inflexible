@@ -6,205 +6,184 @@ description: repetition/eachMapFilter/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
+  2:7   LowerIdent("numbers")
   2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:17  LeftBracket
+  2:18  Int("1")
+  2:19  Comma
+  2:21  Int("2")
+  2:22  Comma
+  2:24  Int("3")
+  2:25  Comma
+  2:27  Int("4")
+  2:28  Comma
+  2:30  Int("5")
+  2:31  Comma
+  2:33  Int("6")
+  2:34  RightBracket
+  2:35  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("numbers")
-  3:15  Equals
-  3:17  LeftBracket
-  3:18  Int("1")
-  3:19  Comma
-  3:21  Int("2")
-  3:22  Comma
-  3:24  Int("3")
-  3:25  Comma
-  3:27  Int("4")
-  3:28  Comma
-  3:30  Int("5")
-  3:31  Comma
-  3:33  Int("6")
-  3:34  RightBracket
-  3:35  Newline { blank_line_after: false }
+  3:7   LowerIdent("evens")
+  3:13  Equals
+  3:15  LowerIdent("numbers")
+  3:22  Dot
+  3:23  LowerIdent("filter")
+  3:29  LeftParen
+  3:30  LowerIdent("isEven")
+  3:36  RightParen
+  3:37  Newline { blank_line_after: false }
   4:3   Let
-  4:7   LowerIdent("evens")
-  4:13  Equals
-  4:15  LowerIdent("numbers")
-  4:22  Dot
-  4:23  LowerIdent("filter")
-  4:29  LeftParen
-  4:30  LowerIdent("isEven")
-  4:36  RightParen
-  4:37  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("squares")
-  5:15  Equals
-  5:17  LowerIdent("numbers")
-  5:24  Dot
-  5:25  LowerIdent("map")
-  5:28  LeftParen
-  5:29  Fn
-  5:31  LeftParen
-  5:32  LowerIdent("n")
-  5:33  RightParen
-  5:35  LeftBrace
-  5:37  LowerIdent("n")
-  5:39  Star
-  5:41  LowerIdent("n")
-  5:43  RightBrace
-  5:44  RightParen
-  5:45  Newline { blank_line_after: false }
+  4:7   LowerIdent("squares")
+  4:15  Equals
+  4:17  LowerIdent("numbers")
+  4:24  Dot
+  4:25  LowerIdent("map")
+  4:28  LeftParen
+  4:29  Fn
+  4:31  LeftParen
+  4:32  LowerIdent("n")
+  4:33  RightParen
+  4:35  LeftBrace
+  4:37  LowerIdent("n")
+  4:39  Star
+  4:41  LowerIdent("n")
+  4:43  RightBrace
+  4:44  RightParen
+  4:45  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  StringText("evens: ")
+  5:25  InterpolationStart
+  5:26  LowerIdent("evens")
+  5:31  Dot
+  5:32  LowerIdent("map")
+  5:35  LeftParen
+  5:36  LowerIdent("int")
+  5:39  ColonColon
+  5:41  LowerIdent("toString")
+  5:49  RightParen
+  5:50  Dot
+  5:51  LowerIdent("join")
+  5:55  LeftParen
+  5:56  StringStart
+  5:57  StringText(", ")
+  5:59  StringEnd
+  5:60  RightParen
+  5:61  InterpolationEnd
+  5:62  StringEnd
+  5:63  RightParen
+  5:64  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
   6:17  StringStart
-  6:18  StringText("evens: ")
-  6:25  InterpolationStart
-  6:26  LowerIdent("evens")
-  6:31  Dot
-  6:32  LowerIdent("map")
-  6:35  LeftParen
-  6:36  LowerIdent("int")
-  6:39  ColonColon
-  6:41  LowerIdent("toString")
-  6:49  RightParen
-  6:50  Dot
-  6:51  LowerIdent("join")
-  6:55  LeftParen
-  6:56  StringStart
-  6:57  StringText(", ")
-  6:59  StringEnd
-  6:60  RightParen
-  6:61  InterpolationEnd
-  6:62  StringEnd
-  6:63  RightParen
-  6:64  Newline { blank_line_after: false }
-  7:3   LowerIdent("console")
-  7:10  Dot
-  7:11  LowerIdent("print")
-  7:16  LeftParen
-  7:17  StringStart
-  7:18  StringText("squares: ")
-  7:27  InterpolationStart
-  7:28  LowerIdent("squares")
-  7:35  Dot
-  7:36  LowerIdent("map")
-  7:39  LeftParen
-  7:40  LowerIdent("int")
-  7:43  ColonColon
-  7:45  LowerIdent("toString")
-  7:53  RightParen
-  7:54  Dot
-  7:55  LowerIdent("join")
-  7:59  LeftParen
-  7:60  StringStart
-  7:61  StringText(", ")
-  7:63  StringEnd
-  7:64  RightParen
-  7:65  InterpolationEnd
-  7:66  StringEnd
-  7:67  RightParen
-  7:68  Newline { blank_line_after: false }
-  8:3   Comment("each runs an effect and returns Unit; map always builds a new list.")
-  8:73  Newline { blank_line_after: false }
-  9:3   LowerIdent("numbers")
-  9:10  Dot
-  9:11  LowerIdent("filter")
-  9:17  LeftParen
-  9:18  LowerIdent("isOdd")
-  9:23  RightParen
-  9:24  Dot
-  9:25  LowerIdent("each")
-  9:29  LeftParen
-  9:30  Fn
-  9:32  LeftParen
-  9:33  LowerIdent("n")
-  9:34  RightParen
-  9:36  LeftBrace
-  9:37  Newline { blank_line_after: false }
- 10:5   LowerIdent("console")
- 10:12  Dot
- 10:13  LowerIdent("print")
- 10:18  LeftParen
- 10:19  StringStart
- 10:20  InterpolationStart
- 10:21  LowerIdent("n")
- 10:22  Dot
- 10:23  LowerIdent("toString")
- 10:31  LeftParen
- 10:32  RightParen
- 10:33  InterpolationEnd
- 10:34  StringText(" times 3 is ")
- 10:46  InterpolationStart
- 10:47  LeftParen
- 10:48  LowerIdent("n")
- 10:50  Star
- 10:52  Int("3")
- 10:53  RightParen
- 10:54  Dot
- 10:55  LowerIdent("toString")
- 10:63  LeftParen
- 10:64  RightParen
- 10:65  InterpolationEnd
- 10:66  StringEnd
- 10:67  RightParen
- 10:68  Newline { blank_line_after: false }
- 11:3   RightBrace
- 11:4   RightParen
- 11:5   Newline { blank_line_after: false }
- 12:1   RightBrace
- 12:2   Newline { blank_line_after: true }
- 14:1   Fn
- 14:4   LowerIdent("isEven")
- 14:10  LeftParen
- 14:11  LowerIdent("n")
- 14:12  Colon
- 14:14  UpperIdent("Int")
- 14:17  RightParen
- 14:19  Arrow
- 14:22  UpperIdent("Bool")
- 14:27  LeftBrace
- 14:28  Newline { blank_line_after: false }
- 15:3   LowerIdent("n")
- 15:5   Percent
- 15:7   Int("2")
- 15:9   EqualEqual
- 15:12  Int("0")
- 15:13  Newline { blank_line_after: false }
- 16:1   RightBrace
- 16:2   Newline { blank_line_after: true }
- 18:1   Fn
- 18:4   LowerIdent("isOdd")
- 18:9   LeftParen
- 18:10  LowerIdent("n")
- 18:11  Colon
- 18:13  UpperIdent("Int")
- 18:16  RightParen
- 18:18  Arrow
- 18:21  UpperIdent("Bool")
- 18:26  LeftBrace
- 18:27  Newline { blank_line_after: false }
- 19:3   LowerIdent("n")
- 19:5   Percent
- 19:7   Int("2")
- 19:9   NotEqual
- 19:12  Int("0")
- 19:13  Newline { blank_line_after: false }
- 20:1   RightBrace
- 20:2   Newline { blank_line_after: false }
- 21:1   Eof
+  6:18  StringText("squares: ")
+  6:27  InterpolationStart
+  6:28  LowerIdent("squares")
+  6:35  Dot
+  6:36  LowerIdent("map")
+  6:39  LeftParen
+  6:40  LowerIdent("int")
+  6:43  ColonColon
+  6:45  LowerIdent("toString")
+  6:53  RightParen
+  6:54  Dot
+  6:55  LowerIdent("join")
+  6:59  LeftParen
+  6:60  StringStart
+  6:61  StringText(", ")
+  6:63  StringEnd
+  6:64  RightParen
+  6:65  InterpolationEnd
+  6:66  StringEnd
+  6:67  RightParen
+  6:68  Newline { blank_line_after: false }
+  7:3   Comment("each runs an effect and returns Unit; map always builds a new list.")
+  7:73  Newline { blank_line_after: false }
+  8:3   LowerIdent("numbers")
+  8:10  Dot
+  8:11  LowerIdent("filter")
+  8:17  LeftParen
+  8:18  LowerIdent("isOdd")
+  8:23  RightParen
+  8:24  Dot
+  8:25  LowerIdent("each")
+  8:29  LeftParen
+  8:30  Fn
+  8:32  LeftParen
+  8:33  LowerIdent("n")
+  8:34  RightParen
+  8:36  LeftBrace
+  8:38  LowerIdent("console")
+  8:45  Dot
+  8:46  LowerIdent("print")
+  8:51  LeftParen
+  8:52  StringStart
+  8:53  InterpolationStart
+  8:54  LowerIdent("n")
+  8:55  InterpolationEnd
+  8:56  StringText(" times 3 is ")
+  8:68  InterpolationStart
+  8:69  LowerIdent("n")
+  8:71  Star
+  8:73  Int("3")
+  8:74  InterpolationEnd
+  8:75  StringEnd
+  8:76  RightParen
+  8:78  RightBrace
+  8:79  RightParen
+  8:80  Newline { blank_line_after: false }
+  9:1   RightBrace
+  9:2   Newline { blank_line_after: true }
+ 11:1   Fn
+ 11:4   LowerIdent("isEven")
+ 11:10  LeftParen
+ 11:11  LowerIdent("n")
+ 11:12  Colon
+ 11:14  UpperIdent("Int")
+ 11:17  RightParen
+ 11:19  Arrow
+ 11:22  UpperIdent("Bool")
+ 11:27  LeftBrace
+ 11:28  Newline { blank_line_after: false }
+ 12:3   LowerIdent("n")
+ 12:5   Percent
+ 12:7   Int("2")
+ 12:9   EqualEqual
+ 12:12  Int("0")
+ 12:13  Newline { blank_line_after: false }
+ 13:1   RightBrace
+ 13:2   Newline { blank_line_after: true }
+ 15:1   Fn
+ 15:4   LowerIdent("isOdd")
+ 15:9   LeftParen
+ 15:10  LowerIdent("n")
+ 15:11  Colon
+ 15:13  UpperIdent("Int")
+ 15:16  RightParen
+ 15:18  Arrow
+ 15:21  UpperIdent("Bool")
+ 15:26  LeftBrace
+ 15:27  Newline { blank_line_after: false }
+ 16:3   LowerIdent("n")
+ 16:5   Percent
+ 16:7   Int("2")
+ 16:9   NotEqual
+ 16:12  Int("0")
+ 16:13  Newline { blank_line_after: false }
+ 17:1   RightBrace
+ 17:2   Newline { blank_line_after: false }
+ 18:1   Eof

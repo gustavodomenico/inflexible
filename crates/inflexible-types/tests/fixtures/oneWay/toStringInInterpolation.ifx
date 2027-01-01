@@ -1,0 +1,13 @@
+pub type Item {
+  pub Item(name: String, count: Int)
+}
+
+pub fn toString(item: Item) -> String {
+  "{item.count.toString()} x {item.name}"
+}
+
+// Interpolation already calls `toString` (decision 0029): only the last call is reported.
+pub fn describe(item: Item, a: Int, b: Int, price: Float) -> String {
+  let padded = "[{a.toString().padStart(4, " ")}]"
+  "{item.toString()}: {(a + b).toString()} for {price.toString()} {padded}"
+}

@@ -2,76 +2,66 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: repetition/tailRecursion/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-6:2
-  block @1:37-6:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    call @3:3-3:65
+pub fn main(console: Console) -> Unit @1:1-5:2
+  block @1:39-5:2
+    call @2:3-2:54
+      field .print @2:3-2:16
+        name console @2:3-2:10
+      string @2:17-2:53
+        text "sum from 1 to 10: "
+        call @2:37-2:51
+          name sumUpTo @2:37-2:44
+          int 10 @2:45-2:47
+          int 0 @2:49-2:50
+    call @3:3-3:66
       field .print @3:3-3:16
         name console @3:3-3:10
-      string @3:17-3:64
-        text "sum from 1 to 10: "
-        call @3:37-3:62
-          field .toString @3:37-3:60
-            call @3:37-3:51
-              name sumUpTo @3:37-3:44
-              int 10 @3:45-3:47
-              int 0 @3:49-3:50
-    call @4:3-4:77
+      string @3:17-3:65
+        text "sum from 1 to 1000000: "
+        call @3:42-3:63
+          name sumUpTo @3:42-3:49
+          int 1000000 @3:50-3:59
+          int 0 @3:61-3:62
+    call @4:3-4:49
       field .print @4:3-4:16
         name console @4:3-4:10
-      string @4:17-4:76
-        text "sum from 1 to 1000000: "
-        call @4:42-4:74
-          field .toString @4:42-4:72
-            call @4:42-4:63
-              name sumUpTo @4:42-4:49
-              int 1000000 @4:50-4:59
-              int 0 @4:61-4:62
-    call @5:3-5:49
-      field .print @5:3-5:16
-        name console @5:3-5:10
-      string @5:17-5:48
+      string @4:17-4:48
         text "countdown: "
-        call @5:30-5:46
-          name countdown @5:30-5:39
-          int 5 @5:40-5:41
-          string @5:43-5:45
-fn sumUpTo(n: Int, acc: Int) -> Int @10:1-15:2
+        call @4:30-4:46
+          name countdown @4:30-4:39
+          int 5 @4:40-4:41
+          string @4:43-4:45
+fn sumUpTo(n: Int, acc: Int) -> Int @9:1-14:2
   doc "The recursive call is the last thing the function does, so it uses no stack.\nThe running total travels in the accumulator `acc`."
-  block @10:37-15:2
-    match @11:3-14:4
-      name n @11:9-11:10
-      arm 0 -> @12:5-12:13
-        name acc @12:10-12:13
-      arm _ -> @13:5-13:33
-        call @13:10-13:33
-          name sumUpTo @13:10-13:17
-          binary - @13:18-13:23
-            name n @13:18-13:19
-            int 1 @13:22-13:23
-          binary + @13:25-13:32
-            name acc @13:25-13:28
-            name n @13:31-13:32
-fn countdown(n: Int, text: String) -> String @17:1-22:2
-  block @17:46-22:2
-    match @18:3-21:4
-      name n @18:9-18:10
-      arm 0 -> @19:5-19:26
-        string @19:10-19:26
-          name text @19:12-19:16
+  block @9:37-14:2
+    match @10:3-13:4
+      name n @10:9-10:10
+      arm 0 -> @11:5-11:13
+        name acc @11:10-11:13
+      arm _ -> @12:5-12:33
+        call @12:10-12:33
+          name sumUpTo @12:10-12:17
+          binary - @12:18-12:23
+            name n @12:18-12:19
+            int 1 @12:22-12:23
+          binary + @12:25-12:32
+            name acc @12:25-12:28
+            name n @12:31-12:32
+fn countdown(n: Int, text: String) -> String @16:1-21:2
+  block @16:46-21:2
+    match @17:3-20:4
+      name n @17:9-17:10
+      arm 0 -> @18:5-18:26
+        string @18:10-18:26
+          name text @18:12-18:16
           text "liftoff!"
-      arm _ -> @20:5-20:51
-        call @20:10-20:51
-          name countdown @20:10-20:19
-          binary - @20:20-20:25
-            name n @20:20-20:21
-            int 1 @20:24-20:25
-          string @20:27-20:50
-            name text @20:29-20:33
-            call @20:35-20:47
-              field .toString @20:35-20:45
-                name n @20:35-20:36
+      arm _ -> @19:5-19:40
+        call @19:10-19:40
+          name countdown @19:10-19:19
+          binary - @19:20-19:25
+            name n @19:20-19:21
+            int 1 @19:24-19:25
+          string @19:27-19:39
+            name text @19:29-19:33
+            name n @19:35-19:36
             text " "

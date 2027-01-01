@@ -1,7 +1,7 @@
 //! `files`: the methods of `Files`, reading and writing text files, through the
 //! [`Host`](crate::host::Host) (decision 0027, SPEC 13.2).
 
-use super::system::expect;
+use super::capability::expect;
 use super::{method, take};
 use crate::fatal::Fatal;
 use crate::native::{Context, NativeModule};
@@ -43,7 +43,7 @@ fn write(ctx: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stdlib::system::capability;
+    use crate::stdlib::capability::capability;
     use crate::stdlib::testing::{TestContext, call_in, string};
 
     #[test]

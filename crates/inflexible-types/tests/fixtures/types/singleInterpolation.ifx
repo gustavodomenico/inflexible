@@ -4,8 +4,23 @@ pub let copy: String = "{name}"
 
 pub let greeting: String = "hello, {name}"
 
+pub let limit: Int = 3
+
+pub let limitText: String = "at most {limit}"
+
+// A constant cannot call `toString()`, so this is how a constant writes another one as text.
+pub let limitOnly: String = "{limit}"
+
 pub fn show(n: Int) -> String {
   "{n.toString()}"
+}
+
+pub fn number(n: Int) -> String {
+  "{n}"
+}
+
+pub fn sum(a: Int, b: Int) -> String {
+  "{a + b}"
 }
 
 pub fn same(text: String) -> String {

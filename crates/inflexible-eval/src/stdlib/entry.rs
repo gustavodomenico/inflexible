@@ -1,8 +1,7 @@
 //! `entry`: the `Entry(key, value)` type used by `dict` (SPEC 13.2).
 
-use super::{native, take};
 use crate::fatal::Fatal;
-use crate::native::{Context, NativeModule, NativeType};
+use crate::native::{NativeModule, NativeType};
 use crate::value::Value;
 
 const TYPE: &str = "Entry";
@@ -11,7 +10,7 @@ const FIELDS: &[&str] = &["key", "value"];
 
 pub static MODULE: NativeModule = NativeModule {
     name: "entry",
-    functions: &[native("entry", "new", 2, new)],
+    functions: &[],
     constants: &[],
     types: &[NativeType {
         name: TYPE,
@@ -39,19 +38,14 @@ pub fn parts(entry: &Value) -> Result<(&Value, &Value), Fatal> {
     )))
 }
 
-fn new(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [key, value] = take(args)?;
-    Ok(make(key, value))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stdlib::testing::{call, int, string};
+    use crate::stdlib::testing::{int, string};
 
     #[test]
-    fn new_builds_an_entry() {
-        let entry = call(&MODULE, "new", vec![string("a"), int(1)]).expect("an entry");
+    fn make_builds_an_entry() {
+        let entry = make(string("a"), int(1));
         assert_eq!(entry.show(), "Entry(key: \"a\", value: 1)");
         assert_eq!(parts(&entry), Ok((&string("a"), &int(1))));
         let built = Value::data(

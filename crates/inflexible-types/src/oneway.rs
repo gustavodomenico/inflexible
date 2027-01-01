@@ -8,7 +8,11 @@
 //! - a `match` arm that only rebuilds the failure it matched (`Err(e) -> Err(e)`, `None -> None`)
 //!   is `?` (SPEC 5.6);
 //! - a `match` whose every arm matches the same expression again is one `match` with several
-//!   subjects (SPEC 5.3).
+//!   subjects (SPEC 5.3);
+//! - `{n.toString()}` is `{n}`: interpolation already calls `toString` (SPEC 2.6);
+//! - a function whose body only passes its parameters, in order, to a constructor of its
+//!   module's type is that constructor (SPEC 4.6): `point::new(x, y)` is `point::Point(x: x,
+//!   y: y)` with a `pub` constructor.
 //!
 //! Unused parameters, `let`s and pattern bindings, and shadowing, are reported by the resolver,
 //! which has the scopes.
@@ -33,6 +37,8 @@ pub(crate) struct Input<'a> {
     pub symbols: &'a [ModuleSymbols],
     pub names: &'a [Names],
     pub method_targets: &'a [MethodTargets],
+    /// The `toString` each interpolation of a value that is not a `String` calls.
+    pub interpolations: &'a [MethodTargets],
     pub functions: &'a [FunctionDef],
     pub constants: &'a [ConstantDef],
     /// Prelude constructor ids, by name.
@@ -73,6 +79,7 @@ pub(crate) fn check(input: &Input) -> Vec<Vec<Diagnostic>> {
             module,
             names: &input.names[m],
             method_targets: &input.method_targets[m],
+            interpolations: &input.interpolations[m],
             diagnostics: Vec::new(),
             uses: HashSet::new(),
             external: &mut external,
@@ -153,6 +160,7 @@ struct Walker<'a, 'x> {
     module: &'a ParsedModule,
     names: &'a Names,
     method_targets: &'a MethodTargets,
+    interpolations: &'a MethodTargets,
     diagnostics: Vec<Diagnostic>,
     /// Declarations of this module used by the declaration being walked.
     uses: HashSet<Decl>,
@@ -192,6 +200,7 @@ impl<'a> Walker<'a, '_> {
             if input.functions[id as usize].span != decl.span {
                 continue;
             }
+            self.forwarding_constructor(decl);
             self.block(&decl.body);
             let key = Decl::Function(id);
             decls.push((key, &decl.name, public));
@@ -240,6 +249,7 @@ impl<'a> Walker<'a, '_> {
             ExprKind::String(parts) => {
                 for part in parts {
                     if let StringPart::Interpolation(inner) = part {
+                        self.interpolated(inner, parts.len() == 1);
                         self.expr(inner);
                     }
                 }
@@ -363,6 +373,47 @@ impl<'a> Walker<'a, '_> {
             Some(_) => {}
             None => self.unresolved = true,
         }
+    }
+
+    /// `{value}`: the `toString` the interpolation calls is used like a method call, and an
+    /// explicit `.toString()` as the last call is a second spelling of the same text.
+    fn interpolated(&mut self, value: &'a Expr, single: bool) {
+        if let Some(&MethodTarget::Function(id)) = self.interpolations.get(&value.span) {
+            if self.is_own(self.input.functions[id as usize].module) {
+                self.uses.insert(Decl::Function(id));
+            } else {
+                self.external.insert(Decl::Function(id));
+            }
+        }
+        // A string that is only `{n.toString()}` is already an error of its own, whose fix
+        // (`n.toString()`) is right.
+        if single {
+            return;
+        }
+        let ExprKind::Call { callee, args } = &strip(value).kind else {
+            return;
+        };
+        let ExprKind::Field { target, field } = &callee.kind else {
+            return;
+        };
+        if field.name != "toString" || !args.is_empty() {
+            return;
+        }
+        if !matches!(
+            self.method_targets.get(&field.span),
+            Some(MethodTarget::Native(_) | MethodTarget::Function(_))
+        ) {
+            return;
+        }
+        let help = match self.quote(strip(target).span) {
+            Some(text) => format!("write `{{{text}}}` (SPEC 2.6)"),
+            None => "remove `.toString()` (SPEC 2.6)".to_string(),
+        };
+        self.diagnostics.push(
+            Diagnostic::new("interpolation already calls `toString`", field.span)
+                .with_label("called by the interpolation too")
+                .with_help(help),
+        );
     }
 
     /// `module::name`: the prefix uses an import, and a private name of another module is
@@ -556,6 +607,94 @@ impl<'a> Walker<'a, '_> {
             ExprKind::Field { target, .. } => self.fixed_receiver(target, params),
             _ => false,
         }
+    }
+
+    // ----- Functions that only build a value (SPEC 4.6) ---------------------------------------
+
+    /// `pub fn new(x: Int, y: Int) -> Point { Point(x: x, y: y) }` and `pub fn empty() -> Tree {
+    /// Leaf }`: the body is only a constructor of the module's type, and each field is given
+    /// the parameter in the same position, all of them. The constructor is the one way to build
+    /// that value: `pub` when other modules need it (decision 0029). This mirrors forwarding
+    /// lambdas (SPEC 4.8).
+    fn forwarding_constructor(&mut self, decl: &'a ast::FnDecl) {
+        let body = &decl.body;
+        if !body.lines.is_empty() {
+            return;
+        }
+        let ExprKind::Constructor {
+            module: None,
+            name,
+            args,
+        } = &strip(&body.result).kind
+        else {
+            return;
+        };
+        let symbols = &self.input.symbols[self.m];
+        let Some(ty) = &symbols.ty else {
+            return;
+        };
+        let Some(&ctor) = ty.constructors.get(&name.name) else {
+            return;
+        };
+        if self.names.get(&name.span) != Some(&NameRef::Constructor(ctor)) {
+            return;
+        }
+        let declared = self
+            .module
+            .ast
+            .type_decl
+            .as_ref()
+            .and_then(|decl| decl.constructors.iter().find(|c| c.name.name == name.name))
+            .map_or(0, |c| c.fields.len());
+        let names = self.names;
+        let forwards = match args {
+            ConstructorArgs::None => decl.params.is_empty(),
+            ConstructorArgs::Fields { base: None, fields } => {
+                fields.len() == decl.params.len()
+                    && fields.len() == declared
+                    && fields.iter().zip(&decl.params).all(|(field, param)| {
+                        matches!(&strip(&field.value).kind, ExprKind::Name(ident)
+                            if names.get(&ident.span) == Some(&NameRef::Local(param.name.span)))
+                    })
+            }
+            _ => false,
+        };
+        if !forwards {
+            return;
+        }
+        let constructor = &name.name;
+        let written = match args {
+            ConstructorArgs::Fields { fields, .. } => {
+                let fields: Vec<String> = fields
+                    .iter()
+                    .map(|f| format!("{}: ...", f.name.name))
+                    .collect();
+                format!("{constructor}({})", fields.join(", "))
+            }
+            _ => constructor.clone(),
+        };
+        let module = self.module.name();
+        let help = if decl.public {
+            let mark = if ty.public_constructors.contains(constructor) {
+                ""
+            } else {
+                "mark the constructor `pub` and "
+            };
+            format!("{mark}call `{module}::{written}` (SPEC 4.6)")
+        } else {
+            format!("call the constructor directly: `{written}` (SPEC 4.6)")
+        };
+        self.diagnostics.push(
+            Diagnostic::new(
+                format!(
+                    "`{}` only passes its parameters on to the constructor `{constructor}`",
+                    decl.name.name
+                ),
+                decl.name.span,
+            )
+            .with_label(format!("the same as `{constructor}`"))
+            .with_help(help),
+        );
     }
 
     // ----- Propagating a failure (SPEC 5.6) ---------------------------------------------------

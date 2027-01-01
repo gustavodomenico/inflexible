@@ -399,7 +399,7 @@ fn dict_and_set_are_built_in_types() {
         "\
 pub fn f(d: Dict(String, Int), s: Set(Int)) -> Int {
   let more = d.insert(\"b\", 2)
-  let all = dict::fromList([entry::new(\"a\", 1)])
+  let all = dict::fromList([entry::Entry(key: \"a\", value: 1)])
   more.length() + all.length() + s.insert(3).length()
 }
 
@@ -441,16 +441,16 @@ pub fn rows(names: List(String), scores: List(Int)) -> List(String) {
 }
 
 pub fn numbered(people: List(String)) -> List(String) {
-  people.indexed().map(fn(p) { \"{(p.first + 1).toString()}. {p.second}\" })
+  people.indexed().map(fn(p) { \"{p.first + 1}. {p.second}\" })
 }
 
 pub fn split(xs: List(Int)) -> Pair(List(Int), List(Int)) {
-  pair::new(xs.takeWhile(fn(x) { x < 3 }), xs.dropWhile(fn(x) { x < 3 }))
+  pair::Pair(first: xs.takeWhile(fn(x) { x < 3 }), second: xs.dropWhile(fn(x) { x < 3 }))
 }
 
 pub fn swap(p: Pair(A, B)) -> Pair(B, A) {
   match p {
-    Pair(first: a, second: b) -> pair::new(b, a)
+    Pair(first: a, second: b) -> pair::Pair(first: b, second: a)
   }
 }
 
@@ -494,14 +494,23 @@ pub fn f(s: String) -> String {
 }
 
 #[test]
-fn pairs_are_built_only_by_their_module() {
-    rejects(
+fn pairs_are_built_with_their_public_constructor() {
+    // `Pair` has a `pub` constructor (decision 0029); `Date` checks its values and keeps its
+    // constructor private.
+    accepts(
         "\
 pub fn f() -> Pair(Int, Int) {
   pair::Pair(first: 1, second: 2)
 }
 ",
-        "values of type `Pair` can only be constructed inside module `pair`",
+    );
+    rejects(
+        "\
+pub fn f() -> Date {
+  date::Date(year: 2000, month: 13, day: 1)
+}
+",
+        "values of type `Date` can only be constructed inside module `date`",
     );
     rejects(
         "\
@@ -583,8 +592,8 @@ fn decode_needs_a_type_it_can_infer() {
         &[(
             "main.ifx",
             "\
-pub fn main(system: System) -> Unit {
-  system.console().print(\"\")
+pub fn main(console: Console) -> Unit {
+  console.print(\"\")
   match json::decode(json::parse(\"1\")?) {
     Ok(_) -> Unit
     Err(_) -> Unit
@@ -689,9 +698,9 @@ pub fn fromJson(j: Json) -> Result(Task, String) {
         &[(
             "main.ifx",
             "\
-pub fn main(system: System) -> Unit {
+pub fn main() -> Unit {
   let text = json::serialize(fn(n) { n + 1 })
-  main(system)
+  main()
 }
 ",
         )],
@@ -922,8 +931,8 @@ pub type Shape {
   Rect(width: Int, height: Int)
 }
 
-pub fn circle(radius: Int) -> Shape {
-  Circle(radius: radius)
+pub fn circle(diameter: Int) -> Shape {
+  Circle(radius: diameter / 2)
 }
 ";
 
@@ -933,8 +942,7 @@ fn stdlib_modules_need_no_import() {
         (
             "main.ifx",
             "\
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   console.print(list::range(0, 3).length().toString())
   console.print(float::pi.toString())
   match json::parse(\"[1]\") {

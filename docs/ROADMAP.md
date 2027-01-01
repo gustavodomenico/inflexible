@@ -18,6 +18,7 @@
 | M6d | Playground exercises: an "Exercises" tab with twenty problems ordered by difficulty, a statement, hints, hidden cases, a per-case test report and a step limit for programs run as exercises (decision 0025) | done |
 | M6e | Landing page at `inflexible.dev/` (the playground moves to `/playground/`), `inflexible --version`, a release workflow that builds the binary for macOS, Linux and Windows on a version tag, and `install.sh` (decision 0026). The first release, v0.1.0, was published: the workflow run succeeded, produced six assets, and `install.sh` was verified against it | done |
 | M6f | Effects as capability values: `main(system: System)` is the only entry point, and `Console`, `Files`, `Env` and `Clock` come from the `System` (`system.console().print(...)`), replacing the free functions `io`, `file`, `env` and `clock`; capabilities are not data; `test::system()` gives tests a `System` with the fixed clock; every example, the SPEC and the landing page migrated (decision 0027) | done |
+| M6g | Leaner syntax: interpolation calls the `toString` of the value's module; `main` and tests ask for the capabilities they use as parameters (`main(console: Console, clock: Clock)`), and `System` is gone; `pub` constructors, with functions that only forward to a constructor made an error; `result::isOk`, `pair::new` and `entry::new` removed (decision 0029) | done |
 
 ## Planned, not scheduled
 

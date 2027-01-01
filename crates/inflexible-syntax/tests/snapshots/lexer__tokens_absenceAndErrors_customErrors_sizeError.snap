@@ -2,207 +2,127 @@
 source: crates/inflexible-syntax/tests/lexer.rs
 description: absenceAndErrors/customErrors/sizeError.ifx
 ---
-  1:1   Comment("Why a size is invalid. Each case carries what the caller may need to react to it.")
-  1:85  Newline { blank_line_after: false }
-  2:1   Pub
-  2:5   Type
-  2:10  UpperIdent("SizeError")
-  2:20  LeftBrace
-  2:21  Newline { blank_line_after: false }
-  3:3   UpperIdent("MissingSide")
-  3:14  LeftParen
-  3:15  LowerIdent("label")
-  3:20  Colon
-  3:22  UpperIdent("String")
-  3:28  RightParen
-  3:29  Newline { blank_line_after: false }
-  4:3   UpperIdent("BadNumber")
-  4:12  LeftParen
-  4:13  LowerIdent("label")
-  4:18  Colon
-  4:20  UpperIdent("String")
-  4:26  Comma
-  4:28  LowerIdent("text")
-  4:32  Colon
-  4:34  UpperIdent("String")
-  4:40  RightParen
-  4:41  Newline { blank_line_after: false }
-  5:3   UpperIdent("Negative")
-  5:11  LeftParen
-  5:12  LowerIdent("label")
-  5:17  Colon
-  5:19  UpperIdent("String")
-  5:25  Comma
-  5:27  LowerIdent("value")
-  5:32  Colon
-  5:34  UpperIdent("Int")
-  5:37  RightParen
-  5:38  Newline { blank_line_after: false }
-  6:1   RightBrace
-  6:2   Newline { blank_line_after: true }
-  8:1   Comment("Values of a type are built only inside its module, so it offers a function for each case.")
-  8:93  Newline { blank_line_after: false }
+  1:1   Comment("Why a size is invalid. Each case carries what the caller may need to react to it. The")
+  1:89  Newline { blank_line_after: false }
+  2:1   Comment("constructors are `pub`, so other modules build the errors with them: `sizeError::Negative(...)`.")
+  2:100 Newline { blank_line_after: false }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("SizeError")
+  3:20  LeftBrace
+  3:21  Newline { blank_line_after: false }
+  4:3   Pub
+  4:7   UpperIdent("MissingSide")
+  4:18  LeftParen
+  4:19  LowerIdent("label")
+  4:24  Colon
+  4:26  UpperIdent("String")
+  4:32  RightParen
+  4:33  Newline { blank_line_after: false }
+  5:3   Pub
+  5:7   UpperIdent("BadNumber")
+  5:16  LeftParen
+  5:17  LowerIdent("label")
+  5:22  Colon
+  5:24  UpperIdent("String")
+  5:30  Comma
+  5:32  LowerIdent("text")
+  5:36  Colon
+  5:38  UpperIdent("String")
+  5:44  RightParen
+  5:45  Newline { blank_line_after: false }
+  6:3   Pub
+  6:7   UpperIdent("Negative")
+  6:15  LeftParen
+  6:16  LowerIdent("label")
+  6:21  Colon
+  6:23  UpperIdent("String")
+  6:29  Comma
+  6:31  LowerIdent("value")
+  6:36  Colon
+  6:38  UpperIdent("Int")
+  6:41  RightParen
+  6:42  Newline { blank_line_after: false }
+  7:1   RightBrace
+  7:2   Newline { blank_line_after: true }
   9:1   Pub
   9:5   Fn
-  9:8   LowerIdent("missingSide")
-  9:19  LeftParen
-  9:20  LowerIdent("label")
-  9:25  Colon
-  9:27  UpperIdent("String")
+  9:8   LowerIdent("toString")
+  9:16  LeftParen
+  9:17  LowerIdent("error")
+  9:22  Colon
+  9:24  UpperIdent("SizeError")
   9:33  RightParen
   9:35  Arrow
-  9:38  UpperIdent("SizeError")
-  9:48  LeftBrace
-  9:49  Newline { blank_line_after: false }
- 10:3   UpperIdent("MissingSide")
- 10:14  LeftParen
- 10:15  LowerIdent("label")
- 10:20  Colon
- 10:22  LowerIdent("label")
- 10:27  RightParen
- 10:28  Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: true }
- 13:1   Pub
- 13:5   Fn
- 13:8   LowerIdent("badNumber")
- 13:17  LeftParen
- 13:18  LowerIdent("label")
- 13:23  Colon
- 13:25  UpperIdent("String")
- 13:31  Comma
- 13:33  LowerIdent("text")
- 13:37  Colon
- 13:39  UpperIdent("String")
- 13:45  RightParen
- 13:47  Arrow
- 13:50  UpperIdent("SizeError")
- 13:60  LeftBrace
- 13:61  Newline { blank_line_after: false }
- 14:3   UpperIdent("BadNumber")
- 14:12  LeftParen
- 14:13  LowerIdent("label")
- 14:18  Colon
- 14:20  LowerIdent("label")
- 14:25  Comma
- 14:27  LowerIdent("text")
- 14:31  Colon
- 14:33  LowerIdent("text")
- 14:37  RightParen
- 14:38  Newline { blank_line_after: false }
+  9:38  UpperIdent("String")
+  9:45  LeftBrace
+  9:46  Newline { blank_line_after: false }
+ 10:3   Match
+ 10:9   LowerIdent("error")
+ 10:15  LeftBrace
+ 10:16  Newline { blank_line_after: false }
+ 11:5   UpperIdent("MissingSide")
+ 11:16  LeftParen
+ 11:17  LowerIdent("label")
+ 11:22  Colon
+ 11:24  LowerIdent("label")
+ 11:29  RightParen
+ 11:31  Arrow
+ 11:34  StringStart
+ 11:35  StringText("the ")
+ 11:39  InterpolationStart
+ 11:40  LowerIdent("label")
+ 11:45  InterpolationEnd
+ 11:46  StringText(" is missing")
+ 11:57  StringEnd
+ 11:58  Newline { blank_line_after: false }
+ 12:5   UpperIdent("BadNumber")
+ 12:14  LeftParen
+ 12:15  LowerIdent("label")
+ 12:20  Colon
+ 12:22  LowerIdent("label")
+ 12:27  Comma
+ 12:29  LowerIdent("text")
+ 12:33  Colon
+ 12:35  LowerIdent("text")
+ 12:39  RightParen
+ 12:41  Arrow
+ 12:44  StringStart
+ 12:45  StringText("the ")
+ 12:49  InterpolationStart
+ 12:50  LowerIdent("label")
+ 12:55  InterpolationEnd
+ 12:56  StringText(" `")
+ 12:58  InterpolationStart
+ 12:59  LowerIdent("text")
+ 12:63  InterpolationEnd
+ 12:64  StringText("` is not a number")
+ 12:81  StringEnd
+ 12:82  Newline { blank_line_after: false }
+ 13:5   UpperIdent("Negative")
+ 13:13  LeftParen
+ 13:14  LowerIdent("label")
+ 13:19  Colon
+ 13:21  LowerIdent("label")
+ 13:26  Comma
+ 13:28  LowerIdent("value")
+ 13:33  Colon
+ 13:35  LowerIdent("value")
+ 13:40  RightParen
+ 13:42  Arrow
+ 13:45  StringStart
+ 13:46  StringText("the ")
+ 13:50  InterpolationStart
+ 13:51  LowerIdent("label")
+ 13:56  InterpolationEnd
+ 13:57  StringText(" cannot be ")
+ 13:68  InterpolationStart
+ 13:69  LowerIdent("value")
+ 13:74  InterpolationEnd
+ 13:75  StringEnd
+ 13:76  Newline { blank_line_after: false }
+ 14:3   RightBrace
+ 14:4   Newline { blank_line_after: false }
  15:1   RightBrace
- 15:2   Newline { blank_line_after: true }
- 17:1   Pub
- 17:5   Fn
- 17:8   LowerIdent("negative")
- 17:16  LeftParen
- 17:17  LowerIdent("label")
- 17:22  Colon
- 17:24  UpperIdent("String")
- 17:30  Comma
- 17:32  LowerIdent("value")
- 17:37  Colon
- 17:39  UpperIdent("Int")
- 17:42  RightParen
- 17:44  Arrow
- 17:47  UpperIdent("SizeError")
- 17:57  LeftBrace
- 17:58  Newline { blank_line_after: false }
- 18:3   UpperIdent("Negative")
- 18:11  LeftParen
- 18:12  LowerIdent("label")
- 18:17  Colon
- 18:19  LowerIdent("label")
- 18:24  Comma
- 18:26  LowerIdent("value")
- 18:31  Colon
- 18:33  LowerIdent("value")
- 18:38  RightParen
- 18:39  Newline { blank_line_after: false }
- 19:1   RightBrace
- 19:2   Newline { blank_line_after: true }
- 21:1   Pub
- 21:5   Fn
- 21:8   LowerIdent("toString")
- 21:16  LeftParen
- 21:17  LowerIdent("error")
- 21:22  Colon
- 21:24  UpperIdent("SizeError")
- 21:33  RightParen
- 21:35  Arrow
- 21:38  UpperIdent("String")
- 21:45  LeftBrace
- 21:46  Newline { blank_line_after: false }
- 22:3   Match
- 22:9   LowerIdent("error")
- 22:15  LeftBrace
- 22:16  Newline { blank_line_after: false }
- 23:5   UpperIdent("MissingSide")
- 23:16  LeftParen
- 23:17  LowerIdent("label")
- 23:22  Colon
- 23:24  LowerIdent("label")
- 23:29  RightParen
- 23:31  Arrow
- 23:34  StringStart
- 23:35  StringText("the ")
- 23:39  InterpolationStart
- 23:40  LowerIdent("label")
- 23:45  InterpolationEnd
- 23:46  StringText(" is missing")
- 23:57  StringEnd
- 23:58  Newline { blank_line_after: false }
- 24:5   UpperIdent("BadNumber")
- 24:14  LeftParen
- 24:15  LowerIdent("label")
- 24:20  Colon
- 24:22  LowerIdent("label")
- 24:27  Comma
- 24:29  LowerIdent("text")
- 24:33  Colon
- 24:35  LowerIdent("text")
- 24:39  RightParen
- 24:41  Arrow
- 24:44  StringStart
- 24:45  StringText("the ")
- 24:49  InterpolationStart
- 24:50  LowerIdent("label")
- 24:55  InterpolationEnd
- 24:56  StringText(" `")
- 24:58  InterpolationStart
- 24:59  LowerIdent("text")
- 24:63  InterpolationEnd
- 24:64  StringText("` is not a number")
- 24:81  StringEnd
- 24:82  Newline { blank_line_after: false }
- 25:5   UpperIdent("Negative")
- 25:13  LeftParen
- 25:14  LowerIdent("label")
- 25:19  Colon
- 25:21  LowerIdent("label")
- 25:26  Comma
- 25:28  LowerIdent("value")
- 25:33  Colon
- 25:35  LowerIdent("value")
- 25:40  RightParen
- 25:42  Arrow
- 25:45  StringStart
- 25:46  StringText("the ")
- 25:50  InterpolationStart
- 25:51  LowerIdent("label")
- 25:56  InterpolationEnd
- 25:57  StringText(" cannot be ")
- 25:68  InterpolationStart
- 25:69  LowerIdent("value")
- 25:74  Dot
- 25:75  LowerIdent("toString")
- 25:83  LeftParen
- 25:84  RightParen
- 25:85  InterpolationEnd
- 25:86  StringEnd
- 25:87  Newline { blank_line_after: false }
- 26:3   RightBrace
- 26:4   Newline { blank_line_after: false }
- 27:1   RightBrace
- 27:2   Newline { blank_line_after: false }
- 28:1   Eof
+ 15:2   Newline { blank_line_after: false }
+ 16:1   Eof

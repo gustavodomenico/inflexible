@@ -6,140 +6,127 @@ description: loopsTranslated/continueStatement/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   Let
-  3:7   LowerIdent("readings")
-  3:16  Equals
-  3:18  LeftBracket
-  3:19  Int("4")
-  3:20  Comma
-  3:22  Minus
-  3:23  Int("1")
-  3:24  Comma
-  3:26  Int("7")
-  3:27  Comma
-  3:29  Int("0")
-  3:30  Comma
-  3:32  Minus
-  3:33  Int("3")
-  3:34  Comma
-  3:36  Int("2")
-  3:37  RightBracket
-  3:38  Newline { blank_line_after: false }
-  4:3   LowerIdent("readings")
-  4:11  Dot
-  4:12  LowerIdent("filter")
-  4:18  LeftParen
-  4:19  LowerIdent("isPositive")
-  4:29  RightParen
-  4:30  Dot
-  4:31  LowerIdent("each")
-  4:35  LeftParen
-  4:36  Fn
-  4:38  LeftParen
-  4:39  LowerIdent("n")
-  4:40  RightParen
-  4:42  LeftBrace
-  4:44  LowerIdent("console")
-  4:51  Dot
-  4:52  LowerIdent("print")
-  4:57  LeftParen
-  4:58  StringStart
-  4:59  StringText("reading: ")
-  4:68  InterpolationStart
-  4:69  LowerIdent("n")
-  4:70  Dot
-  4:71  LowerIdent("toString")
-  4:79  LeftParen
-  4:80  RightParen
-  4:81  InterpolationEnd
-  4:82  StringEnd
-  4:83  RightParen
-  4:85  RightBrace
-  4:86  RightParen
-  4:87  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("squares")
-  5:15  Equals
-  5:17  LowerIdent("readings")
-  5:25  Dot
-  5:26  LowerIdent("filter")
-  5:32  LeftParen
-  5:33  LowerIdent("isPositive")
-  5:43  RightParen
-  5:44  Dot
-  5:45  LowerIdent("map")
-  5:48  LeftParen
-  5:49  Fn
-  5:51  LeftParen
-  5:52  LowerIdent("n")
+  2:7   LowerIdent("readings")
+  2:16  Equals
+  2:18  LeftBracket
+  2:19  Int("4")
+  2:20  Comma
+  2:22  Minus
+  2:23  Int("1")
+  2:24  Comma
+  2:26  Int("7")
+  2:27  Comma
+  2:29  Int("0")
+  2:30  Comma
+  2:32  Minus
+  2:33  Int("3")
+  2:34  Comma
+  2:36  Int("2")
+  2:37  RightBracket
+  2:38  Newline { blank_line_after: false }
+  3:3   LowerIdent("readings")
+  3:11  Dot
+  3:12  LowerIdent("filter")
+  3:18  LeftParen
+  3:19  LowerIdent("isPositive")
+  3:29  RightParen
+  3:30  Dot
+  3:31  LowerIdent("each")
+  3:35  LeftParen
+  3:36  Fn
+  3:38  LeftParen
+  3:39  LowerIdent("n")
+  3:40  RightParen
+  3:42  LeftBrace
+  3:44  LowerIdent("console")
+  3:51  Dot
+  3:52  LowerIdent("print")
+  3:57  LeftParen
+  3:58  StringStart
+  3:59  StringText("reading: ")
+  3:68  InterpolationStart
+  3:69  LowerIdent("n")
+  3:70  InterpolationEnd
+  3:71  StringEnd
+  3:72  RightParen
+  3:74  RightBrace
+  3:75  RightParen
+  3:76  Newline { blank_line_after: false }
+  4:3   Let
+  4:7   LowerIdent("squares")
+  4:15  Equals
+  4:17  LowerIdent("readings")
+  4:25  Dot
+  4:26  LowerIdent("filter")
+  4:32  LeftParen
+  4:33  LowerIdent("isPositive")
+  4:43  RightParen
+  4:44  Dot
+  4:45  LowerIdent("map")
+  4:48  LeftParen
+  4:49  Fn
+  4:51  LeftParen
+  4:52  LowerIdent("n")
+  4:53  RightParen
+  4:55  LeftBrace
+  4:57  LowerIdent("n")
+  4:59  Star
+  4:61  LowerIdent("n")
+  4:63  RightBrace
+  4:64  RightParen
+  4:65  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  StringStart
+  5:18  StringText("squares: ")
+  5:27  InterpolationStart
+  5:28  LowerIdent("squares")
+  5:35  Dot
+  5:36  LowerIdent("map")
+  5:39  LeftParen
+  5:40  LowerIdent("int")
+  5:43  ColonColon
+  5:45  LowerIdent("toString")
   5:53  RightParen
-  5:55  LeftBrace
-  5:57  LowerIdent("n")
-  5:59  Star
-  5:61  LowerIdent("n")
-  5:63  RightBrace
+  5:54  Dot
+  5:55  LowerIdent("join")
+  5:59  LeftParen
+  5:60  StringStart
+  5:61  StringText(", ")
+  5:63  StringEnd
   5:64  RightParen
-  5:65  Newline { blank_line_after: false }
-  6:3   LowerIdent("console")
-  6:10  Dot
-  6:11  LowerIdent("print")
-  6:16  LeftParen
-  6:17  StringStart
-  6:18  StringText("squares: ")
-  6:27  InterpolationStart
-  6:28  LowerIdent("squares")
-  6:35  Dot
-  6:36  LowerIdent("map")
-  6:39  LeftParen
-  6:40  LowerIdent("int")
-  6:43  ColonColon
-  6:45  LowerIdent("toString")
-  6:53  RightParen
-  6:54  Dot
-  6:55  LowerIdent("join")
-  6:59  LeftParen
-  6:60  StringStart
-  6:61  StringText(", ")
-  6:63  StringEnd
-  6:64  RightParen
-  6:65  InterpolationEnd
-  6:66  StringEnd
-  6:67  RightParen
-  6:68  Newline { blank_line_after: false }
-  7:1   RightBrace
-  7:2   Newline { blank_line_after: true }
-  9:1   Fn
-  9:4   LowerIdent("isPositive")
-  9:14  LeftParen
-  9:15  LowerIdent("n")
-  9:16  Colon
-  9:18  UpperIdent("Int")
-  9:21  RightParen
-  9:23  Arrow
-  9:26  UpperIdent("Bool")
-  9:31  LeftBrace
-  9:32  Newline { blank_line_after: false }
- 10:3   LowerIdent("n")
- 10:5   Greater
- 10:7   Int("0")
- 10:8   Newline { blank_line_after: false }
- 11:1   RightBrace
- 11:2   Newline { blank_line_after: false }
- 12:1   Eof
+  5:65  InterpolationEnd
+  5:66  StringEnd
+  5:67  RightParen
+  5:68  Newline { blank_line_after: false }
+  6:1   RightBrace
+  6:2   Newline { blank_line_after: true }
+  8:1   Fn
+  8:4   LowerIdent("isPositive")
+  8:14  LeftParen
+  8:15  LowerIdent("n")
+  8:16  Colon
+  8:18  UpperIdent("Int")
+  8:21  RightParen
+  8:23  Arrow
+  8:26  UpperIdent("Bool")
+  8:31  LeftBrace
+  8:32  Newline { blank_line_after: false }
+  9:3   LowerIdent("n")
+  9:5   Greater
+  9:7   Int("0")
+  9:8   Newline { blank_line_after: false }
+ 10:1   RightBrace
+ 10:2   Newline { blank_line_after: false }
+ 11:1   Eof

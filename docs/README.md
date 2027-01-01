@@ -10,8 +10,8 @@ playground with examples from the first `print` to custom types, errors, dates a
 home page, [inflexible.dev](https://inflexible.dev), explains the idea and has the downloads.
 
 ```
-pub fn main(system: System) -> Unit {
-  system.console().print(fib(10).toString())
+pub fn main(console: Console) -> Unit {
+  console.print(fib(10).toString())
 }
 
 pub fn fib(n: Int) -> Int {
@@ -99,7 +99,7 @@ cargo install --path crates/inflexible-cli   # installs to ~/.cargo/bin
 
 ```sh
 inflexible run examples/repetition/fibonacci/main.ifx   # prints 55
-inflexible run app.ifx one two                          # arguments, read with system.env().args()
+inflexible run app.ifx one two                          # arguments, read with env.args()
 inflexible test examples/types/records                  # runs examples/types/records/tests/
 inflexible check examples/types/records                 # every file of the project
 inflexible fmt examples                                 # rewrites in canonical form
@@ -108,7 +108,9 @@ inflexible fmt examples                                 # rewrites in canonical 
 (Without `cargo install`, use `cargo run -p inflexible-cli --` instead of `inflexible`.)
 
 - `run` compiles the project rooted at the file's folder and runs `main`.
-- `test` runs every public function in `tests/`, with the clock fixed at 2000-01-01T00:00:00Z UTC.
+- `test` runs every public function in `tests/`. A test asks for capabilities like `main` does;
+  its console has no input and its output is captured, and its clock is fixed at
+  2000-01-01T00:00:00Z UTC.
 - `check` reports every compile error without running anything: syntax, names, types, `match`
   coverage, the "one way" rules (decision 0021) and formatting (SPEC 8). `run` and `test` refuse
   a program that has any.
@@ -171,7 +173,8 @@ Archives for macOS, Linux and Windows are on the
 
 Every example is a small project of its own in `examples/<category>/<example>/`:
 
-- `main.ifx`, the entry, with `pub fn main(system: System) -> Unit`; other modules next to it, and tests in
+- `main.ifx`, the entry, with `pub fn main(console: Console) -> Unit` (taking the capabilities it
+  uses, SPEC 4.10); other modules next to it, and tests in
   `tests/` (SPEC 12.2) if the example has any;
 - `description.html`, a trusted HTML fragment shown in the playground: a `<p>` saying what the
   program does, then `<h2>What to notice</h2>` and a `<ul>`;

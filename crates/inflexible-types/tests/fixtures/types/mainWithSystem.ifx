@@ -1,0 +1,5 @@
+// `System` is gone (decision 0029): the help lists the capabilities the body takes from it.
+pub fn main(system: System) -> Unit {
+  let console = system.console()
+  console.print(system.clock().now().toString())
+}

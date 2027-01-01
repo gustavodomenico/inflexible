@@ -1,4 +1,4 @@
 import greeting
-pub fn main(system: System) -> Unit {
-    system.console().print(greeting::hello( "world" ))
+pub fn main(console: Console) -> Unit {
+    console.print(greeting::hello( "world" ))
 }

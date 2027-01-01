@@ -1,0 +1,139 @@
+---
+source: crates/inflexible-syntax/tests/lexer.rs
+description: types/publicConstructors/task.ifx
+---
+  1:1   Comment("An item of a to-do list. Any title and state make a valid task, so the constructor is `pub`:")
+  1:96  Newline { blank_line_after: false }
+  2:1   Comment("other modules build tasks with `task::Task(title: \"buy milk\", done: False)`.")
+  2:80  Newline { blank_line_after: false }
+  3:1   Pub
+  3:5   Type
+  3:10  UpperIdent("Task")
+  3:15  LeftBrace
+  3:16  Newline { blank_line_after: false }
+  4:3   Pub
+  4:7   UpperIdent("Task")
+  4:11  LeftParen
+  4:12  LowerIdent("title")
+  4:17  Colon
+  4:19  UpperIdent("String")
+  4:25  Comma
+  4:27  LowerIdent("done")
+  4:31  Colon
+  4:33  UpperIdent("Bool")
+  4:37  RightParen
+  4:38  Newline { blank_line_after: false }
+  5:1   RightBrace
+  5:2   Newline { blank_line_after: true }
+  7:1   Comment("Pending tasks come before done ones, and tasks in the same state go in title order. `list::sort`")
+  7:100 Newline { blank_line_after: false }
+  8:1   Comment("takes a function like this one, which returns an `Order` built with the `pub` constructors of")
+  8:97  Newline { blank_line_after: false }
+  9:1   Comment("the stdlib: `order::Less`.")
+  9:30  Newline { blank_line_after: false }
+ 10:1   Pub
+ 10:5   Fn
+ 10:8   LowerIdent("compare")
+ 10:15  LeftParen
+ 10:16  LowerIdent("a")
+ 10:17  Colon
+ 10:19  UpperIdent("Task")
+ 10:23  Comma
+ 10:25  LowerIdent("b")
+ 10:26  Colon
+ 10:28  UpperIdent("Task")
+ 10:32  RightParen
+ 10:34  Arrow
+ 10:37  UpperIdent("Order")
+ 10:43  LeftBrace
+ 10:44  Newline { blank_line_after: false }
+ 11:3   Match
+ 11:9   LowerIdent("a")
+ 11:10  Dot
+ 11:11  LowerIdent("done")
+ 11:15  Comma
+ 11:17  LowerIdent("b")
+ 11:18  Dot
+ 11:19  LowerIdent("done")
+ 11:24  LeftBrace
+ 11:25  Newline { blank_line_after: false }
+ 12:5   UpperIdent("False")
+ 12:10  Comma
+ 12:12  UpperIdent("True")
+ 12:17  Arrow
+ 12:20  LowerIdent("order")
+ 12:25  ColonColon
+ 12:27  UpperIdent("Less")
+ 12:31  Newline { blank_line_after: false }
+ 13:5   UpperIdent("True")
+ 13:9   Comma
+ 13:11  UpperIdent("False")
+ 13:17  Arrow
+ 13:20  LowerIdent("order")
+ 13:25  ColonColon
+ 13:27  UpperIdent("Greater")
+ 13:34  Newline { blank_line_after: false }
+ 14:5   Underscore
+ 14:6   Comma
+ 14:8   Underscore
+ 14:10  Arrow
+ 14:13  LowerIdent("a")
+ 14:14  Dot
+ 14:15  LowerIdent("title")
+ 14:20  Dot
+ 14:21  LowerIdent("compare")
+ 14:28  LeftParen
+ 14:29  LowerIdent("b")
+ 14:30  Dot
+ 14:31  LowerIdent("title")
+ 14:36  RightParen
+ 14:37  Newline { blank_line_after: false }
+ 15:3   RightBrace
+ 15:4   Newline { blank_line_after: false }
+ 16:1   RightBrace
+ 16:2   Newline { blank_line_after: true }
+ 18:1   Pub
+ 18:5   Fn
+ 18:8   LowerIdent("toString")
+ 18:16  LeftParen
+ 18:17  LowerIdent("t")
+ 18:18  Colon
+ 18:20  UpperIdent("Task")
+ 18:24  RightParen
+ 18:26  Arrow
+ 18:29  UpperIdent("String")
+ 18:36  LeftBrace
+ 18:37  Newline { blank_line_after: false }
+ 19:3   Match
+ 19:9   LowerIdent("t")
+ 19:10  Dot
+ 19:11  LowerIdent("done")
+ 19:16  LeftBrace
+ 19:17  Newline { blank_line_after: false }
+ 20:5   UpperIdent("True")
+ 20:10  Arrow
+ 20:13  StringStart
+ 20:14  StringText("[x] ")
+ 20:18  InterpolationStart
+ 20:19  LowerIdent("t")
+ 20:20  Dot
+ 20:21  LowerIdent("title")
+ 20:26  InterpolationEnd
+ 20:27  StringEnd
+ 20:28  Newline { blank_line_after: false }
+ 21:5   UpperIdent("False")
+ 21:11  Arrow
+ 21:14  StringStart
+ 21:15  StringText("[ ] ")
+ 21:19  InterpolationStart
+ 21:20  LowerIdent("t")
+ 21:21  Dot
+ 21:22  LowerIdent("title")
+ 21:27  InterpolationEnd
+ 21:28  StringEnd
+ 21:29  Newline { blank_line_after: false }
+ 22:3   RightBrace
+ 22:4   Newline { blank_line_after: false }
+ 23:1   RightBrace
+ 23:2   Newline { blank_line_after: false }
+ 24:1   Eof

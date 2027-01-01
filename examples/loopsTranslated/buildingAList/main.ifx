@@ -1,8 +1,7 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let words = ["map", "builds", "lists"]
   let shouted = words.map(string::uppercase)
-  let sizes = words.map(fn(word) { "{word} has {word.length().toString()} letters" })
+  let sizes = words.map(fn(word) { "{word} has {word.length()} letters" })
   console.print(shouted.join(", "))
   console.print(sizes.join(", "))
 }

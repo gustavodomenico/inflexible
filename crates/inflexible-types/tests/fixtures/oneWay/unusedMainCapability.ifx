@@ -1,0 +1,3 @@
+pub fn main(console: Console, clock: Clock) -> Unit {
+  console.print("the clock is never read")
+}

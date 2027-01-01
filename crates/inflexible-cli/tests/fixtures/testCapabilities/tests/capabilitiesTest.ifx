@@ -1,0 +1,30 @@
+pub fn consoleHasNoInput(console: Console) -> Result(Unit, String) {
+  test::equal(console.readLine(), None)
+}
+
+pub fn argumentsAreEmpty(env: Env) -> Result(Unit, String) {
+  test::equal(env.args(), [])
+}
+
+pub fn printingDoesNotReachTheTerminal(console: Console) -> Result(Unit, String) {
+  console.print("only captured")
+  Ok(Unit)
+}
+
+pub fn filesAreTheRealOnes(files: Files) -> Result(Unit, String) {
+  let read = files.read("tests/fixtures/testCapabilities/missing.txt")
+  test::equal(read.toOption() != None, False)
+}
+
+pub fn severalInTheirOrder(
+  console: Console,
+  files: Files,
+  env: Env,
+  clock: Clock,
+) -> Result(Unit, String) {
+  console.print("the time is {clock.now()}")
+  test::equal(
+    files.read("tests/fixtures/testCapabilities/missing.txt").toOption(),
+    env.variable("INFLEXIBLE_NOT_SET"),
+  )
+}

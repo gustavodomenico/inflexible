@@ -103,8 +103,9 @@ pub(super) fn item<'src, I: TokenInput<'src>>() -> Boxed<'src, 'src, I, Item, Ex
                 span: e.span(),
             }
         });
-    let constructor = upper()
-        .labelled("a constructor")
+    let constructor = public
+        .clone()
+        .then(upper().labelled("a constructor"))
         .then(
             field
                 .separated_by(just(TokenKind::Comma))
@@ -114,11 +115,14 @@ pub(super) fn item<'src, I: TokenInput<'src>>() -> Boxed<'src, 'src, I, Item, Ex
                 .delimited_by(just(TokenKind::LeftParen), just(TokenKind::RightParen))
                 .or_not(),
         )
-        .map_with(|(name, fields), e| Constructor {
+        .map_with(|((public, name), fields), e| Constructor {
+            public,
             name,
             fields: fields.unwrap_or_default(),
             span: e.span(),
-        });
+        })
+        // `pub` is optional: an error before the constructor still asks for a constructor.
+        .labelled("a constructor");
     let type_decl = public
         .clone()
         .then_ignore(just(TokenKind::Type))

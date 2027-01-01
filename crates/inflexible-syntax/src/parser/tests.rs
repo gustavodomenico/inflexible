@@ -135,6 +135,29 @@ fn constructors_with_fields_copies_and_positional_values() {
 }
 
 #[test]
+fn constructors_can_be_pub() {
+    // `pub` before a constructor makes it usable outside the module (decision 0029); it does
+    // not start a new declaration.
+    let text = tree(
+        "pub type Order {\n  pub Less\n  Equal\n  pub Greater(by: Int)\n}\n\npub fn f() -> Int {\n  1\n}\n",
+    );
+    let constructors: Vec<&str> = text
+        .lines()
+        .filter(|line| line.contains("constructor"))
+        .map(|line| line.split(" @").next().unwrap_or_default().trim())
+        .collect();
+    assert_eq!(
+        constructors,
+        [
+            "pub constructor Less",
+            "constructor Equal",
+            "pub constructor Greater(by: Int)"
+        ]
+    );
+    assert!(text.contains("pub fn f() -> Int"), "{text}");
+}
+
+#[test]
 fn list_rest_goes_last() {
     assert_eq!(
         expr_tree("[x, ..xs]"),

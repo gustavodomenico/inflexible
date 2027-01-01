@@ -22,6 +22,6 @@ pub fn useHas() -> Bool {
 }
 
 pub fn useDict() -> Int {
-  let d = dict::fromList([entry::new(double, 1)])
+  let d = dict::fromList([entry::Entry(key: double, value: 1)])
   d.length()
 }

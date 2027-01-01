@@ -6,15 +6,15 @@ counter.ifx:14:10: this lambda only passes its parameters on to `next`
    |   cs.map(fn(c) { c.next() })
    |          ^^^^^^^^^^^^^^^^^^ the same as `next`
    = help: pass `next` directly (SPEC 4.8)
-main.ifx:6:28: this lambda only passes its parameters on to `c.step`
+main.ifx:5:28: this lambda only passes its parameters on to `c.step`
    |   let stepped = [1, 2].map(fn(n) { c.step(n) })
    |                            ^^^^^^^^^^^^^^^^^^^ the same as `c.step`
    = help: pass `c.step` directly (SPEC 4.8)
-main.ifx:7:26: this lambda only passes its parameters on to `counter::next`
+main.ifx:6:26: this lambda only passes its parameters on to `counter::next`
    |   let advanced = [c].map(fn(each) { each.next() })
    |                          ^^^^^^^^^^^^^^^^^^^^^^^^ the same as `counter::next`
    = help: pass `counter::next` directly (SPEC 4.8)
-main.ifx:8:40: this lambda only passes its parameters on to `result::isOk`
-   |   let present = [Ok(1), Err("no")].map(fn(r) { r.isOk() })
-   |                                        ^^^^^^^^^^^^^^^^^^ the same as `result::isOk`
-   = help: pass `result::isOk` directly (SPEC 4.8)
+main.ifx:7:40: this lambda only passes its parameters on to `result::toOption`
+   |   let present = [Ok(1), Err("no")].map(fn(r) { r.toOption() })
+   |                                        ^^^^^^^^^^^^^^^^^^^^^^ the same as `result::toOption`
+   = help: pass `result::toOption` directly (SPEC 4.8)

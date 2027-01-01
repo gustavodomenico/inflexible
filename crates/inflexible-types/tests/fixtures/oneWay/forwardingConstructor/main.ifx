@@ -1,0 +1,11 @@
+import point
+import tree
+
+pub fn main(console: Console) -> Unit {
+  let p = point::new(1, 2)
+  console.print("x is {p.x}")
+}
+
+pub fn trees() -> List(Tree) {
+  [tree::empty(), tree::empty().node(1, tree::single(2))]
+}

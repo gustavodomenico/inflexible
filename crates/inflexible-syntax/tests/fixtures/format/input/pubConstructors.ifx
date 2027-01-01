@@ -1,0 +1,6 @@
+pub type Order {
+    pub   Less
+  pub Equal
+  pub Greater( by :Int )
+}
+pub fn   smaller(a: Int, b: Int) -> Order { Less }

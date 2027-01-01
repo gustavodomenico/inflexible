@@ -2,144 +2,126 @@
 source: crates/inflexible-syntax/tests/parser.rs
 description: datesAndTimes/calendarDates/main.ifx
 ---
-pub fn main(system: System) -> Unit @1:1-11:2
-  block @1:37-11:2
-    let console @2:3-2:33
-      call @2:17-2:33
-        field .console @2:17-2:31
-          name system @2:17-2:23
-    match @3:3-6:4
-      call @3:9-3:31
-        name date::new @3:9-3:18
-        int 2026 @3:19-3:23
-        int 2 @3:25-3:26
-        int 30 @3:28-3:30
-      arm Ok(d) -> @4:5-4:34
-        call @4:14-4:34
-          name describe @4:14-4:22
-          name console @4:23-4:30
-          name d @4:32-4:33
-      arm Err(reason) -> @5:5-5:57
-        call @5:20-5:57
-          field .print @5:20-5:33
-            name console @5:20-5:27
-          string @5:34-5:56
+pub fn main(console: Console) -> Unit @1:1-10:2
+  block @1:39-10:2
+    match @2:3-5:4
+      call @2:9-2:31
+        name date::new @2:9-2:18
+        int 2026 @2:19-2:23
+        int 2 @2:25-2:26
+        int 30 @2:28-2:30
+      arm Ok(d) -> @3:5-3:34
+        call @3:14-3:34
+          name describe @3:14-3:22
+          name console @3:23-3:30
+          name d @3:32-3:33
+      arm Err(reason) -> @4:5-4:57
+        call @4:20-4:57
+          field .print @4:20-4:33
+            name console @4:20-4:27
+          string @4:34-4:56
             text "2026-02-30: "
-            name reason @5:48-5:54
-    match @7:3-10:4
-      call @7:9-7:32
-        name date::new @7:9-7:18
-        int 2026 @7:19-7:23
-        int 12 @7:25-7:27
-        int 26 @7:29-7:31
-      arm Ok(d) -> @8:5-8:34
-        call @8:14-8:34
-          name describe @8:14-8:22
-          name console @8:23-8:30
-          name d @8:32-8:33
-      arm Err(reason) -> @9:5-9:41
-        call @9:20-9:41
-          field .print @9:20-9:33
-            name console @9:20-9:27
-          name reason @9:34-9:40
-fn describe(console: Console, d: Date) -> Unit @14:1-19:2
+            name reason @4:48-4:54
+    match @6:3-9:4
+      call @6:9-6:32
+        name date::new @6:9-6:18
+        int 2026 @6:19-6:23
+        int 12 @6:25-6:27
+        int 26 @6:29-6:31
+      arm Ok(d) -> @7:5-7:34
+        call @7:14-7:34
+          name describe @7:14-7:22
+          name console @7:23-7:30
+          name d @7:32-7:33
+      arm Err(reason) -> @8:5-8:41
+        call @8:20-8:41
+          field .print @8:20-8:33
+            name console @8:20-8:27
+          name reason @8:34-8:40
+fn describe(console: Console, d: Date) -> Unit @13:1-18:2
   doc "Fields are read like those of any record; addDays crosses months and years."
-  block @14:48-19:2
-    call @15:3-15:96
+  block @13:48-18:2
+    call @14:3-14:63
+      field .print @14:3-14:16
+        name console @14:3-14:10
+      string @14:17-14:62
+        text "day "
+        field .day @14:23-14:28
+          name d @14:23-14:24
+        text ", month "
+        field .month @14:38-14:45
+          name d @14:38-14:39
+        text ", year "
+        field .year @14:54-14:60
+          name d @14:54-14:55
+    call @15:3-15:26
       field .print @15:3-15:16
         name console @15:3-15:10
-      string @15:17-15:95
-        text "day "
-        call @15:23-15:39
-          field .toString @15:23-15:37
-            field .day @15:23-15:28
-              name d @15:23-15:24
-        text ", month "
-        call @15:49-15:67
-          field .toString @15:49-15:65
-            field .month @15:49-15:56
-              name d @15:49-15:50
-        text ", year "
-        call @15:76-15:93
-          field .toString @15:76-15:91
-            field .year @15:76-15:82
-              name d @15:76-15:77
-    call @16:3-16:26
+      call @15:17-15:25
+        name dayOf @15:17-15:22
+        name d @15:23-15:24
+    call @16:3-16:37
       field .print @16:3-16:16
         name console @16:3-16:10
-      call @16:17-16:25
+      call @16:17-16:36
         name dayOf @16:17-16:22
-        name d @16:23-16:24
-    call @17:3-17:37
+        call @16:23-16:35
+          field .addDays @16:23-16:32
+            name d @16:23-16:24
+          int 2 @16:33-16:34
+    call @17:3-17:30
       field .print @17:3-17:16
         name console @17:3-17:10
-      call @17:17-17:36
-        name dayOf @17:17-17:22
-        call @17:23-17:35
-          field .addDays @17:23-17:32
-            name d @17:23-17:24
-          int 2 @17:33-17:34
-    call @18:3-18:30
-      field .print @18:3-18:16
-        name console @18:3-18:10
-      call @18:17-18:29
-        name countdown @18:17-18:26
-        name d @18:27-18:28
-fn dayOf(d: Date) -> String @22:1-25:2
+      call @17:17-17:29
+        name countdown @17:17-17:26
+        name d @17:27-17:28
+fn dayOf(d: Date) -> String @21:1-24:2
   doc "toString gives the name of the day; a match decides something from it."
-  block @22:29-25:2
-    let day @23:3-23:24
-      call @23:13-23:24
-        field .weekday @23:13-23:22
-          name d @23:13-23:14
-    string @24:3-24:54
-      call @24:5-24:17
-        field .toString @24:5-24:15
-          name d @24:5-24:6
+  block @21:29-24:2
+    let day @22:3-22:24
+      call @22:13-22:24
+        field .weekday @22:13-22:22
+          name d @22:13-22:14
+    string @23:3-23:32
+      name d @23:5-23:6
       text " is a "
-      call @24:25-24:39
-        field .toString @24:25-24:37
-          name day @24:25-24:28
+      name day @23:14-23:17
       text ", "
-      call @24:43-24:52
-        name kind @24:43-24:47
-        name day @24:48-24:51
-fn kind(day: Weekday) -> String @28:1-34:2
+      call @23:21-23:30
+        name kind @23:21-23:25
+        name day @23:26-23:29
+fn kind(day: Weekday) -> String @27:1-33:2
   doc "weekday() returns a Weekday, matched by name like any sum type."
-  block @28:33-34:2
-    match @29:3-33:4
-      name day @29:9-29:12
-      arm Saturday -> @30:5-30:33
-        string @30:17-30:33
+  block @27:33-33:2
+    match @28:3-32:4
+      name day @28:9-28:12
+      arm Saturday -> @29:5-29:33
+        string @29:17-29:33
           text "on the weekend"
-      arm Sunday -> @31:5-31:31
-        string @31:15-31:31
+      arm Sunday -> @30:5-30:31
+        string @30:15-30:31
           text "on the weekend"
-      arm _ -> @32:5-32:21
-        string @32:10-32:21
+      arm _ -> @31:5-31:21
+        string @31:10-31:21
           text "a workday"
-fn countdown(today: Date) -> String @36:1-41:2
-  block @36:37-41:2
-    match @37:3-40:4
-      call @37:9-37:40
-        name date::new @37:9-37:18
-        binary + @37:19-37:33
-          field .year @37:19-37:29
-            name today @37:19-37:24
-          int 1 @37:32-37:33
-        int 1 @37:35-37:36
-        int 1 @37:38-37:39
-      arm Ok(newYear) -> @38:5-38:91
-        string @38:20-38:91
-          call @38:22-38:57
-            field .toString @38:22-38:55
-              call @38:22-38:46
-                field .daysUntil @38:22-38:37
-                  name today @38:22-38:27
-                name newYear @38:38-38:45
+fn countdown(today: Date) -> String @35:1-40:2
+  block @35:37-40:2
+    match @36:3-39:4
+      call @36:9-36:40
+        name date::new @36:9-36:18
+        binary + @36:19-36:33
+          field .year @36:19-36:29
+            name today @36:19-36:24
+          int 1 @36:32-36:33
+        int 1 @36:35-36:36
+        int 1 @36:38-36:39
+      arm Ok(newYear) -> @37:5-37:69
+        string @37:20-37:69
+          call @37:22-37:46
+            field .daysUntil @37:22-37:37
+              name today @37:22-37:27
+            name newYear @37:38-37:45
           text " days until "
-          call @38:71-38:89
-            field .toString @38:71-38:87
-              name newYear @38:71-38:78
-      arm Err(reason) -> @39:5-39:26
-        name reason @39:20-39:26
+          name newYear @37:60-37:67
+      arm Err(reason) -> @38:5-38:26
+        name reason @38:20-38:26

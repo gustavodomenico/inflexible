@@ -1,5 +1,4 @@
-pub fn showsWhatItPrinted() -> Result(Unit, String) {
-  let console = test::system().console()
+pub fn showsWhatItPrinted(console: Console) -> Result(Unit, String) {
   console.print("first line")
   console.print("second line")
   test::equal(1 + 1, 3)

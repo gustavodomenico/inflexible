@@ -3,8 +3,9 @@
 //! - [`load`] reads the entry file and every module it imports, parses and resolves them
 //!   (both done by `inflexible-types`) and returns a [`Program`], or the compile errors per
 //!   file.
-//! - [`run_main`] runs `pub fn main(system: System) -> Unit`; [`call_function`] runs any function (used by the
-//!   test runner).
+//! - [`run_main`] runs `pub fn main(...) -> Unit` with the capabilities it asks for;
+//!   [`call_function`] runs any function, and [`capabilities`] gives the capabilities a test asks
+//!   for (used by the test runners).
 //! - The outside world is reached through a [`Host`]; the standard library is implemented in
 //!   Rust (`stdlib`) on top of [`native`].
 //!
@@ -82,9 +83,9 @@ impl Default for RunOptions {
     }
 }
 
-/// Runs `pub fn main(system: System) -> Unit` of the entry module. The `System` it receives is
-/// the way into `host`: the program can only reach the world through the capabilities derived
-/// from it (decision 0027).
+/// Runs `pub fn main(...) -> Unit` of the entry module, with the capabilities it asks for as
+/// parameters (`console: Console`, `clock: Clock`...): they are the way into `host`, and the
+/// program can only reach the world through them (decision 0029).
 pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) -> Result<(), Fatal> {
     let entry = &program.modules[program.entry as usize];
     let path = entry.path.as_str();
@@ -92,7 +93,7 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
     // bug in inflexible: these errors are not `internal`.
     let Some(&main) = entry.functions.get("main") else {
         return Err(Fatal::new(format!(
-            "`{}` has no `pub fn main(system: System) -> Unit`",
+            "`{}` has no `pub fn main() -> Unit`",
             program.source(path).map_or(path, |source| source.name())
         ))
         .at(path, inflexible_syntax::Span::empty(0)));
@@ -101,10 +102,25 @@ pub fn run_main(program: &Program, host: &mut dyn Host, options: &RunOptions) ->
         let span = program.functions[main as usize].span;
         return Err(Fatal::new("`main` must be `pub`").at(path, span));
     }
+    let args = capabilities(program, path, "main");
     let mut interp = interp::Interp::new(program, host, options);
-    interp
-        .call_top_level(main, vec![stdlib::system::capability("System")])
-        .map(|_| ())
+    interp.call_top_level(main, args).map(|_| ())
+}
+
+/// The capabilities the `pub` function `name` of `module` asks for, in the order of its
+/// parameters, as the values to call it with: what the host gives `main` and the test runner
+/// gives a test (SPEC 4.10, 12.2). Empty when it asks for none.
+pub fn capabilities(program: &Program, module: &str, name: &str) -> Vec<Value> {
+    program
+        .module_id(module)
+        .and_then(|id| program.modules[id as usize].capabilities.get(name))
+        .map(|names| {
+            names
+                .iter()
+                .map(|name| stdlib::capability::capability(name))
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// Calls the function `name` of the module `module` (a module path such as `user`, or

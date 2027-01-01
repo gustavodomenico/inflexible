@@ -5,7 +5,7 @@ pub type Celsius {
 }
 
 pub fn toFahrenheit(c: Celsius) -> Fahrenheit {
-  fahrenheit::new(c.degrees * 1.8 + 32.0)
+  fahrenheit::Fahrenheit(degrees: c.degrees * 1.8 + 32.0)
 }
 
 pub fn toString(c: Celsius) -> Int {

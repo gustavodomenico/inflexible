@@ -6,64 +6,55 @@ description: loopsTranslated/forEach/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
-  3:3   Let
-  3:7   LowerIdent("names")
-  3:13  Equals
-  3:15  LeftBracket
-  3:16  StringStart
-  3:17  StringText("Ana")
-  3:20  StringEnd
-  3:21  Comma
-  3:23  StringStart
-  3:24  StringText("Bruno")
-  3:29  StringEnd
-  3:30  Comma
-  3:32  StringStart
-  3:33  StringText("Carla")
-  3:38  StringEnd
-  3:39  RightBracket
-  3:40  Newline { blank_line_after: false }
-  4:3   LowerIdent("names")
-  4:8   Dot
-  4:9   LowerIdent("each")
-  4:13  LeftParen
-  4:14  Fn
-  4:16  LeftParen
-  4:17  LowerIdent("name")
-  4:21  RightParen
-  4:23  LeftBrace
-  4:25  LowerIdent("console")
-  4:32  Dot
-  4:33  LowerIdent("print")
-  4:38  LeftParen
-  4:39  StringStart
-  4:40  StringText("Hello, ")
-  4:47  InterpolationStart
-  4:48  LowerIdent("name")
-  4:52  InterpolationEnd
-  4:53  StringText("!")
-  4:54  StringEnd
-  4:55  RightParen
-  4:57  RightBrace
-  4:58  RightParen
-  4:59  Newline { blank_line_after: false }
-  5:1   RightBrace
-  5:2   Newline { blank_line_after: false }
-  6:1   Eof
+  2:7   LowerIdent("names")
+  2:13  Equals
+  2:15  LeftBracket
+  2:16  StringStart
+  2:17  StringText("Ana")
+  2:20  StringEnd
+  2:21  Comma
+  2:23  StringStart
+  2:24  StringText("Bruno")
+  2:29  StringEnd
+  2:30  Comma
+  2:32  StringStart
+  2:33  StringText("Carla")
+  2:38  StringEnd
+  2:39  RightBracket
+  2:40  Newline { blank_line_after: false }
+  3:3   LowerIdent("names")
+  3:8   Dot
+  3:9   LowerIdent("each")
+  3:13  LeftParen
+  3:14  Fn
+  3:16  LeftParen
+  3:17  LowerIdent("name")
+  3:21  RightParen
+  3:23  LeftBrace
+  3:25  LowerIdent("console")
+  3:32  Dot
+  3:33  LowerIdent("print")
+  3:38  LeftParen
+  3:39  StringStart
+  3:40  StringText("Hello, ")
+  3:47  InterpolationStart
+  3:48  LowerIdent("name")
+  3:52  InterpolationEnd
+  3:53  StringText("!")
+  3:54  StringEnd
+  3:55  RightParen
+  3:57  RightBrace
+  3:58  RightParen
+  3:59  Newline { blank_line_after: false }
+  4:1   RightBrace
+  4:2   Newline { blank_line_after: false }
+  5:1   Eof

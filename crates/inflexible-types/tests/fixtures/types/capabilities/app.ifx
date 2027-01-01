@@ -1,9 +1,5 @@
 pub type App {
-  App(console: Console)
-}
-
-pub fn new(console: Console) -> App {
-  App(console: console)
+  pub App(console: Console)
 }
 
 pub fn serialized(app: App) -> String {

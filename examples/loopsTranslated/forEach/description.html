@@ -7,6 +7,6 @@ for (const name of names) {
 <h2>What to notice</h2>
 <ul>
   <li>The loop variable becomes the parameter of the function given to <code>each</code>.</li>
-  <li>The body is one line, so it stays in the lambda, which captures the <code>console</code> taken from the <code>system</code>; a lambda that only forwards its argument, <code>fn(name) { greet(name) }</code>, is not allowed.</li>
+  <li>The body is one line, so it stays in the lambda, which captures the <code>console</code> that <code>main</code> asks for; a lambda that only forwards its argument, <code>fn(name) { greet(name) }</code>, is not allowed.</li>
   <li><code>each</code> is for effects and returns <code>Unit</code>; to get values back, use <code>map</code>.</li>
 </ul>

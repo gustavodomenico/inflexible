@@ -1,5 +1,5 @@
-pub fn main(system: System) -> Unit {
-  system.console().print(fib(10).toString())
+pub fn main(console: Console) -> Unit {
+  console.print(fib(10).toString())
 }
 
 // Computes the n-th Fibonacci number.

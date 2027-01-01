@@ -40,11 +40,7 @@ fn render(errors: &[FileErrors]) -> Vec<String> {
 
 const USER: &str = "\
 pub type User {
-  User(name: String, email: String)
-}
-
-pub fn new(name: String, email: String) -> User {
-  User(name: name, email: email)
+  pub User(name: String, email: String)
 }
 
 pub fn contact(u: User) -> String {
@@ -58,11 +54,11 @@ fn a_clean_project_has_no_errors() {
         ("user.ifx", USER),
         (
             "main.ifx",
-            "import user\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(user::new(\"Ana\", \"a@b.c\").contact())\n}\n",
+            "import user\n\npub fn main(console: Console) -> Unit {\n  console.print(user::User(name: \"Ana\", email: \"a@b.c\").contact())\n}\n",
         ),
         (
             "tests/userTest.ifx",
-            "import user\n\npub fn contact() -> Result(Unit, String) {\n  test::equal(user::new(\"Ana\", \"a@b.c\").contact(), \"Ana <a@b.c>\")\n}\n",
+            "import user\n\npub fn contact() -> Result(Unit, String) {\n  test::equal(user::User(name: \"Ana\", email: \"a@b.c\").contact(), \"Ana <a@b.c>\")\n}\n",
         ),
     ]);
     assert_eq!(render(&errors), Vec::<String>::new());
@@ -74,14 +70,14 @@ fn reports_resolution_errors_across_modules() {
         ("user.ifx", USER),
         (
             "main.ifx",
-            "import user\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  let u = user::new(\"Ana\", \"a@b.c\")\n  console.print(user::contact(u))\n  console.print(greeting)\n}\n",
+            "import user\n\npub fn main(console: Console) -> Unit {\n  let u = user::User(name: \"Ana\", email: \"a@b.c\")\n  console.print(user::contact(u))\n  console.print(greeting)\n}\n",
         ),
     ]);
     assert_eq!(
         render(&errors),
         [
-            "main.ifx:6:17: `user::contact` is a method: call it on its first argument",
-            "main.ifx:7:17: unknown name `greeting`",
+            "main.ifx:5:17: `user::contact` is a method: call it on its first argument",
+            "main.ifx:6:17: unknown name `greeting`",
         ]
     );
     assert_eq!(
@@ -95,7 +91,7 @@ fn files_that_nothing_imports_are_checked_too() {
     let errors = check_all(&[
         (
             "main.ifx",
-            "pub fn main(system: System) -> Unit {\n  system.console().print(\"\")\n}\n",
+            "pub fn main(console: Console) -> Unit {\n  console.print(\"\")\n}\n",
         ),
         (
             "report.ifx",
@@ -150,10 +146,7 @@ fn syntax_errors_are_reported_and_hide_name_errors_in_that_file() {
             "broken.ifx",
             "pub fn f() -> Int {\n  1 +\n}\n\npub fn g() -> Int {\n  unknown\n}\n",
         ),
-        (
-            "main.ifx",
-            "pub fn main(system: System) -> Unit {\n  nothing\n}\n",
-        ),
+        ("main.ifx", "pub fn main() -> Unit {\n  nothing\n}\n"),
     ]);
     let rendered = render(&errors);
     assert_eq!(rendered.len(), 2, "{rendered:?}");
@@ -188,7 +181,7 @@ fn check_and_load_report_the_same_errors() {
         ("user.ifx", USER),
         (
             "main.ifx",
-            "import user\n\npub fn main(system: System) -> Unit {\n  let console = system.console()\n  console.print(user::contact(user::new(\"a\", \"b\")))\n  console.print(user::missing)\n}\n",
+            "import user\n\npub fn main(console: Console) -> Unit {\n  console.print(user::contact(user::new(\"a\", \"b\")))\n  console.print(user::missing)\n}\n",
         ),
     ];
     let sources = project(&files);
@@ -213,7 +206,7 @@ fn unreadable_files_are_reported() {
 fn a_file_that_is_not_canonical_does_not_compile() {
     let errors = check_all(&[(
         "main.ifx",
-        "pub fn main(system: System) -> Unit {\n    system.console().print(\"hi\")\n}\n",
+        "pub fn main(console: Console) -> Unit {\n    console.print(\"hi\")\n}\n",
     )]);
     assert_eq!(
         render(&errors),
@@ -225,12 +218,12 @@ fn a_file_that_is_not_canonical_does_not_compile() {
 fn formatting_errors_come_after_the_other_errors_of_the_file() {
     let errors = check_all(&[(
         "main.ifx",
-        "pub fn main(system: System) -> Unit {\n  system.console().print(missing)\n    system.console().print(\"hi\")\n}\n",
+        "pub fn main(console: Console) -> Unit {\n  console.print(missing)\n    console.print(\"hi\")\n}\n",
     )]);
     assert_eq!(
         render(&errors),
         vec![
-            "main.ifx:2:26: unknown name `missing`",
+            "main.ifx:2:17: unknown name `missing`",
             "main.ifx:3:1: expected 2 spaces of indentation",
         ]
     );
@@ -240,7 +233,7 @@ fn formatting_errors_come_after_the_other_errors_of_the_file() {
 fn files_with_syntax_errors_are_not_checked_for_format() {
     let errors = check_all(&[(
         "main.ifx",
-        "pub fn main(system: System) -> Unit {\n      system.console().print(\"hi\"\n}\n",
+        "pub fn main(console: Console) -> Unit {\n      console.print(\"hi\"\n}\n",
     )]);
     let rendered = render(&errors);
     assert_eq!(rendered.len(), 1, "{rendered:?}");

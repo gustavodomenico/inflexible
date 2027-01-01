@@ -1,11 +1,9 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let clock = system.clock()
+pub fn main(console: Console, clock: Clock) -> Unit {
   let now = clock.now()
   let here = clock.zone()
-  console.print("now: {now.toString()}")
+  console.print("now: {now}")
   console.print("zone: {here.name}")
-  console.print("today: {now.toDate(here).toString()}")
-  console.print("local time: {now.toTime(here).toString()}")
-  console.print("in one hour: {now.add(duration::hours(1)).toString()}")
+  console.print("today: {now.toDate(here)}")
+  console.print("local time: {now.toTime(here)}")
+  console.print("in one hour: {now.add(duration::hours(1))}")
 }

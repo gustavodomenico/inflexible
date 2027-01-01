@@ -6,113 +6,100 @@ description: loopsTranslated/buildingAList/main.ifx
   1:5   Fn
   1:8   LowerIdent("main")
   1:12  LeftParen
-  1:13  LowerIdent("system")
-  1:19  Colon
-  1:21  UpperIdent("System")
-  1:27  RightParen
-  1:29  Arrow
-  1:32  UpperIdent("Unit")
-  1:37  LeftBrace
-  1:38  Newline { blank_line_after: false }
+  1:13  LowerIdent("console")
+  1:20  Colon
+  1:22  UpperIdent("Console")
+  1:29  RightParen
+  1:31  Arrow
+  1:34  UpperIdent("Unit")
+  1:39  LeftBrace
+  1:40  Newline { blank_line_after: false }
   2:3   Let
-  2:7   LowerIdent("console")
-  2:15  Equals
-  2:17  LowerIdent("system")
-  2:23  Dot
-  2:24  LowerIdent("console")
-  2:31  LeftParen
-  2:32  RightParen
-  2:33  Newline { blank_line_after: false }
+  2:7   LowerIdent("words")
+  2:13  Equals
+  2:15  LeftBracket
+  2:16  StringStart
+  2:17  StringText("map")
+  2:20  StringEnd
+  2:21  Comma
+  2:23  StringStart
+  2:24  StringText("builds")
+  2:30  StringEnd
+  2:31  Comma
+  2:33  StringStart
+  2:34  StringText("lists")
+  2:39  StringEnd
+  2:40  RightBracket
+  2:41  Newline { blank_line_after: false }
   3:3   Let
-  3:7   LowerIdent("words")
-  3:13  Equals
-  3:15  LeftBracket
-  3:16  StringStart
-  3:17  StringText("map")
-  3:20  StringEnd
-  3:21  Comma
-  3:23  StringStart
-  3:24  StringText("builds")
-  3:30  StringEnd
-  3:31  Comma
-  3:33  StringStart
-  3:34  StringText("lists")
-  3:39  StringEnd
-  3:40  RightBracket
-  3:41  Newline { blank_line_after: false }
+  3:7   LowerIdent("shouted")
+  3:15  Equals
+  3:17  LowerIdent("words")
+  3:22  Dot
+  3:23  LowerIdent("map")
+  3:26  LeftParen
+  3:27  LowerIdent("string")
+  3:33  ColonColon
+  3:35  LowerIdent("uppercase")
+  3:44  RightParen
+  3:45  Newline { blank_line_after: false }
   4:3   Let
-  4:7   LowerIdent("shouted")
-  4:15  Equals
-  4:17  LowerIdent("words")
-  4:22  Dot
-  4:23  LowerIdent("map")
-  4:26  LeftParen
-  4:27  LowerIdent("string")
-  4:33  ColonColon
-  4:35  LowerIdent("uppercase")
-  4:44  RightParen
-  4:45  Newline { blank_line_after: false }
-  5:3   Let
-  5:7   LowerIdent("sizes")
-  5:13  Equals
-  5:15  LowerIdent("words")
-  5:20  Dot
-  5:21  LowerIdent("map")
-  5:24  LeftParen
-  5:25  Fn
-  5:27  LeftParen
-  5:28  LowerIdent("word")
-  5:32  RightParen
-  5:34  LeftBrace
-  5:36  StringStart
-  5:37  InterpolationStart
-  5:38  LowerIdent("word")
-  5:42  InterpolationEnd
-  5:43  StringText(" has ")
-  5:48  InterpolationStart
-  5:49  LowerIdent("word")
-  5:53  Dot
-  5:54  LowerIdent("length")
-  5:60  LeftParen
-  5:61  RightParen
-  5:62  Dot
-  5:63  LowerIdent("toString")
-  5:71  LeftParen
-  5:72  RightParen
-  5:73  InterpolationEnd
-  5:74  StringText(" letters")
-  5:82  StringEnd
-  5:84  RightBrace
-  5:85  RightParen
-  5:86  Newline { blank_line_after: false }
+  4:7   LowerIdent("sizes")
+  4:13  Equals
+  4:15  LowerIdent("words")
+  4:20  Dot
+  4:21  LowerIdent("map")
+  4:24  LeftParen
+  4:25  Fn
+  4:27  LeftParen
+  4:28  LowerIdent("word")
+  4:32  RightParen
+  4:34  LeftBrace
+  4:36  StringStart
+  4:37  InterpolationStart
+  4:38  LowerIdent("word")
+  4:42  InterpolationEnd
+  4:43  StringText(" has ")
+  4:48  InterpolationStart
+  4:49  LowerIdent("word")
+  4:53  Dot
+  4:54  LowerIdent("length")
+  4:60  LeftParen
+  4:61  RightParen
+  4:62  InterpolationEnd
+  4:63  StringText(" letters")
+  4:71  StringEnd
+  4:73  RightBrace
+  4:74  RightParen
+  4:75  Newline { blank_line_after: false }
+  5:3   LowerIdent("console")
+  5:10  Dot
+  5:11  LowerIdent("print")
+  5:16  LeftParen
+  5:17  LowerIdent("shouted")
+  5:24  Dot
+  5:25  LowerIdent("join")
+  5:29  LeftParen
+  5:30  StringStart
+  5:31  StringText(", ")
+  5:33  StringEnd
+  5:34  RightParen
+  5:35  RightParen
+  5:36  Newline { blank_line_after: false }
   6:3   LowerIdent("console")
   6:10  Dot
   6:11  LowerIdent("print")
   6:16  LeftParen
-  6:17  LowerIdent("shouted")
-  6:24  Dot
-  6:25  LowerIdent("join")
-  6:29  LeftParen
-  6:30  StringStart
-  6:31  StringText(", ")
-  6:33  StringEnd
-  6:34  RightParen
-  6:35  RightParen
-  6:36  Newline { blank_line_after: false }
-  7:3   LowerIdent("console")
-  7:10  Dot
-  7:11  LowerIdent("print")
-  7:16  LeftParen
-  7:17  LowerIdent("sizes")
-  7:22  Dot
-  7:23  LowerIdent("join")
-  7:27  LeftParen
-  7:28  StringStart
-  7:29  StringText(", ")
-  7:31  StringEnd
-  7:32  RightParen
-  7:33  RightParen
-  7:34  Newline { blank_line_after: false }
-  8:1   RightBrace
-  8:2   Newline { blank_line_after: false }
-  9:1   Eof
+  6:17  LowerIdent("sizes")
+  6:22  Dot
+  6:23  LowerIdent("join")
+  6:27  LeftParen
+  6:28  StringStart
+  6:29  StringText(", ")
+  6:31  StringEnd
+  6:32  RightParen
+  6:33  RightParen
+  6:34  Newline { blank_line_after: false }
+  7:1   RightBrace
+  7:2   Newline { blank_line_after: false }
+  8:1   Eof

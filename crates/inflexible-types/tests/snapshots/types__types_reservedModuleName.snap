@@ -5,11 +5,11 @@ description: reservedModuleName
 files.ifx:1:1: a project module cannot have the name of the stdlib module `files`
    | pub fn name() -> String {
    | ^ 
-   = help: `files` is the name of a module of the standard library (`system`, `console`, `files`, `env`, `clock`, `list`, ...): choose another name for `files.ifx`
+   = help: `files` is the name of a module of the standard library (`console`, `files`, `env`, `clock`, `list`, ...): choose another name for `files.ifx`
 main.ifx:1:1: `files.ifx` has the name of the stdlib module `files`
    | import files
    | ^^^^^^^^^^^^ this names the stdlib module
-   = help: `files` is the name of a module of the standard library (`system`, `console`, `files`, `env`, `clock`, `list`, ...): choose another name for `files.ifx`
-main.ifx:5:24: module `files` has no function or constant `name`
+   = help: `files` is the name of a module of the standard library (`console`, `files`, `env`, `clock`, `list`, ...): choose another name for `files.ifx`
+main.ifx:4:24: module `files` has no function or constant `name`
    |   console.print(files::name())
    |                        ^^^^ not found

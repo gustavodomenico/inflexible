@@ -1,3 +1,0 @@
-pub fn main(system: System) -> Unit {
-  Unit
-}

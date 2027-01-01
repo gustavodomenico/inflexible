@@ -1,14 +1,13 @@
 import point
 import rectangle
 
-pub fn main(system: System) -> Unit {
-  let console = system.console()
-  let room = rectangle::new(point::new(0, 0), 4, 3)
+pub fn main(console: Console) -> Unit {
+  let room = rectangle::Rectangle(corner: point::Point(x: 0, y: 0), width: 4, height: 3)
   let shifted = room.moved(2, 5)
-  console.print("corner: {room.corner.toString()}, x = {room.corner.x.toString()}")
-  console.print("area: {room.area().toString()}")
-  console.print("moved corner: {shifted.corner.toString()}")
-  console.print("original corner: {room.corner.toString()}")
+  console.print("corner: {room.corner}, x = {room.corner.x}")
+  console.print("area: {room.area()}")
+  console.print("moved corner: {shifted.corner}")
+  console.print("original corner: {room.corner}")
   console.print(describe(room))
   console.print(describe(shifted))
 }
@@ -19,7 +18,7 @@ fn describe(r: Rectangle) -> String {
     Rectangle(corner: Point(x: 0, y: 0), width: _, height: _) -> "at the origin"
     Rectangle(corner: Point(x: x, y: _), width: w, height: _) -> {
       let right = x + w
-      "spans x from {x.toString()} to {right.toString()}"
+      "spans x from {x} to {right}"
     }
   }
 }

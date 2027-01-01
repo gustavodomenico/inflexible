@@ -1,5 +1,5 @@
 import circle
 
 pub fn area() -> Int {
-  circle::new(2).secret()
+  circle::Circle(radius: 2).secret()
 }

@@ -1,5 +1,4 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let names = ["Ana", "Bruno", "Carla", "Duda", "Eva"]
   let points = [1250, 980, 310, 75, 4, 0]
   // zip stops at the shorter list: the last score, 0, has no name and is left out.
@@ -24,5 +23,8 @@ fn printRow(console: Console, row: Pair(Int, Pair(String, Int))) -> Unit {
 fn cut(ranking: List(Pair(String, Int)), minimum: Int) -> Pair(List(String), List(String)) {
   let qualified = ranking.takeWhile(fn(entry) { entry.second >= minimum })
   let out = ranking.dropWhile(fn(entry) { entry.second >= minimum })
-  pair::new(qualified.map(fn(entry) { entry.first }), out.map(fn(entry) { entry.first }))
+  pair::Pair(
+    first: qualified.map(fn(entry) { entry.first }),
+    second: out.map(fn(entry) { entry.first }),
+  )
 }

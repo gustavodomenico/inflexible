@@ -1,10 +1,6 @@
 // A position on a grid.
 pub type Point {
-  Point(x: Int, y: Int)
-}
-
-pub fn new(x: Int, y: Int) -> Point {
-  Point(x: x, y: y)
+  pub Point(x: Int, y: Int)
 }
 
 // A copy of the point, shifted; the original does not change.
@@ -13,5 +9,5 @@ pub fn moved(p: Point, dx: Int, dy: Int) -> Point {
 }
 
 pub fn toString(p: Point) -> String {
-  "({p.x.toString()}, {p.y.toString()})"
+  "({p.x}, {p.y})"
 }

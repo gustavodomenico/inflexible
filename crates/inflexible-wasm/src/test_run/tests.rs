@@ -82,13 +82,50 @@ import doubling
 
 pub fn refuses() -> Result(Unit, String) {
   let n = doubling::double(1)
-  Err(\"no good: {n.toString()}\")
+  Err(\"no good: {n}\")
 }
 ";
     let value = report(MODULE, tests);
-    // `n.toString()` needs no import, but `doubling` is used by `doubling::double`.
+    // The interpolation calls `int::toString`, which needs no import; `doubling` is used by
+    // `doubling::double`.
     assert_eq!(value["cases"][0]["message"], "no good: 2", "{value}");
     assert_eq!(value["cases"][0]["expected"], Json::Null);
+}
+
+#[test]
+fn tests_get_the_capabilities_they_ask_for() {
+    // A test asks for capabilities like `main` does (decision 0029): here the fixed clock, a
+    // console with no input whose output is kept, and files in memory.
+    let tests = "\
+import doubling
+
+pub fn theClockIsFixed(clock: Clock) -> Result(Unit, String) {
+  test::equal(clock.now().toString(), \"2000-01-01T00:00:00Z\")
+}
+
+pub fn theConsoleHasNoInput(console: Console) -> Result(Unit, String) {
+  console.print(\"twice {doubling::double(2)}\")
+  test::equal(console.readLine(), None)
+}
+
+pub fn severalInTheirOrder(console: Console, files: Files, clock: Clock) -> Result(Unit, String) {
+  console.print(clock.zone().name)
+  test::equal(files.read(\"missing.txt\").toOption(), None)
+}
+";
+    let value = report(MODULE, tests);
+    assert_eq!(value["status"], "ok", "{value}");
+    let passed: Vec<&Json> = value["cases"]
+        .as_array()
+        .expect("cases")
+        .iter()
+        .map(|case| &case["passed"])
+        .collect();
+    assert_eq!(
+        passed,
+        [&json!(true), &json!(true), &json!(true)],
+        "{value}"
+    );
 }
 
 #[test]

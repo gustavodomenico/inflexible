@@ -6,8 +6,8 @@ pub fn new(x: Int, y: Int, z: Int) -> Point {
   Point(y: y, x: x, z: z)
 }
 
-pub fn ordered(x: Int, y: Int, z: Int) -> Point {
-  Point(x: x, y: y, z: z)
+pub fn ordered(x: Int, y: Int) -> Point {
+  Point(x: x, y: y, z: 0)
 }
 
 pub fn moveUp(p: Point, by: Int) -> Point {

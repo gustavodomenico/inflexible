@@ -1,4 +1,4 @@
-pub fn main(system: System) -> Unit {
+pub fn main(console: Console) -> Unit {
   1 + 2
-  system.console().print("done")
+  console.print("done")
 }

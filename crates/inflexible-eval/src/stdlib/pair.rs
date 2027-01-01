@@ -1,9 +1,7 @@
 //! `pair`: the `Pair(first, second)` type returned by `list::zip` and `list::indexed`
 //! (SPEC 13.2).
 
-use super::{native, take};
-use crate::fatal::Fatal;
-use crate::native::{Context, NativeModule, NativeType};
+use crate::native::{NativeModule, NativeType};
 use crate::value::Value;
 
 const TYPE: &str = "Pair";
@@ -12,7 +10,7 @@ const FIELDS: &[&str] = &["first", "second"];
 
 pub static MODULE: NativeModule = NativeModule {
     name: "pair",
-    functions: &[native("pair", "new", 2, new)],
+    functions: &[],
     constants: &[],
     types: &[NativeType {
         name: TYPE,
@@ -26,19 +24,14 @@ pub fn make(first: Value, second: Value) -> Value {
     Value::data(TYPE, CONSTRUCTOR, FIELDS, vec![first, second])
 }
 
-fn new(_: &mut dyn Context, args: Vec<Value>) -> Result<Value, Fatal> {
-    let [first, second] = take(args)?;
-    Ok(make(first, second))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::stdlib::testing::{call, int, string};
+    use crate::stdlib::testing::{int, string};
 
     #[test]
-    fn new_builds_a_pair() {
-        let pair = call(&MODULE, "new", vec![string("a"), int(1)]).expect("a pair");
+    fn make_builds_a_pair() {
+        let pair = make(string("a"), int(1));
         assert_eq!(pair.show(), "Pair(first: \"a\", second: 1)");
         let built = Value::data(
             "Pair",

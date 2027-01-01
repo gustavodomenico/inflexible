@@ -1,12 +1,11 @@
-pub fn main(system: System) -> Unit {
-  let console = system.console()
+pub fn main(console: Console) -> Unit {
   let inputs = ["3x4", "10x25", "7", "ax4", "3x-"]
   inputs.each(fn(text) { report(console, text) })
 }
 
 fn report(console: Console, text: String) -> Unit {
   match area(text) {
-    Ok(n) -> console.print("{text}: area {n.toString()}")
+    Ok(n) -> console.print("{text}: area {n}")
     Err(reason) -> console.print("{text}: error: {reason}")
   }
 }
