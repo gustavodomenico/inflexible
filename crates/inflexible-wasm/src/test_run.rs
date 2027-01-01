@@ -77,20 +77,67 @@ pub fn run_tests(files: Vec<ProjectFile>, entry: &str) -> TestReport {
 
 /// [`run_tests`] with another step limit.
 fn run_tests_with_limit(files: Vec<ProjectFile>, entry: &str, step_limit: u64) -> TestReport {
-    let sources = MemorySources(
+    let sources = memory_sources(files);
+    match run_test_file(&sources, entry, step_limit) {
+        Ok(cases) => TestReport::Ok { cases },
+        Err(diagnostics) => TestReport::CompileError { diagnostics },
+    }
+}
+
+/// Runs every public function of every `.ifx` file under `tests/`, in the order of their paths,
+/// as `inflexible test` does on a project (SPEC 12.2). The examples use it: they have no hidden
+/// cases, so no case is marked hidden whatever its name. A project with a test file that does not
+/// compile gets the errors of all of them and no cases; a project without test files is invalid.
+pub fn run_project_tests(files: Vec<ProjectFile>) -> TestReport {
+    let sources = memory_sources(files);
+    let entries: Vec<String> = sources
+        .0
+        .keys()
+        .filter(|name| name.starts_with("tests/") && name.ends_with(".ifx"))
+        .cloned()
+        .collect();
+    if entries.is_empty() {
+        return TestReport::Invalid {
+            message: "the project has no test files under tests/".to_string(),
+        };
+    }
+    let mut cases = Vec::new();
+    let mut broken = Vec::new();
+    for entry in &entries {
+        match run_test_file(&sources, entry, STEP_LIMIT) {
+            Ok(found) => cases.extend(found.into_iter().map(|case| TestCase {
+                hidden: false,
+                ..case
+            })),
+            Err(diagnostics) => broken.extend(diagnostics),
+        }
+    }
+    if broken.is_empty() {
+        TestReport::Ok { cases }
+    } else {
+        TestReport::CompileError {
+            diagnostics: broken,
+        }
+    }
+}
+
+fn memory_sources(files: Vec<ProjectFile>) -> MemorySources {
+    MemorySources(
         files
             .into_iter()
             .map(|file| (file.name, file.source))
             .collect(),
-    );
-    let program = match inflexible_eval::load(entry, &sources) {
-        Ok(program) => program,
-        Err(errors) => {
-            return TestReport::CompileError {
-                diagnostics: compile_diagnostics(entry, &errors),
-            };
-        }
-    };
+    )
+}
+
+/// The cases of one test file, or the compile errors that stop it from running.
+fn run_test_file(
+    sources: &MemorySources,
+    entry: &str,
+    step_limit: u64,
+) -> Result<Vec<TestCase>, Vec<FileDiagnostic>> {
+    let program = inflexible_eval::load(entry, sources)
+        .map_err(|errors| compile_diagnostics(entry, &errors))?;
     let text = sources.0.get(entry).map(String::as_str).unwrap_or_default();
     let module = inflexible_eval::entry_module(&program);
     let public = inflexible_eval::public_functions(&program, &module);
@@ -114,7 +161,18 @@ fn run_tests_with_limit(files: Vec<ProjectFile>, entry: &str, step_limit: u64) -
         stopped = judge(&mut case, &program, result);
         cases.push(case);
     }
-    TestReport::Ok { cases }
+    Ok(cases)
+}
+
+/// [`run_project_tests`] with the files given as JSON, and the report serialized as JSON.
+pub fn run_project_tests_json(files_json: &str) -> String {
+    let report = match serde_json::from_str::<Vec<ProjectFile>>(files_json) {
+        Ok(files) => run_project_tests(files),
+        Err(error) => TestReport::Invalid {
+            message: invalid_request(&error),
+        },
+    };
+    serde_json::to_string(&report).expect("test reports always serialize")
 }
 
 /// [`run_tests`] with the files given as JSON, and the report serialized as JSON.

@@ -96,13 +96,22 @@ export interface Runner {
    * limit.
    */
   runTests(request: RunRequest): Promise<TestRunResult>;
+  /**
+   * Runs every public function of every file under `tests/` of the project `files`, as
+   * `inflexible test` does, with the same step limit. Used for the examples, which have no
+   * hidden cases.
+   */
+  runProjectTests(files: readonly SourceFile[]): Promise<TestRunResult>;
 }
 
 /** Message from the main thread to the worker. */
 export interface WorkerRequest {
   readonly id: number;
-  /** `run` runs `main` of `entry`; `tests` runs the tests of the test file `entry`. */
-  readonly operation: "run" | "tests";
+  /**
+   * `run` runs `main` of `entry`; `tests` runs the tests of the test file `entry`;
+   * `projectTests` runs the tests of every file under `tests/` and ignores `entry`.
+   */
+  readonly operation: "run" | "tests" | "projectTests";
   readonly files: readonly { readonly name: string; readonly source: string }[];
   readonly entry: string;
   /**
@@ -137,10 +146,11 @@ class WorkerRunner implements Runner {
   }
 
   runTests(request: RunRequest): Promise<TestRunResult> {
-    return this.call("tests", request, parseTestRunResult, (reason) => {
-      const result = crashed(reason);
-      return { status: "invalid", message: result.status === "fatalError" ? result.message : reason };
-    });
+    return this.call("tests", request, parseTestRunResult, testsCrashed);
+  }
+
+  runProjectTests(files: readonly SourceFile[]): Promise<TestRunResult> {
+    return this.call("projectTests", { entry: "", files }, parseTestRunResult, testsCrashed);
   }
 
   /**
@@ -148,7 +158,7 @@ class WorkerRunner implements Runner {
    * runs past the time limit stops the worker and is replaced by a new one.
    */
   private call<T extends { readonly status: string }>(
-    operation: "run" | "tests",
+    operation: WorkerRequest["operation"],
     request: RunRequest,
     parse: (json: string) => T,
     crash: (reason: string) => T,
@@ -262,6 +272,11 @@ function crashed(reason: string): RunResult {
     location: null,
     trace: [],
   };
+}
+
+function testsCrashed(reason: string): TestRunResult {
+  const result = crashed(reason);
+  return { status: "invalid", message: result.status === "fatalError" ? result.message : reason };
 }
 
 function parseRunResult(json: string): RunResult {

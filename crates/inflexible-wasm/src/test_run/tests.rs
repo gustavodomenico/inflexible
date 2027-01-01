@@ -292,3 +292,104 @@ fn expectations_split_outside_strings_only() {
     );
     assert_eq!(split_expectation("something else"), None);
 }
+
+/// The files of `examples/testing/fakes` (read from disk, so the test follows the example) and
+/// a second test file that has a name starting with `hidden` and a failing test.
+fn fakes_example_with_two_test_files() -> Vec<ProjectFile> {
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/testing/fakes");
+    let read = |name: &str| ProjectFile {
+        name: name.to_string(),
+        source: std::fs::read_to_string(root.join(name)).expect("an example file"),
+    };
+    vec![
+        read("main.ifx"),
+        read("weather.ifx"),
+        read("tests/weatherTest.ifx"),
+        ProjectFile {
+            name: "tests/anotherTest.ifx".to_string(),
+            source: "\
+pub fn hiddenButShown() -> Result(Unit, String) {
+  test::equal(1 + 1, 3)
+}
+
+pub fn alsoPasses() -> Result(Unit, String) {
+  test::equal(1 + 1, 2)
+}
+"
+            .to_string(),
+        },
+    ]
+}
+
+#[test]
+fn a_project_runs_every_test_file_in_path_order_like_the_cli() {
+    let files = fakes_example_with_two_test_files();
+    let TestReport::Ok { cases } = run_project_tests(files) else {
+        panic!("the project compiles");
+    };
+    let summary: Vec<(&str, bool)> = cases
+        .iter()
+        .map(|case| (case.name.as_str(), case.passed))
+        .collect();
+    // `inflexible test` runs tests/anotherTest.ifx, then tests/weatherTest.ifx (sorted paths),
+    // each file's tests in the order they are written.
+    assert_eq!(
+        summary,
+        [
+            ("hiddenButShown", false),
+            ("alsoPasses", true),
+            ("readsTheForecast", true),
+            ("reportsAnErrorStatus", true),
+            ("passesOnFailedConnection", true),
+            ("printsTheForecast", true),
+            ("printsTheReasonAsAnError", true),
+        ]
+    );
+    // The examples have no hidden cases, whatever a name starts with.
+    assert!(cases.iter().all(|case| !case.hidden));
+    let failed = &cases[0];
+    assert_eq!(failed.expected.as_deref(), Some("3"));
+    assert_eq!(failed.actual.as_deref(), Some("2"));
+
+    // The same cases as running each file on its own.
+    let mut separately = Vec::new();
+    for entry in ["tests/anotherTest.ifx", "tests/weatherTest.ifx"] {
+        let TestReport::Ok { cases } = run_tests(fakes_example_with_two_test_files(), entry) else {
+            panic!("{entry} compiles");
+        };
+        separately.extend(cases.into_iter().map(|case| (case.name, case.passed)));
+    }
+    let together: Vec<(String, bool)> = cases
+        .into_iter()
+        .map(|case| (case.name, case.passed))
+        .collect();
+    assert_eq!(together, separately);
+}
+
+#[test]
+fn a_project_with_a_broken_test_file_reports_the_errors_and_no_cases() {
+    let mut files = fakes_example_with_two_test_files();
+    files[3].source = "pub fn broken() -> Result(Unit, String) {\n  1 + \"a\"\n}\n".to_string();
+    let TestReport::CompileError { diagnostics } = run_project_tests(files) else {
+        panic!("a test file does not compile");
+    };
+    assert!(
+        diagnostics
+            .iter()
+            .all(|d| d.file == "tests/anotherTest.ifx")
+    );
+    assert!(!diagnostics.is_empty());
+}
+
+#[test]
+fn a_project_without_test_files_is_invalid() {
+    let files = vec![ProjectFile {
+        name: "main.ifx".to_string(),
+        source: "pub fn main(console: Console) -> Unit {\n  console.print(\"hi\")\n}\n".to_string(),
+    }];
+    assert!(matches!(
+        run_project_tests(files),
+        TestReport::Invalid { .. }
+    ));
+}

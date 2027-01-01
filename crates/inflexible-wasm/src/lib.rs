@@ -757,6 +757,14 @@ pub fn run_tests_export(files_json: &str, entry: &str) -> String {
     test_run::run_tests_json(files_json, entry)
 }
 
+/// Runs the tests of every file under `tests/` of a project, as `inflexible test` does (SPEC
+/// 12.2): the examples use it. `filesJson` is as for `runTests`. The report has the same shape,
+/// with the cases of all the test files in the order of their paths and no case marked hidden.
+#[wasm_bindgen(js_name = runProjectTests)]
+pub fn run_project_tests_export(files_json: &str) -> String {
+    test_run::run_project_tests_json(files_json)
+}
+
 /// Formats `source` in canonical form (SPEC 8). Returns a JSON-encoded `FormatResult`:
 ///
 /// ```ts

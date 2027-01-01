@@ -1,0 +1,5 @@
+<ol>
+  <li>The examples on network requests build an <code>HttpRequest</code> and send it with the <code>Net</code> that the function receives. The answer of <code>send</code> is a <code>Result</code>.</li>
+  <li>The interesting part of the answer is its status: a <code>match</code> on it can treat <code>200</code> by itself and name every other status in a second arm.</li>
+  <li>The error of <code>send</code> is the reason text as it is; <code>mapError</code> adds the words <code>no answer: </code> in front, and <code>?</code> passes the error on.</li>
+</ol>

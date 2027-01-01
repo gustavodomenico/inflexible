@@ -1,0 +1,10 @@
+pub fn describeWeather(net: Net, city: String) -> Result(String, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://weather.example.com/now?city={city}",
+    headers: [],
+    body: "",
+  )
+  let response = net.send(request)?
+  Ok(response.body)
+}

@@ -1,0 +1,7 @@
+<p>The module <code>weather</code> talks to a weather service. Complete the function <code>describeWeather</code>: it receives a <code>Net</code> and the name of a city, and sends one request to the service: a <code>GET</code> to <code>https://weather.example.com/now?city=CITY</code>, where <code>CITY</code> is the name as it was received, with no headers and an empty body. If the service answers with status <code>200</code>, the result is <code>Ok</code> of the body of the answer. If it answers with any other status, the result is <code>Err("weather service error: STATUS")</code>. If the request could not be sent at all, the result is <code>Err("no answer: REASON")</code>, where <code>REASON</code> is the reason that came with the failure.</p>
+<h2>Examples</h2>
+<ul>
+  <li>for <code>"Lisbon"</code>, when the service answers <code>200</code> with the body <code>sunny, 24 C</code>, the result is <code>Ok("sunny, 24 C")</code></li>
+  <li>for <code>"Lisbon"</code>, when the service answers <code>503</code>, the result is <code>Err("weather service error: 503")</code></li>
+  <li>for <code>"Porto"</code>, when the connection fails with <code>timeout</code>, the result is <code>Err("no answer: timeout")</code></li>
+</ul>

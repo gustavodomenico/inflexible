@@ -1,0 +1,13 @@
+pub fn describeWeather(net: Net, city: String) -> Result(String, String) {
+  let request = httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://weather.example.com/now?city={city}",
+    headers: [],
+    body: "",
+  )
+  let response = net.send(request).mapError(fn(reason) { "no answer: {reason}" })?
+  match response.status {
+    200 -> Ok(response.body)
+    status -> Err("weather service error: {status}")
+  }
+}

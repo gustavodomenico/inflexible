@@ -127,6 +127,13 @@
       "topic": "text patterns, groups, Result"
     },
     {
+      "id": "weatherOfACity",
+      "module": "weather",
+      "title": "Weather of a city",
+      "difficulty": "medium",
+      "topic": "capabilities, network requests, testing with fakes"
+    },
+    {
       "id": "binarySearchTree",
       "module": "tree",
       "title": "Binary search tree",

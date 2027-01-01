@@ -1,0 +1,77 @@
+import weather
+
+fn nowRequest(city: String) -> HttpRequest {
+  httpRequest::HttpRequest(
+    method: httpMethod::Get,
+    url: "https://weather.example.com/now?city={city}",
+    headers: [],
+    body: "",
+  )
+}
+
+fn answer(city: String, status: Int, body: String) -> Net {
+  let response = httpResponse::HttpResponse(status: status, headers: [], body: body)
+  test::net([entry::Entry(key: nowRequest(city), value: Ok(response))])
+}
+
+fn noConnection(city: String, reason: String) -> Net {
+  test::net([entry::Entry(key: nowRequest(city), value: Err(reason))])
+}
+
+// describeWeather(net, "Lisbon"), the service answers 200 with "sunny, 24 C"
+pub fn sunnyDay() -> Result(Unit, String) {
+  test::equal(
+    weather::describeWeather(answer("Lisbon", 200, "sunny, 24 C"), "Lisbon"),
+    Ok("sunny, 24 C"),
+  )
+}
+
+// describeWeather(net, "Lisbon"), the service answers 503
+pub fn serviceDown() -> Result(Unit, String) {
+  test::equal(
+    weather::describeWeather(answer("Lisbon", 503, ""), "Lisbon"),
+    Err("weather service error: 503"),
+  )
+}
+
+// describeWeather(net, "Porto"), the connection fails with "timeout"
+pub fn connectionFails() -> Result(Unit, String) {
+  test::equal(
+    weather::describeWeather(noConnection("Porto", "timeout"), "Porto"),
+    Err("no answer: timeout"),
+  )
+}
+
+// describeWeather(net, "Rio"), the service answers 200 with "rain, 19 C"
+pub fn hiddenAnotherCity() -> Result(Unit, String) {
+  test::equal(weather::describeWeather(answer("Rio", 200, "rain, 19 C"), "Rio"), Ok("rain, 19 C"))
+}
+
+// describeWeather(net, "Oslo"), the service answers 200 with an empty body
+pub fn hiddenEmptyBody() -> Result(Unit, String) {
+  test::equal(weather::describeWeather(answer("Oslo", 200, ""), "Oslo"), Ok(""))
+}
+
+// describeWeather(net, "Lima"), the service answers 404
+pub fn hiddenNotFound() -> Result(Unit, String) {
+  test::equal(
+    weather::describeWeather(answer("Lima", 404, "no such city"), "Lima"),
+    Err("weather service error: 404"),
+  )
+}
+
+// describeWeather(net, "Lima"), the service answers 201
+pub fn hiddenOnlyTwoHundredIsGood() -> Result(Unit, String) {
+  test::equal(
+    weather::describeWeather(answer("Lima", 201, "created"), "Lima"),
+    Err("weather service error: 201"),
+  )
+}
+
+// describeWeather(net, "Rome"), the connection fails with "connection refused"
+pub fn hiddenAnotherReason() -> Result(Unit, String) {
+  test::equal(
+    weather::describeWeather(noConnection("Rome", "connection refused"), "Rome"),
+    Err("no answer: connection refused"),
+  )
+}

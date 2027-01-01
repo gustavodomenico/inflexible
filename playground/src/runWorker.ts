@@ -12,6 +12,7 @@ interface WasmModule {
   default: () => Promise<unknown>;
   run(filesJson: string, entry: string, seed: number): string;
   runTests(filesJson: string, entry: string): string;
+  runProjectTests(filesJson: string): string;
 }
 
 const wasmModules = import.meta.glob<WasmModule>("./wasm/inflexible_wasm.js", { eager: true });
@@ -37,15 +38,29 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function runOperation(
+  wasm: WasmModule,
+  operation: WorkerRequest["operation"],
+  filesJson: string,
+  entry: string,
+  seed: number,
+): string {
+  switch (operation) {
+    case "tests":
+      return wasm.runTests(filesJson, entry);
+    case "projectTests":
+      return wasm.runProjectTests(filesJson);
+    case "run":
+      return wasm.run(filesJson, entry, seed);
+  }
+}
+
 self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
   const { id, operation, files, entry, seed } = event.data;
   ready.then(
     (wasm) => {
       try {
-        const json =
-          operation === "tests"
-            ? wasm.runTests(JSON.stringify(files), entry)
-            : wasm.run(JSON.stringify(files), entry, seed);
+        const json = runOperation(wasm, operation, JSON.stringify(files), entry, seed);
         reply({ id, kind: "result", json });
       } catch (error) {
         // A WebAssembly trap (such as the engine's own stack limit) or a bug in inflexible.

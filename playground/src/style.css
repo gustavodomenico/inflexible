@@ -820,7 +820,9 @@ pre {
 
 .test-message {
   display: block;
+  /* A fake's message has several lines and an indented list of requests: keep them as written. */
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .test-success {

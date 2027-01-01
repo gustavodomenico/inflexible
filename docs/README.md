@@ -155,8 +155,11 @@ static site: the compiler and the interpreter run in the browser as WebAssembly.
 - Live errors as you type, the same as `inflexible check`, across every file of the example.
 - **Run** (`Ctrl/Cmd + Enter`), **Format** (`Shift+Alt+F`), and the **Problems** and
   **Syntax tree** tabs. Programs run in a Web Worker and stop after 5 seconds.
+- **Run tests** (`Shift+Ctrl/Cmd + Enter`), next to Run, for an example that has a `tests/` folder:
+  it runs every test of every test file of the example, as `inflexible test` does, on the text in
+  the editor, and shows the report in the **Tests** tab.
 - `?example=types/records` in the URL opens an example.
-- **Exercises** (decision 0025): the second tab of the sidebar, twenty-two problems in one list
+- **Exercises** (decision 0025): the second tab of the sidebar, twenty-three problems in one list
   ordered by difficulty. The editor has the starter code; the statement, hints and a test report
   are on the side. Progress is kept in `localStorage`. `?exercise=doubleIt` opens one.
 

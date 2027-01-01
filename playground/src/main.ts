@@ -69,6 +69,7 @@ const cheatsheet = element<HTMLElement>("cheatsheet");
 const testsTab = element<HTMLElement>("tests-tab");
 const testsView = element<HTMLElement>("tests-view");
 const runButton = element<HTMLButtonElement>("run-button");
+const runTestsButton = element<HTMLButtonElement>("run-tests-button");
 const formatButton = element<HTMLButtonElement>("format-button");
 const resetButton = element<HTMLButtonElement>("reset-button");
 const fileTabs = element<HTMLElement>("file-tabs");
@@ -231,8 +232,32 @@ function openExample(example: Example, focus = true): void {
   problemOutputTitle.hidden = problemOutput.hidden;
   markCurrentInTree(example);
   showConsole("idle", "Click Run (or press Ctrl/Cmd + Enter).");
+  if (mode === "examples") {
+    testsView.replaceChildren(
+      span("output-note", "Click Run tests (or press Shift+Ctrl/Cmd + Enter) to run the tests of this example."),
+    );
+  }
+  updateTestControls();
   checkExample(example);
   openFile(example.files[0] as SourceFile, focus);
+}
+
+/** Whether the example has test files (SPEC 12.2): the files under `tests/`. */
+function hasTests(example: Example): boolean {
+  return example.files.some((file) => file.name.startsWith("tests/") && file.name.endsWith(".ifx"));
+}
+
+/**
+ * The Tests tab is for the exercises and for the examples that have tests; the Run tests button
+ * is only for those examples (an exercise has a single button, Run, which runs its tests).
+ */
+function updateTestControls(): void {
+  const examplesWithTests = mode === "examples" && hasTests(currentExample);
+  testsTab.hidden = mode === "examples" && !examplesWithTests;
+  runTestsButton.hidden = !examplesWithTests;
+  if (testsTab.hidden && activeView === "tests") {
+    showView("output");
+  }
 }
 
 function resetExample(): void {
@@ -676,7 +701,14 @@ function showResult(result: RunResult): void {
   }
 }
 
+/** Whether a run is in progress: there is never more than one, so both run buttons wait for it. */
 let running = false;
+
+function setRunning(value: boolean): void {
+  running = value;
+  runButton.disabled = value;
+  runTestsButton.disabled = value;
+}
 
 async function run(): Promise<void> {
   if (running) {
@@ -686,10 +718,9 @@ async function run(): Promise<void> {
     await runExerciseTests();
     return;
   }
-  running = true;
+  setRunning(true);
   showView("output");
   showConsole("running", span("output-note", `Running (stopped after ${TIME_LIMIT_MS / 1000} s)...`));
-  runButton.disabled = true;
   try {
     const files = currentExample.files.map((file) => ({
       name: file.name,
@@ -699,8 +730,32 @@ async function run(): Promise<void> {
   } catch (error) {
     showConsole("error", block("output-text", `unexpected playground failure: ${String(error)}`));
   } finally {
-    running = false;
-    runButton.disabled = false;
+    setRunning(false);
+  }
+}
+
+/** Runs the tests of the open example (every file under `tests/`) on the current text of all its files. */
+async function runExampleTests(): Promise<void> {
+  const example = currentExample;
+  if (running || mode !== "examples" || !hasTests(example)) {
+    return;
+  }
+  setRunning(true);
+  showView("tests");
+  showTests("running", span("output-note", `Running the tests (stopped after ${TIME_LIMIT_MS / 1000} s)...`));
+  try {
+    const files = example.files.map((file) => ({
+      name: file.name,
+      content: modelFor(example, file).getValue(),
+    }));
+    const result = await runner.runProjectTests(files);
+    if (currentExample === example) {
+      showTestResult(result);
+    }
+  } catch (error) {
+    showTests("error", block("output-text", `unexpected playground failure: ${String(error)}`));
+  } finally {
+    setRunning(false);
   }
 }
 
@@ -988,7 +1043,6 @@ function setMode(next: Mode): void {
   }
   exampleTree.hidden = exercises;
   exerciseList.hidden = !exercises;
-  testsTab.hidden = !exercises;
   cheatsheet.hidden = exercises;
   problemMeta.hidden = !exercises;
   exerciseExtras.hidden = !exercises;
@@ -1004,10 +1058,8 @@ function setMode(next: Mode): void {
     hintButton.hidden = true;
     currentExercise = undefined;
     currentExerciseFiles = undefined;
-    if (activeView === "tests") {
-      showView("output");
-    }
   }
+  updateTestControls();
 }
 
 /** The page URL of an exercise (relative, so it works wherever the playground is served). */
@@ -1189,10 +1241,9 @@ async function runExerciseTests(): Promise<void> {
   if (!exercise || !files || running) {
     return;
   }
-  running = true;
+  setRunning(true);
   showView("tests");
   showTests("running", span("output-note", `Running the tests (stopped after ${TIME_LIMIT_MS / 1000} s)...`));
-  runButton.disabled = true;
   try {
     const example = exampleOf(exercise, files);
     const file = example.files[0] as SourceFile;
@@ -1205,26 +1256,31 @@ async function runExerciseTests(): Promise<void> {
       ],
     });
     if (currentExercise === exercise) {
-      showTestResult(exercise, result);
+      showTestResult(result, exercise);
     } else if (result.status !== "unavailable") {
       recordRun(exercise, false);
     }
   } catch (error) {
     showTests("error", block("output-text", `unexpected playground failure: ${String(error)}`));
   } finally {
-    running = false;
-    runButton.disabled = false;
+    setRunning(false);
   }
 }
 
-function showTestResult(exercise: Exercise, result: TestRunResult): void {
+/** Shows a test run in the Tests tab; for an exercise, it also records the run and offers the next step. */
+function showTestResult(result: TestRunResult, exercise?: Exercise): void {
+  const record = (passed: boolean): void => {
+    if (exercise) {
+      recordRun(exercise, passed);
+    }
+  };
   switch (result.status) {
     case "ok": {
       const report = renderReport(result.cases);
-      recordRun(exercise, report.summary.allPassed);
+      record(report.summary.allPassed);
       const status: ConsoleState = report.summary.allPassed ? "ok" : "error";
       const content: Node[] = [...report.nodes];
-      if (report.summary.allPassed) {
+      if (exercise && report.summary.allPassed) {
         content.push(successBox(exercise));
       }
       showTests(status, ...content);
@@ -1232,25 +1288,30 @@ function showTestResult(exercise: Exercise, result: TestRunResult): void {
       break;
     }
     case "compileError":
-      recordRun(exercise, false);
+      record(false);
       showTests(
         "error",
-        span("output-note", "The tests did not run: your code does not compile yet."),
+        span(
+          "output-note",
+          `The tests did not run: ${exercise ? "your code" : "the example"} does not compile yet.`,
+        ),
         ...result.diagnostics.map(compileErrorView),
         span("output-note", "Click a location to jump to it."),
       );
       break;
     case "invalid":
     case "timeout":
-      recordRun(exercise, false);
+      record(false);
       showTests("error", block("output-diagnostic output-fatal", result.message));
       break;
     case "unavailable":
       showTests("unavailable", block("output-text", result.message));
       return;
   }
-  renderExerciseActions();
-  renderExerciseList();
+  if (exercise) {
+    renderExerciseActions();
+    renderExerciseList();
+  }
 }
 
 /** The message shown when every test passes, with the way to the next exercise. */
@@ -1352,6 +1413,7 @@ tabExercises.addEventListener("click", () => showExercises());
 hintButton.addEventListener("click", showHint);
 solutionButton.addEventListener("click", () => void toggleSolution());
 runButton.addEventListener("click", () => void run());
+runTestsButton.addEventListener("click", () => void runExampleTests());
 formatButton.addEventListener("click", formatCurrentFile);
 resetButton.addEventListener("click", resetExample);
 statusProblems.addEventListener("click", () => showView("problems"));
@@ -1359,6 +1421,10 @@ for (const tab of document.querySelectorAll<HTMLElement>(".console-tab")) {
   tab.addEventListener("click", () => showView(tab.dataset.view as View));
 }
 editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => void run());
+editor.addCommand(
+  monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
+  () => void runExampleTests(),
+);
 editor.onDidChangeCursorPosition((event) => {
   statusCursor.textContent = `Ln ${event.position.lineNumber}, Col ${event.position.column}`;
 });
