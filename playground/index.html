@@ -6,6 +6,7 @@
     <title>inflexible playground</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <header class="topbar">
@@ -80,7 +81,12 @@
 
       <section class="workspace" aria-label="Editor">
         <nav id="file-tabs" class="file-tabs" aria-label="Files"></nav>
-        <div id="editor" class="editor"></div>
+        <div id="editor" class="editor">
+          <div class="editor-loading" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            Loading editor...
+          </div>
+        </div>
         <div class="statusbar">
           <span id="status-file"></span>
           <button id="status-problems" class="status-problems" type="button" title="Show problems"></button>

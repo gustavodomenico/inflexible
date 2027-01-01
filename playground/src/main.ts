@@ -1,4 +1,3 @@
-import "./style.css";
 import * as monaco from "./monaco";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import { FMT_HELP, isFixedByFormat, loadChecker, type Checker, type FormatResult, type Label } from "./checker";
@@ -85,6 +84,9 @@ const consoleOutput = element<HTMLElement>("console-output");
 const problemsCount = element<HTMLElement>("problems-count");
 const problemsView = element<HTMLElement>("problems-view");
 const astOutput = element<HTMLElement>("ast-output");
+
+// The page ships with a "Loading editor..." message in the container; Monaco replaces it.
+element("editor").replaceChildren();
 
 const editor = monaco.editor.create(element("editor"), {
   language: LANGUAGE_ID,
